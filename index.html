@@ -5497,7 +5497,7 @@ body:not(.app-mode) #qb-left-btn,body:not(.app-mode) #qb-right-btn{display:none!
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v762';
+window.PATTERNLY_BUILD='v763';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -44511,6 +44511,10 @@ body.dark.app-mode .topbar-logo img{filter:invert(1) hue-rotate(180deg)!importan
 #pmf-btn{font-family:inherit;font-size:.7rem;font-weight:700;padding:.3rem .6rem;margin:0 0 .45rem;border:1px solid #e6d9dd;border-radius:8px;background:#fff;color:var(--lp-red,#8B1A2B);cursor:pointer;display:flex;align-items:center;gap:.3rem;width:max-content;max-width:100%}
 #pmf-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #trk-colors .trk-crow .sw.pmf-on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #8B1A2B}
+#pmf-chip{flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid #eadde1;background:#fff;color:#8B1A2B;border-radius:999px;padding:5px 12px;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body.ptly-appui #trk-cb-head #pmf-chip{margin-top:6px}
+#pmf-chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.dark #pmf-chip{background:#221c30;border-color:#37303f;color:#f0b3c0}
 #pmf-ov{position:fixed;inset:0;z-index:100060;background:rgba(30,20,28,.45);display:none;align-items:flex-end;justify-content:center}
 #pmf-ov.on{display:flex}
 @media(min-width:640px){#pmf-ov{align-items:center}}
@@ -44626,7 +44630,7 @@ body.dark .pmf-foot .pmf-ok{background:#c0475d;border-color:#c0475d;color:#fff}
       b.onclick=function(ev){ ev.stopPropagation(); open(null); };
       sel.parentNode.after(b);   // own line under Sort: the side panel is narrow
     }
-    var st=load();
+    var st=peek();
     list.querySelectorAll('.trk-crow').forEach(function(row){
       var sw=row.querySelector('.sw'), sym=row.dataset.sym; if(!sw || sym==null) return;
       var col=trackerColourMap&&trackerColourMap[sym]; if(!col) return;
@@ -44634,6 +44638,24 @@ body.dark .pmf-foot .pmf-ok{background:#c0475d;border-color:#c0475d;color:#fff}
       sw.title=tx('mf.btn');
     });
   }
+  // Full view / app Colours sheet (#trk-colorbar): a chip next to the sheet title, always in view.
+  // That head is rebuilt by other code, so a watcher puts the chip back whenever it goes.
+  function chip(){
+    var head=document.getElementById('trk-cb-head'); if(!head) return;
+    var title=head.querySelector('.cb-title');
+    var b=document.getElementById('pmf-chip');
+    if(b && b.parentNode===head && (!title || title.nextSibling===b)) return;
+    if(!b){ b=document.createElement('button'); b.type='button'; b.id='pmf-chip';
+      b.onclick=function(ev){ ev.stopPropagation(); open(null); }; }
+    b.innerHTML=IC+'<span>'+esc(tx('mf.btn'))+'</span>';
+    if(title) title.after(b); else head.appendChild(b);
+  }
+  (function watch(n){
+    var head=document.getElementById('trk-cb-head');
+    if(!head){ if(n<60) setTimeout(function(){ watch(n+1); },500); return; }
+    chip();
+    try{ new MutationObserver(function(){ chip(); }).observe(head,{childList:true,subtree:true}); }catch(e){}
+  })(0);
   document.addEventListener('click', function(ev){
     var sw=ev.target && ev.target.closest && ev.target.closest('#trk-colors .trk-crow .sw');
     if(!sw) return;
