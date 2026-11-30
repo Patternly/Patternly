@@ -5497,7 +5497,7 @@ body:not(.app-mode) #qb-left-btn,body:not(.app-mode) #qb-right-btn{display:none!
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v763';
+window.PATTERNLY_BUILD='v764';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -38664,7 +38664,7 @@ body.dark #plsx-top button{background:#211a2b;border-color:#37303f}
 #plsx-top svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #plsx-top .t{flex:1;min-width:0;line-height:1.25}
 #plsx-top b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#plsx-top small{display:block;font-size:.74rem;font-weight:600;color:#5a5268;font-variant-numeric:tabular-nums}
+#plsx-top small{display:block;font-size:.74rem;font-weight:600;color:#5a5268;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.dark #plsx-top small{color:#b6abc2}
 #plsx-ring{flex:none;width:38px;height:38px}
 #plsx-ring .bg{stroke:#e8e4f0}#plsx-ring .fg{stroke:#8B1A2B}
@@ -38694,14 +38694,14 @@ body.dark #plsx-map{border-color:#211a2b}
 <script id="plsx-src">
 (function(){
   var S={
-    en:{"sx.done":"{p}% done","sx.today":"+{n} today","sx.back":"Back to my patterns","sx.more":"Settings","sx.map":"Whole chart, tap to jump there"},
-    fr:{"sx.done":"{p} % fait","sx.today":"+{n} aujourd'hui","sx.back":"Retour à mes grilles","sx.more":"Réglages","sx.map":"Grille entière, touchez pour y aller"},
-    de:{"sx.done":"{p} % fertig","sx.today":"+{n} heute","sx.back":"Zurück zu meinen Mustern","sx.more":"Einstellungen","sx.map":"Ganze Vorlage, tippen zum Springen"},
-    nl:{"sx.done":"{p}% klaar","sx.today":"+{n} vandaag","sx.back":"Terug naar mijn patronen","sx.more":"Instellingen","sx.map":"Hele patroon, tik om erheen te gaan"},
-    ru:{"sx.done":"Готово {p}%","sx.today":"+{n} сегодня","sx.back":"Назад к моим схемам","sx.more":"Настройки","sx.map":"Вся схема, нажмите, чтобы перейти"},
-    uk:{"sx.done":"Готово {p}%","sx.today":"+{n} сьогодні","sx.back":"Назад до моїх схем","sx.more":"Налаштування","sx.map":"Уся схема, торкніться, щоб перейти"},
-    es:{"sx.done":"{p} % hecho","sx.today":"+{n} hoy","sx.back":"Volver a mis patrones","sx.more":"Ajustes","sx.map":"Patrón completo, toca para ir"},
-    it:{"sx.done":"{p}% fatto","sx.today":"+{n} oggi","sx.back":"Torna ai miei schemi","sx.more":"Impostazioni","sx.map":"Schema intero, tocca per andarci"}
+    en:{"sx.done":"{p}% done","sx.count":"{d} / {t} stitches","sx.today":"+{n} today","sx.back":"Back to my patterns","sx.more":"Settings","sx.map":"Whole chart, tap to jump there"},
+    fr:{"sx.done":"{p} % fait","sx.count":"{d} / {t} points","sx.today":"+{n} aujourd'hui","sx.back":"Retour à mes grilles","sx.more":"Réglages","sx.map":"Grille entière, touchez pour y aller"},
+    de:{"sx.done":"{p} % fertig","sx.count":"{d} / {t} Stiche","sx.today":"+{n} heute","sx.back":"Zurück zu meinen Mustern","sx.more":"Einstellungen","sx.map":"Ganze Vorlage, tippen zum Springen"},
+    nl:{"sx.done":"{p}% klaar","sx.count":"{d} / {t} steken","sx.today":"+{n} vandaag","sx.back":"Terug naar mijn patronen","sx.more":"Instellingen","sx.map":"Hele patroon, tik om erheen te gaan"},
+    ru:{"sx.done":"Готово {p}%","sx.count":"{d} / {t} крестиков","sx.today":"+{n} сегодня","sx.back":"Назад к моим схемам","sx.more":"Настройки","sx.map":"Вся схема, нажмите, чтобы перейти"},
+    uk:{"sx.done":"Готово {p}%","sx.count":"{d} / {t} хрестиків","sx.today":"+{n} сьогодні","sx.back":"Назад до моїх схем","sx.more":"Налаштування","sx.map":"Уся схема, торкніться, щоб перейти"},
+    es:{"sx.done":"{p} % hecho","sx.count":"{d} / {t} puntadas","sx.today":"+{n} hoy","sx.back":"Volver a mis patrones","sx.more":"Ajustes","sx.map":"Patrón completo, toca para ir"},
+    it:{"sx.done":"{p}% fatto","sx.count":"{d} / {t} punti","sx.today":"+{n} oggi","sx.back":"Torna ai miei schemi","sx.more":"Impostazioni","sx.map":"Schema intero, tocca per andarci"}
   };
   try{ var T=window.PL_I18N; if(T) for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
   function tx(k,v){ var s=(window.plT?plT(k):null); if(!s||s===k) s=S.en[k]||k; if(v) for(var n in v) s=s.split('{'+n+'}').join(v[n]); return s; }
@@ -38756,7 +38756,8 @@ body.dark #plsx-map{border-color:#211a2b}
     var p=entry(), name=(typeof trackerProjectName!=='undefined'&&trackerProjectName)||(p&&p.name)||'';
     var done=p?p.done|0:0, total=p?p.total|0:0, pct=total?Math.min(100,Math.floor(done/total*100)):0;
     document.getElementById('plsx-name').textContent=name;
-    var sub=tx('sx.done',{p:pct}), n=today(p); if(n>0) sub+=' · '+tx('sx.today',{n:n.toLocaleString()});
+    // v764: the ring already shows the %, so the line under the name shows done / total stitches (help chat 20 Nov).
+    var sub=total?tx('sx.count',{d:done.toLocaleString(),t:total.toLocaleString()}):tx('sx.done',{p:pct}), n=today(p); if(n>0) sub+=' · '+tx('sx.today',{n:n.toLocaleString()});
     document.getElementById('plsx-sub').textContent=sub;
     document.getElementById('plsx-pct').textContent=String(pct);
     document.getElementById('plsx-arc').setAttribute('stroke-dasharray',(pct/100*100.5).toFixed(1)+' 101');
