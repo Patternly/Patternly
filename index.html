@@ -5497,7 +5497,7 @@ body:not(.app-mode) #qb-left-btn,body:not(.app-mode) #qb-right-btn{display:none!
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v761';
+window.PATTERNLY_BUILD='v762';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -44773,6 +44773,133 @@ body.dark .pmf-foot .pmf-ok{background:#c0475d;border-color:#c0475d;color:#fff}
   }
   function close(){ var ov=document.getElementById('pmf-ov'); if(ov) ov.classList.remove('on'); cur=null; work=null; }
   window.pmfOpen=open;
+})();
+</script>
+<style id="pcmp-style">
+/* v762 – Compare threads: up to 6 threads side by side, any brand */
+#pcmp-card .pcmp-row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.2rem 0 .8rem}
+#pcmp-card select,#pcmp-card input{height:42px;border:1.5px solid #eadde1;border-radius:10px;padding:0 .6rem;font:inherit;font-size:16px;background:#fff;color:inherit;box-sizing:border-box}
+#pcmp-card input{flex:1;min-width:120px}
+#pcmp-card .pcmp-add{height:42px;padding:0 1rem;border:0;border-radius:10px;background:var(--accent,#8B1A2B);color:#fff;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+#pcmp-card .pcmp-msg{font-size:.76rem;color:#b25f10;min-height:1em;margin:-.4rem 0 .5rem}
+.pcmp-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.6rem}
+@media(max-width:760px){.pcmp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pcmp-it{position:relative;border:1.5px solid #eadde1;border-radius:14px;overflow:hidden;background:#fff}
+.pcmp-sw{height:96px}
+.pcmp-tx{padding:.45rem .5rem .55rem;font-size:.74rem;line-height:1.35}
+.pcmp-tx b{display:block;font-size:.86rem}
+.pcmp-tx span{display:block;color:#6a626f}
+.pcmp-q{display:inline-block;margin-top:.3rem;font-size:.66rem;font-weight:700;border-radius:999px;padding:.12rem .45rem;background:#f2ecee;color:#5a4a51}
+.pcmp-q.q0{background:#e3f1e7;color:#1f5f3a}.pcmp-q.q1{background:#e8f1e1;color:#3b5f1f}.pcmp-q.q2{background:#fbf0dc;color:#7a4d06}.pcmp-q.q3{background:#f9e3e6;color:#8B1A2B}
+.pcmp-x{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#2b2226;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pcmp-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.pcmp-empty{font-size:.82rem;color:#6a626f;padding:.3rem 0}
+.pcmp-foot{display:flex;justify-content:flex-end;margin-top:.6rem}
+.pcmp-foot button{border:0;background:none;color:var(--accent,#8B1A2B);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;padding:.4rem}
+body.dark #pcmp-card select,body.dark #pcmp-card input{background:#1a1424;border-color:#37303f;color:#ece4ef}
+body.dark .pcmp-it{background:#221c30;border-color:#37303f}
+body.dark .pcmp-tx b{color:#f1e9f3}
+body.dark .pcmp-tx span,body.dark .pcmp-empty{color:#b6abc2}
+body.dark .pcmp-q{background:#2f2839;color:#d9cde0}
+body.dark .pcmp-q.q0{background:#1f3a2a;color:#9fe0b5}body.dark .pcmp-q.q1{background:#26381d;color:#bfe39c}body.dark .pcmp-q.q2{background:#3d2f14;color:#f2cf87}body.dark .pcmp-q.q3{background:#3d1f27;color:#f0b3c0}
+body.dark .pcmp-foot button{color:#f0b3c0}
+</style>
+<script id="pcmp-src">
+/* v762 – Compare threads. A card on the Thread Colour Hub: pick a brand, type a number, add up
+   to 6 threads (brands can be mixed) and see them side by side with how close each is to the
+   first one (the hub's own Delta E scale). The list is kept on the device (patternly_thcmp). */
+(function(){
+  var S={
+  en:{"cmp.title":"Compare threads","cmp.sub":"Put up to 6 threads side by side, from any brand, to see how close they really are.","cmp.ph":"Thread number, e.g. 310","cmp.add":"Add","cmp.nf":"Not found: {c}","cmp.max":"Up to 6 threads. Remove one first.","cmp.dup":"Already in the list","cmp.empty":"Add two or more threads to compare them.","cmp.first":"First thread","cmp.q0":"Almost the same","cmp.q1":"Very close","cmp.q2":"Close","cmp.q3":"Clearly different","cmp.clear":"Clear all","cmp.remove":"Remove"},
+  fr:{"cmp.title":"Comparer des fils","cmp.sub":"Placez jusqu’à 6 fils côte à côte, de n’importe quelle marque, pour voir s’ils sont vraiment proches.","cmp.ph":"Numéro du fil, ex. 310","cmp.add":"Ajouter","cmp.nf":"Introuvable : {c}","cmp.max":"6 fils au maximum. Retirez-en un d’abord.","cmp.dup":"Déjà dans la liste","cmp.empty":"Ajoutez au moins deux fils pour les comparer.","cmp.first":"Premier fil","cmp.q0":"Presque identique","cmp.q1":"Très proche","cmp.q2":"Proche","cmp.q3":"Nettement différent","cmp.clear":"Tout effacer","cmp.remove":"Retirer"},
+  de:{"cmp.title":"Garne vergleichen","cmp.sub":"Stelle bis zu 6 Garne beliebiger Marken nebeneinander und sieh, wie ähnlich sie wirklich sind.","cmp.ph":"Garnnummer, z. B. 310","cmp.add":"Hinzufügen","cmp.nf":"Nicht gefunden: {c}","cmp.max":"Höchstens 6 Garne. Entferne zuerst eins.","cmp.dup":"Schon in der Liste","cmp.empty":"Füge zwei oder mehr Garne hinzu, um sie zu vergleichen.","cmp.first":"Erstes Garn","cmp.q0":"Fast gleich","cmp.q1":"Sehr ähnlich","cmp.q2":"Ähnlich","cmp.q3":"Deutlich anders","cmp.clear":"Alle entfernen","cmp.remove":"Entfernen"},
+  nl:{"cmp.title":"Garens vergelijken","cmp.sub":"Zet tot 6 garens van elk merk naast elkaar om te zien hoe dicht ze echt bij elkaar liggen.","cmp.ph":"Garennummer, bijv. 310","cmp.add":"Toevoegen","cmp.nf":"Niet gevonden: {c}","cmp.max":"Maximaal 6 garens. Verwijder er eerst een.","cmp.dup":"Staat al in de lijst","cmp.empty":"Voeg twee of meer garens toe om ze te vergelijken.","cmp.first":"Eerste garen","cmp.q0":"Bijna gelijk","cmp.q1":"Heel dichtbij","cmp.q2":"Dichtbij","cmp.q3":"Duidelijk anders","cmp.clear":"Alles wissen","cmp.remove":"Verwijderen"},
+  ru:{"cmp.title":"Сравнить нитки","cmp.sub":"Поставьте рядом до 6 ниток любых брендов и посмотрите, насколько они похожи.","cmp.ph":"Номер нитки, напр. 310","cmp.add":"Добавить","cmp.nf":"Не найдено: {c}","cmp.max":"Не больше 6 ниток. Сначала уберите одну.","cmp.dup":"Уже в списке","cmp.empty":"Добавьте две или больше ниток, чтобы сравнить их.","cmp.first":"Первая нитка","cmp.q0":"Почти одинаковые","cmp.q1":"Очень похожи","cmp.q2":"Похожи","cmp.q3":"Заметно отличаются","cmp.clear":"Очистить","cmp.remove":"Убрать"},
+  uk:{"cmp.title":"Порівняти нитки","cmp.sub":"Поставте поруч до 6 ниток будь-яких брендів і подивіться, наскільки вони схожі.","cmp.ph":"Номер нитки, напр. 310","cmp.add":"Додати","cmp.nf":"Не знайдено: {c}","cmp.max":"Не більше 6 ниток. Спочатку приберіть одну.","cmp.dup":"Уже в списку","cmp.empty":"Додайте дві або більше ниток, щоб порівняти їх.","cmp.first":"Перша нитка","cmp.q0":"Майже однакові","cmp.q1":"Дуже схожі","cmp.q2":"Схожі","cmp.q3":"Помітно відрізняються","cmp.clear":"Очистити","cmp.remove":"Прибрати"},
+  es:{"cmp.title":"Comparar hilos","cmp.sub":"Pon hasta 6 hilos de cualquier marca uno al lado del otro para ver cuánto se parecen de verdad.","cmp.ph":"Número de hilo, p. ej. 310","cmp.add":"Añadir","cmp.nf":"No encontrado: {c}","cmp.max":"Hasta 6 hilos. Quita uno primero.","cmp.dup":"Ya está en la lista","cmp.empty":"Añade dos o más hilos para compararlos.","cmp.first":"Primer hilo","cmp.q0":"Casi iguales","cmp.q1":"Muy parecidos","cmp.q2":"Parecidos","cmp.q3":"Claramente distintos","cmp.clear":"Borrar todo","cmp.remove":"Quitar"},
+  it:{"cmp.title":"Confronta fili","cmp.sub":"Metti fino a 6 fili di qualsiasi marca uno accanto all’altro per vedere quanto si somigliano davvero.","cmp.ph":"Numero del filo, es. 310","cmp.add":"Aggiungi","cmp.nf":"Non trovato: {c}","cmp.max":"Massimo 6 fili. Togline prima uno.","cmp.dup":"Già nella lista","cmp.empty":"Aggiungi due o più fili per confrontarli.","cmp.first":"Primo filo","cmp.q0":"Quasi uguali","cmp.q1":"Molto simili","cmp.q2":"Simili","cmp.q3":"Chiaramente diversi","cmp.clear":"Cancella tutto","cmp.remove":"Togli"}
+  };
+  try{ var T=window.PL_I18N; if(T) for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
+  function tx(k,v){ var s=(window.plT?plT(k):null); if(!s||s===k) s=S.en[k]||k; if(v) for(var n in v) s=s.split('{'+n+'}').join(String(v[n])); return s; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var KEY='patternly_thcmp', MAX=6;
+  function load(){ try{ var a=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a)?a.slice(0,MAX):[]; }catch(e){ return []; } }
+  function save(a){ try{ localStorage.setItem(KEY, JSON.stringify(a.slice(0,MAX))); }catch(e){} }
+  function find(brand, code){
+    try{
+      var cols=thPal(brand).colours, q=String(code||'').trim().toLowerCase(); if(!q) return null;
+      for(var i=0;i<cols.length;i++){ if(String(thBrandCode(brand,cols[i])).toLowerCase()===q) return cols[i]; }
+    }catch(e){}
+    return null;
+  }
+  function bname(b){ var x=(typeof TH_BRANDS!=='undefined'?TH_BRANDS:[]).find(function(y){ return y[0]===b; }); return x?x[1]:b; }
+  function hex(c){ return '#'+[c.r,c.g,c.b].map(function(v){ return (v<16?'0':'')+v.toString(16); }).join('').toUpperCase(); }
+  function q(dE){ return dE<3?0:dE<6?1:dE<10?2:3; }
+  var msgT=null;
+  function msg(t){ var m=document.getElementById('pcmp-msg'); if(!m) return; m.textContent=t||''; clearTimeout(msgT); if(t) msgT=setTimeout(function(){ m.textContent=''; },3500); }
+  function render(){
+    var box=document.getElementById('pcmp-list'); if(!box) return;
+    var a=load(), items=[];
+    a.forEach(function(it){ var c=find(it.b, it.c); if(c) items.push({b:it.b, code:it.c, c:c}); });
+    if(!items.length){ box.innerHTML='<div class="pcmp-empty">'+esc(tx('cmp.empty'))+'</div>'; return; }
+    var base=items[0], bl=thRgbToLab(base.c.r,base.c.g,base.c.b);
+    box.innerHTML='<div class="pcmp-grid">'+items.map(function(x,i){
+      var d=thDeltaE(bl, thRgbToLab(x.c.r,x.c.g,x.c.b)), qq=q(d);
+      var tag=i===0?'<span class="pcmp-q">'+esc(tx('cmp.first'))+'</span>':'<span class="pcmp-q q'+qq+'">'+esc(tx('cmp.q'+qq))+'</span>';
+      return '<div class="pcmp-it"><div class="pcmp-sw" style="background:rgb('+x.c.r+','+x.c.g+','+x.c.b+')"></div>'
+        +'<button type="button" class="pcmp-x" data-i="'+i+'" aria-label="'+esc(tx('cmp.remove'))+'"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+        +'<div class="pcmp-tx"><b>'+esc(bname(x.b))+' '+esc(x.code)+'</b>'+(x.c.name?'<span>'+esc(x.c.name)+'</span>':'')+'<span>'+hex(x.c)+'</span>'+tag+'</div></div>';
+    }).join('')+'</div>'+(items.length?'<div class="pcmp-foot"><button type="button" id="pcmp-clear">'+esc(tx('cmp.clear'))+'</button></div>':'');
+  }
+  function add(){
+    var bs=document.getElementById('pcmp-brand'), inp=document.getElementById('pcmp-code'); if(!bs||!inp) return;
+    var codes=inp.value.split(/[,;\s]+/).map(function(s){ return s.trim(); }).filter(Boolean); if(!codes.length) return;
+    var a=load(), nf=[];
+    for(var i=0;i<codes.length;i++){
+      var c=find(bs.value, codes[i]);
+      if(!c){ nf.push(codes[i]); continue; }
+      var code=thBrandCode(bs.value,c);
+      if(a.some(function(x){ return x.b===bs.value && String(x.c).toLowerCase()===String(code).toLowerCase(); })){ msg(tx('cmp.dup')); continue; }
+      if(a.length>=MAX){ msg(tx('cmp.max')); break; }
+      a.push({b:bs.value, c:code});
+    }
+    save(a); render();
+    if(nf.length) msg(tx('cmp.nf',{c:nf.join(', ')}));
+    inp.value=nf.join(', ');
+    try{ inp.focus(); }catch(e){}
+  }
+  function mount(){
+    if(document.getElementById('pcmp-card')) return true;
+    var hub=document.getElementById('th-hub'); if(!hub || typeof thPal!=='function') return false;
+    var anchor=hub.querySelector('.th-grid2'); if(!anchor) return false;
+    var card=document.createElement('div'); card.className='calc-card'; card.id='pcmp-card'; card.style.marginTop='1.2rem';
+    var opts=(typeof TH_BRANDS!=='undefined'?TH_BRANDS:[['dmc','DMC']]).map(function(b){ return '<option value="'+b[0]+'">'+esc(b[1])+'</option>'; }).join('');
+    card.innerHTML='<h3 class="pcmp-h"></h3><p class="calc-sub pcmp-s" style="margin:.1rem 0 .7rem"></p>'
+      +'<div class="pcmp-row"><select id="pcmp-brand" aria-label="Brand">'+opts+'</select><input id="pcmp-code" type="text" autocomplete="off" spellcheck="false"><button type="button" class="pcmp-add"></button></div>'
+      +'<div class="pcmp-msg" id="pcmp-msg" role="status"></div><div id="pcmp-list"></div>';
+    anchor.after(card);
+    card.querySelector('.pcmp-add').onclick=add;
+    card.querySelector('#pcmp-code').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); add(); } });
+    card.addEventListener('click', function(e){
+      var x=e.target.closest('.pcmp-x'); if(x){ var a=load(); a.splice(+x.getAttribute('data-i'),1); save(a); render(); return; }
+      if(e.target.closest('#pcmp-clear')){ save([]); render(); }
+    });
+    try{ var lb=localStorage.getItem('patternly_thcmp_brand'); if(lb) card.querySelector('#pcmp-brand').value=lb; }catch(e){}
+    card.querySelector('#pcmp-brand').addEventListener('change', function(){ try{ localStorage.setItem('patternly_thcmp_brand', this.value); }catch(e){} });
+    texts(); render();
+    return true;
+  }
+  function texts(){
+    var card=document.getElementById('pcmp-card'); if(!card) return;
+    card.querySelector('.pcmp-h').textContent=tx('cmp.title');
+    card.querySelector('.pcmp-s').textContent=tx('cmp.sub');
+    card.querySelector('#pcmp-code').placeholder=tx('cmp.ph');
+    card.querySelector('.pcmp-add').textContent=tx('cmp.add');
+  }
+  (function tryMount(n){ if(!mount() && n<40) setTimeout(function(){ tryMount(n+1); },250); })(0);
+  // keep the card's language in step when the hub opens again
+  (function hook(){ if(typeof window.openThreads!=='function'){ setTimeout(hook,400); return; } if(window.openThreads._pcmp) return;
+    var o=window.openThreads; window.openThreads=function(){ var r=o.apply(this,arguments); try{ mount(); texts(); render(); }catch(e){} return r; }; window.openThreads._pcmp=1; })();
 })();
 </script>
 </body>
