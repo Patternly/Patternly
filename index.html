@@ -5497,7 +5497,7 @@ body:not(.app-mode) #qb-left-btn,body:not(.app-mode) #qb-right-btn{display:none!
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v760';
+window.PATTERNLY_BUILD='v761';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -44504,6 +44504,275 @@ body.dark.app-mode .topbar-logo img{filter:invert(1) hue-rotate(180deg)!importan
   window.plLogoApply=apply;
   function init(){ apply(); new MutationObserver(apply).observe(document.body,{attributes:true,attributeFilter:['class']}); setTimeout(apply,1500); setTimeout(apply,4000); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(init,0); }); else setTimeout(init,0);
+})();
+</script>
+<style id="pmf-style">
+/* v761 – Match my floss: nudge a thread's on-screen colour to match the real floss */
+#pmf-btn{font-family:inherit;font-size:.7rem;font-weight:700;padding:.3rem .6rem;margin:0 0 .45rem;border:1px solid #e6d9dd;border-radius:8px;background:#fff;color:var(--lp-red,#8B1A2B);cursor:pointer;display:flex;align-items:center;gap:.3rem;width:max-content;max-width:100%}
+#pmf-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#trk-colors .trk-crow .sw.pmf-on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #8B1A2B}
+#pmf-ov{position:fixed;inset:0;z-index:100060;background:rgba(30,20,28,.45);display:none;align-items:flex-end;justify-content:center}
+#pmf-ov.on{display:flex}
+@media(min-width:640px){#pmf-ov{align-items:center}}
+.pmf-card{background:#fff;color:#2b2226;width:100%;max-width:480px;max-height:88vh;display:flex;flex-direction:column;border-radius:20px 20px 0 0;box-shadow:0 -6px 30px rgba(0,0,0,.18);padding-bottom:env(safe-area-inset-bottom)}
+@media(min-width:640px){.pmf-card{border-radius:20px}}
+.pmf-head{display:flex;align-items:center;gap:.6rem;padding:1rem 1.1rem .2rem}
+.pmf-head h3{flex:1;margin:0;font-size:1.15rem;font-family:'DM Serif Display',Georgia,serif;font-weight:400}
+.pmf-x{border:0;background:transparent;color:inherit;width:40px;height:40px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pmf-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.pmf-sub{margin:0;padding:0 1.1rem .7rem;font-size:.8rem;color:#6a626f;line-height:1.45}
+.pmf-body{overflow:auto;padding:0 1.1rem 1rem}
+.pmf-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.9rem}
+.pmf-chip{display:inline-flex;align-items:center;gap:.35rem;border:1.5px solid #eadde1;background:#fff;color:inherit;border-radius:999px;padding:.25rem .55rem .25rem .3rem;font:inherit;font-size:.74rem;font-weight:600;cursor:pointer}
+.pmf-chip i{width:18px;height:18px;border-radius:50%;display:inline-block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pmf-chip.on{border-color:#8B1A2B;background:#fbf1f3}
+.pmf-chip b{font-weight:800;color:#8B1A2B}
+.pmf-cmp{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.8rem}
+.pmf-cmp div{border-radius:14px;height:86px;display:flex;align-items:flex-end;padding:.45rem .6rem;font-size:.72rem;font-weight:700;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.pmf-cmp span{background:rgba(255,255,255,.9);color:#2b2226;border-radius:999px;padding:.15rem .5rem}
+.pmf-name{font-weight:700;font-size:.92rem;margin:0 0 .6rem}
+.pmf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin-bottom:.8rem}
+.pmf-grid button{min-height:44px;border:1.5px solid #eadde1;background:#fff;color:#2b2226;border-radius:12px;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+.pmf-grid button:active{background:#f6eef0}
+.pmf-hexrow{display:flex;gap:.5rem;align-items:center;margin-bottom:.8rem}
+.pmf-hexrow label{font-size:.76rem;color:#6a626f;flex:1}
+.pmf-hexrow input{width:110px;height:40px;border:1.5px solid #eadde1;border-radius:10px;padding:0 .6rem;font:inherit;font-size:16px;text-transform:uppercase;background:#fff;color:inherit;box-sizing:border-box}
+.pmf-foot{display:flex;gap:.5rem}
+.pmf-foot button{flex:1;min-height:46px;border-radius:13px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;border:1.5px solid #eadde1;background:#fff;color:#2b2226}
+.pmf-foot .pmf-ok{background:#8B1A2B;border-color:#8B1A2B;color:#fff}
+.pmf-empty{font-size:.85rem;color:#6a626f;padding:.6rem 0}
+body.dark #pmf-btn{background:#221b2d;border-color:#37303f;color:#f0b3c0}
+body.dark #trk-colors .trk-crow .sw.pmf-on{box-shadow:0 0 0 2px #1d1728,0 0 0 3.5px #e0707f}
+body.dark .pmf-card{background:#1d1728;color:#f1e9f3}
+body.dark .pmf-sub,body.dark .pmf-hexrow label,body.dark .pmf-empty{color:#b6abc2}
+body.dark .pmf-chip,body.dark .pmf-grid button,body.dark .pmf-foot button,body.dark .pmf-hexrow input{background:#221b2d;border-color:#37303f;color:#ece4ef}
+body.dark .pmf-chip.on{background:#3a2632;border-color:#e0707f}
+body.dark .pmf-chip b{color:#f0b3c0}
+body.dark .pmf-foot .pmf-ok{background:#c0475d;border-color:#c0475d;color:#fff}
+</style>
+<script id="pmf-src">
+/* v761 – Match my floss. A stitcher can nudge any thread's on-screen colour (warmer, cooler,
+   lighter, darker, duller, brighter, or a HEX value) so the Tracker chart matches the floss
+   in their hand. Kept per thread (its label, e.g. "DMC 310"), so it applies to every pattern,
+   and synced to the Luca-S account through /floss (middleware v130). Display only: the saved
+   pattern, the PDF and the account copy keep the chart's own colours, because the change is
+   undone around trkSaveProject() and re-applied after. */
+(function(){
+  var S={
+  en:{"mf.btn":"Match my floss","mf.sub":"Threads can look different on a screen. Nudge a colour until it matches the floss in your hand. It changes this thread in every pattern, on all your devices. Printed charts keep their colours.","mf.chart":"Chart","mf.mine":"My floss","mf.warm":"Warmer","mf.cool":"Cooler","mf.light":"Lighter","mf.dark":"Darker","mf.dull":"Duller","mf.bright":"Brighter","mf.hex":"Or type a colour (HEX)","mf.reset":"Chart colour","mf.done":"Done","mf.none":"Open a pattern with colours first.","mf.saved":"Floss colour saved"},
+  fr:{"mf.btn":"Ajuster à mon fil","mf.sub":"Les couleurs peuvent paraître différentes à l’écran. Ajustez-en une jusqu’à ce qu’elle corresponde au fil que vous avez en main. Le changement vaut pour ce fil dans toutes les grilles, sur tous vos appareils. Les grilles imprimées gardent leurs couleurs.","mf.chart":"Grille","mf.mine":"Mon fil","mf.warm":"Plus chaud","mf.cool":"Plus froid","mf.light":"Plus clair","mf.dark":"Plus foncé","mf.dull":"Plus terne","mf.bright":"Plus vif","mf.hex":"Ou saisissez une couleur (HEX)","mf.reset":"Couleur de la grille","mf.done":"Terminé","mf.none":"Ouvrez d’abord une grille avec des couleurs.","mf.saved":"Couleur du fil enregistrée"},
+  de:{"mf.btn":"An mein Garn anpassen","mf.sub":"Farben sehen auf dem Bildschirm oft anders aus. Passe eine Farbe an, bis sie zu dem Garn in deiner Hand passt. Das gilt für dieses Garn in jedem Muster und auf allen Geräten. Gedruckte Vorlagen behalten ihre Farben.","mf.chart":"Vorlage","mf.mine":"Mein Garn","mf.warm":"Wärmer","mf.cool":"Kühler","mf.light":"Heller","mf.dark":"Dunkler","mf.dull":"Matter","mf.bright":"Kräftiger","mf.hex":"Oder Farbe eingeben (HEX)","mf.reset":"Farbe der Vorlage","mf.done":"Fertig","mf.none":"Öffne zuerst ein Muster mit Farben.","mf.saved":"Garnfarbe gespeichert"},
+  nl:{"mf.btn":"Aanpassen aan mijn garen","mf.sub":"Kleuren kunnen er op een scherm anders uitzien. Pas een kleur aan tot hij past bij het garen in je hand. Dit geldt voor dit garen in elk patroon, op al je apparaten. Geprinte patronen houden hun kleuren.","mf.chart":"Patroon","mf.mine":"Mijn garen","mf.warm":"Warmer","mf.cool":"Koeler","mf.light":"Lichter","mf.dark":"Donkerder","mf.dull":"Doffer","mf.bright":"Feller","mf.hex":"Of typ een kleur (HEX)","mf.reset":"Kleur van het patroon","mf.done":"Klaar","mf.none":"Open eerst een patroon met kleuren.","mf.saved":"Garenkleur bewaard"},
+  ru:{"mf.btn":"Подогнать под мою нитку","mf.sub":"На экране цвета могут выглядеть иначе. Подправьте цвет, пока он не совпадёт с ниткой у вас в руках. Изменение действует для этой нитки во всех схемах и на всех ваших устройствах. Печатные схемы сохраняют свои цвета.","mf.chart":"Схема","mf.mine":"Моя нитка","mf.warm":"Теплее","mf.cool":"Холоднее","mf.light":"Светлее","mf.dark":"Темнее","mf.dull":"Приглушённее","mf.bright":"Ярче","mf.hex":"Или введите цвет (HEX)","mf.reset":"Цвет схемы","mf.done":"Готово","mf.none":"Сначала откройте схему с цветами.","mf.saved":"Цвет нитки сохранён"},
+  uk:{"mf.btn":"Підігнати під мою нитку","mf.sub":"На екрані кольори можуть виглядати інакше. Підправте колір, доки він не збігатиметься з ниткою у вас у руках. Зміна діє для цієї нитки в усіх схемах і на всіх ваших пристроях. Друковані схеми зберігають свої кольори.","mf.chart":"Схема","mf.mine":"Моя нитка","mf.warm":"Тепліше","mf.cool":"Холодніше","mf.light":"Світліше","mf.dark":"Темніше","mf.dull":"Приглушеніше","mf.bright":"Яскравіше","mf.hex":"Або введіть колір (HEX)","mf.reset":"Колір схеми","mf.done":"Готово","mf.none":"Спочатку відкрийте схему з кольорами.","mf.saved":"Колір нитки збережено"},
+  es:{"mf.btn":"Igualar a mi hilo","mf.sub":"Los colores pueden verse distintos en pantalla. Ajusta un color hasta que coincida con el hilo que tienes en la mano. Cambia ese hilo en todos los patrones y en todos tus dispositivos. Los patrones impresos mantienen sus colores.","mf.chart":"Patrón","mf.mine":"Mi hilo","mf.warm":"Más cálido","mf.cool":"Más frío","mf.light":"Más claro","mf.dark":"Más oscuro","mf.dull":"Más apagado","mf.bright":"Más vivo","mf.hex":"O escribe un color (HEX)","mf.reset":"Color del patrón","mf.done":"Listo","mf.none":"Abre primero un patrón con colores.","mf.saved":"Color del hilo guardado"},
+  it:{"mf.btn":"Adatta al mio filo","mf.sub":"Sullo schermo i colori possono sembrare diversi. Regola un colore finché corrisponde al filo che hai in mano. Vale per questo filo in ogni schema e su tutti i tuoi dispositivi. Gli schemi stampati mantengono i loro colori.","mf.chart":"Schema","mf.mine":"Il mio filo","mf.warm":"Più caldo","mf.cool":"Più freddo","mf.light":"Più chiaro","mf.dark":"Più scuro","mf.dull":"Più spento","mf.bright":"Più vivace","mf.hex":"Oppure scrivi un colore (HEX)","mf.reset":"Colore dello schema","mf.done":"Fatto","mf.none":"Apri prima uno schema con i colori.","mf.saved":"Colore del filo salvato"}
+  };
+  try{ var T=window.PL_I18N; if(T) for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
+  function tx(k){ var s=(window.plT?plT(k):null); if(!s||s===k) s=S.en[k]||k; return s; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var KEY='patternly_floss';
+  // store: {k:{r,g,b,t}} ; a reset is kept as {d:1,t} so it does not come back from another device
+  var memo=null;   // parsed store, so drawing the chart never re-reads storage
+  function load(){ if(memo) return JSON.parse(JSON.stringify(memo)); try{ var o=JSON.parse(localStorage.getItem(KEY)||'{}'); memo=(o&&typeof o==='object')?o:{}; }catch(e){ memo={}; } return JSON.parse(JSON.stringify(memo)); }
+  function peek(){ if(!memo) load(); return memo; }
+  function save(o){ memo=o; try{ localStorage.setItem(KEY, JSON.stringify(o)); }catch(e){} }
+  // the thread's brand + number: a code that already names its brand ("DMC 310"), else the
+  // label the legend built ("Luca-S 310"); a bare colour name alone would be ambiguous
+  function keyOf(col){ if(!col) return ''; var c=String(col.code==null?'':col.code).trim(), l=String(col.label||'').trim();
+    var s=(/\s/.test(c)||!l)?c:(l.indexOf(c)>=0?l:(l+' '+c)); return s.replace(/\s+/g,' ').toLowerCase().slice(0,80); }
+  function hex(c){ return '#'+[c.r,c.g,c.b].map(function(v){ v=Math.max(0,Math.min(255,Math.round(v))); return (v<16?'0':'')+v.toString(16); }).join('').toUpperCase(); }
+
+  // ── apply to the open pattern (display only) ─────────────────────────────
+  var orig=new WeakMap();
+  function apply(){
+    if(typeof trackerColourMap==='undefined' || !trackerColourMap) return;
+    var st=peek();
+    for(var sym in trackerColourMap){
+      var col=trackerColourMap[sym]; if(!col || typeof col!=='object') continue;
+      var o=orig.get(col), t=st[keyOf(col)];
+      if(t && !t.d){
+        if(!o){ o={r:col.r,g:col.g,b:col.b}; orig.set(col,o); }
+        col.r=t.r|0; col.g=t.g|0; col.b=t.b|0;
+      } else if(o){ col.r=o.r; col.g=o.g; col.b=o.b; orig.delete(col); }
+    }
+  }
+  function unapply(){
+    if(typeof trackerColourMap==='undefined' || !trackerColourMap) return;
+    for(var sym in trackerColourMap){ var col=trackerColourMap[sym], o=col&&orig.get(col); if(o){ col.r=o.r; col.g=o.g; col.b=o.b; orig.delete(col); } }
+  }
+  function chartCol(col){ var o=orig.get(col); return o?{r:o.r,g:o.g,b:o.b}:{r:col.r,g:col.g,b:col.b}; }
+  window.pmfApply=apply;
+
+  function wrap(name, fn){
+    (function tryWrap(){
+      var f=window[name]; if(typeof f!=='function'){ setTimeout(tryWrap,300); return; }
+      if(f._pmf) return; var w=fn(f); w._pmf=1; window[name]=w;
+    })();
+  }
+  wrap('renderTracker', function(f){ return function(){ try{ apply(); }catch(e){} return f.apply(this,arguments); }; });
+  wrap('updateTrackerProgressUI', function(f){ return function(){ try{ apply(); }catch(e){} var r=f.apply(this,arguments); try{ decorate(); }catch(e){} return r; }; });
+  // the saved pattern always keeps the chart's own colours
+  wrap('trkSaveProject', function(f){ return function(){ try{ unapply(); }catch(e){} try{ return f.apply(this,arguments); } finally{ try{ apply(); }catch(e){} } }; });
+
+  // ── Colours list: button + marked swatches; tap a swatch to match it ─────
+  var IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg>';
+  function decorate(){
+    var list=document.getElementById('trk-colors'); if(!list) return;
+    var sel=list.querySelector('select');
+    if(sel && !document.getElementById('pmf-btn')){
+      var b=document.createElement('button'); b.type='button'; b.id='pmf-btn';
+      b.innerHTML=IC+'<span>'+esc(tx('mf.btn'))+'</span>';
+      b.onclick=function(ev){ ev.stopPropagation(); open(null); };
+      sel.parentNode.after(b);   // own line under Sort: the side panel is narrow
+    }
+    var st=load();
+    list.querySelectorAll('.trk-crow').forEach(function(row){
+      var sw=row.querySelector('.sw'), sym=row.dataset.sym; if(!sw || sym==null) return;
+      var col=trackerColourMap&&trackerColourMap[sym]; if(!col) return;
+      var t=st[keyOf(col)]; sw.classList.toggle('pmf-on', !!(t&&!t.d));
+      sw.title=tx('mf.btn');
+    });
+  }
+  document.addEventListener('click', function(ev){
+    var sw=ev.target && ev.target.closest && ev.target.closest('#trk-colors .trk-crow .sw');
+    if(!sw) return;
+    var row=sw.closest('.trk-crow'); var sym=row && row.dataset.sym;
+    if(sym==null || !trackerColourMap || !trackerColourMap[sym]) return;
+    ev.stopPropagation(); ev.preventDefault();
+    open(sym);
+  }, true);
+
+  // ── colour maths ─────────────────────────────────────────────────────────
+  function toHsl(c){ var r=c.r/255,g=c.g/255,b=c.b/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),h=0,s=0,l=(mx+mn)/2,d=mx-mn;
+    if(d){ s=l>.5?d/(2-mx-mn):d/(mx+mn); h=mx===r?((g-b)/d+(g<b?6:0)):mx===g?((b-r)/d+2):((r-g)/d+4); h/=6; } return {h:h,s:s,l:l}; }
+  function fromHsl(o){ var h=o.h,s=Math.max(0,Math.min(1,o.s)),l=Math.max(0,Math.min(1,o.l));
+    function f(p,q,t){ if(t<0)t+=1; if(t>1)t-=1; if(t<1/6)return p+(q-p)*6*t; if(t<1/2)return q; if(t<2/3)return p+(q-p)*(2/3-t)*6; return p; }
+    if(!s){ var v=Math.round(l*255); return {r:v,g:v,b:v}; }
+    var q=l<.5?l*(1+s):l+s-l*s,p=2*l-q; return {r:Math.round(f(p,q,h+1/3)*255),g:Math.round(f(p,q,h)*255),b:Math.round(f(p,q,h-1/3)*255)}; }
+  function nudge(c, how){
+    var cl=function(v){ return Math.max(0,Math.min(255,Math.round(v))); };
+    if(how==='warm') return {r:cl(c.r+7),g:cl(c.g+2),b:cl(c.b-7)};
+    if(how==='cool') return {r:cl(c.r-7),g:cl(c.g),b:cl(c.b+7)};
+    var h=toHsl(c);
+    if(how==='light') h.l+=.035; if(how==='dark') h.l-=.035;
+    if(how==='bright') h.s+=.06; if(how==='dull') h.s-=.06;
+    return fromHsl(h);
+  }
+
+  // ── sync with the account (/floss) ───────────────────────────────────────
+  function signedIn(){ try{ if(typeof plSessQS==='function' && plSessQS()) return true; }catch(e){} try{ var a=lucasAuth(); return !!(a&&a.loggedIn); }catch(e){ return false; } }
+  function url(){ try{ return TRK_KITS_BASE.replace(/\/patterns$/,'')+'/floss'+(typeof plSessQS==='function'?plSessQS():''); }catch(e){ return null; } }
+  var pushT=null;
+  function push(){
+    if(!signedIn()) return; clearTimeout(pushT);
+    pushT=setTimeout(function(){ var u=url(); if(!u) return;
+      fetch(u,{method:'PUT',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify({data:load()})}).catch(function(){});
+    },1200);
+  }
+  function merge(R){
+    if(!R || typeof R!=='object') return;
+    var L=load(), ch=false, need=false;
+    Object.keys(R).concat(Object.keys(L)).forEach(function(k){
+      var r=R[k], l=L[k];
+      if(r && (!l || (+r.t||0)>(+l.t||0))){ if(JSON.stringify(r)!==JSON.stringify(l)){ L[k]=r; ch=true; } }
+      else if(l && (!r || (+l.t||0)>(+r.t||0))) need=true;
+    });
+    if(ch){ save(L); try{ apply(); if(typeof renderTracker==='function' && typeof trackerGrid!=='undefined' && trackerGrid){ renderTracker(); updateTrackerProgressUI(); } }catch(e){} }
+    if(need) push();
+  }
+  var pulling=null;
+  function pull(){
+    if(!signedIn() || pulling) return; var u=url(); if(!u) return;
+    pulling=fetch(u,{credentials:'include',cache:'no-cache'}).then(function(r){ return r.ok?r.json():null; })
+      .then(function(j){ if(j) merge(j.data); }).catch(function(){}).then(function(){ pulling=null; });
+  }
+  setTimeout(pull,3000);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') pull(); });
+
+  // ── the sheet ────────────────────────────────────────────────────────────
+  var cur=null, work=null;
+  function threads(){
+    var out=[], seen={};
+    if(typeof trackerColourMap==='undefined' || !trackerColourMap) return out;
+    var order=[];
+    try{ order=Object.values(trackerLegend.bySymbol).sort(function(a,b){ return a.nr-b.nr; }).map(function(e){ return e.symbol; }); }catch(e){}
+    Object.keys(trackerColourMap).forEach(function(s){ if(order.indexOf(s)<0) order.push(s); });
+    order.forEach(function(sym){ var col=trackerColourMap[sym]; if(!col) return; var k=keyOf(col); if(!k||seen[k]) return; seen[k]=1; out.push({sym:sym,col:col,key:k}); });
+    return out;
+  }
+  function build(){
+    var ov=document.getElementById('pmf-ov'); if(ov) return ov;
+    ov=document.createElement('div'); ov.id='pmf-ov';
+    ov.innerHTML='<div class="pmf-card" role="dialog" aria-modal="true"><div class="pmf-head"><h3></h3><button type="button" class="pmf-x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="pmf-sub"></p><div class="pmf-body"></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', function(ev){
+      if(ev.target===ov || ev.target.closest('.pmf-x')){ close(); return; }
+      var chip=ev.target.closest('.pmf-chip'); if(chip){ select(chip.getAttribute('data-k')); return; }
+      var b=ev.target.closest('[data-nudge]'); if(b && work){ work=nudge(work, b.getAttribute('data-nudge')); paint(); return; }
+      if(ev.target.closest('.pmf-reset') && cur){ work=chartCol(cur.col); paint(); return; }
+      if(ev.target.closest('.pmf-ok')){ commit(); close(); }
+    });
+    ov.addEventListener('input', function(ev){
+      if(ev.target.id!=='pmf-hex') return;
+      var v=ev.target.value.replace(/[^0-9a-f]/ig,'');
+      if(v.length===6){ work={r:parseInt(v.slice(0,2),16),g:parseInt(v.slice(2,4),16),b:parseInt(v.slice(4,6),16)}; paint(true); }
+    });
+    document.addEventListener('keydown', function(ev){ if(ev.key==='Escape' && ov.classList.contains('on')) close(); });
+    return ov;
+  }
+  function select(k){
+    if(cur && work) commit(true);
+    var th=threads(); cur=th.find(function(x){ return x.key===k; })||th[0]||null;
+    work=cur?{r:cur.col.r,g:cur.col.g,b:cur.col.b}:null;
+    render();
+  }
+  function render(){
+    var ov=build(), body=ov.querySelector('.pmf-body'), th=threads(), st=load();
+    if(!th.length){ body.innerHTML='<div class="pmf-empty">'+esc(tx('mf.none'))+'</div>'; return; }
+    var chips=th.map(function(t){ var on=cur&&t.key===cur.key, adj=st[t.key]&&!st[t.key].d;
+      return '<button type="button" class="pmf-chip'+(on?' on':'')+'" data-k="'+esc(t.key)+'"><i style="background:rgb('+t.col.r+','+t.col.g+','+t.col.b+')"></i>'+esc(String(t.col.code||t.col.label||''))+(adj?' <b>•</b>':'')+'</button>'; }).join('');
+    var c=chartCol(cur.col);
+    body.innerHTML='<div class="pmf-chips">'+chips+'</div>'
+      +'<p class="pmf-name">'+esc(cur.col.label||cur.col.code||'')+'</p>'
+      +'<div class="pmf-cmp"><div style="background:'+hex(c)+'"><span>'+esc(tx('mf.chart'))+'</span></div><div class="pmf-mine"><span>'+esc(tx('mf.mine'))+'</span></div></div>'
+      +'<div class="pmf-grid">'
+      +['warm','cool','light','dark','dull','bright'].map(function(n){ return '<button type="button" data-nudge="'+n+'">'+esc(tx('mf.'+n))+'</button>'; }).join('')
+      +'</div>'
+      +'<div class="pmf-hexrow"><label for="pmf-hex">'+esc(tx('mf.hex'))+'</label><input id="pmf-hex" type="text" inputmode="text" maxlength="7" autocomplete="off" spellcheck="false"></div>'
+      +'<div class="pmf-foot"><button type="button" class="pmf-reset">'+esc(tx('mf.reset'))+'</button><button type="button" class="pmf-ok">'+esc(tx('mf.done'))+'</button></div>';
+    paint();
+    try{ var on=body.querySelector('.pmf-chip.on'); if(on) on.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){}
+  }
+  function paint(fromHex){
+    var ov=document.getElementById('pmf-ov'); if(!ov||!work) return;
+    var m=ov.querySelector('.pmf-mine'); if(m) m.style.background=hex(work);
+    var h=ov.querySelector('#pmf-hex'); if(h && !fromHex) h.value=hex(work);
+  }
+  function commit(quiet){
+    if(!cur || !work) return;
+    var st=load(), c=chartCol(cur.col), same=(work.r===c.r&&work.g===c.g&&work.b===c.b), prev=st[cur.key];
+    if(same){ if(prev && !prev.d){ st[cur.key]={d:1,t:Date.now()}; } else return; }
+    else { if(prev && !prev.d && prev.r===work.r && prev.g===work.g && prev.b===work.b) return; st[cur.key]={r:work.r,g:work.g,b:work.b,t:Date.now()}; }
+    save(st); push();
+    try{ apply(); if(typeof trackerGrid!=='undefined' && trackerGrid){ renderTracker(); updateTrackerProgressUI(); } }catch(e){}
+    if(!quiet && typeof toast==='function') toast(tx('mf.saved'));
+  }
+  function open(sym){
+    var ov=build();
+    ov.querySelector('h3').textContent=tx('mf.btn');
+    ov.querySelector('.pmf-sub').textContent=tx('mf.sub');
+    ov.querySelector('.pmf-x').setAttribute('aria-label', tx('mf.done'));
+    try{ apply(); }catch(e){}
+    var th=threads(), first=null;
+    if(sym!=null && trackerColourMap && trackerColourMap[sym]) first=keyOf(trackerColourMap[sym]);
+    cur=null; work=null;
+    if(th.length){ cur=th.find(function(x){ return x.key===first; })||th[0]; work={r:cur.col.r,g:cur.col.g,b:cur.col.b}; }
+    render();
+    ov.classList.add('on');
+  }
+  function close(){ var ov=document.getElementById('pmf-ov'); if(ov) ov.classList.remove('on'); cur=null; work=null; }
+  window.pmfOpen=open;
 })();
 </script>
 </body>
