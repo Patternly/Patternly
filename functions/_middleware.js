@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v128";
+const MW_VERSION = "v129";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -43,6 +43,7 @@ Stitch Tracker
 - Open Tracker, then "New Pattern". Four ways in: Kit Patterns (Luca-S and partner kits), Scan Your Pattern (BETA), Upload, and Restore Backup.
 - Upload accepts a PDF chart (vector PDFs made by pattern software work best; the colour key/legend should be in the PDF), and pattern files .ptly, .oxs and .pat.
 - Kits bought on luca-s.com: sign in with the same email used for the order and the kit patterns appear automatically. Kits from a shop or a gift: scan the QR code on the insert card with the phone camera, or open Tracker, Kit Patterns, find the pattern and type the access code from the card once.
+- Some kits, mostly older packs, have no QR code and no access code inside. That is normal for those packs: the customer should email support@luca-s.com with the kit number (for example B711) and a photo of the kit, and the team sends what they need. Give that email address plainly; do not send them looking for a card that is not there.
 - The Stitch Tracker is part of Patternly Plus. If someone scans a kit QR code or opens a kit and sees "The Stitch Tracker is part of Plus", that is expected, not a fault: the kit's printed chart is in the box, and following the chart on screen needs Plus or its free trial. Say this plainly and kindly in your first answer instead of sending them through menus to look for the chart, and mention that the printed chart in the kit works as normal.
 - Marking: modes Pan (move around), Mark (tap a stitch to mark it done), Erase (unmark) and Pick (choose a colour from the chart). Pinch or use + and - to zoom, tap the percentage to fit. Press and hold a colour to highlight it. Use the colour list to work one colour at a time; it shows stitches left and roughly how much thread you need.
 - Full view hides everything except the chart. Settings (in full view or the tracker tools) control the tint colour of finished stitches, grid lines, centre lines, backstitch, page mode and pattern info.
