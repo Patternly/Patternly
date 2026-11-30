@@ -5497,7 +5497,7 @@ body:not(.app-mode) #qb-left-btn,body:not(.app-mode) #qb-right-btn{display:none!
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v767';
+window.PATTERNLY_BUILD='v768';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -21026,6 +21026,7 @@ async function trkOpenFromLink(sku, code){
       const r=await fetch(base+'/whoami'+plSessQS(),{credentials:'include',cache:'no-store'});
       if(r.ok){ window.__LUCAS_AUTH__=await r.json(); plus=trkPlusOk(); }
     }catch(e){ plus=false; }
+    if(!plus) plus=await trkStorePlusCheck();   // v763
   }
   if(!plus && trkKitFreeFor(sku)) plus=true;   // v737: the kit itself opens free here
   if(!plus){
@@ -22238,6 +22239,7 @@ async function openTracker(opts){
       const r=await fetch(base+'/whoami'+plSessQS(),{credentials:'include',cache:'no-store'});
       if(r.ok){ window.__LUCAS_AUTH__=await r.json(); ok=trkPlusOk(); }
     }catch(e){ ok=true; }   // cannot reach the server: do not block a payer
+    if(!ok) ok=await trkStorePlusCheck();   // v763: Plus the phone's store reports
     // v737: free-kit countries get in to open a kit (QR / catalogue) or to come
     // back to kits they already have; everything else inside stays gated.
     if(!ok && trkFreeKitMode() && ((opts && opts.kit) || trkHasKits())) ok=true;
@@ -32650,7 +32652,23 @@ function trkFreeKitBlock(){
   try{ trkPlusGate(); }catch(e){}
   return true;
 }
+// v763: in the apps, Plus bought in the App Store / Google Play is reported by the
+// phone (RevenueCat) at once, while our server only learns it from the store's
+// webhook for the signed-in account. A subscriber whose webhook was missed or
+// landed on another account was locked out of Scan and the Tracker while the
+// subscription page showed Plus active (help chat, 28 Nov). So the gate also
+// accepts the phone's own active entitlement. Kit files stay gated on the server.
+async function trkStorePlusCheck(){
+  try{
+    if(typeof plIsApp!=='function' || !plIsApp() || typeof rcCustomerInfo!=='function') return false;
+    if(typeof rcConfigure==='function') await rcConfigure();
+    const info=await Promise.race([rcCustomerInfo(), new Promise(r=>setTimeout(()=>r(null),4000))]);
+    window.__PL_STORE_PLUS__ = !!(typeof rcInfoHasPlus==='function' && rcInfoHasPlus(info));
+    return window.__PL_STORE_PLUS__;
+  }catch(e){ return false; }
+}
 function trkPlusOk(){
+  if(window.__PL_STORE_PLUS__) return true;   // v763
   const a=(typeof lucasAuth==='function')?lucasAuth():{};
   // Not signed in through the shop: we genuinely cannot tell, so let them in
   // rather than block someone who has paid. The pattern files are gated
@@ -38646,7 +38664,7 @@ body.dark #plsx-top button{background:#211a2b;border-color:#37303f}
 #plsx-top svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #plsx-top .t{flex:1;min-width:0;line-height:1.25}
 #plsx-top b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#plsx-top small{display:block;font-size:.74rem;font-weight:600;color:#5a5268;font-variant-numeric:tabular-nums}
+#plsx-top small{display:block;font-size:.74rem;font-weight:600;color:#5a5268;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.dark #plsx-top small{color:#b6abc2}
 #plsx-ring{flex:none;width:38px;height:38px}
 #plsx-ring .bg{stroke:#e8e4f0}#plsx-ring .fg{stroke:#8B1A2B}
@@ -38676,14 +38694,14 @@ body.dark #plsx-map{border-color:#211a2b}
 <script id="plsx-src">
 (function(){
   var S={
-    en:{"sx.done":"{p}% done","sx.today":"+{n} today","sx.back":"Back to my patterns","sx.more":"Settings","sx.map":"Whole chart, tap to jump there"},
-    fr:{"sx.done":"{p} % fait","sx.today":"+{n} aujourd'hui","sx.back":"Retour à mes grilles","sx.more":"Réglages","sx.map":"Grille entière, touchez pour y aller"},
-    de:{"sx.done":"{p} % fertig","sx.today":"+{n} heute","sx.back":"Zurück zu meinen Mustern","sx.more":"Einstellungen","sx.map":"Ganze Vorlage, tippen zum Springen"},
-    nl:{"sx.done":"{p}% klaar","sx.today":"+{n} vandaag","sx.back":"Terug naar mijn patronen","sx.more":"Instellingen","sx.map":"Hele patroon, tik om erheen te gaan"},
-    ru:{"sx.done":"Готово {p}%","sx.today":"+{n} сегодня","sx.back":"Назад к моим схемам","sx.more":"Настройки","sx.map":"Вся схема, нажмите, чтобы перейти"},
-    uk:{"sx.done":"Готово {p}%","sx.today":"+{n} сьогодні","sx.back":"Назад до моїх схем","sx.more":"Налаштування","sx.map":"Уся схема, торкніться, щоб перейти"},
-    es:{"sx.done":"{p} % hecho","sx.today":"+{n} hoy","sx.back":"Volver a mis patrones","sx.more":"Ajustes","sx.map":"Patrón completo, toca para ir"},
-    it:{"sx.done":"{p}% fatto","sx.today":"+{n} oggi","sx.back":"Torna ai miei schemi","sx.more":"Impostazioni","sx.map":"Schema intero, tocca per andarci"}
+    en:{"sx.done":"{p}% done","sx.count":"{d} / {t} stitches","sx.today":"+{n} today","sx.back":"Back to my patterns","sx.more":"Settings","sx.map":"Whole chart, tap to jump there"},
+    fr:{"sx.done":"{p} % fait","sx.count":"{d} / {t} points","sx.today":"+{n} aujourd'hui","sx.back":"Retour à mes grilles","sx.more":"Réglages","sx.map":"Grille entière, touchez pour y aller"},
+    de:{"sx.done":"{p} % fertig","sx.count":"{d} / {t} Stiche","sx.today":"+{n} heute","sx.back":"Zurück zu meinen Mustern","sx.more":"Einstellungen","sx.map":"Ganze Vorlage, tippen zum Springen"},
+    nl:{"sx.done":"{p}% klaar","sx.count":"{d} / {t} steken","sx.today":"+{n} vandaag","sx.back":"Terug naar mijn patronen","sx.more":"Instellingen","sx.map":"Hele patroon, tik om erheen te gaan"},
+    ru:{"sx.done":"Готово {p}%","sx.count":"{d} / {t} крестиков","sx.today":"+{n} сегодня","sx.back":"Назад к моим схемам","sx.more":"Настройки","sx.map":"Вся схема, нажмите, чтобы перейти"},
+    uk:{"sx.done":"Готово {p}%","sx.count":"{d} / {t} хрестиків","sx.today":"+{n} сьогодні","sx.back":"Назад до моїх схем","sx.more":"Налаштування","sx.map":"Уся схема, торкніться, щоб перейти"},
+    es:{"sx.done":"{p} % hecho","sx.count":"{d} / {t} puntadas","sx.today":"+{n} hoy","sx.back":"Volver a mis patrones","sx.more":"Ajustes","sx.map":"Patrón completo, toca para ir"},
+    it:{"sx.done":"{p}% fatto","sx.count":"{d} / {t} punti","sx.today":"+{n} oggi","sx.back":"Torna ai miei schemi","sx.more":"Impostazioni","sx.map":"Schema intero, tocca per andarci"}
   };
   try{ var T=window.PL_I18N; if(T) for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
   function tx(k,v){ var s=(window.plT?plT(k):null); if(!s||s===k) s=S.en[k]||k; if(v) for(var n in v) s=s.split('{'+n+'}').join(v[n]); return s; }
@@ -38738,7 +38756,8 @@ body.dark #plsx-map{border-color:#211a2b}
     var p=entry(), name=(typeof trackerProjectName!=='undefined'&&trackerProjectName)||(p&&p.name)||'';
     var done=p?p.done|0:0, total=p?p.total|0:0, pct=total?Math.min(100,Math.floor(done/total*100)):0;
     document.getElementById('plsx-name').textContent=name;
-    var sub=tx('sx.done',{p:pct}), n=today(p); if(n>0) sub+=' · '+tx('sx.today',{n:n.toLocaleString()});
+    // v764: the ring already shows the %, so the line under the name shows done / total stitches (help chat 20 Nov).
+    var sub=total?tx('sx.count',{d:done.toLocaleString(),t:total.toLocaleString()}):tx('sx.done',{p:pct}), n=today(p); if(n>0) sub+=' · '+tx('sx.today',{n:n.toLocaleString()});
     document.getElementById('plsx-sub').textContent=sub;
     document.getElementById('plsx-pct').textContent=String(pct);
     document.getElementById('plsx-arc').setAttribute('stroke-dasharray',(pct/100*100.5).toFixed(1)+' 101');
@@ -44884,7 +44903,7 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .pwh-door:hover button{background:v
 html.pws body:not(.ptly-appui):not(.plsx-on) .pwh-door:hover button::after{transform:translateX(3px)}
 
 /* small tools row */
-html.pws body:not(.ptly-appui):not(.plsx-on) #pwh2{padding:0 2rem clamp(2.4rem,4.5vw,4rem)}
+html.pws body:not(.ptly-appui):not(.plsx-on) #pwh2{padding:1.6rem 2rem clamp(2.4rem,4.5vw,4rem)}
 html.pws body:not(.ptly-appui):not(.plsx-on) .pwh-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
 html.pws body:not(.ptly-appui):not(.plsx-on) .pwh-tools button{font:inherit;display:flex;align-items:center;gap:.75rem;text-align:left;background:var(--pw-surface);border:1px solid var(--pw-line);border-radius:18px;padding:.9rem 1rem;min-height:64px;cursor:pointer;color:var(--pw-ink);font-weight:600;font-size:.98rem;transition:transform .2s,border-color .2s,box-shadow .2s}
 html.pws body:not(.ptly-appui):not(.plsx-on) .pwh-tools button:hover{transform:translateY(-2px);border-color:var(--pw-line2);box-shadow:var(--pw-shadow)}
@@ -44909,7 +44928,7 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .pwh-rv.in{opacity:1;transform:none
 html.pws body:not(.ptly-appui):not(.plsx-on) #lp-trust{background:none!important;border:0!important;padding:0 2rem clamp(1.6rem,3vw,2.6rem)}
 html.pws body:not(.ptly-appui):not(.plsx-on) .lp-trust-inner{max-width:1240px;padding:1.5rem 2rem;align-items:center;justify-content:space-between;gap:1.5rem 2.5rem;background:var(--pw-surface);border:1px solid var(--pw-line);border-radius:24px;box-shadow:var(--pw-shadow)}
 html.pws body:not(.ptly-appui):not(.plsx-on) .lp-trust-left{min-width:0}
-html.pws body:not(.ptly-appui):not(.plsx-on) .lp-trust-right{flex:1 1 520px}
+html.pws body:not(.ptly-appui):not(.plsx-on) .lp-trust-right{flex:1 1 auto;min-width:min(100%,460px)}
 html.pws body:not(.ptly-appui):not(.plsx-on) .lp-trust-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:start}
 html.pws body:not(.ptly-appui):not(.plsx-on) .lp-tstat{display:flex;flex-direction:column;gap:.15rem;white-space:normal;font-size:.9rem;padding-left:1.1rem;border-left:2px solid var(--pw-accent-soft)}
 html.pws body:not(.ptly-appui):not(.plsx-on) .lp-tstat b{font-size:clamp(1.6rem,2.4vw,2.1rem)!important;line-height:1.1;margin:0;color:var(--pw-accent-text)!important}
@@ -44948,13 +44967,45 @@ html.pws body:not(.ptly-appui):not(.plsx-on) #lp-lucas p{color:var(--pw-ink2)!im
 html.pws body:not(.ptly-appui):not(.plsx-on) #lp-lucas .lp-lucas-btn:first-child{background:var(--pw-accent)!important;color:#fff!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) #lp-lucas .lp-lucas-btn:last-child{color:var(--pw-ink)!important;border-color:var(--pw-line2)!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) #lp-lucas .lp-lucas-btn:hover{transform:translateY(-2px)}
-@media (max-width:1020px){html.pws body:not(.ptly-appui):not(.plsx-on) .lp-trust-inner{justify-content:center}html.pws body:not(.ptly-appui):not(.plsx-on) .lp-trust-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1020px){html.pws body:not(.ptly-appui):not(.plsx-on) .lp-trust-inner{justify-content:center}}
+@media (max-width:760px){html.pws body:not(.ptly-appui):not(.plsx-on) .lp-trust-inner{flex-direction:column;align-items:center;padding:1.3rem 1.1rem}html.pws body:not(.ptly-appui):not(.plsx-on) .lp-trust-right{flex:none;width:100%;min-width:0}html.pws body:not(.ptly-appui):not(.plsx-on) .lp-trust-stats{gap:.6rem}html.pws body:not(.ptly-appui):not(.plsx-on) .lp-tstat{padding-left:.7rem;font-size:.82rem}html.pws body:not(.ptly-appui):not(.plsx-on) .lp-tstat b{font-size:1.35rem!important}html.pws body:not(.ptly-appui):not(.plsx-on) #lp-app{padding-top:1.5rem!important}}
 @media (prefers-reduced-motion:reduce){html.pws body:not(.ptly-appui):not(.plsx-on) .pwh-rv{opacity:1;transform:none;transition:none}html.pws body:not(.ptly-appui):not(.plsx-on) .pwh-mini,html.pws body:not(.ptly-appui):not(.plsx-on) .pwh-syncpill i,html.pws body:not(.ptly-appui):not(.plsx-on) .lp-cta-section::before{animation:none}}
 html.pws body.dark:not(.ptly-appui):not(.plsx-on) #lp-app{--ph-bz:#3d3447}
 html.pws body.dark:not(.ptly-appui):not(.plsx-on) .pwh-lap .scr,html.pws body.dark:not(.ptly-appui):not(.plsx-on) .pwh-mini{box-shadow:0 0 0 1px #544a60,0 30px 50px -30px rgba(0,0,0,.8)}
 html.pws body:not(.ptly-appui):not(.plsx-on) #lp-app .lp-app-sub{color:var(--pw-ink2)!important}
 html.pws body.dark:not(.ptly-appui):not(.plsx-on) .lp-cta-section{background:linear-gradient(135deg,#3a1d27,#21171f)!important;border:1px solid var(--pw-line)}
 html.pws body.dark:not(.ptly-appui):not(.plsx-on) .lp-btn-white{background:#fff!important;color:#8B1A2B!important}
+
+/* v768: photo comparison as one calm two-column card (Cristian: "make it more professional") */
+html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare{padding:clamp(1.5rem,3vw,2.5rem) 2rem}
+html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lp-container{max-width:1240px;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);column-gap:clamp(1.5rem,4vw,3.5rem);align-items:center;background:var(--pw-surface);border:1px solid var(--pw-line);border-radius:28px;box-shadow:var(--pw-shadow);padding:clamp(1.6rem,3.2vw,3rem)}
+html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lp-container>*{grid-column:1;text-align:left!important;margin-left:0!important;margin-right:0!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lp-section-label{grid-row:1;align-self:end}
+html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lp-h2{grid-row:2;font-size:clamp(1.7rem,2.6vw,2.3rem);margin-bottom:.7rem}
+html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lpc-sub{grid-row:3;font-size:1rem;color:var(--pw-ink2);max-width:none;margin-bottom:1.4rem}
+html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lpc-stats{grid-row:4;justify-content:flex-start;gap:.7rem;flex-wrap:nowrap}
+html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lp-container>div:last-child{grid-row:5;margin-top:1.4rem!important;align-self:start}
+html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare #lpc-slider{grid-column:2;grid-row:1 / span 5;max-width:none;width:100%;border-radius:20px;box-shadow:var(--pw-shadow-h)}
+html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lp-container>div:nth-child(5){grid-column:2;grid-row:6;text-align:center!important;margin-top:.8rem!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lpc-caption,html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lpc-note{display:none}
+html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-stat{flex:1 1 0;min-width:0;text-align:left;align-items:flex-start;background:var(--pw-surface2)!important;border:1px solid var(--pw-line)!important;border-radius:18px;padding:.9rem 1.1rem}
+html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-stat b{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--pw-muted)}
+html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-pct{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:2rem;line-height:1.1;color:var(--pw-ink)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-cf{color:var(--pw-muted)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-stat-win{border-color:var(--pw-accent-text)!important;background:var(--pw-accent-soft)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-stat-win .lpc-pct,html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-less{color:var(--pw-accent-text)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-toggle{background:var(--pw-surface)!important;border:1px solid var(--pw-line2)!important;color:var(--pw-ink)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-toggle.on{background:var(--pw-accent)!important;border-color:var(--pw-accent)!important;color:#fff!important}
+@media (max-width:900px){
+  html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare{padding-left:1rem;padding-right:1rem}
+  html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lp-container{grid-template-columns:1fr}
+  html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lp-container>*{grid-row:auto!important;grid-column:1!important}
+  html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare #lpc-slider{order:1;margin-bottom:.2rem}
+  html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lp-container>div:nth-child(5){order:2}
+  html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lpc-stats{order:3;margin-top:1rem}
+  html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lp-container>div:last-child{order:4}
+  html.pws body:not(.ptly-appui):not(.plsx-on) #lp-compare .lpc-sub{margin-bottom:1rem}
+}
 
 </style>
 <script id="pwh-src">
@@ -45018,6 +45069,11 @@ html.pws body.dark:not(.ptly-appui):not(.plsx-on) .lp-btn-white{background:#fff!
     h.addEventListener('click',go); d.addEventListener('click',go); m.addEventListener('click',go);
     // the old "See what's inside" anchors now land on the doors
     try{ [].forEach.call(document.querySelectorAll('a[href="#features"]'),function(a){ a.addEventListener('click',function(ev){ if(d.offsetParent){ ev.preventDefault(); d.scrollIntoView({behavior:'smooth',block:'start'}); } }); }); }catch(e){}
+    // photo comparison: calmer wording (the section is English only)
+    try{ var cq=function(q,t){ var el=document.querySelector('#lp-compare '+q); if(el) el.textContent=t; };
+      cq('.lp-section-label','Photo to pattern'); cq('.lp-h2','A cleaner pattern from the same photo');
+      cq('.lpc-sub','Drag the line to compare a basic conversion with Patternly. Fewer stray single stitches means fewer thread changes and less counting.');
+      cq('.lpc-tag-l','Basic conversion'); cq('#lpc-stat-l b','Basic conversion'); }catch(e){}
     // the app section: the same chart on a computer and a phone
     try{ var art=document.querySelector('#lp-app .lp-app-art'); if(art){ var sy=document.createElement('div'); sy.className='pwh-sync';
       sy.innerHTML='<div class="pwh-lap"><div class="scr"><canvas id="pwh-lc"></canvas></div><div class="base"></div></div><div class="pwh-mini"><canvas id="pwh-mc"></canvas></div><span class="pwh-syncpill"><i></i>'+sp('nh.sync')+'</span>'; art.appendChild(sy); } }catch(e){}
