@@ -44758,6 +44758,25 @@ html.pws body:not(.ptly-appui):not(.plsx-on) #lp-mobile-menu{background:var(--pw
 html.pws body:not(.ptly-appui):not(.plsx-on) #lp-mobile-menu a,html.pws body:not(.ptly-appui):not(.plsx-on) #lp-mobile-menu .lp-mm-acc{border-radius:14px;color:var(--pw-ink)!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) #lp-mobile-menu a:hover,html.pws body:not(.ptly-appui):not(.plsx-on) #lp-mobile-menu .lp-mm-acc:hover{background:var(--pw-hover)}
 
+/* ══ Guide + Tracker guide: part of the same website (Cristian: "it feels like going to another website") ══ */
+html.pws body:not(.ptly-appui):not(.plsx-on).guide-mode,html.pws body:not(.ptly-appui):not(.plsx-on).trackerguide-mode{background:var(--pw-bg)!important;background-image:none!important}
+html.pws body:not(.ptly-appui):not(.plsx-on).guide-mode #lp-nav,html.pws body:not(.ptly-appui):not(.plsx-on).trackerguide-mode #lp-nav{display:block!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #guide-page{--g-aida:var(--pw-bg);--g-paper:var(--pw-surface);--g-ink:var(--pw-ink);--g-muted:var(--pw-muted);--g-grid:var(--pw-line);--g-line:var(--pw-line);--g-red-wash:var(--pw-accent-soft);background:var(--pw-bg)!important;background-image:none!important;scroll-padding-top:calc(var(--pw-navh,60px) + 64px)!important;color:var(--pw-ink)}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trackerguide-page{--tg-aida:var(--pw-bg);--tg-paper:var(--pw-surface);--tg-ink:var(--pw-ink);--tg-muted:var(--pw-muted);--tg-grid:var(--pw-line);--tg-line:var(--pw-line);background:var(--pw-bg)!important;background-image:none!important;color:var(--pw-ink)}
+html.pws body:not(.ptly-appui):not(.plsx-on) #guide-page .topnav{top:var(--pw-navh,60px)!important;background:color-mix(in srgb,var(--pw-bg) 90%,transparent)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--pw-line)!important;z-index:90!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #guide-page .topnav-inner{max-width:1180px!important;padding:.45rem 2rem!important;justify-content:center}
+html.pws body:not(.ptly-appui):not(.plsx-on) #guide-page .topnav .brand,html.pws body:not(.ptly-appui):not(.plsx-on) #trackerguide-page>div:first-child{display:none!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #guide-page .topnav a{border-radius:999px!important;padding:.42rem .85rem!important;font-weight:500!important;color:var(--pw-ink2)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #guide-page .topnav a:hover{background:var(--pw-hover)!important;color:var(--pw-ink)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #guide-page .topnav a.active{background:var(--pw-ink)!important;color:var(--pw-bg)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) :is(#guide-page,#trackerguide-page) .hero h1{letter-spacing:-.015em}
+html.pws body:not(.ptly-appui):not(.plsx-on) :is(#guide-page,#trackerguide-page) .eyebrow{letter-spacing:.16em!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #guide-page .wrap,html.pws body:not(.ptly-appui):not(.plsx-on) #trackerguide-page .wrap{max-width:900px}
+html.pws body.dark:not(.ptly-appui):not(.plsx-on) :is(#guide-page,#trackerguide-page) svg [fill="#fff"],html.pws body.dark:not(.ptly-appui):not(.plsx-on) :is(#guide-page,#trackerguide-page) svg [fill="#ffffff"]{fill:var(--pw-surface2)}
+html.pws body.dark:not(.ptly-appui):not(.plsx-on) :is(#guide-page,#trackerguide-page) .hero h1 em{color:var(--pw-accent-text)}
+html.pws body.dark:not(.ptly-appui):not(.plsx-on) #guide-page{--g-red:#df6a7f;--g-red-lt:#f0b3c0}
+html.pws body.dark:not(.ptly-appui):not(.plsx-on) #trackerguide-page{--tg-red:#df6a7f;--tg-red-lt:#f0b3c0}
+
 html.pws body.dark:not(.ptly-appui):not(.plsx-on) .calc-title::before,html.pws body.dark:not(.ptly-appui):not(.plsx-on) #pricing-page h1::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 13' fill='none' stroke='%23f0b3c0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 3l7 7M11 3l-7 7'/%3E%3Cpath d='M18 3l7 7M25 3l-7 7'/%3E%3Cpath d='M32 3l7 7M39 3l-7 7'/%3E%3Cpath d='M46 3l7 7M53 3l-7 7'/%3E%3C/svg%3E")}
 
 </style>
@@ -44766,6 +44785,10 @@ html.pws body.dark:not(.ptly-appui):not(.plsx-on) .calc-title::before,html.pws b
   // v765: website look (pws). Off with ?oldlook=1 (kept for this browser tab only).
   try{ if(/[?&]oldlook=1/.test(location.search)) return; }catch(e){}
   document.documentElement.classList.add('pws');
+  // the Guide's own section bar sits just under the site menu
+  function navh(){ try{ var n=document.getElementById('lp-nav'); if(n&&n.offsetHeight) document.documentElement.style.setProperty('--pw-navh',n.offsetHeight+'px'); }catch(e){} }
+  function init(){ navh(); window.addEventListener('resize',navh); try{ new MutationObserver(navh).observe(document.body,{attributes:true,attributeFilter:['class']}); }catch(e){} }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
 </body>
