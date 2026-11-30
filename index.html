@@ -5497,7 +5497,7 @@ body:not(.app-mode) #qb-left-btn,body:not(.app-mode) #qb-right-btn{display:none!
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v763';
+window.PATTERNLY_BUILD='v764';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -44508,6 +44508,7 @@ body.dark.app-mode .topbar-logo img{filter:invert(1) hue-rotate(180deg)!importan
 </script>
 <style id="pmf-style">
 /* v761 – Match my floss: nudge a thread's on-screen colour to match the real floss */
+#pmf-btn[hidden],#pmf-chip[hidden]{display:none!important}
 #pmf-btn{font-family:inherit;font-size:.7rem;font-weight:700;padding:.3rem .6rem;margin:0 0 .45rem;border:1px solid #e6d9dd;border-radius:8px;background:#fff;color:var(--lp-red,#8B1A2B);cursor:pointer;display:flex;align-items:center;gap:.3rem;width:max-content;max-width:100%}
 #pmf-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #trk-colors .trk-crow .sw.pmf-on{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #8B1A2B}
@@ -44563,14 +44564,14 @@ body.dark .pmf-foot .pmf-ok{background:#c0475d;border-color:#c0475d;color:#fff}
    undone around trkSaveProject() and re-applied after. */
 (function(){
   var S={
-  en:{"mf.btn":"Match my floss","mf.sub":"Threads can look different on a screen. Nudge a colour until it matches the floss in your hand. It changes this thread in every pattern, on all your devices. Printed charts keep their colours.","mf.chart":"Chart","mf.mine":"My floss","mf.warm":"Warmer","mf.cool":"Cooler","mf.light":"Lighter","mf.dark":"Darker","mf.dull":"Duller","mf.bright":"Brighter","mf.hex":"Or type a colour (HEX)","mf.reset":"Chart colour","mf.done":"Done","mf.none":"Open a pattern with colours first.","mf.saved":"Floss colour saved"},
-  fr:{"mf.btn":"Ajuster à mon fil","mf.sub":"Les couleurs peuvent paraître différentes à l’écran. Ajustez-en une jusqu’à ce qu’elle corresponde au fil que vous avez en main. Le changement vaut pour ce fil dans toutes les grilles, sur tous vos appareils. Les grilles imprimées gardent leurs couleurs.","mf.chart":"Grille","mf.mine":"Mon fil","mf.warm":"Plus chaud","mf.cool":"Plus froid","mf.light":"Plus clair","mf.dark":"Plus foncé","mf.dull":"Plus terne","mf.bright":"Plus vif","mf.hex":"Ou saisissez une couleur (HEX)","mf.reset":"Couleur de la grille","mf.done":"Terminé","mf.none":"Ouvrez d’abord une grille avec des couleurs.","mf.saved":"Couleur du fil enregistrée"},
-  de:{"mf.btn":"An mein Garn anpassen","mf.sub":"Farben sehen auf dem Bildschirm oft anders aus. Passe eine Farbe an, bis sie zu dem Garn in deiner Hand passt. Das gilt für dieses Garn in jedem Muster und auf allen Geräten. Gedruckte Vorlagen behalten ihre Farben.","mf.chart":"Vorlage","mf.mine":"Mein Garn","mf.warm":"Wärmer","mf.cool":"Kühler","mf.light":"Heller","mf.dark":"Dunkler","mf.dull":"Matter","mf.bright":"Kräftiger","mf.hex":"Oder Farbe eingeben (HEX)","mf.reset":"Farbe der Vorlage","mf.done":"Fertig","mf.none":"Öffne zuerst ein Muster mit Farben.","mf.saved":"Garnfarbe gespeichert"},
-  nl:{"mf.btn":"Aanpassen aan mijn garen","mf.sub":"Kleuren kunnen er op een scherm anders uitzien. Pas een kleur aan tot hij past bij het garen in je hand. Dit geldt voor dit garen in elk patroon, op al je apparaten. Geprinte patronen houden hun kleuren.","mf.chart":"Patroon","mf.mine":"Mijn garen","mf.warm":"Warmer","mf.cool":"Koeler","mf.light":"Lichter","mf.dark":"Donkerder","mf.dull":"Doffer","mf.bright":"Feller","mf.hex":"Of typ een kleur (HEX)","mf.reset":"Kleur van het patroon","mf.done":"Klaar","mf.none":"Open eerst een patroon met kleuren.","mf.saved":"Garenkleur bewaard"},
-  ru:{"mf.btn":"Подогнать под мою нитку","mf.sub":"На экране цвета могут выглядеть иначе. Подправьте цвет, пока он не совпадёт с ниткой у вас в руках. Изменение действует для этой нитки во всех схемах и на всех ваших устройствах. Печатные схемы сохраняют свои цвета.","mf.chart":"Схема","mf.mine":"Моя нитка","mf.warm":"Теплее","mf.cool":"Холоднее","mf.light":"Светлее","mf.dark":"Темнее","mf.dull":"Приглушённее","mf.bright":"Ярче","mf.hex":"Или введите цвет (HEX)","mf.reset":"Цвет схемы","mf.done":"Готово","mf.none":"Сначала откройте схему с цветами.","mf.saved":"Цвет нитки сохранён"},
-  uk:{"mf.btn":"Підігнати під мою нитку","mf.sub":"На екрані кольори можуть виглядати інакше. Підправте колір, доки він не збігатиметься з ниткою у вас у руках. Зміна діє для цієї нитки в усіх схемах і на всіх ваших пристроях. Друковані схеми зберігають свої кольори.","mf.chart":"Схема","mf.mine":"Моя нитка","mf.warm":"Тепліше","mf.cool":"Холодніше","mf.light":"Світліше","mf.dark":"Темніше","mf.dull":"Приглушеніше","mf.bright":"Яскравіше","mf.hex":"Або введіть колір (HEX)","mf.reset":"Колір схеми","mf.done":"Готово","mf.none":"Спочатку відкрийте схему з кольорами.","mf.saved":"Колір нитки збережено"},
-  es:{"mf.btn":"Igualar a mi hilo","mf.sub":"Los colores pueden verse distintos en pantalla. Ajusta un color hasta que coincida con el hilo que tienes en la mano. Cambia ese hilo en todos los patrones y en todos tus dispositivos. Los patrones impresos mantienen sus colores.","mf.chart":"Patrón","mf.mine":"Mi hilo","mf.warm":"Más cálido","mf.cool":"Más frío","mf.light":"Más claro","mf.dark":"Más oscuro","mf.dull":"Más apagado","mf.bright":"Más vivo","mf.hex":"O escribe un color (HEX)","mf.reset":"Color del patrón","mf.done":"Listo","mf.none":"Abre primero un patrón con colores.","mf.saved":"Color del hilo guardado"},
-  it:{"mf.btn":"Adatta al mio filo","mf.sub":"Sullo schermo i colori possono sembrare diversi. Regola un colore finché corrisponde al filo che hai in mano. Vale per questo filo in ogni schema e su tutti i tuoi dispositivi. Gli schemi stampati mantengono i loro colori.","mf.chart":"Schema","mf.mine":"Il mio filo","mf.warm":"Più caldo","mf.cool":"Più freddo","mf.light":"Più chiaro","mf.dark":"Più scuro","mf.dull":"Più spento","mf.bright":"Più vivace","mf.hex":"Oppure scrivi un colore (HEX)","mf.reset":"Colore dello schema","mf.done":"Fatto","mf.none":"Apri prima uno schema con i colori.","mf.saved":"Colore del filo salvato"}
+  en:{"mf.btn":"Match my floss","mf.sub":"Threads can look different on a screen. Nudge a colour until it matches the floss in your hand. It changes this thread in charts you uploaded or scanned, on all your devices. Luca-S kits already show exact colours, and printed charts keep theirs.","mf.chart":"Chart","mf.mine":"My floss","mf.warm":"Warmer","mf.cool":"Cooler","mf.light":"Lighter","mf.dark":"Darker","mf.dull":"Duller","mf.bright":"Brighter","mf.hex":"Or type a colour (HEX)","mf.reset":"Chart colour","mf.done":"Done","mf.none":"Open a pattern with colours first.","mf.saved":"Floss colour saved"},
+  fr:{"mf.btn":"Ajuster à mon fil","mf.sub":"Les couleurs peuvent paraître différentes à l’écran. Ajustez-en une jusqu’à ce qu’elle corresponde au fil que vous avez en main. Le changement vaut pour ce fil dans les grilles importées ou scannées, sur tous vos appareils. Les kits Luca-S ont déjà les couleurs exactes et les grilles imprimées gardent les leurs.","mf.chart":"Grille","mf.mine":"Mon fil","mf.warm":"Plus chaud","mf.cool":"Plus froid","mf.light":"Plus clair","mf.dark":"Plus foncé","mf.dull":"Plus terne","mf.bright":"Plus vif","mf.hex":"Ou saisissez une couleur (HEX)","mf.reset":"Couleur de la grille","mf.done":"Terminé","mf.none":"Ouvrez d’abord une grille avec des couleurs.","mf.saved":"Couleur du fil enregistrée"},
+  de:{"mf.btn":"An mein Garn anpassen","mf.sub":"Farben sehen auf dem Bildschirm oft anders aus. Passe eine Farbe an, bis sie zu dem Garn in deiner Hand passt. Das gilt für dieses Garn in hochgeladenen oder gescannten Vorlagen, auf allen Geräten. Luca-S Kits zeigen schon die genauen Farben, gedruckte Vorlagen behalten ihre.","mf.chart":"Vorlage","mf.mine":"Mein Garn","mf.warm":"Wärmer","mf.cool":"Kühler","mf.light":"Heller","mf.dark":"Dunkler","mf.dull":"Matter","mf.bright":"Kräftiger","mf.hex":"Oder Farbe eingeben (HEX)","mf.reset":"Farbe der Vorlage","mf.done":"Fertig","mf.none":"Öffne zuerst ein Muster mit Farben.","mf.saved":"Garnfarbe gespeichert"},
+  nl:{"mf.btn":"Aanpassen aan mijn garen","mf.sub":"Kleuren kunnen er op een scherm anders uitzien. Pas een kleur aan tot hij past bij het garen in je hand. Dit geldt voor dit garen in geüploade of gescande patronen, op al je apparaten. Luca-S kits tonen al de exacte kleuren en geprinte patronen houden de hunne.","mf.chart":"Patroon","mf.mine":"Mijn garen","mf.warm":"Warmer","mf.cool":"Koeler","mf.light":"Lichter","mf.dark":"Donkerder","mf.dull":"Doffer","mf.bright":"Feller","mf.hex":"Of typ een kleur (HEX)","mf.reset":"Kleur van het patroon","mf.done":"Klaar","mf.none":"Open eerst een patroon met kleuren.","mf.saved":"Garenkleur bewaard"},
+  ru:{"mf.btn":"Подогнать под мою нитку","mf.sub":"На экране цвета могут выглядеть иначе. Подправьте цвет, пока он не совпадёт с ниткой у вас в руках. Изменение действует для этой нитки в загруженных и отсканированных схемах, на всех ваших устройствах. Наборы Luca-S уже показывают точные цвета, а печатные схемы сохраняют свои.","mf.chart":"Схема","mf.mine":"Моя нитка","mf.warm":"Теплее","mf.cool":"Холоднее","mf.light":"Светлее","mf.dark":"Темнее","mf.dull":"Приглушённее","mf.bright":"Ярче","mf.hex":"Или введите цвет (HEX)","mf.reset":"Цвет схемы","mf.done":"Готово","mf.none":"Сначала откройте схему с цветами.","mf.saved":"Цвет нитки сохранён"},
+  uk:{"mf.btn":"Підігнати під мою нитку","mf.sub":"На екрані кольори можуть виглядати інакше. Підправте колір, доки він не збігатиметься з ниткою у вас у руках. Зміна діє для цієї нитки в завантажених і відсканованих схемах, на всіх ваших пристроях. Набори Luca-S вже показують точні кольори, а друковані схеми зберігають свої.","mf.chart":"Схема","mf.mine":"Моя нитка","mf.warm":"Тепліше","mf.cool":"Холодніше","mf.light":"Світліше","mf.dark":"Темніше","mf.dull":"Приглушеніше","mf.bright":"Яскравіше","mf.hex":"Або введіть колір (HEX)","mf.reset":"Колір схеми","mf.done":"Готово","mf.none":"Спочатку відкрийте схему з кольорами.","mf.saved":"Колір нитки збережено"},
+  es:{"mf.btn":"Igualar a mi hilo","mf.sub":"Los colores pueden verse distintos en pantalla. Ajusta un color hasta que coincida con el hilo que tienes en la mano. Cambia ese hilo en los patrones subidos o escaneados, en todos tus dispositivos. Los kits Luca-S ya muestran los colores exactos y los patrones impresos mantienen los suyos.","mf.chart":"Patrón","mf.mine":"Mi hilo","mf.warm":"Más cálido","mf.cool":"Más frío","mf.light":"Más claro","mf.dark":"Más oscuro","mf.dull":"Más apagado","mf.bright":"Más vivo","mf.hex":"O escribe un color (HEX)","mf.reset":"Color del patrón","mf.done":"Listo","mf.none":"Abre primero un patrón con colores.","mf.saved":"Color del hilo guardado"},
+  it:{"mf.btn":"Adatta al mio filo","mf.sub":"Sullo schermo i colori possono sembrare diversi. Regola un colore finché corrisponde al filo che hai in mano. Vale per questo filo negli schemi caricati o scansionati, su tutti i tuoi dispositivi. I kit Luca-S mostrano già i colori esatti e gli schemi stampati mantengono i loro.","mf.chart":"Schema","mf.mine":"Il mio filo","mf.warm":"Più caldo","mf.cool":"Più freddo","mf.light":"Più chiaro","mf.dark":"Più scuro","mf.dull":"Più spento","mf.bright":"Più vivace","mf.hex":"Oppure scrivi un colore (HEX)","mf.reset":"Colore dello schema","mf.done":"Fatto","mf.none":"Apri prima uno schema con i colori.","mf.saved":"Colore del filo salvato"}
   };
   try{ var T=window.PL_I18N; if(T) for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
   function tx(k){ var s=(window.plT?plT(k):null); if(!s||s===k) s=S.en[k]||k; return s; }
@@ -44589,8 +44590,15 @@ body.dark .pmf-foot .pmf-ok{background:#c0475d;border-color:#c0475d;color:#fff}
 
   // ── apply to the open pattern (display only) ─────────────────────────────
   var orig=new WeakMap();
+  // Luca-S kits carry the exact thread RGB, so they always show the chart colours
+  // (Cristian, 30 Nov): only uploaded files and scans can be matched.
+  function isKit(){
+    try{ return !!(typeof trkCloudSku!=='undefined' && trkCloudSku)
+      || /^kit_/i.test(String(typeof trackerActiveProjectKey!=='undefined' ? trackerActiveProjectKey||'' : '')); }catch(e){ return false; }
+  }
   function apply(){
     if(typeof trackerColourMap==='undefined' || !trackerColourMap) return;
+    if(isKit()){ unapply(); return; }
     var st=peek();
     for(var sym in trackerColourMap){
       var col=trackerColourMap[sym]; if(!col || typeof col!=='object') continue;
@@ -44630,7 +44638,9 @@ body.dark .pmf-foot .pmf-ok{background:#c0475d;border-color:#c0475d;color:#fff}
       b.onclick=function(ev){ ev.stopPropagation(); open(null); };
       sel.parentNode.after(b);   // own line under Sort: the side panel is narrow
     }
-    var st=peek();
+    var kit=isKit(), pb=document.getElementById('pmf-btn'), pc=document.getElementById('pmf-chip');
+    if(pb) pb.hidden=kit; if(pc) pc.hidden=kit;
+    var st=kit ? {} : peek();
     list.querySelectorAll('.trk-crow').forEach(function(row){
       var sw=row.querySelector('.sw'), sym=row.dataset.sym; if(!sw || sym==null) return;
       var col=trackerColourMap&&trackerColourMap[sym]; if(!col) return;
@@ -44644,10 +44654,11 @@ body.dark .pmf-foot .pmf-ok{background:#c0475d;border-color:#c0475d;color:#fff}
     var head=document.getElementById('trk-cb-head'); if(!head) return;
     var title=head.querySelector('.cb-title');
     var b=document.getElementById('pmf-chip');
-    if(b && b.parentNode===head && (!title || title.nextSibling===b)) return;
+    if(b && b.parentNode===head && (!title || title.nextSibling===b)){ b.hidden=isKit(); return; }
     if(!b){ b=document.createElement('button'); b.type='button'; b.id='pmf-chip';
       b.onclick=function(ev){ ev.stopPropagation(); open(null); }; }
     b.innerHTML=IC+'<span>'+esc(tx('mf.btn'))+'</span>';
+    b.hidden=isKit();
     if(title) title.after(b); else head.appendChild(b);
   }
   (function watch(n){
@@ -44660,7 +44671,7 @@ body.dark .pmf-foot .pmf-ok{background:#c0475d;border-color:#c0475d;color:#fff}
     var sw=ev.target && ev.target.closest && ev.target.closest('#trk-colors .trk-crow .sw');
     if(!sw) return;
     var row=sw.closest('.trk-crow'); var sym=row && row.dataset.sym;
-    if(sym==null || !trackerColourMap || !trackerColourMap[sym]) return;
+    if(sym==null || !trackerColourMap || !trackerColourMap[sym] || isKit()) return;
     ev.stopPropagation(); ev.preventDefault();
     open(sym);
   }, true);
@@ -44781,6 +44792,7 @@ body.dark .pmf-foot .pmf-ok{background:#c0475d;border-color:#c0475d;color:#fff}
     if(!quiet && typeof toast==='function') toast(tx('mf.saved'));
   }
   function open(sym){
+    if(isKit()) return;
     var ov=build();
     ov.querySelector('h3').textContent=tx('mf.btn');
     ov.querySelector('.pmf-sub').textContent=tx('mf.sub');
