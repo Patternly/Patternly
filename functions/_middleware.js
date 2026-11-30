@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v129";
+const MW_VERSION = "v130";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -5199,7 +5199,7 @@ async function handleRequest(context) {
         try { const dev = await env.ENTITLEMENTS.get(k); if (dev && /^push:/.test(dev)) await kvDel(dev); } catch (e) {}
         removed.devices += await kvDel(k);
       }
-      for (const k of ["stash:" + cid, "pushauto:u:" + cid, "freekit:" + cid, "cust:" + cid, "codeuse:c" + cid]) removed.other += await kvDel(k);
+      for (const k of ["stash:" + cid, "floss:" + cid, "pushauto:u:" + cid, "freekit:" + cid, "cust:" + cid, "codeuse:c" + cid]) removed.other += await kvDel(k);
       _cache.delete("owned:" + cid);
       removed.files += await r2Wipe(env.USER_PATTERNS);
       removed.files += await r2Wipe(env.EDITOR_PATTERNS);
@@ -5271,6 +5271,53 @@ async function handleRequest(context) {
       const ts = Date.now();
       await env.ENTITLEMENTS.put(key, JSON.stringify({ data: clean, ts }));
       return json({ ok: true, ts });
+    }
+    if (request.method === "DELETE") {
+      await env.ENTITLEMENTS.delete(key);
+      return json({ ok: true });
+    }
+    return json({ error: "method" }, 405);
+  }
+
+  // ── /floss: "Match my floss" colours that follow the account (v130) ───────
+  // A stitcher's own on-screen colour for a thread, keyed by the thread's label
+  // ("dmc 310"): {k: {r,g,b,t}} or {k: {d:1,t}} after a reset. Display only;
+  // the app merges per thread, newest change wins.
+  //   GET /floss -> {data|null, ts}    PUT /floss <- {data}
+  if (url.pathname === "/floss" || url.pathname.endsWith("/floss")) {
+    const json = (obj, code) => new Response(JSON.stringify(obj), {
+      status: code || 200, headers: { "content-type": "application/json", "cache-control": "no-store" }
+    });
+    if (!auth.loggedIn || !auth.customerId) return json({ error: "signin" }, 401);
+    if (!env.ENTITLEMENTS) return json({ error: "storage not configured" }, 500);
+    const key = "floss:" + auth.customerId;
+    if (request.method === "GET") {
+      const raw = await env.ENTITLEMENTS.get(key);
+      if (!raw) return json({ data: null, ts: 0 });
+      try { const rec = JSON.parse(raw); return json({ data: rec.data || null, ts: rec.ts || 0 }); }
+      catch (e) { return json({ data: null, ts: 0 }); }
+    }
+    if (request.method === "PUT" || request.method === "POST") {
+      const text = await request.text();
+      if (text.length > 200000) return json({ error: "too big" }, 413);
+      let body;
+      try { body = JSON.parse(text); } catch (e) { return json({ error: "bad body" }, 400); }
+      const d = body && body.data;
+      const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
+      if (!isObj(d)) return json({ error: "bad data" }, 400);
+      const clean = {};
+      let n = 0;
+      const now = Date.now();
+      for (const k of Object.keys(d)) {
+        if (typeof k !== "string" || !k || k.length > 80 || ++n > 3000) continue;
+        const v = d[k]; if (!isObj(v)) continue;
+        const t = Math.max(0, Math.min(Number(v.t) || 0, now + 86400000));
+        if (v.d) { clean[k] = { d: 1, t }; continue; }
+        const c = (x) => Math.max(0, Math.min(255, x | 0));
+        clean[k] = { r: c(v.r), g: c(v.g), b: c(v.b), t };
+      }
+      await env.ENTITLEMENTS.put(key, JSON.stringify({ data: clean, ts: now }));
+      return json({ ok: true, ts: now });
     }
     if (request.method === "DELETE") {
       await env.ENTITLEMENTS.delete(key);
