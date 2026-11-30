@@ -5497,7 +5497,7 @@ body:not(.app-mode) #qb-left-btn,body:not(.app-mode) #qb-right-btn{display:none!
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v761';
+window.PATTERNLY_BUILD='v765';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -44507,7 +44507,7 @@ body.dark.app-mode .topbar-logo img{filter:invert(1) hue-rotate(180deg)!importan
 })();
 </script>
 <style id="pws-style">
-/* v761 website refresh (Cristian 30 Nov: "give the website a fresh new look", in the style of the new luca-s.com).
+/* v765 website refresh (Cristian 30 Nov: "give the website a fresh new look", in the style of the new luca-s.com).
    Website only: never in the app (ptly-appui) or the phone app look (plsx-on, up to 820px). Off with ?oldlook=1. */
 html.pws body:not(.ptly-appui):not(.plsx-on){
   --pw-bg:#fbf8f3; --pw-bg2:#f5efe6; --pw-surface:#ffffff; --pw-surface2:#f7f2ea; --pw-hover:#f2ebe1;
@@ -44699,12 +44699,71 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .lp-h2,html.pws body:not(.ptly-appu
   html.pws body:not(.ptly-appui):not(.plsx-on) .lp-cta-section{border-radius:0;margin:0!important}
 }
 
+/* ══ menus, popups and small panels (Cristian 30 Nov: "the menus can also be given the new fresh look") ══ */
+/* form controls on website pages (not inside the editor) */
+html.pws body:not(.ptly-appui):not(.plsx-on):not(.app-mode) input[type=checkbox],html.pws body:not(.ptly-appui):not(.plsx-on):not(.app-mode) input[type=radio],html.pws body:not(.ptly-appui):not(.plsx-on):not(.app-mode) input[type=range]{accent-color:var(--pw-accent)}
+html.pws body:not(.ptly-appui):not(.plsx-on):not(.app-mode) select{-webkit-appearance:none;appearance:none;background:var(--pw-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234a3f44' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right .7rem center/12px!important;border:1px solid var(--pw-line2)!important;border-radius:12px!important;color:var(--pw-ink)!important;padding:.45rem 2rem .45rem .75rem!important;font-family:inherit}
+html.pws body.dark:not(.ptly-appui):not(.plsx-on):not(.app-mode) select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9ced6' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important}
+html.pws body:not(.ptly-appui):not(.plsx-on):not(.app-mode) select:focus{outline:none;border-color:var(--pw-accent)!important;box-shadow:0 0 0 3px var(--pw-accent-soft)!important}
+/* nav dropdown items: no box around every item */
+html.pws body:not(.ptly-appui):not(.plsx-on) .lp-nav-dd-menu a{border:0!important;background:transparent;margin:0!important}
+/* account menu */
+html.pws body:not(.ptly-appui):not(.plsx-on) .acct-dd{background:var(--pw-surface)!important;border:1px solid var(--pw-line)!important;border-radius:18px!important;box-shadow:var(--pw-shadow-h)!important;padding:.5rem!important;color:var(--pw-ink)}
+html.pws body:not(.ptly-appui):not(.plsx-on) .acct-dd a,html.pws body:not(.ptly-appui):not(.plsx-on) .acct-dd button{border-radius:12px!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) .acct-dd a:hover,html.pws body:not(.ptly-appui):not(.plsx-on) .acct-dd button:hover{background:var(--pw-hover)!important}
+/* pattern card ⋯ menu */
+html.pws body:not(.ptly-appui):not(.plsx-on) .pj-menu{background:var(--pw-surface)!important;border:1px solid var(--pw-line)!important;border-radius:16px!important;box-shadow:var(--pw-shadow-h)!important;padding:.4rem!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) .pj-menu button{border-radius:10px!important;color:var(--pw-ink)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) .pj-menu button:hover{background:var(--pw-hover)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) .pj-menu button.danger{color:#c62838!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) .pj-menu-sep{background:var(--pw-line)!important}
+/* dialogs */
+html.pws body:not(.ptly-appui):not(.plsx-on) #pjm-overlay,html.pws body:not(.ptly-appui):not(.plsx-on) #confirm-overlay,html.pws body:not(.ptly-appui):not(.plsx-on) #ppc-ov,html.pws body:not(.ptly-appui):not(.plsx-on) .plshop{background:rgba(36,28,32,.42)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+html.pws body:not(.ptly-appui):not(.plsx-on) .pjm-box,html.pws body:not(.ptly-appui):not(.plsx-on) #confirm-modal,html.pws body:not(.ptly-appui):not(.plsx-on) #ppc-card{background:var(--pw-surface)!important;color:var(--pw-ink)!important;border:1px solid var(--pw-line)!important;border-radius:24px!important;box-shadow:0 30px 80px -30px rgba(36,28,32,.45)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #pjm-title,html.pws body:not(.ptly-appui):not(.plsx-on) #confirm-title{font-family:'DM Serif Display',Georgia,serif!important;font-weight:400!important;font-size:1.5rem!important;color:var(--pw-ink)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #pjm-body,html.pws body:not(.ptly-appui):not(.plsx-on) #confirm-message{color:var(--pw-muted)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) .pjm-actions button,html.pws body:not(.ptly-appui):not(.plsx-on) #confirm-modal button{border-radius:999px!important;padding:.62rem 1.2rem!important;font-weight:600!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #pjm-cancel,html.pws body:not(.ptly-appui):not(.plsx-on) #pjm-secondary,html.pws body:not(.ptly-appui):not(.plsx-on) #confirm-cancel{background:var(--pw-surface)!important;border:1px solid var(--pw-line2)!important;color:var(--pw-ink)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #pjm-confirm:not(.pjm-danger),html.pws body:not(.ptly-appui):not(.plsx-on) #confirm-ok{background:var(--pw-accent)!important;color:#fff!important;border:0!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) .ppc-x{background:var(--pw-surface2)!important;color:var(--pw-ink2)!important}
+/* shopping list sheet: it runs on its own colour tokens */
+html.pws body:not(.ptly-appui):not(.plsx-on) .plshop{--ps-bg:var(--pw-surface);--ps-line:var(--pw-line);--ps-ink:var(--pw-ink);--ps-mute:var(--pw-muted);--ps-acc:var(--pw-accent);--ps-soft:var(--pw-accent-soft)}
+html.pws body:not(.ptly-appui):not(.plsx-on) .plshop button{border-radius:999px}
+/* toast */
+html.pws body:not(.ptly-appui):not(.plsx-on) #toast{border-radius:999px!important;background:var(--pw-ink)!important;color:var(--pw-bg)!important;box-shadow:var(--pw-shadow-h)!important}
+/* Tracker toolbar: one row of soft pills */
+html.pws body:not(.ptly-appui):not(.plsx-on) .trk-group{background:var(--pw-surface)!important;border:1px solid var(--pw-line)!important;border-radius:999px!important;padding:3px!important;box-shadow:var(--pw-shadow)}
+html.pws body:not(.ptly-appui):not(.plsx-on) .trk-group button{border-radius:999px!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-zoombar>button{border-radius:999px!important;border:1px solid var(--pw-line)!important;background:var(--pw-surface)!important;color:var(--pw-ink2)!important;box-shadow:var(--pw-shadow)}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-zoombar>button:hover,html.pws body:not(.ptly-appui):not(.plsx-on) .trk-group button:hover{background:var(--pw-hover)!important}
+/* Tracker settings ⚙ popover: a roomy card with switches */
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-grid-pop.open{width:340px!important;padding:1.15rem 1.25rem!important;background:var(--pw-surface)!important;border:1px solid var(--pw-line)!important;border-radius:22px!important;box-shadow:0 24px 60px -24px rgba(36,28,32,.38)!important;top:calc(100% + 10px)!important;max-height:min(72vh,640px);overflow:auto}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-grid-pop [style*="font-size:.72rem"],html.pws body:not(.ptly-appui):not(.plsx-on) #trk-grid-pop [style*="font-size: .72rem"]{font-size:.86rem!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-grid-pop [style*="font-size:.64rem"],html.pws body:not(.ptly-appui):not(.plsx-on) #trk-grid-pop [style*="font-size:.66rem"],html.pws body:not(.ptly-appui):not(.plsx-on) #trk-grid-pop [style*="font-size:.68rem"]{font-size:.75rem!important;color:var(--pw-muted)!important;line-height:1.4!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-grid-pop label,html.pws body:not(.ptly-appui):not(.plsx-on) #trk-grid-pop>div{font-size:.86rem}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-grid-pop input[type=checkbox]{-webkit-appearance:none;appearance:none;width:38px;height:22px;border-radius:99px;background:var(--pw-line2);position:relative;cursor:pointer;flex:none;margin:0;transition:background .15s}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-grid-pop input[type=checkbox]::before{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-grid-pop input[type=checkbox]:checked{background:var(--pw-accent)}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-grid-pop input[type=checkbox]:checked::before{transform:translateX(16px)}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-grid-pop button{border-radius:999px!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-grid-pop input[type=range]{width:100%}
+/* Tracker colours list */
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-viewtabs{background:var(--pw-surface2)!important;border-radius:999px!important;padding:3px!important;display:flex;gap:2px;border:0!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-viewtabs button{border-radius:999px!important;border:0!important;background:transparent!important;color:var(--pw-muted)!important;font-weight:600}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-viewtabs button.active{background:var(--pw-surface)!important;color:var(--pw-ink)!important;box-shadow:0 1px 3px rgba(36,28,32,.12)}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-reset{border-radius:999px!important;border:1px solid var(--pw-line2)!important;background:var(--pw-surface)!important;color:var(--pw-accent-text)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-overall{color:var(--pw-ink)!important}
+/* phone menu (website on phones) */
+html.pws body:not(.ptly-appui):not(.plsx-on) #lp-mobile-menu{background:var(--pw-bg)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #lp-mobile-menu a,html.pws body:not(.ptly-appui):not(.plsx-on) #lp-mobile-menu .lp-mm-acc{border-radius:14px;color:var(--pw-ink)!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #lp-mobile-menu a:hover,html.pws body:not(.ptly-appui):not(.plsx-on) #lp-mobile-menu .lp-mm-acc:hover{background:var(--pw-hover)}
+
 html.pws body.dark:not(.ptly-appui):not(.plsx-on) .calc-title::before,html.pws body.dark:not(.ptly-appui):not(.plsx-on) #pricing-page h1::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 13' fill='none' stroke='%23f0b3c0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 3l7 7M11 3l-7 7'/%3E%3Cpath d='M18 3l7 7M25 3l-7 7'/%3E%3Cpath d='M32 3l7 7M39 3l-7 7'/%3E%3Cpath d='M46 3l7 7M53 3l-7 7'/%3E%3C/svg%3E")}
 
 </style>
 <script id="pws-src">
 (function(){
-  // v761: website look (pws). Off with ?oldlook=1 (kept for this browser tab only).
+  // v765: website look (pws). Off with ?oldlook=1 (kept for this browser tab only).
   try{ if(/[?&]oldlook=1/.test(location.search)) return; }catch(e){}
   document.documentElement.classList.add('pws');
 })();
