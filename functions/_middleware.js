@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v129";
+const MW_VERSION = "v130";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -4661,7 +4661,11 @@ async function handleRequest(context) {
   if (url.pathname.endsWith("/help/chat") && url.pathname.indexOf("/partner/") < 0) {
     const h = { "content-type": "application/json", "cache-control": "no-store" };
     const out = (obj) => new Response(JSON.stringify(obj), { status: 200, headers: h });
-    const aiOn = !!env.ANTHROPIC_API_KEY;
+    // v130: no AI answers for users in mainland China (Apple China AIGC declaration, answered
+    // "No" because the feature is geoblocked there). The chat then goes to the team as before.
+    let helpCn = false;
+    try { helpCn = String((request.cf && request.cf.country) || request.headers.get("cf-ipcountry") || "").toUpperCase() === "CN"; } catch (e) {}
+    const aiOn = !!env.ANTHROPIC_API_KEY && !helpCn;
     if (request.method === "GET") return out({ ok: true, ai: aiOn });
     if (request.method !== "POST") return out({ ok: false, error: "method not allowed" });
     let b; try { b = await request.json(); } catch (e) { return out({ ok: false, error: "bad json" }); }
