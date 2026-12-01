@@ -5497,7 +5497,7 @@ body:not(.app-mode) #qb-left-btn,body:not(.app-mode) #qb-right-btn{display:none!
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v768';
+window.PATTERNLY_BUILD='v769';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -33310,34 +33310,8 @@ function goHomeGuarded(){ pjGuardedLeave(goHome); }
     nav.innerHTML='<div class="pn-row">'+tabBtn('home','Home')+tabBtn('tracker','Tracker')+tabBtn('editor','Editor')+tabBtn('account','More')+'</div>';
     document.body.appendChild(nav);
     try{ if(window.plApplyLang) plApplyLang(); }catch(e){}
-    // #3: the bottom nav tracks the scroll 1:1 — it moves at the same speed as
-    // your finger (scroll down pushes it off, scroll up pulls it back), then
-    // settles fully open/closed when scrolling stops. Skips the editor (canvas
-    // pans, no window-scroll) and always shows at the very top.
-    (function(){
-      var lastY = window.scrollY || 0, off = 0, NAVH = 0, ticking = false, settleT = null;
-      function apply(){ nav.style.transform = 'translateY(' + off + 'px)'; }
-      window.addEventListener('scroll', function(){
-        if(ticking) return; ticking = true;
-        requestAnimationFrame(function(){
-          ticking = false;
-          if(document.body.classList.contains('app-mode')){ lastY = window.scrollY||0; return; }
-          if(!NAVH) NAVH = nav.offsetHeight || 90;
-          var y = window.scrollY || document.documentElement.scrollTop || 0;
-          var d = y - lastY; lastY = y;
-          nav.style.transition = 'none';               // 1:1 with the finger
-          off = Math.max(0, Math.min(NAVH, off + d));
-          if(y <= 4) off = 0;                          // always visible at the top
-          apply();
-          if(settleT) clearTimeout(settleT);
-          settleT = setTimeout(function(){             // snap open/closed on stop
-            nav.style.transition = 'transform .16s ease-out';
-            off = (off > NAVH/2) ? NAVH : 0;
-            apply();
-          }, 110);
-        });
-      }, {passive:true});
-    })();
+    // v769 (Cristian, 1 Dec): the bottom menu stays put while a page scrolls. It used to follow the finger
+    // and slide away on the way down. It is hidden only where a tool needs the whole screen (see pnv-style).
 
     // Slim top header — logo only, scrolls away, tap goes home (YouTube-style).
     var hdr=document.createElement('div'); hdr.id='ptly-appheader';
@@ -38584,19 +38558,8 @@ body.ptly-appui:not(.pl-site) #pl-apphome{padding-bottom:calc(1.6rem + 84px)}
     h+='<button type="button" class="ah-card ah-tile" data-go="scan">'+ic('scan','p')+'<span>'+esc(tx('ah.scan'))+'<span class="ah-beta">BETA</span></span><small>'+esc(tx('ah.scansub'))+'</small></button>';
     h+='<button type="button" class="ah-card ah-tile" data-go="photo">'+ic('photo','g')+esc(tx('ah.photo'))+'<small>'+esc(tx('ah.photosub'))+'</small></button>';
     h+='<button type="button" class="ah-card ah-tile" data-go="blank">'+ic('blank','g')+esc(tx('ah.blank'))+'<small>'+esc(tx('ah.blanksub'))+'</small></button></div>';
-    // Stitching projects and editor designs in their own rows (Cristian: one mixed row felt odd).
-    var rest=list.slice(1);
-    function strip(kind,label,go){
-      var its=rest.filter(function(it){ return it.kind===kind; }).slice(0,10); if(!its.length) return;
-      h+='<div class="ah-head"><p class="ah-lbl">'+esc(tx(label))+'</p><button type="button" class="ah-all" data-go="'+go+'">'+esc(tx('ah.all'))+' ›</button></div><div class="ah-strip">';
-      its.forEach(function(it){
-        var sub = it.kind==='pj' ? ((it.cols||'?')+'×'+(it.rows||'?')) : (it.total && it.done>=it.total ? tx('ah.done') : (it.total?Math.round(it.done/it.total*100):0)+'%');
-        h+='<button type="button" class="ah-mini" data-go="'+it.kind+'" data-id="'+esc(it.id)+'">'+thumbHTML(it)+'<span>'+esc(it.name)+'</span><small>'+esc(sub)+'</small></button>';
-      });
-      h+='</div>';
-    }
-    strip('trk','ah.stitching','track');
-    strip('pj','ah.designs','designs');
+    // v769 (Cristian, 1 Dec): Home ends after "Start something new". The Stitching and My designs rows are gone;
+    // those lists live on the Tracker and Editor tabs.
     root.innerHTML=h;
     fillPjThumbs(root, list);
   }
