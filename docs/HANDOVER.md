@@ -438,7 +438,7 @@ Sign in with Luca-S (Shopify) or Apple; Account page: subscription, thread colou
 
 ## Open items and known anomalies
 
-- [ ] (MW v130) Cristian answers China mainland **Security Assessment = No** and **AIGC = No** in App Store Connect → App → App Compliance before 31 Jan 2027. ICP number for China is still missing (older risk, see Russia / China item).
+- [x] (MW v130) China mainland **Security Assessment = No** and **AIGC = No** saved in App Store Connect → App Compliance by Cristian on 1 Dec 2026, both Active. ICP number for China is still missing (older risk, see Russia / China item).
 - [x] App 2.0 live on both stores: Android production 23 Nov; iOS READY_FOR_SALE (checked 24 Nov 07:30Z, `asc-20-state-1`).
 - [ ] (Studio v87) Cristian checks the revenue chart on his phone in dark mode (tap a bar) and the Today / Yesterday options.
 - [x] (Editor v765–v768) Website refresh and new home page live on main (30 Nov).
