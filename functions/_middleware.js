@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v130";
+const MW_VERSION = "v131";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -3967,6 +3967,17 @@ function freeKitCountries(env) {
   return String(env.FREE_KIT_COUNTRIES == null ? "RU,UA" : env.FREE_KIT_COUNTRIES)
     .toUpperCase().split(/[\s,]+/).filter(Boolean);
 }
+// v131: welcome kits - a few kits that open free in the Tracker for everyone,
+// so new luca-s.com subscribers can try the app (Cristian, 7 Dec 2026: the
+// welcome email offers 15% off plus 3 free patterns). The kit link still carries
+// its access code (/kit/<SKU>); for these SKUs the code needs no Plus, no sign-in
+// and does not count toward the monthly code cap.
+// env WELCOME_FREE_KITS = comma list of SKUs (default below), "none" = off.
+function welcomeKitSkus(env) {
+  const raw = env.WELCOME_FREE_KITS == null ? "B1414,B1415,B1416" : String(env.WELCOME_FREE_KITS);
+  if (/^\s*none\s*$/i.test(raw)) return [];
+  return raw.toUpperCase().split(/[\s,]+/).filter(x => /^[A-Z0-9][A-Z0-9-]{0,30}$/.test(x));
+}
 function visitorCountry(request) {
   try {
     const cc = (request.cf && request.cf.country) || request.headers.get("cf-ipcountry") || "";
@@ -4032,6 +4043,7 @@ async function kitCodeGate(auth, request, env, sku) {
   const json = (status, obj) => new Response(JSON.stringify(obj), {
     status, headers: { "content-type": "application/json", "x-code-seen": "1", "cache-control": "no-store" }
   });
+  if (welcomeKitSkus(env).indexOf(S) !== -1) return null;     // v131: welcome kits are free for everyone
   const signedIn = !!(auth && auth.loggedIn && auth.customerId);
   const cc = visitorCountry(request);
   let allowed = !!cc && freeKitCountries(env).indexOf(cc) !== -1;
@@ -4898,6 +4910,7 @@ async function handleRequest(context) {
     // which stay free for them if the list changes (see freeKitLatch).
     try {
       body.freeKits = !!(body.country && freeKitCountries(env).indexOf(body.country) !== -1);
+      body.welcomeKits = welcomeKitSkus(env);   // v131: free for everyone in the Tracker
       if (auth.loggedIn && auth.customerId && env.ENTITLEMENTS) {
         const kept = JSON.parse((await env.ENTITLEMENTS.get("freekit:" + auth.customerId)) || "[]");
         if (kept && kept.length) body.freeKitSkus = kept;
