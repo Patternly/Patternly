@@ -3414,6 +3414,11 @@ body.tracker-mode{overflow:auto}
 #trk-kits-grid.cat-list .cat-card{flex-direction:row !important;align-items:center}
 #trk-kits-grid.cat-list .cat-thumb{width:64px !important;height:64px !important;aspect-ratio:auto !important;flex:0 0 64px;border-radius:8px;margin:.45rem 0 .45rem .45rem}
 #trk-kits-grid.cat-list .cat-body{flex:1;min-width:0}
+/* v775: FREE badge on free kits */
+#trk-kits-grid .cat-card{position:relative}
+#trk-kits-grid .cat-free-tag{position:absolute;top:8px;left:8px;z-index:2;background:#1c7a3d;color:#fff;font-size:.66rem;font-weight:800;letter-spacing:.06em;padding:.2rem .5rem;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+#trk-kits-grid.cat-list .cat-free-tag{top:12px;left:12px;font-size:.56rem;padding:.12rem .38rem}
+body.dark #trk-kits-grid .cat-free-tag{background:#2f9e57}
 #trk-kits-sort{height:38px;border:1.5px solid #e6d9dd;border-radius:10px;padding:0 .6rem;font-size:.82rem;font-family:inherit;color:#5a4a51;background:#fff;cursor:pointer}
 body.dark #trk-kits-sort{background:#221b2d;border-color:#4a3d55;color:#e7dcea}
 
@@ -5990,7 +5995,7 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-toggle.on{background:var(--pw-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v774';
+window.PATTERNLY_BUILD='v775';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -21926,6 +21931,7 @@ function trkCatSort(){ try{ return localStorage.getItem('patternly_cat_sort')||'
 // v593: catalogue brand filter — session-only on purpose, so a stale choice can
 // never silently hide kits on a later visit (the B1441 lesson).
 let trkCatBrand='all';
+let trkCatFreeDefaulted=false;   // v775
 function trkCatView(){ try{ return localStorage.getItem('patternly_cat_view')==='list'?'list':'grid'; }catch(e){ return 'grid'; } }
 function trkCatSetupControls(){
   const sel=document.getElementById('trk-kits-sort');
@@ -21955,16 +21961,24 @@ function trkKitsRender(){
   // v593: brand pills. Luca-S kits carry no brand field; partners do.
   const brandOf=k=>(k.brand||'Luca-S');
   const brandsRow=document.getElementById('trk-kits-brands');
+  // v775: FREE filter: kits anyone can stitch without Plus. Someone without Plus
+  // starts on it once per visit, so they see what they can open straight away.
+  const anyFree=all.some(k=>k && k.free);
+  if(anyFree && !trkCatFreeDefaulted){
+    trkCatFreeDefaulted=true;
+    try{ if(typeof trkPlusOk==='function' && !trkPlusOk() && trkCatBrand==='all') trkCatBrand='free'; }catch(e){}
+  }
   if(brandsRow){
     const brands=[...new Set(all.map(brandOf))]
       .sort((a,b)=> a==='Luca-S'?-1 : b==='Luca-S'?1 : a.localeCompare(b));
-    if(brands.length>1){
-      if(trkCatBrand!=='all' && brands.indexOf(trkCatBrand)<0) trkCatBrand='all';
+    if(brands.length>1 || anyFree){
+      if(trkCatBrand==='free' ? !anyFree : (trkCatBrand!=='all' && brands.indexOf(trkCatBrand)<0)) trkCatBrand='all';
       brandsRow.style.display='flex';
       brandsRow.innerHTML='';
-      ['all'].concat(brands).forEach(b=>{
+      ['all'].concat(anyFree?['free']:[], brands.length>1?brands:[]).forEach(b=>{
         const el=document.createElement('button'); el.type='button';
-        el.textContent = b==='all' ? 'All' : b;
+        el.setAttribute('data-v', b);
+        el.textContent = b==='all' ? 'All' : b==='free' ? 'FREE' : b;
         const on=(trkCatBrand===b);
         el.style.cssText='all:unset;box-sizing:border-box;cursor:pointer;padding:.34rem .75rem;border-radius:999px;font-size:.76rem;font-weight:700;border:1.5px solid '+(on?'var(--lp-red,#8B1A2B)':'#e6d9dd')+';color:'+(on?'#fff':'#7d6b72')+';background:'+(on?'var(--lp-red,#8B1A2B)':'#fff');
         el.onclick=()=>{ trkCatBrand=b; trkKitsRender(); };
@@ -21972,7 +21986,7 @@ function trkKitsRender(){
       });
     } else { brandsRow.style.display='none'; trkCatBrand='all'; }
   }
-  const list=all.filter(k=> trkCatBrand==='all' || brandOf(k)===trkCatBrand)
+  const list=all.filter(k=> trkCatBrand==='all' || (trkCatBrand==='free' ? !!k.free : brandOf(k)===trkCatBrand))
     .filter(k=>!q
     || String(k.sku).toLowerCase().includes(q)
     || String(k.title||'').toLowerCase().includes(q));
@@ -21995,7 +22009,9 @@ function trkKitsRender(){
     card.className='cat-card';
     card.style.cssText='background:#fff;border:1.5px solid #e6d9dd;border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column';
     const meta=[(kit.w&&kit.h)?kit.w+'\u00d7'+kit.h:'', kit.colours?kit.colours+' colours':''].filter(Boolean).join(' \u00b7 ');
+    if(kit.free) card.classList.add('cat-free');   // v775
     card.innerHTML =
+      (kit.free?'<span class="cat-free-tag">FREE</span>':'')+
       (kit.image?`<img class="cat-thumb" src="${esc(trkKitImageUrl(kit))}" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;background:#f6f1f2">`
                 :`<div class="cat-thumb" style="width:100%;aspect-ratio:1;background:#f6f1f2"></div>`)+
       `<div class="cat-body" style="padding:.7rem .75rem"><div style="font-weight:700;font-size:.92rem;line-height:1.35">${esc(kit.title||kit.sku)}</div>`+
@@ -33436,7 +33452,7 @@ function trkKeepKit(sku){
 // Not Plus and not in a free country, but has kits kept from before.
 function trkKeptKitMode(){
   const a=(typeof lucasAuth==='function')?lucasAuth():{};
-  return !!(a.proxied && !a.plus && !a.freeKits && (trkKeptKits().size || trkHasWelcomeKit()));   // v771: welcome kits count
+  return !!(a.proxied && !a.plus && !a.freeKits && (trkKeptKits().size || trkHasWelcomeKit() || trkFreeKitsOn()));   // v771/v775: free kits count
 }
 // v771: welcome kits (whoami.welcomeKits, switch WELCOME_FREE_KITS on the server)
 // open free in the Tracker for everyone, so new luca-s.com subscribers can try
@@ -33448,7 +33464,16 @@ function trkWelcomeKits(){
   try{ const a=lucasAuth(); const l=Array.isArray(a.welcomeKits)?a.welcomeKits:TRK_WELCOME_DEFAULT; l.forEach(x=>out.add(String(x).toUpperCase())); }catch(e){}
   return out;
 }
-function trkIsWelcomeKit(sku){ return !!sku && trkWelcomeKits().has(String(sku).toUpperCase()); }
+function trkIsWelcomeKit(sku){
+  if(!sku) return false;
+  const S=String(sku).toUpperCase();
+  if(trkWelcomeKits().has(S)) return true;
+  // v775: free kits switched on in the Studio come flagged in the catalogue too.
+  try{ return (trkKitList||[]).some(k=>k && k.free && String(k.sku).toUpperCase()===S); }catch(e){ return false; }
+}
+// v775: free kits exist, so someone without Plus may come into the Tracker to
+// browse and stitch them; everything else inside keeps the Plus gate.
+function trkFreeKitsOn(){ return trkWelcomeKits().size>0; }
 // Has this person a welcome kit in the Tracker already (so they can come back to it)?
 function trkHasWelcomeKit(){
   try{ return (trkIndex()||[]).some(p=>p && p.sku && trkIsWelcomeKit(p.sku)); }catch(e){ return false; }
@@ -45234,7 +45259,7 @@ body.dark.ptly-appui.pks-scan :is(.pls-legwrap,.pls-legtable,.pls-legtabs button
     // Brand chips are rebuilt on every search keystroke with inline colours: mark the chosen one for the app style.
     var br=$('trk-kits-brands'); if(br) new MutationObserver(function(){
       var cur='all'; try{ cur=trkCatBrand; }catch(e){}
-      br.querySelectorAll('button').forEach(function(b,i){ var on=(i===0?'all':b.textContent)===cur; if(b.classList.contains('pks-on')!==on) b.classList.toggle('pks-on',on); });
+      br.querySelectorAll('button').forEach(function(b,i){ var on=(b.getAttribute('data-v')||(i===0?'all':b.textContent))===cur; if(b.classList.contains('pks-on')!==on) b.classList.toggle('pks-on',on); });
     }).observe(br,{childList:true});
     var sc=$('trk-scan'); if(sc) new MutationObserver(function(){ if(mode==='scan') scanTexts(); }).observe(sc,{childList:true});
     if(typeof window.plApplyLang==='function' && !window.plApplyLang._pks){

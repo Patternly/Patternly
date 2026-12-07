@@ -4,7 +4,7 @@
   Proprietary software: no part of this code may be copied, modified, reused or
   redistributed without written permission from UK Luca-S LTD.
   Third-party parts keep their own licences (noted where they appear).
-  Studio v88
+  Studio v89
 -->
 <html lang="en">
 <head>
@@ -920,6 +920,11 @@
             <div><label for="aup-legend">Colour legend PDF <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input type="file" id="aup-legend" accept=".pdf,application/pdf"></div>
             <div><label for="aup-cover">Cover image <span style="font-weight:400;color:var(--muted)">(optional, JPG/PNG/WebP)</span></label><input type="file" id="aup-cover" accept="image/jpeg,image/png,image/webp"></div>
           </div>
+          <!-- v89: free pattern tick, off by default (Cristian 7 Dec 2026) -->
+          <label for="aup-free" style="display:flex;align-items:flex-start;gap:.55rem;margin-top:.8rem;font-weight:600;cursor:pointer">
+            <input type="checkbox" id="aup-free" style="width:auto;margin-top:.2rem">
+            <span>Free in the app<br><span style="font-weight:400;color:var(--muted);font-size:.8rem">Anyone can open this pattern in the Stitch Tracker: no Plus and no code needed. It shows under FREE in Kit patterns.</span></span>
+          </label>
           <div style="margin-top:.8rem" class="row"><button class="primary" id="aup-go">Save pattern</button> <button class="ghost" id="aup-cancel">Cancel</button></div>
           <div id="aup-msg" style="margin-top:.5rem"></div>
         </div>
@@ -7230,6 +7235,7 @@ function renderAdminPatterns(){
       h+='<tr><td>'+(k.image?'<img class="thumb" src="'+escA(k.image)+'" alt="">':'<span class="thumb" style="display:inline-block"></span>')+'</td>'
         +'<td class="skucell">'+escA(k.sku)+'</td><td style="font-size:.8rem">'+escA(k.brand||'')+'</td><td>'+(k.awaiting&&!k.title?'<span class="note">(title comes from Shopify)</span>':escA(k.title))+'</td>'
         +'<td>'+(k.luca?(k.awaiting?'<span class="pill pending">Awaiting Shopify</span>':(k.unlinked?(k.live?'<span class="pill live">Live · not linked</span>':'<span class="pill pending">Hidden</span>'):'<span class="pill live">Live · Shopify</span>')):(k.live?(k.listed?'<span class="pill live">Live · Listed</span>':'<span class="pill live">Active · QR only</span>'):'<span class="pill pending">Hidden</span>'))
+        +(k.free?' <span class="pill live" title="Opens free in the app for everyone (no Plus, no code)" style="background:#e7f6ec;color:#1c7a3d">Free</span>':'')
         +(((k.awaiting||k.unlinked)&&k.hasFile===false)?' <span class="err" style="font-size:.72rem;font-weight:700" title="Reserved — save this SKU again with the .Ptly attached">no pattern file</span>':'')+'</td>'
         +'<td>'+(k.code?'<span class="skucell">'+escA(displayCode(k.sku,k.code))+'</span> <button class="ghost acopy" data-copy="'+escA(displayCode(k.sku,k.code))+'" style="padding:.15rem .5rem;font-size:.7rem">Copy</button>':'—')+'</td>'
         +'<td style="white-space:nowrap;text-align:right">'
@@ -7301,6 +7307,7 @@ function apatUpdate(sku){
   $('aup-card').style.display='';
   $('aup-sku').value=k.sku;
   $('aup-title').value=(k.unlinked&&k.title)?k.title:'';
+  $('aup-free').checked=!!k.free;   // v89: free is set when creating or editing (Cristian)
   $('aup-msg').innerHTML='<div class="note">Updating <b>'+escA(k.sku)+'</b> — attach only what you want to replace, then press Save pattern.</div>';
   $('aup-card').scrollIntoView({behavior:'smooth',block:'start'});
   setTimeout(()=>$('aup-file').focus(),350);
@@ -7334,7 +7341,7 @@ function apatMenu(btn, sku){
     items.push({label:'Insert card', onClick:()=>apatCard(sku)});
   }
   if(k.awaiting||k.unlinked) items.push({label:'Link Shopify', onClick:()=>apatLink(sku)});
-  if(k.luca) items.push({label:'Update files / title', onClick:()=>apatUpdate(sku)});
+  if(k.luca) items.push({label:'Edit (files, title, free)', onClick:()=>apatUpdate(sku)});
   if(!k.luca&&k.live) items.push({label:(k.listed?'Unlist from catalogue':'List in catalogue'), onClick:()=>apatList(sku, !!k.listed)});
   const manage=(!k.luca)||k.unlinked;
   if(manage){
@@ -7361,7 +7368,7 @@ async function refreshAdminLogoPrev(){
   }catch(e){ $('aqs-remove').style.display='none'; }
 }
 const ADMIN_BRANDING=brandingWire({p:'aqs', styleUrl:API+'admin/qr-style', logoUrl:API+'admin/logo', headers:()=>adminHeaders(), logoRef:()=>ADMIN_LOGOS['']||null, reload:async()=>{ delete ADMIN_STYLES['']; await refreshAdminLogoPrev(); }});
-$('aup-open').onclick=()=>{ $('aup-card').style.display=''; $('aup-msg').innerHTML=''; };
+$('aup-open').onclick=()=>{ $('aup-card').style.display=''; $('aup-msg').innerHTML=''; $('aup-sku').value=''; $('aup-title').value=''; $('aup-free').checked=false; };
 $('aup-cancel').onclick=()=>{ $('aup-card').style.display='none'; };
 $('aup-go').onclick=async()=>{
   const sku=$('aup-sku').value.trim().toUpperCase();
@@ -7374,12 +7381,13 @@ $('aup-go').onclick=async()=>{
     const tv=$('aup-title').value.trim(); if(tv) fd.set('title',tv);
     const cf=$('aup-cover').files[0]; if(cf) fd.set('cover',cf,cf.name||'cover.jpg');
     const lf=$('aup-legend').files[0]; if(lf) fd.set('legend',lf,lf.name||'legend.pdf');
+    fd.set('free', $('aup-free').checked ? '1' : '0');   // v89: ticked = free, unticked = not free
     const r=await fetch(API+'admin/upload',{method:'POST',headers:adminHeaders(),body:fd});
     const d=await r.json().catch(()=>({}));
     if(!r.ok||!d.ok){ msg.innerHTML='<div class="err">'+(d.error||'Upload failed.')+'</div>'; }
     else{
-      msg.innerHTML='<div style="color:#1c7a3d;font-weight:600">'+d.sku+' saved — access code <span class="skucell">'+d.code+'</span>. '+(d.staged?'Live in the Stitch Tracker now. ':'')+escA(d.note||'')+'</div>';
-      $('aup-sku').value=''; $('aup-title').value=''; $('aup-file').value=''; $('aup-cover').value=''; $('aup-legend').value='';
+      msg.innerHTML='<div style="color:#1c7a3d;font-weight:600">'+d.sku+' saved — access code <span class="skucell">'+d.code+'</span>. '+(d.staged?'Live in the Stitch Tracker now. ':'')+(d.free?'Free in the app for everyone. ':'')+escA(d.note||'')+'</div>';
+      $('aup-sku').value=''; $('aup-title').value=''; $('aup-file').value=''; $('aup-cover').value=''; $('aup-legend').value=''; $('aup-free').checked=false;
       loadAdminPatterns();
     }
   }catch(e){ msg.innerHTML='<div class="err">Network error.</div>'; }

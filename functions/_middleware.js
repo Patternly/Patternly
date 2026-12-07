@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v132";
+const MW_VERSION = "v133";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -1617,6 +1617,7 @@ async function handlePartnerApi(request, url, env) {
     } catch (e) {}
     if (!ptlyKey && !chart) return partnerJson(200, { ok:true, found:false });
     if (ptlyKey) { kit.ptly = true; kit.files = { ptly: ptlyKey }; }
+    if (await isFreeKit(env, kit.sku)) kit.free = true;   // v133
     return partnerJson(200, { ok:true, found:true, kit });
   }
 
@@ -3051,11 +3052,32 @@ async function handlePartnerApi(request, url, env) {
         staged = true;
       }
     }
+    // v133: "Free in the app" tick in the Studio's add / edit form (off by default).
+    // "1" = free for everyone, "0" = not free; a caller that sends no field (the
+    // Pattern Assistant upload) leaves the current setting alone.
+    const freeField = String(form.get("free") || "");
+    let free = await isFreeKit(env, sku);
+    if ((freeField === "1" || freeField === "0") && (freeField === "1") !== free) {
+      try { await freeKitSet(env, sku, freeField === "1"); free = freeField === "1"; } catch (e) { console.warn("free kit set failed:", e.message); }
+    }
     let code = null; try { code = await codeFor(sku, env); } catch (e) {}
     const link = await lucaLinkSku(env, sku);
-    return partnerJson(200, { ok:true, sku, code: code || "", legend: !!legendBuf, staged, hasFile,
+    return partnerJson(200, { ok:true, sku, free, code: code || "", legend: !!legendBuf, staged, hasFile,
       note: (hasFile ? "" : "No pattern file yet — the kit can\u2019t open in the app until you add the .Ptly (codes and QR already work). ") + link.note,
       linked: link.linked });
+  }
+
+  // v133: switch a kit free in the app (any kit: Luca-S or partner).
+  if (sub === "admin/free" && request.method === "POST") {
+    if (!adminOk) return partnerJson(401, { ok:false, error:"admin key required" });
+    { const d = scopeDenied(ADM, "patterns"); if (d) return d; }
+    let body = null; try { body = await request.json(); } catch (e) {}
+    const sku = String((body && body.sku) || "").trim().toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9-]{0,30}$/.test(sku)) return partnerJson(400, { ok:false, error:"bad sku" });
+    try {
+      const list = await freeKitSet(env, sku, !!(body && body.free));
+      return partnerJson(200, { ok:true, sku, free: list.indexOf(sku) !== -1, count: list.length });
+    } catch (e) { return partnerJson(503, { ok:false, error:"Could not save: " + e.message }); }
   }
 
   // v83: grant or revoke catalogue placement for a partner kit.
@@ -3165,7 +3187,8 @@ async function handlePartnerApi(request, url, env) {
         });
       }
     } catch (e) { console.warn("awaiting scan failed:", e.message); }
-    return partnerJson(200, { ok:true, patterns: out });
+    try { const free = new Set(await freeKitList(env)); for (const r of out) if (free.has(String(r.sku).toUpperCase())) r.free = true; } catch (e) {}   // v133
+    return partnerJson(200, { ok:true, patterns: out, freeKits: true });
   }
 
   // v71: program-wide customer views for the Luca-S team. Full email addresses
@@ -3308,6 +3331,14 @@ async function handlePartnerApi(request, url, env) {
   return partnerJson(404, { ok:false, error:"unknown partner endpoint" });
 }
 
+// v133: catalogue entries carry free:true for the Tracker's FREE filter and badge.
+async function markFreeKits(list, env) {
+  try {
+    const free = new Set(await freeKitList(env));
+    for (const k of list) if (k && k.sku && free.has(String(k.sku).toUpperCase())) k.free = true;
+  } catch (e) {}
+  return list;
+}
 async function serveCatalogue(auth, request, url, env) {
   // The catalogue listing is open; only the pattern files are gated.
   let kits = null;
@@ -3348,6 +3379,7 @@ async function serveCatalogue(auth, request, url, env) {
       try { ready2 = await readySkus(env); } catch (e) {}
       mergePartnerKits(listed, await partnerKits(env), ready2);
     } catch (e) { console.warn("partner merge failed:", e.message); }
+    await markFreeKits(listed, env);   // v133
     return new Response(JSON.stringify({ kits: listed }), {
       headers: { "content-type": "application/json", "cache-control": "no-store" }
     });
@@ -3361,6 +3393,7 @@ async function serveCatalogue(auth, request, url, env) {
         const data = JSON.parse(await obj.text());
         const listed = Array.isArray(data) ? data : (data.kits || []);
         mergePartnerKits(listed, await partnerKits(env), null);
+        await markFreeKits(listed, env);   // v133
         return new Response(JSON.stringify({ kits: listed }), {
           headers: { "content-type": "application/json", "cache-control": "no-store" }
         });
@@ -3989,6 +4022,39 @@ function welcomeKitSkus(env) {
   if (/^\s*none\s*$/i.test(raw)) return [];
   return raw.toUpperCase().split(/[\s,]+/).filter(x => /^[A-Z0-9][A-Z0-9-]{0,30}$/.test(x));
 }
+// v133: free patterns are switched on per kit in the Studio (Patterns: "Free in the
+// app" tick on upload, Free switch on each row; Cristian 7 Dec 2026). The list lives
+// in KV ENTITLEMENTS "cfg:freekits" ({skus:[...]}); until the Studio first saves it,
+// the env / default welcome list above is used. A free kit opens in the Tracker for
+// everyone: no Plus, no sign-in, no access code, not counted toward the code caps.
+const FREEKITS_KEY = "cfg:freekits";
+async function freeKitList(env) {
+  const c = cacheGet("freekits");
+  if (c) return c;
+  let list = null;
+  try {
+    const raw = env.ENTITLEMENTS ? await env.ENTITLEMENTS.get(FREEKITS_KEY) : null;
+    if (raw) { const j = JSON.parse(raw); if (j && Array.isArray(j.skus)) list = j.skus; }
+  } catch (e) { console.warn("free kit list unreadable:", e.message); }
+  if (!list) list = welcomeKitSkus(env);
+  list = [...new Set(list.map(x => String(x).trim().toUpperCase()).filter(x => /^[A-Z0-9][A-Z0-9-]{0,30}$/.test(x)))];
+  cacheSet("freekits", list, 30000);
+  return list;
+}
+async function freeKitSet(env, sku, on) {
+  if (!env.ENTITLEMENTS) throw new Error("settings store not configured");
+  _cache.delete("freekits");
+  const cur = await freeKitList(env);
+  const S = String(sku).trim().toUpperCase();
+  const next = cur.filter(x => x !== S);
+  if (on) next.push(S);
+  await env.ENTITLEMENTS.put(FREEKITS_KEY, JSON.stringify({ skus: next, updatedAt: new Date().toISOString() }));
+  cacheSet("freekits", next, 30000);
+  return next;
+}
+async function isFreeKit(env, sku) {
+  try { return (await freeKitList(env)).indexOf(String(sku).trim().toUpperCase()) !== -1; } catch (e) { return false; }
+}
 function visitorCountry(request) {
   try {
     const cc = (request.cf && request.cf.country) || request.headers.get("cf-ipcountry") || "";
@@ -4054,7 +4120,7 @@ async function kitCodeGate(auth, request, env, sku) {
   const json = (status, obj) => new Response(JSON.stringify(obj), {
     status, headers: { "content-type": "application/json", "x-code-seen": "1", "cache-control": "no-store" }
   });
-  if (welcomeKitSkus(env).indexOf(S) !== -1) return null;     // v131: welcome kits are free for everyone
+  if (await isFreeKit(env, S)) return null;     // v131/v133: free kits are free for everyone
   const signedIn = !!(auth && auth.loggedIn && auth.customerId);
   const cc = visitorCountry(request);
   let allowed = !!cc && freeKitCountries(env).indexOf(cc) !== -1;
@@ -4133,6 +4199,12 @@ async function servePattern(key, auth, request, url, env) {
   // pattern they paid for.
   if (needsCode(key)) {
     const sku = key.split("/")[0];
+    // v133: a free kit needs no purchase, Plus or code. A signed-in customer gets it
+    // on their account too, so stitch progress syncs and it stays theirs.
+    if (await isFreeKit(env, sku)) {
+      if (auth && auth.customerId) { try { await latchSkus(auth.customerId, new Set([sku.toUpperCase()]), env); } catch (e) {} }
+      return deliver(key, env);
+    }
     let owns = null;
     try {
       owns = await customerOwns(auth, sku, env);
@@ -4921,7 +4993,7 @@ async function handleRequest(context) {
     // which stay free for them if the list changes (see freeKitLatch).
     try {
       body.freeKits = !!(body.country && freeKitCountries(env).indexOf(body.country) !== -1);
-      body.welcomeKits = welcomeKitSkus(env);   // v131: free for everyone in the Tracker
+      body.welcomeKits = await freeKitList(env);   // v131/v133: free for everyone in the Tracker
       if (auth.loggedIn && auth.customerId && env.ENTITLEMENTS) {
         const kept = JSON.parse((await env.ENTITLEMENTS.get("freekit:" + auth.customerId)) || "[]");
         if (kept && kept.length) body.freeKitSkus = kept;
