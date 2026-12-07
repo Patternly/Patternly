@@ -5995,7 +5995,7 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-toggle.on{background:var(--pw-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v776';
+window.PATTERNLY_BUILD='v777';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -34020,6 +34020,9 @@ function goHomeGuarded(){ pjGuardedLeave(goHome); }
     var reduce=false; try{ reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
     var ov=document.createElement('div'); ov.id='ptly-splash';
     var box=document.createElement('div'); box.id='ptly-splash-box';
+    // v777: the opening screen shows the new logo (heart + serif wordmark) instead of the old stacked heart and word
+    var LG=window.PL_LOGO, useLogo=!!(LG&&LG.light);
+    if(useLogo){ ['light','dark'].forEach(function(k){ var im=document.createElement('img'); im.className='ptly-splash-logo ptly-splash-logo-'+k; im.alt='Patternly'; im.src=LG[k]||LG.light; box.appendChild(im); }); }
     var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('viewBox','0 0 130 100'); svg.setAttribute('width','150'); svg.setAttribute('height','116');
     var heart=['01100110','11111111','11111111','01111110','00111100','00011000'];
@@ -34036,14 +34039,14 @@ function goHomeGuarded(){ pjGuardedLeave(goHome); }
       var p=cell*0.22; g.appendChild(mk(x+p,y+p,x+cell-p,y+cell-p)); g.appendChild(mk(x+cell-p,y+p,x+p,y+cell-p));
       svg.appendChild(g); n++;
     }); });
-    box.appendChild(svg);
+    if(!useLogo){ box.appendChild(svg);
     var word=document.createElement('div'); word.id='ptly-splash-word'; word.textContent='Patternly';
-    box.appendChild(word);
+    box.appendChild(word); }
     ov.appendChild(box);
     document.body.appendChild(ov);
     try{ if(window.plBootDone) window.plBootDone(); }catch(e){}   // v739: the splash covers the page now, show the rest
     hideNativeSplash();   // hand straight off from the native splash to this animation
-    var total=reduce?350:(n*30 + 400 + 300);
+    var total=reduce?350:(useLogo?1150:(n*30 + 400 + 300));
     setTimeout(function(){ ov.classList.add('gone'); setTimeout(function(){ if(ov&&ov.parentNode) ov.parentNode.removeChild(ov); }, 480); }, total);
   }
   function init(){
@@ -34133,6 +34136,8 @@ function goHomeGuarded(){ pjGuardedLeave(goHome); }
       + 'color:var(--lp-red,#8B1A2B);opacity:0;animation:ptly-sw .5s ease forwards;animation-delay:.75s}'
       + 'body.dark #ptly-splash-word{color:#e79aa8}'
       + '.ptly-splash-cell{opacity:0;animation:g-pop .4s ease forwards}'
+      + '.ptly-splash-logo{width:min(64vw,260px);height:auto;opacity:0;animation:ptly-sw .55s ease forwards}'
+      + '.ptly-splash-logo-dark,body.dark .ptly-splash-logo-light{display:none}body.dark .ptly-splash-logo-dark{display:block}'
       // v368: editor ☰ swaps the floating tools for the 4-tab nav. Nav is hidden
       // in the editor by default and slides up when .ednav; the tools sit at the
       // very bottom and hide while the nav shows. The editor top nav is removed
