@@ -4,7 +4,7 @@
   Proprietary software: no part of this code may be copied, modified, reused or
   redistributed without written permission from UK Luca-S LTD.
   Third-party parts keep their own licences (noted where they appear).
-  Studio v87
+  Studio v88
 -->
 <html lang="en">
 <head>
@@ -4451,13 +4451,14 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') rowMenuClose(); }
 function rowMenuOpen(btn, items){
   rowMenuClose();
   const m=document.createElement('div');
-  m.style.cssText='position:fixed;z-index:90;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 36px rgba(43,34,38,.18);padding:.3rem;min-width:190px';
+  // v88: surface tokens, so the menu follows dark mode (it was a white card with near-white text)
+  m.style.cssText='position:fixed;z-index:90;background:var(--surface2,#fff);color:var(--ink);border:1px solid var(--border);border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.28);padding:.3rem;min-width:190px';
   items.forEach(it=>{
     if(!it) return;
     if(it.sep){ const s=document.createElement('div'); s.style.cssText='height:1px;background:var(--border);margin:.28rem .4rem'; m.appendChild(s); return; }
     const b=document.createElement('button'); b.type='button'; b.textContent=it.label;
-    b.style.cssText='display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:.45rem .7rem;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;color:'+(it.danger?'#b3261e':'var(--ink)');
-    b.onmouseenter=()=>{ b.style.background=it.danger?'#fdf0f0':'var(--bg)'; };
+    b.style.cssText='display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:.45rem .7rem;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer;color:'+(it.danger?'var(--danger,#b3261e)':'var(--ink)');
+    b.onmouseenter=()=>{ b.style.background='var(--hover,var(--bg))'; };
     b.onmouseleave=()=>{ b.style.background='none'; };
     b.onclick=(ev)=>{ ev.stopPropagation(); rowMenuClose(); it.onClick(); };
     m.appendChild(b);
