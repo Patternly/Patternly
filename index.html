@@ -5995,7 +5995,7 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-toggle.on{background:var(--pw-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v775';
+window.PATTERNLY_BUILD='v776';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -44167,6 +44167,11 @@ body.dark #pwn .pwn-ic{background:#2f2638;color:#f0b3c0}
    nothing to tell, and nobody sees anything. */
 (function(){
   var NOTES=[
+    {id:'v776', notes:[
+      {icon:'gift',
+       t:{"en": "Free patterns to stitch", "fr": "Des modèles gratuits à broder", "de": "Kostenlose Muster zum Sticken", "nl": "Gratis patronen om te borduren", "ru": "Бесплатные схемы для вышивки", "uk": "Безкоштовні схеми для вишивки", "es": "Patrones gratis para bordar", "it": "Schemi gratuiti da ricamare"},
+       d:{"en": "In Kit patterns, tap FREE to see patterns anyone can stitch in the Tracker, no Plus needed.", "fr": "Dans Modèles de kits, touchez FREE pour voir les modèles que tout le monde peut broder dans le Tracker, sans Plus.", "de": "Tippe unter Packungsmuster auf FREE: Diese Muster kann jeder im Tracker sticken, ganz ohne Plus.", "nl": "Tik in Kitpatronen op FREE om patronen te zien die iedereen in de Tracker kan borduren, zonder Plus.", "ru": "В разделе схем наборов нажмите FREE: эти схемы можно вышивать в трекере без Plus.", "uk": "У розділі схем наборів натисніть FREE: ці схеми можна вишивати в трекері без Plus.", "es": "En Patrones de kits, toca FREE para ver patrones que cualquiera puede bordar en el Tracker, sin Plus.", "it": "In Schemi dei kit, tocca FREE per vedere gli schemi che chiunque può ricamare nel Tracker, senza Plus."}}
+    ]},
     {id:'v773', notes:[
       {icon:'sparkle',
        t:{"en": "The menu stays put", "fr": "Le menu reste en place", "de": "Das Menü bleibt da", "nl": "Het menu blijft staan", "ru": "Меню всегда на месте", "uk": "Меню завжди на місці", "es": "El menú se queda en su sitio", "it": "Il menu resta al suo posto"},
