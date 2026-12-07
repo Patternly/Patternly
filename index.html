@@ -5990,7 +5990,7 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-toggle.on{background:var(--pw-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v772';
+window.PATTERNLY_BUILD='v773';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -44139,6 +44139,20 @@ body.dark #pwn .pwn-ic{background:#2f2638;color:#f0b3c0}
    nothing to tell, and nobody sees anything. */
 (function(){
   var NOTES=[
+    {id:'v773', notes:[
+      {icon:'sparkle',
+       t:{"en": "The menu stays put", "fr": "Le menu reste en place", "de": "Das Menü bleibt da", "nl": "Het menu blijft staan", "ru": "Меню всегда на месте", "uk": "Меню завжди на місці", "es": "El menú se queda en su sitio", "it": "Il menu resta al suo posto"},
+       d:{"en": "The bottom menu no longer hides while you scroll, and Home is shorter, so you get where you want faster.", "fr": "Le menu du bas ne se cache plus quand vous faites défiler, et l’Accueil est plus court : vous allez plus vite où vous voulez.", "de": "Das Menü unten verschwindet beim Scrollen nicht mehr, und Start ist kürzer, so kommst du schneller ans Ziel.", "nl": "Het menu onderaan verdwijnt niet meer tijdens het scrollen, en Home is korter, zodat je sneller vindt wat je zoekt.", "ru": "Нижнее меню больше не прячется при прокрутке, а главный экран стал короче, так что нужное находится быстрее.", "uk": "Нижнє меню більше не ховається під час прокручування, а головний екран став коротшим, тож потрібне знаходиться швидше.", "es": "El menú inferior ya no se oculta al desplazarte y el Inicio es más corto, para llegar antes a lo que buscas.", "it": "Il menu in basso non si nasconde più mentre scorri e la Home è più corta, così arrivi prima dove vuoi."}},
+      {icon:'check',
+       t:{"en": "Your stitch count is back", "fr": "Le nombre de points est de retour", "de": "Die Stichzahl ist zurück", "nl": "Je aantal steken is terug", "ru": "Счётчик крестиков вернулся", "uk": "Лічильник хрестиків повернувся", "es": "Vuelve el contador de puntadas", "it": "Torna il conteggio dei punti"},
+       d:{"en": "The top of the Tracker shows how many stitches you have done out of the total, and how many today.", "fr": "En haut du Tracker, vous voyez combien de points sont faits sur le total, et combien aujourd’hui.", "de": "Oben im Tracker siehst du, wie viele Stiche du von allen geschafft hast und wie viele heute.", "nl": "Bovenaan de Tracker zie je hoeveel steken je van het totaal hebt gedaan, en hoeveel vandaag.", "ru": "Вверху трекера видно, сколько крестиков сделано из общего числа и сколько сегодня.", "uk": "Угорі трекера видно, скільки хрестиків зроблено із загальної кількості і скільки сьогодні.", "es": "Arriba del Tracker ves cuántas puntadas llevas del total y cuántas hoy.", "it": "In alto nel Tracker vedi quanti punti hai fatto sul totale e quanti oggi."}},
+      {icon:'speed',
+       t:{"en": "Plus works straight away", "fr": "Plus fonctionne tout de suite", "de": "Plus funktioniert sofort", "nl": "Plus werkt meteen", "ru": "Plus работает сразу", "uk": "Plus працює одразу", "es": "Plus funciona al instante", "it": "Plus funziona subito"},
+       d:{"en": "After you subscribe in the app, Scan and the Tracker open at once.", "fr": "Après votre abonnement dans l’app, Scan et le Tracker s’ouvrent immédiatement.", "de": "Nach dem Abo in der App öffnen sich Scannen und der Tracker sofort.", "nl": "Na je abonnement in de app openen Scannen en de Tracker meteen.", "ru": "После оформления подписки в приложении сканирование и трекер открываются сразу.", "uk": "Після оформлення підписки в застосунку сканування і трекер відкриваються одразу.", "es": "Tras suscribirte en la app, Escanear y el Tracker se abren al momento.", "it": "Dopo l’abbonamento nell’app, Scansione e Tracker si aprono subito."}},
+      {icon:'gift',
+       t:{"en": "A new Patternly logo", "fr": "Un nouveau logo Patternly", "de": "Ein neues Patternly-Logo", "nl": "Een nieuw Patternly-logo", "ru": "Новый логотип Patternly", "uk": "Новий логотип Patternly", "es": "Un nuevo logo de Patternly", "it": "Un nuovo logo Patternly"},
+       d:{"en": "A small cross-stitch heart, simple and clean.", "fr": "Un petit cœur au point de croix, simple et net.", "de": "Ein kleines Kreuzstich-Herz, schlicht und klar.", "nl": "Een klein kruissteekhartje, eenvoudig en strak.", "ru": "Маленькое сердце крестиком, просто и аккуратно.", "uk": "Маленьке серце хрестиком, просто й охайно.", "es": "Un pequeño corazón en punto de cruz, sencillo y limpio.", "it": "Un piccolo cuore a punto croce, semplice e pulito."}}
+    ]},
     {id:'v759', notes:[
       {icon:'sparkle',
        t:{"en": "A new bottom menu", "fr": "Un nouveau menu en bas", "de": "Neues Menü unten", "nl": "Een nieuw menu onderaan", "ru": "Новое нижнее меню", "uk": "Нове нижнє меню", "es": "Un nuevo menú inferior", "it": "Un nuovo menu in basso"},
