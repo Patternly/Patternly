@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v131";
+const MW_VERSION = "v132";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -3774,10 +3774,21 @@ function isPlusSku(sku, env) {
 //
 // Tags are compared case-insensitively; Shopify preserves the case you type but
 // is not consistent about it across surfaces.
+// v132: PLUS_TAG may be a comma list, and the Luca-S Hub's own subscription app
+// (replacing Appstle, Cristian 7 Dec 2026) tags its subscribers "PatternlyPlus"
+// (HUB_PLUS_TAG, "none" = off). The hub keeps that tag on while a hub subscription
+// is active, on trial, or paid up to a date still ahead, and removes it after.
+// Both tags count while subscribers are moved from Appstle to the hub.
+function plusTagNames(env) {
+  const list = String(env.PLUS_TAG || "patternly-plus").split(",");
+  const hub = env.HUB_PLUS_TAG == null ? "PatternlyPlus" : String(env.HUB_PLUS_TAG);
+  if (!/^\s*none\s*$/i.test(hub)) list.push(hub);
+  return list.map(s => s.trim().toLowerCase()).filter(Boolean);
+}
 function hasPlusTag(tags, env) {
-  const want = String(env.PLUS_TAG || "patternly-plus").trim().toLowerCase();
-  if (!want || !Array.isArray(tags)) return false;
-  return tags.some(t => String(t).trim().toLowerCase() === want);
+  const wants = plusTagNames(env);
+  if (!wants.length || !Array.isArray(tags)) return false;
+  return tags.some(t => wants.includes(String(t).trim().toLowerCase()));
 }
 // Complimentary / staff / VIP access: any customer you tag with this in Shopify
 // admin gets unlimited Plus, no subscription or payment needed. Accepts a
