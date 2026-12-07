@@ -5995,7 +5995,7 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-toggle.on{background:var(--pw-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v777';
+window.PATTERNLY_BUILD='v778';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -31298,6 +31298,8 @@ async function acctRenderPlusStrip(){
          'Explore Plus', ()=>openTracker());
     return;
   }
+  const _hv=acctHubView(d);   // v778
+  if(_hv){ draw(_hv.title, _hv.line, 'View subscription', ()=>openSubscriptionPage()); return; }
   const inTrial = d.lastAmount!=null && Number(d.lastAmount)===0 && d.nextBilling;
   const trialLeft = inTrial ? acctDaysLeft(d.paidAt + 14*86400000) : 0;
   const chargeDate = inTrial ? (d.paidAt + 14*86400000) : d.nextBilling;
@@ -31323,6 +31325,56 @@ function acctDate(ms){
   return new Date(ms).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
 }
 function acctDaysLeft(ms){ return Math.max(0, Math.ceil((ms - Date.now())/86400000)); }
+// v778: the real subscription from the Luca-S Hub (/plus/billing d.hub, middleware
+// v134). Returns null when the Hub was not asked or did not answer, so the old
+// order-based view stays. With an answer it is the truth: status, next charge,
+// trial end, cancelled date. No subscription but Plus from a one-off payment
+// shows "Plus until <date>" with no next charge.
+const ACCT_OK='<span style="color:#1e7a4d;font-weight:700">', ACCT_WARN='<span style="color:#b25f10;font-weight:700">';
+function acctHubView(d){
+  if(!d || !d.hubChecked) return null;
+  const h=d.hub;
+  const yearly = h ? h.interval==='year' : d.plan==='annual';
+  const v={ title: yearly ? 'Plus \u2014 yearly' : 'Plus \u2014 monthly', rows:[], line:'' };
+  if(!h){
+    v.rows.push(['Status', d.plusUntil ? ACCT_OK+'Plus until '+acctDate(d.plusUntil)+'</span>' : ACCT_OK+'Active</span>']);
+    v.rows.push(['Next charge','None']);
+    v.line = d.plusUntil ? 'Plus until '+acctDate(d.plusUntil)+' \u00b7 no next charge' : 'Active';
+    return v;
+  }
+  const st=h.status;
+  if(st==='trial'){
+    const left=h.trialUntil?acctDaysLeft(h.trialUntil):0;
+    v.rows.push(['Status', ACCT_OK+'Free trial until '+acctDate(h.trialUntil)+'</span>'+(h.trialUntil?' <span style="color:#a2949a">('+left+' day'+(left===1?'':'s')+' left)</span>':'')]);
+    v.line='Free trial until '+acctDate(h.trialUntil);
+  }else if(st==='active'){
+    v.rows.push(['Status', ACCT_OK+'Active</span>']); v.line='Active';
+  }else if(st==='cancelled' || st==='expired'){
+    const until=h.accessUntil && h.accessUntil>Date.now() ? h.accessUntil : null;
+    v.rows.push(['Status', until ? ACCT_WARN+'Cancelled, Plus until '+acctDate(until)+'</span>' : ACCT_WARN+(st==='expired'?'Ended':'Cancelled')+'</span>']);
+    v.line = until ? 'Cancelled \u00b7 Plus until '+acctDate(until) : (st==='expired'?'Ended':'Cancelled');
+  }else if(st==='failed'){
+    v.rows.push(['Status', ACCT_WARN+'Payment failed</span>']); v.line='Payment failed \u00b7 please update your card';
+  }else if(st==='paused'){
+    v.rows.push(['Status', ACCT_WARN+'Paused</span>']); v.line='Paused';
+  }else{
+    v.rows.push(['Status', ACCT_OK+'Active</span>']); v.line='Active';
+  }
+  const per = yearly ? 'year' : 'month';
+  if((st==='trial' || st==='active') && h.nextPaymentAt){
+    v.rows.push([st==='trial'?'First charge':'Next charge', acctDate(h.nextPaymentAt)+(h.price!=null?' \u00b7 '+acctMoney(h.price,h.currency):'')]);
+    if(st==='active') v.line+=' \u00b7 next charge '+acctDate(h.nextPaymentAt);
+  }else{
+    v.rows.push(['Next charge','None']);
+  }
+  if(h.price!=null) v.rows.push(['Amount', acctMoney(h.price,h.currency)+' / '+per]);
+  if(h.offer && h.offer.pct) v.rows.push(['Offer', h.offer.pct+'% off'+(h.offer.paymentsLeft?', '+h.offer.paymentsLeft+' payment'+(h.offer.paymentsLeft===1?'':'s')+' left':'')]);
+  return v;
+}
+function acctManageUrl(d){
+  const u=d && d.manageUrl;
+  return (typeof u==='string' && /^https:\/\/luca-s\.com\//.test(u)) ? u : 'https://luca-s.com/apps/hub/subscriptions';
+}
 
 let _acctBilling = null;
 
@@ -31364,7 +31416,8 @@ async function acctRenderPlus(){
   // the access-window end that the billing endpoint derives for nextBilling.
   const chargeDate = inTrial ? (d.paidAt + 14*86400000) : d.nextBilling;
 
-  const rows=[
+  const _hv=acctHubView(d);   // v778: the Hub's answer wins over the order-based guess
+  const rows=(_hv ? [['Plan', _hv.title]].concat(_hv.rows) : [
     ['Plan', d.plan==='annual' ? 'Plus \u2014 yearly' : 'Plus \u2014 monthly'],
     ['Status', inTrial
         ? '<span style="color:#1e7a4d;font-weight:700">Free trial \u2014 '+trialLeft+' day'+(trialLeft===1?'':'s')+' left</span>'
@@ -31377,7 +31430,7 @@ async function acctRenderPlus(){
     ['Amount', d.lastAmount!=null && Number(d.lastAmount)>0
         ? acctMoney(d.lastAmount,d.lastCurrency)+' / '+(d.plan==='annual'?'year':'month')
         : (d.plan==='annual'?'Billed yearly':'Billed monthly')]
-  ].map(([k,v])=>'<div style="display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-bottom:1px solid #f3eaed">'
+  ]).map(([k,v])=>'<div style="display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-bottom:1px solid #f3eaed">'
       +'<span>'+k+'</span><span style="color:#2b2226;font-weight:600;text-align:right">'+v+'</span></div>').join('');
 
   const invoices = (d.invoices||[]).length
@@ -31401,7 +31454,7 @@ async function acctRenderPlus(){
       // v774: the Luca-S Hub's subscription page (Appstle until 7 Dec 2026), on the app proxy. The custom domain
       // matters: the myshopify.com address would drop the customer's session
       // and land them on a sign-in wall.
-      +'<a href="https://luca-s.com/apps/hub/subscriptions" target="_blank" rel="noopener" '
+      +'<a href="'+acctManageUrl(d)+'" target="_blank" rel="noopener" '
       +'style="padding:.5rem .9rem;border-radius:9px;background:var(--lp-red,#8B1A2B);color:#fff;'
       +'font-size:.8rem;font-weight:700;text-decoration:none">Manage or cancel</a>'
       +'<a href="https://luca-s.com/account" target="_blank" rel="noopener" '

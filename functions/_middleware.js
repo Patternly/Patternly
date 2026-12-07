@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v133";
+const MW_VERSION = "v134";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -4172,6 +4172,44 @@ async function kitCodeGate(auth, request, env, sku) {
   return null;
 }
 
+// v134: Luca-S Hub subscription lookup (hub v8.86). Server side only, the key never
+// reaches a browser. env HUB_SUBS_KEY (secret, set by Cristian in Cloudflare),
+// optional HUB_SUBS_URL / HUB_SUBS_STORE. Returns null when not configured or the hub
+// does not answer (the page then keeps the order-based view), else
+// { sub: newest subscription or null, manageUrl }.
+async function hubSubscription(customerId, env) {
+  if (!env.HUB_SUBS_KEY || !customerId) return null;
+  const base = env.HUB_SUBS_URL || "https://app.luca-s.work/api/subs/public/lookup";
+  const u = base + "?store=" + encodeURIComponent(env.HUB_SUBS_STORE || "shopify-luca-s")
+    + "&customer_id=" + encodeURIComponent(String(customerId));
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 4000);
+  let r;
+  try {
+    r = await fetch(u, { headers: { authorization: "Bearer " + env.HUB_SUBS_KEY, accept: "application/json" }, signal: ctl.signal });
+  } finally { clearTimeout(timer); }
+  if (!r.ok) { console.warn("hub lookup answered " + r.status); return null; }
+  const j = await r.json();
+  if (!j || !Array.isArray(j.subscriptions)) return null;
+  const ms = v => { const t = v ? Date.parse(v) : NaN; return isNaN(t) ? null : t; };
+  const okUrl = v => (typeof v === "string" && /^https:\/\/luca-s\.com\//.test(v)) ? v : null;
+  const s0 = j.subscriptions[0];
+  const sub = s0 ? {
+    status: String(s0.status || "").toLowerCase(),
+    plan: s0.plan || null,
+    interval: s0.interval === "year" ? "year" : "month",
+    intervalCount: Number(s0.interval_count) || 1,
+    price: s0.price != null ? Number(s0.price) : null,
+    currency: s0.currency || null,
+    nextPaymentAt: ms(s0.next_payment_at),
+    trialUntil: ms(s0.trial_until),
+    accessUntil: ms(s0.access_until),
+    cancelledAt: ms(s0.cancelled_at),
+    offer: (s0.offer && typeof s0.offer === "object") ? { pct: Number(s0.offer.pct) || 0, paymentsLeft: Number(s0.offer.payments_left) || 0 } : null
+  } : null;
+  return { sub, manageUrl: okUrl(j.manage_url) };
+}
+
 async function servePattern(key, auth, request, url, env) {
   if (!env.PATTERNS) {
     return new Response("pattern storage not bound", { status: 500 });
@@ -5161,7 +5199,8 @@ async function handleRequest(context) {
         out.invoices.sort((a, b) => b.at - a.at);
       }
 
-      // Derived, not authoritative — see the note above.
+      // Derived, not authoritative — see the note above (v134: the Hub lookup
+      // below replaces it on the page when the Hub answers).
       const live = out.invoices.find(i => !i.voided);
       if (live) {
         const interval = out.plan === "annual" ? 365 : 30;
@@ -5174,6 +5213,13 @@ async function handleRequest(context) {
       console.warn("billing lookup failed:", e.message);
       out.error = e.message;
     }
+    // v134: the real subscription from the Luca-S Hub (Cristian 7 Dec 2026: the page
+    // guessed "Active, next charge" from orders after his subscription was cancelled).
+    // Display only; Plus access still comes from the PatternlyPlus tag / orders.
+    try {
+      const hub = await hubSubscription(auth.customerId, env);
+      if (hub) { out.hubChecked = true; out.hub = hub.sub; if (hub.manageUrl) out.manageUrl = hub.manageUrl; }
+    } catch (e) { console.warn("hub subscription lookup failed:", e.message); }
 
     return new Response(JSON.stringify(out), {
       headers: { "content-type": "application/json", "cache-control": "no-store" }
