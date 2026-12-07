@@ -5990,7 +5990,7 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-toggle.on{background:var(--pw-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v773';
+window.PATTERNLY_BUILD='v774';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -31382,10 +31382,10 @@ async function acctRenderPlus(){
   body.innerHTML=card(rows
       +'<div style="margin-top:1rem"><b style="font-size:.86rem;color:#2b2226">Billing history</b>'+invoices+'</div>'
       +'<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem">'
-      // Appstle's Classic Customer Portal, on the app proxy. The custom domain
+      // v774: the Luca-S Hub's subscription page (Appstle until 7 Dec 2026), on the app proxy. The custom domain
       // matters: the myshopify.com address would drop the customer's session
       // and land them on a sign-in wall.
-      +'<a href="https://luca-s.com/apps/subscriptions" target="_blank" rel="noopener" '
+      +'<a href="https://luca-s.com/apps/hub/subscriptions" target="_blank" rel="noopener" '
       +'style="padding:.5rem .9rem;border-radius:9px;background:var(--lp-red,#8B1A2B);color:#fff;'
       +'font-size:.8rem;font-weight:700;text-decoration:none">Manage or cancel</a>'
       +'<a href="https://luca-s.com/account" target="_blank" rel="noopener" '
@@ -33335,7 +33335,7 @@ function prRenderCta(){
   }
   if(note){
     note.innerHTML='You\u2019re subscribed \u2014 change or cancel your plan in the '
-      +'<a href="https://luca-s.com/apps/subscriptions" target="_blank" rel="noopener" style="color:var(--lp-red,#8B1A2B)">subscription portal</a>.';
+      +'<a href="https://luca-s.com/apps/hub/subscriptions" target="_blank" rel="noopener" style="color:var(--lp-red,#8B1A2B)">subscription portal</a>.';
   }
 }
 // Which display currency to show. Three only: GBP for the UK, USD for the US,
@@ -33591,8 +33591,11 @@ function openPricing(){
 // they change — get them by selecting the subscription option on the product
 // page and reading ?variant= and ?selling_plan= out of the URL.
 const PLUS_PLANS = {
-  month: { variant:'58326203859318', plan:'712875475318' },
-  year:  { variant:'58332475425142', plan:'712875770230' }
+  // v774: Luca-S Hub subscription plans (7 Dec 2026, replacing Appstle's 712875475318 /
+  // 712875770230). Both have a 14-day trial. A plan switched off and back on in the hub
+  // gets a new ID from Shopify, and then this number must change too.
+  month: { variant:'58326203859318', plan:'713214886262' },
+  year:  { variant:'58332475425142', plan:'713214919030' }
 };
 // The /cart/{variant}:{qty} permalink form silently drops ?selling_plan=, so
 // Shopify adds the line as a one-off and a subscription-only product rejects it
