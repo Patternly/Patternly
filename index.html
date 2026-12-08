@@ -5995,7 +5995,7 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-toggle.on{background:var(--pw-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v777';
+window.PATTERNLY_BUILD='v778';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -45279,6 +45279,43 @@ body.dark.ptly-appui.pks-scan :is(.pls-legwrap,.pls-legtable,.pls-legtabs button
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(init,0); });
   else setTimeout(init,0);
+})();
+</script>
+<style id="pns-style">
+/* v778 – app only: main pages no longer scroll into empty space (Cristian, 8 Dec). Each page was at least one
+   screen tall but starts under the app header and sits above the bottom-menu padding, so every page scrolled by
+   header + menu height even when its content fitted. --pns-off (set by pns-src) = header height + bottom padding. */
+body.ptly-appui:not(.app-mode) #landing-page,body.ptly-appui #projects-page,body.ptly-appui #calc-page,body.ptly-appui #pricing-page,
+body.ptly-appui #threads-page,body.ptly-appui #convert-page,body.ptly-appui #account-page,body.ptly-appui #subs-page,
+body.ptly-appui #guide-page,body.ptly-appui #trackerguide-page,body.ptly-appui #tracker-page{
+  min-height:calc(100vh - var(--pns-off,164px))!important;min-height:calc(100dvh - var(--pns-off,164px))!important}
+/* Home kept its own bottom space for the old menu on top of the body's menu padding; one is enough. */
+body.ptly-appui #pl-apphome{padding-bottom:18px!important}
+</style>
+<script id="pns-src">
+/* v778 – see pns-style. */
+(function(){
+  var IDS=['landing-page','projects-page','calc-page','pricing-page','threads-page','convert-page','account-page','subs-page','guide-page','trackerguide-page','tracker-page'];
+  var last=-1, raf=0;
+  function measure(){ raf=0;
+    try{
+      if(!document.body||!document.body.classList.contains('ptly-appui')) return;
+      var top=null;
+      for(var i=0;i<IDS.length;i++){ var e=document.getElementById(IDS[i]); if(e&&e.offsetParent!==null&&e.offsetHeight>0){ top=e.getBoundingClientRect().top+(window.scrollY||0); break; } }
+      if(top===null) return;
+      var pb=parseFloat(getComputedStyle(document.body).paddingBottom)||0;
+      var off=Math.max(0,Math.ceil(top+pb));
+      if(off!==last){ last=off; document.documentElement.style.setProperty('--pns-off',off+'px'); }
+    }catch(e){}
+  }
+  function queue(){ if(!raf) raf=requestAnimationFrame(measure); }
+  function start(){
+    queue(); setTimeout(queue,400); setTimeout(queue,1500);
+    try{ new MutationObserver(queue).observe(document.body,{attributes:true,attributeFilter:['class']}); }catch(e){}
+    window.addEventListener('resize',queue,{passive:true});
+    window.addEventListener('orientationchange',function(){ setTimeout(queue,300); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 </script>
 <style id="pnv-style">
