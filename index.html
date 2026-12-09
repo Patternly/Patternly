@@ -5995,7 +5995,7 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-toggle.on{background:var(--pw-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v778';
+window.PATTERNLY_BUILD='v779';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -27156,15 +27156,30 @@ function renderTracker(){
   const wrap=document.getElementById('trk-canvas-wrap');
   const sizer=document.getElementById('trk-scroll-sizer');
   const fullW=vp.nc*cell+1+GUT, fullH=vp.nr*cell+1+GUT;
-  if(sizer){ sizer.style.width=fullW+'px'; sizer.style.height=fullH+'px'; }
+  // v779: in the app's full-screen view the scroller has top/bottom padding (room for the floating bars). The
+  // canvas is sticky inside the sizer, so it can only travel (sizer height - canvas height); with the padding on
+  // the scroller the scroll range was longer than that by the padding, and over that last stretch the canvas
+  // slid away while the drawing also moved – the chart ran at double speed and zooming near there jumped.
+  // Now, when the chart needs scrolling, the bottom padding lives inside the sizer and the canvas is exactly
+  // the visible height below the top padding, so travel and scroll range are equal.
+  let _padT=0, _padB=0;
+  if(wrap){ wrap.style.paddingBottom=''; const _wcs=getComputedStyle(wrap); _padT=parseFloat(_wcs.paddingTop)||0; _padB=parseFloat(_wcs.paddingBottom)||0; }
+  const _wH=(wrap?wrap.clientHeight:0)||0;
+  const _scrollY=!!(_wH && (_padT||_padB) && fullH>_wH-_padT-_padB);
+  if(wrap && _scrollY) wrap.style.paddingBottom='0px';
+  const sizerH=_scrollY?fullH+_padB:fullH;
+  if(sizer){ sizer.style.width=fullW+'px'; sizer.style.height=sizerH+'px'; }
 
   const dpr=Math.min(window.devicePixelRatio||1, 2);
   const viewW=Math.min(fullW, (wrap?wrap.clientWidth:fullW)||fullW);
-  const viewH=Math.min(fullH, (wrap?wrap.clientHeight:fullH)||fullH);
+  const viewH=_scrollY?Math.max(1,_wH-_padT):Math.min(fullH, _wH||fullH);
   // v621: during a pinch the view origin comes from the gesture, not the scroller
   // (iOS ignores scroll changes while fingers are down) — so the preview is a real
   // render at the target size, crisp and complete, not a scaled bitmap.
-  const sx=trkPinchView?trkPinchView.sx:(wrap?wrap.scrollLeft:0), sy=trkPinchView?trkPinchView.sy:(wrap?wrap.scrollTop:0);
+  // v779: the pinch preview origin is kept inside the chart, exactly as the scroller will clamp it on release –
+  // zooming out near an edge used to preview blank space and then jump when the fingers lifted.
+  const _pcl=(v,full,view)=>Math.max(0,Math.min(Math.max(0,full-view),v));
+  const sx=trkPinchView?_pcl(trkPinchView.sx,fullW,viewW):(wrap?wrap.scrollLeft:0), sy=trkPinchView?_pcl(trkPinchView.sy,sizerH,viewH):(wrap?wrap.scrollTop:0);
 
   trkCanvas.width=Math.max(1,Math.round(viewW*dpr));
   trkCanvas.height=Math.max(1,Math.round(viewH*dpr));
@@ -27807,8 +27822,30 @@ trkCanvas.addEventListener('pointermove', e=>{
     const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
     const ratio=d/trkPinch.d;
     if(trkPageMode){
+      // v779: per-page view zooms about the fingers too. It used to only change the
+      // scale and repaint, so the page grew from its top-left corner and the spot
+      // being pinched slid away. Same method as the full view: remember the grid
+      // point under the fingers at pinch start, draw the preview from a view origin
+      // that keeps it there, and set the real scroll position on release.
       const sc=Math.max(1,Math.min(4,(trkPinch.scale||1)*ratio));
-      if(Math.abs(sc-trkPageScale)>0.005){ trkPageScale=sc; renderTracker(); }
+      if(!trkPinch.mid){
+        const wrap=document.getElementById('trk-canvas-wrap'), r=trkCanvas.getBoundingClientRect(), g=(trkView&&trkView.gut)||0;
+        trkPinch.mid={x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2};
+        trkPinch.origin={x:trkPinch.mid.x-r.left, y:trkPinch.mid.y-r.top};
+        trkPinch.content={x:trkPinch.origin.x+wrap.scrollLeft-g, y:trkPinch.origin.y+wrap.scrollTop-g};
+        trkPinch.gut=g;
+      }
+      { const rN=trkCanvas.getBoundingClientRect(); trkPinch.origin={x:trkPinch.mid.x-rN.left, y:trkPinch.mid.y-rN.top}; }   // the page box re-centres as it grows, so measure where the canvas is now
+      const k=sc/(trkPinch.scale||1);
+      trkPinch.pageK=k;
+      trkPinchView={sx:trkPinch.gut+trkPinch.content.x*k-trkPinch.origin.x, sy:trkPinch.gut+trkPinch.content.y*k-trkPinch.origin.y};
+      trkPageScale=sc;
+      if(!trkPinchRaf) trkPinchRaf=requestAnimationFrame(()=>{ trkPinchRaf=0; if(!trkPinchView||!trkPinch) return;
+        renderTracker();
+        // the page box moves as it grows (it is centred while smaller than the screen), so check where the
+        // pinched point really landed and shift the preview by the difference
+        const e=trkPinchErr(trkPinch, trkPinch.pageK);
+        if(e && (Math.abs(e.x)>0.5||Math.abs(e.y)>0.5)){ trkPinchView={sx:trkView.sx+e.x, sy:trkView.sy+e.y}; renderTracker(); } });
     } else {
       // Continuous, not stepped. The old code snapped to the nearest preset
       // level, so a pinch jumped between sizes instead of following the
@@ -27856,8 +27893,31 @@ trkCanvas.addEventListener('pointermove', e=>{
 // v620: end of a pinch — drop the CSS preview and apply the real zoom, anchored on
 // the pinch point. Touch is over now, so the scroll assignment sticks (re-applied
 // once more a moment later for WebKit, which can still swallow the first one).
+// v779: how far (px) the grid point that was under the fingers at pinch start is from the fingers now.
+function trkPinchErr(P,k){
+  if(!P||!P.mid||!P.content||!trkView) return null;
+  const r=trkCanvas.getBoundingClientRect();
+  return {x:P.content.x*k-((P.mid.x-r.left)-trkView.gut+trkView.sx), y:P.content.y*k-((P.mid.y-r.top)-trkView.gut+trkView.sy)};
+}
 function trkPinchCommit(P){
   trkPinchView=null; if(trkPinchRaf){ cancelAnimationFrame(trkPinchRaf); trkPinchRaf=0; }
+  if(P && trkPageMode && P.pageK && P.content){
+    // v779: per-page view – size the scroller for the new scale, then put the pinched point back under the fingers
+    if(Math.abs(trkPageScale-1)<0.04) trkPageScale=1;
+    const k=trkPageScale/(P.scale||1), wrapP=document.getElementById('trk-canvas-wrap');
+    renderTracker();
+    { const rN=trkCanvas.getBoundingClientRect(); P.origin={x:P.mid.x-rN.left, y:P.mid.y-rN.top}; }
+    const settle=()=>{ for(let i=0;i<3;i++){ const e=trkPinchErr(P,k); if(!e || (Math.abs(e.x)<=0.5 && Math.abs(e.y)<=0.5)) break;
+        const l0=wrapP.scrollLeft, t0=wrapP.scrollTop;
+        window._trkProgScroll=Date.now();
+        wrapP.scrollLeft=l0+e.x; wrapP.scrollTop=t0+e.y; renderTracker();
+        if(Math.abs(wrapP.scrollLeft-l0)<0.5 && Math.abs(wrapP.scrollTop-t0)<0.5) break; } };   // at an edge: cannot move further
+    window._trkProgScroll=Date.now();
+    wrapP.scrollLeft=P.gut+P.content.x*k-P.origin.x; wrapP.scrollTop=P.gut+P.content.y*k-P.origin.y;
+    renderTracker(); settle();
+    setTimeout(()=>{ if(trkPageMode && !trkPinch) settle(); }, 60);   // WebKit can swallow the first scroll change right after a touch
+    return;
+  }
   if(!P || !P.target || !P.mid || trkPageMode){ renderTracker(); return; }
   // v624: anchor from the values captured at pinch START (grid point under the fingers
   // and where it was on screen). trkZoomTo read the live scroller instead, and while
@@ -28534,8 +28594,16 @@ document.getElementById('trk-page-prev').addEventListener('click',()=>{ trkPageI
 document.getElementById('trk-page-next').addEventListener('click',()=>{ trkPageIdx++; renderTracker(); });
 function trkZoomBy(steps, anchorX, anchorY){
   if(trkPageMode){
+    const _old=trkPageScale;
     trkPageScale=Math.max(1, Math.min(4, trkPageScale*Math.pow(1.25,steps)));
     if(Math.abs(trkPageScale-1)<0.08) trkPageScale=1;
+    // v779: keep the point under the anchor (pointer, or the middle of the view) in place
+    const wrap=document.getElementById('trk-canvas-wrap'), rect=trkCanvas.getBoundingClientRect(), g=(trkView&&trkView.gut)||0;
+    const ax=(anchorX==null)?rect.left+Math.min(rect.width,wrap.clientWidth)/2:anchorX, ay=(anchorY==null)?rect.top+Math.min(rect.height,wrap.clientHeight)/2:anchorY;
+    const ox=ax-rect.left, oy=ay-rect.top, cx=ox+wrap.scrollLeft-g, cy=oy+wrap.scrollTop-g, k=trkPageScale/_old;
+    renderTracker();
+    window._trkProgScroll=Date.now();
+    wrap.scrollLeft=g+cx*k-ox; wrap.scrollTop=g+cy*k-oy;
     renderTracker();
   } else {
     trkZoomIdx=Math.max(0,Math.min(trkZoomLevels.length-1,trkZoomIdx+steps));
