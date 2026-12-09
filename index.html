@@ -5566,7 +5566,7 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .pj-dropzone,html.pws body:not(.ptl
 html.pws body:not(.ptly-appui):not(.plsx-on) .pj-dropzone:hover,html.pws body:not(.ptly-appui):not(.plsx-on) .conv-drop:hover,html.pws body:not(.ptly-appui):not(.plsx-on) #th-photo-drop:hover{border-color:var(--pw-accent)!important;background:var(--pw-accent-soft)!important}
 
 /* inputs */
-html.pws body:not(.ptly-appui):not(.plsx-on) #calc-page input:not([type=checkbox]):not([type=radio]):not([type=color]),html.pws body:not(.ptly-appui):not(.plsx-on) #calc-page select,html.pws body:not(.ptly-appui):not(.plsx-on) #threads-page input[type=text],html.pws body:not(.ptly-appui):not(.plsx-on) #threads-page select,html.pws body:not(.ptly-appui):not(.plsx-on) #tracker-page select,html.pws body:not(.ptly-appui):not(.plsx-on) #account-page select,html.pws body:not(.ptly-appui):not(.plsx-on) #trk-kit-search,html.pws body:not(.ptly-appui):not(.plsx-on) .trk-kits-search input{background:var(--pw-surface)!important;border:1px solid var(--pw-line2)!important;border-radius:12px!important;color:var(--pw-ink)!important;min-height:40px}
+html.pws body:not(.ptly-appui):not(.plsx-on) #calc-page input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),html.pws body:not(.ptly-appui):not(.plsx-on) #calc-page select,html.pws body:not(.ptly-appui):not(.plsx-on) #threads-page input[type=text],html.pws body:not(.ptly-appui):not(.plsx-on) #threads-page select,html.pws body:not(.ptly-appui):not(.plsx-on) #tracker-page select,html.pws body:not(.ptly-appui):not(.plsx-on) #account-page select,html.pws body:not(.ptly-appui):not(.plsx-on) #trk-kit-search,html.pws body:not(.ptly-appui):not(.plsx-on) .trk-kits-search input{background:var(--pw-surface)!important;border:1px solid var(--pw-line2)!important;border-radius:12px!important;color:var(--pw-ink)!important;min-height:40px}
 html.pws body:not(.ptly-appui):not(.plsx-on) #calc-page input:focus,html.pws body:not(.ptly-appui):not(.plsx-on) #calc-page select:focus,html.pws body:not(.ptly-appui):not(.plsx-on) #threads-page input:focus,html.pws body:not(.ptly-appui):not(.plsx-on) #tracker-page select:focus{outline:none;border-color:var(--pw-accent)!important;box-shadow:0 0 0 3px var(--pw-accent-soft)!important}
 
 /* buttons: pills */
@@ -5989,13 +5989,37 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .lpc-toggle.on{background:var(--pw-
 }
 
 </style>
+<style id="prg-style">
+/* v780 – one slider design everywhere (Cristian, 9 Dec: "redesign the lines for all that apply"). The browser's
+   own slider drew a hairline track and, on iPhone, a white thumb that vanished on white cards at the end of
+   the line. Now: a rounded 6px track, filled in the accent colour up to the thumb (--prg, kept up to date by
+   prg-src), and a white thumb with a soft ring and shadow that stays visible at both ends, light and dark. */
+input[type=range]{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;height:28px;margin-top:0;margin-bottom:0;
+  padding:0!important;border:0!important;box-shadow:none!important;border-radius:0!important;outline:none;cursor:pointer;touch-action:pan-y;--prg:50%;--prg-acc:var(--lp-red,#8B1A2B);--prg-line:#e9dfe2;-webkit-tap-highlight-color:transparent}
+body.dark input[type=range]{--prg-acc:#d4697c;--prg-line:rgba(255,255,255,.16)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;border:0;
+  background:linear-gradient(to right,var(--prg-acc) 0,var(--prg-acc) var(--prg),var(--prg-line) var(--prg),var(--prg-line) 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;
+  border:1px solid rgba(43,34,38,.14);box-shadow:0 1px 2px rgba(43,34,38,.18),0 3px 8px rgba(43,34,38,.16);transition:transform .12s,box-shadow .12s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.08);box-shadow:0 1px 2px rgba(43,34,38,.2),0 0 0 6px color-mix(in srgb,var(--prg-acc) 16%,transparent)}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px color-mix(in srgb,var(--prg-acc) 35%,transparent)}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--prg-line);border:0}
+input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:var(--prg-acc)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid rgba(43,34,38,.14);box-shadow:0 1px 2px rgba(43,34,38,.18),0 3px 8px rgba(43,34,38,.16)}
+input[type=range]:disabled{opacity:.45;cursor:default}
+/* A slider belongs to the label row above it: no divider between the two, the divider goes under the slider. */
+body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row:has(+ input[type=range]){border-bottom:0!important;min-height:40px!important}
+body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]{margin:0 0 4px!important;padding-bottom:8px!important;height:34px;box-sizing:content-box;border-bottom:1px solid #f3e9ec!important}
+body.dark.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]{border-bottom-color:#302839!important}
+body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-child{border-bottom:0!important;margin-bottom:0!important}
+</style>
 </head>
 <body>
 <script>
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v779';
+window.PATTERNLY_BUILD='v780';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -37445,9 +37469,6 @@ body.qc-open .qc{display:flex}
 .qc-lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:.8rem;font-weight:700;margin:.85rem 0 .4rem}
 .qc-lbl span{font-weight:600;color:var(--qc-mute)}
 .qc-hint{font-size:.76rem;color:var(--qc-mute);margin-top:.35rem;line-height:1.4}
-.qc input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:var(--qc-line);outline:none;margin:.35rem 0}
-.qc input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--qc-panel);border:3px solid var(--qc-acc);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.qc input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--qc-panel);border:3px solid var(--qc-acc);cursor:pointer}
 .qc input[type=range]:disabled{opacity:.45}
 .qc-in{width:100%;border:1.5px solid var(--qc-line);background:var(--qc-panel);color:var(--qc-ink);border-radius:9px;padding:.5rem .6rem;font-size:.9rem;font-family:inherit;outline:none}
 .qc-in:focus{border-color:var(--qc-acc)}
@@ -45347,6 +45368,39 @@ body.dark.ptly-appui.pks-scan :is(.pls-legwrap,.pls-legtable,.pls-legtabs button
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(init,0); });
   else setTimeout(init,0);
+})();
+</script>
+<script id="prg-src">
+/* v780 – see prg-style: keeps each slider's filled part (--prg) in step with its value. */
+(function(){
+  function upd(el){ try{
+    var min=parseFloat(el.min); if(isNaN(min)) min=0; var max=parseFloat(el.max); if(isNaN(max)) max=100;
+    var v=parseFloat(el.value); if(isNaN(v)) v=(min+max)/2;
+    var f=max>min?(v-min)/(max-min):0; f=Math.max(0,Math.min(1,f));
+    // the thumb centre travels from 12px to (width - 12px), so the fill ends under the thumb, not at the raw percent
+    el.style.setProperty('--prg','calc(12px + (100% - 24px) * '+f.toFixed(4)+')');
+  }catch(e){} }
+  function all(root){ try{ var l=(root||document).querySelectorAll('input[type=range]'); for(var i=0;i<l.length;i++) upd(l[i]); }catch(e){} }
+  // values set from code (el.value = n) fire no event, so hook the property once
+  try{
+    var d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+    if(d&&d.set&&d.get&&d.configurable){
+      Object.defineProperty(HTMLInputElement.prototype,'value',{configurable:true,enumerable:d.enumerable,
+        get:function(){ return d.get.call(this); },
+        set:function(v){ d.set.call(this,v); if(this.type==='range') upd(this); }});
+    }
+  }catch(e){}
+  document.addEventListener('input',function(e){ var t=e.target; if(t&&t.type==='range') upd(t); },true);
+  document.addEventListener('change',function(e){ var t=e.target; if(t&&t.type==='range') upd(t); },true);
+  function start(){
+    all();
+    try{ new MutationObserver(function(ms){ for(var i=0;i<ms.length;i++){ var m=ms[i];
+        if(m.type==='attributes'){ if(m.target.type==='range') upd(m.target); continue; }
+        for(var j=0;j<m.addedNodes.length;j++){ var n=m.addedNodes[j]; if(n.nodeType!==1) continue;
+          if(n.matches&&n.matches('input[type=range]')) upd(n); else if(n.querySelector) all(n); } } })
+      .observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['min','max']}); }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 </script>
 <style id="pns-style">
