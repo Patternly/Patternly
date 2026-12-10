@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v133";
+const MW_VERSION = "v134";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -4006,9 +4006,9 @@ async function deliver(key, env) {
 }
 
 // v111: free kits by QR in countries where Plus cannot be paid for.
-// env FREE_KIT_COUNTRIES = comma list (default "RU,UA"), "none" = off.
+// env FREE_KIT_COUNTRIES = comma list (default "RU,UA,BY"; BY added v134), "none" = off.
 function freeKitCountries(env) {
-  return String(env.FREE_KIT_COUNTRIES == null ? "RU,UA" : env.FREE_KIT_COUNTRIES)
+  return String(env.FREE_KIT_COUNTRIES == null ? "RU,UA,BY" : env.FREE_KIT_COUNTRIES)
     .toUpperCase().split(/[\s,]+/).filter(Boolean);
 }
 // v131: welcome kits - a few kits that open free in the Tracker for everyone,
@@ -4108,7 +4108,7 @@ async function freeKitLatch(auth, request, env, sku) {
 // read a kit's code from /kit/<SKU> and download the chart with it: no account, no
 // Plus, no purchase. A code now works only for someone who may use the Tracker:
 //   - a Plus member (trial included), or
-//   - a visitor in a free-kit country (v111, Russia / Ukraine: signed in or not), or
+//   - a visitor in a free-kit country (v111, Russia / Ukraine, v134 Belarus: signed in or not), or
 //   - a signed-in customer who already opened this kit while it was free there.
 // It is also capped per person, so one account or address cannot collect the whole
 // catalogue: KIT_CODE_CAP new kits per 30 days per account (default 12), and
@@ -4816,7 +4816,7 @@ async function handleRequest(context) {
       }
     }
     // v113: same country check as /whoami (v111 free kits by QR), so the assistant does not
-    // tell a Russian or Ukrainian kit owner that they need Plus.
+    // tell a Russian, Ukrainian or Belarusian kit owner that they need Plus.
     let helpFreeKits = false;
     try { const cc = String((request.cf && request.cf.country) || request.headers.get("cf-ipcountry") || "").toUpperCase(); helpFreeKits = !!cc && freeKitCountries(env).indexOf(cc) !== -1; } catch (e) {}
     const system = HELP_SHEET + "\n\nThis user is on " + plat + ". The app language is " + LANGN[lang] +
@@ -4985,7 +4985,8 @@ async function handleRequest(context) {
     } catch (e) {}
     // v111: free kits by QR in countries where Plus cannot be paid for (Russian
     // cards are refused by Apple, Google and Shopify; Ukraine gets the same so it
-    // is never charged for what Russia gets free). Only the kit itself opens free
+    // is never charged for what Russia gets free; v134 adds Belarus, also
+    // sanctioned, Cristian 10 Dec 2026). Only the kit itself opens free
     // in the Tracker; every other Plus feature stays paid. The kit files are still
     // gated by purchase or access code below, so this flag unlocks nothing alone.
     // Switch: env FREE_KIT_COUNTRIES (see freeKitCountries).
