@@ -6042,7 +6042,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v790';
+window.PATTERNLY_BUILD='v791';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -34189,6 +34189,7 @@ function goHomeGuarded(){ pjGuardedLeave(goHome); }
   function init(){
     if(!appUiOn() || document.getElementById('ptly-appnav')) return;
     document.body.classList.add('ptly-appui');
+    document.body.classList.add('pl-shx');   // v791: see plShx below
     try{ showSplash(); }catch(e){}
     try{ if(window.plBootDone) window.plBootDone(); }catch(e){}
     try{ setTimeout(hideNativeSplash, 2500); }catch(e){}
@@ -34358,6 +34359,20 @@ function goHomeGuarded(){ pjGuardedLeave(goHome); }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+})();
+// v791: body.pl-shx = "use the app's Tracker sheets" (Colours rows with progress bars, Settings in cards with
+// info buttons and picture tiles: blocks pcl / pst / pss / ppg). Always on in the app (set with ptly-appui);
+// on the website it is on for phone-width screens (<=820px), where the full view opens the same bottom sheets
+// and they still had the pre-app look.
+(function plShx(){
+  function sync(){
+    try{
+      var b=document.body; if(!b || b.classList.contains('ptly-appui')) return;
+      var v=plNarrow(); if(b.classList.contains('pl-shx')!==v) b.classList.toggle('pl-shx',v);
+    }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',sync); else sync();
+  window.addEventListener('resize',sync);
 })();
 function enterEditor(){
   document.body.classList.remove('projects-mode','calc-mode','tracker-mode','threads-mode','convert-mode','account-mode','guide-mode','trackerguide-mode');
@@ -41046,14 +41061,14 @@ body.ptly-appui #plfb-fab{bottom:calc(84px + var(--sa-bottom,0px))}
 <style id="pcl-style">
 /* v666 – app stitching colour sheet as in the approved picture: rows with a colour tile + symbol,
    name, progress bar and "N left" / "Done ✓"; sort chips and Hide finished. App only. */
-body.ptly-appui.trk-fs.trk-cbopen #trk-colorbar{max-height:min(64vh,560px)}
-body.ptly-appui.trk-fs.trk-cbopen.cb-exp #trk-colorbar{max-height:88vh}
-body.ptly-appui #trk-cb-viewtog{display:none!important}
-body.ptly-appui #trk-cb-head{flex-wrap:wrap;padding:.8rem 14px .6rem;border-bottom:0}
-body.ptly-appui #trk-cb-head .cb-title{font-family:'DM Serif Display',serif;font-weight:400;font-size:1.2rem;margin-top:6px}
-body.ptly-appui #trk-cb-head .cb-title .n{font-family:'DM Sans',system-ui,sans-serif;font-size:.8rem;color:#9a8890;margin-left:6px;font-weight:600}
+body.pl-shx.trk-fs.trk-cbopen #trk-colorbar{max-height:min(64vh,560px)}
+body.pl-shx.trk-fs.trk-cbopen.cb-exp #trk-colorbar{max-height:88vh}
+body.pl-shx #trk-cb-viewtog{display:none!important}
+body.pl-shx #trk-cb-head{flex-wrap:wrap;padding:.8rem 14px .6rem;border-bottom:0}
+body.pl-shx #trk-cb-head .cb-title{font-family:'DM Serif Display',serif;font-weight:400;font-size:1.2rem;margin-top:6px}
+body.pl-shx #trk-cb-head .cb-title .n{font-family:'DM Sans',system-ui,sans-serif;font-size:.8rem;color:#9a8890;margin-left:6px;font-weight:600}
 #pcl-chips{display:none}
-body.ptly-appui #pcl-chips{display:flex;gap:6px;flex-basis:100%;order:5;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+body.pl-shx #pcl-chips{display:flex;gap:6px;flex-basis:100%;order:5;margin-top:8px;overflow-x:auto;scrollbar-width:none}
 #pcl-chips button{flex:none;border:1.5px solid #eadde1;background:#fff;color:#5a4a52;border-radius:999px;padding:5px 12px;font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #pcl-chips button.on{background:#2b2226;border-color:#2b2226;color:#fff}
 /* v676 – one Sort dropdown (Kit order / Colour number / Stitches) styled as a chip, then Most left and Hide finished */
@@ -41065,30 +41080,32 @@ body.ptly-appui #pcl-chips{display:flex;gap:6px;flex-basis:100%;order:5;margin-t
 #pcl-chips .pcl-sel select option{color:#2b2226}
 body.dark #pcl-chips .pcl-sel{background:#221c30;border-color:#37303f;color:#d9cfe0}
 body.dark #pcl-chips .pcl-sel.on{background:#f1e9f3;border-color:#f1e9f3;color:#1a1524}
-body.ptly-appui #trk-cb-body{padding:4px 10px calc(.8rem + var(--sa-bottom,0px));gap:2px}
-body.ptly-appui .cbrow.pcl{display:flex;align-items:center;gap:12px;padding:8px 8px;border:0;border-radius:12px;background:transparent;width:100%}
-body.ptly-appui .cbrow.pcl.sel{background:#fdedf0}
-body.ptly-appui .cbrow.pcl .tile{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
-body.ptly-appui .cbrow.pcl .tile .sycell{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.88);font-size:14px}
-body.ptly-appui .cbrow.pcl .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-body.ptly-appui .cbrow.pcl .nm{font-size:.86rem;font-weight:700;color:#2b2226;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.ptly-appui .cbrow.pcl .nm small{font-weight:500;color:#9a8890;margin-left:6px}
-body.ptly-appui .cbrow.pcl .bar{height:4px;border-radius:2px;background:#efe4e8;overflow:hidden}
-body.ptly-appui .cbrow.pcl .bar i{display:block;height:100%;border-radius:2px;background:#8B1A2B}
-body.ptly-appui .cbrow.pcl .lf{flex:none;font-size:.76rem;color:#7a6a72;font-variant-numeric:tabular-nums;min-width:58px;text-align:right}
-body.ptly-appui .cbrow.pcl.done{opacity:1!important}
-body.ptly-appui .cbrow.pcl.done .nm{color:#9a8890;font-weight:600}
-body.ptly-appui .cbrow.pcl.done .bar i{background:#c79aa4}
-body.ptly-appui .cbrow.pcl.done .lf{color:#2E7D32}
-body.ptly-appui.pcl-hide .cbrow.pcl.done{display:none!important}
+body.pl-shx #trk-cb-body{padding:4px 10px calc(.8rem + var(--sa-bottom,0px));gap:2px}
+body.pl-shx .cbrow.pcl{display:flex;align-items:center;gap:12px;padding:8px 8px;border:0;border-radius:12px;background:transparent;width:100%}
+body.pl-shx .cbrow.pcl.sel{background:#fdedf0}
+body.pl-shx .cbrow.pcl .tile{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+body.pl-shx .cbrow.pcl .tile .sycell{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.88);font-size:14px}
+body.pl-shx .cbrow.pcl .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+body.pl-shx .cbrow.pcl .nm{font-size:.86rem;font-weight:700;color:#2b2226;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.pl-shx .cbrow.pcl .nm small{font-weight:500;color:#9a8890;margin-left:6px}
+body.pl-shx .cbrow.pcl .bar{height:4px;border-radius:2px;background:#efe4e8;overflow:hidden}
+body.pl-shx .cbrow.pcl .bar i{display:block;height:100%;border-radius:2px;background:#8B1A2B}
+body.pl-shx .cbrow.pcl .lf{flex:none;font-size:.76rem;color:#7a6a72;font-variant-numeric:tabular-nums;min-width:58px;text-align:right}
+body.pl-shx .cbrow.pcl.done{opacity:1!important}
+body.pl-shx .cbrow.pcl.done .nm{color:#9a8890;font-weight:600}
+body.pl-shx .cbrow.pcl.done .bar i{background:#c79aa4}
+body.pl-shx .cbrow.pcl.done .lf{color:#2E7D32}
+body.pl-shx.pcl-hide .cbrow.pcl.done{display:none!important}
 body.dark #pcl-chips button{background:#221c30;border-color:#37303f;color:#d9cfe0}
 body.dark #pcl-chips button.on{background:#f1e9f3;border-color:#f1e9f3;color:#1a1524}
-body.dark.ptly-appui .cbrow.pcl.sel{background:#3a2028}
-body.dark.ptly-appui .cbrow.pcl .nm{color:#f1e9f3}
-body.dark.ptly-appui .cbrow.pcl .bar{background:#342b3f}
-body.dark.ptly-appui .cbrow.pcl .bar i{background:#e0697f}
-body.dark.ptly-appui .cbrow.pcl .lf{color:#b3a8bd}
-body.dark.ptly-appui .cbrow.pcl.done .lf{color:#7cc47f}
+body.dark.pl-shx .cbrow.pcl.sel{background:#3a2028}
+body.dark.pl-shx .cbrow.pcl .nm{color:#f1e9f3}
+body.dark.pl-shx .cbrow.pcl .bar{background:#342b3f}
+body.dark.pl-shx .cbrow.pcl .bar i{background:#e0697f}
+body.dark.pl-shx .cbrow.pcl .lf{color:#b3a8bd}
+body.dark.pl-shx .cbrow.pcl.done .lf{color:#7cc47f}
+/* v791: on the website the sheet's Sort chip must not pick up the website's own select look */
+html.pws body.pl-shx:not(.ptly-appui):not(.plsx-on):not(.app-mode) #pcl-chips .pcl-sel select{-webkit-appearance:none!important;appearance:none!important;border:0!important;background:transparent!important;color:inherit!important;font:inherit!important;font-weight:700!important;padding:5px 14px 5px 0!important;box-shadow:none!important;border-radius:0!important;min-height:0!important;height:auto!important;width:auto!important}
 </style>
 <script id="pcl-src">
 (function(){
@@ -41104,7 +41121,7 @@ body.dark.ptly-appui .cbrow.pcl.done .lf{color:#7cc47f}
   };
   try{ var T=window.PL_I18N; if(T) for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
   function tx(k){ var s=(window.plT?plT(k):null); if(!s||s===k) s=S.en[k]||k; return s; }
-  function app(){ return document.body.classList.contains('ptly-appui'); }
+  function app(){ return document.body.classList.contains('pl-shx'); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   var sort='kit', hide=false;
   try{ sort=localStorage.getItem('ptly_cl_sort')||'kit'; hide=localStorage.getItem('ptly_cl_hide')==='1'; }catch(e){}
@@ -41362,8 +41379,8 @@ body.dark.ptly-appui #pj-grid .pj-card{background:#221c30;border-color:#37303f}
 <style id="pst-style">
 /* v669 – app stitching Settings sheet, restructured: Chart (colour / symbols, zoom, pages),
    Show on chart (switches), Grid style (folds open), More (rows). Same live controls, new layout. App only. */
-body.ptly-appui #trk-fspanel.pst #trk-fspanel-body{padding:4px 14px calc(18px + var(--sa-bottom,0px))!important;background:#faf6f7}
-body.ptly-appui #trk-fspanel.pst #trk-fspanel-title{font-family:'DM Serif Display',serif;font-weight:400;font-size:1.2rem}
+body.pl-shx #trk-fspanel.pst #trk-fspanel-body{padding:4px 14px calc(18px + var(--sa-bottom,0px))!important;background:#faf6f7}
+body.pl-shx #trk-fspanel.pst #trk-fspanel-title{font-family:'DM Serif Display',serif;font-weight:400;font-size:1.2rem}
 #trk-fspanel .pst-lbl{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9a8890;margin:16px 4px 7px}
 #trk-fspanel .pst-card{background:#fff;border:1px solid #eee2e5;border-radius:16px;padding:4px 14px}
 #trk-fspanel .pst-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-bottom:1px solid #f3e9ec;font-size:.9rem;color:#2b2226}
@@ -41372,48 +41389,51 @@ body.ptly-appui #trk-fspanel.pst #trk-fspanel-title{font-family:'DM Serif Displa
 #trk-fspanel .pst-seg button{border:0;background:none;border-radius:9px;padding:7px 12px;font:inherit;font-size:.8rem;font-weight:600;color:#6a5a62;cursor:pointer}
 #trk-fspanel .pst-seg button.on{background:#fff;color:#2b2226;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 /* zoom + pages borrowed nodes */
-body.ptly-appui #trk-fspanel.pst #trk-zoomgroup{display:inline-flex!important;align-items:center;gap:2px;background:#f3ecef;border:0!important;border-radius:11px;padding:3px;box-shadow:none!important;height:auto!important}
-body.ptly-appui #trk-fspanel.pst #trk-zoomgroup button{width:34px;height:32px;border:0!important;background:#fff!important;border-radius:9px!important;font-size:1.1rem;color:#2b2226}
-body.ptly-appui #trk-fspanel.pst #trk-zoom-label{min-width:48px;text-align:center;font-size:.82rem;font-weight:700}
-body.ptly-appui #trk-fspanel.pst #trk-fs-pages-wrap{margin:0!important;padding:10px 0!important;border:0!important}
-body.ptly-appui #trk-fspanel.pst #trk-fs-pages-wrap>div:first-child{display:none}
+body.pl-shx #trk-fspanel.pst #trk-zoomgroup{display:inline-flex!important;align-items:center;gap:2px;background:#f3ecef;border:0!important;border-radius:11px;padding:3px;box-shadow:none!important;height:auto!important}
+body.pl-shx #trk-fspanel.pst #trk-zoomgroup button{width:34px;height:32px;border:0!important;background:#fff!important;border-radius:9px!important;font-size:1.1rem;color:#2b2226}
+body.pl-shx #trk-fspanel.pst #trk-zoom-label{min-width:48px;text-align:center;font-size:.82rem;font-weight:700}
+body.pl-shx #trk-fspanel.pst #trk-fs-pages-wrap{margin:0!important;padding:10px 0!important;border:0!important}
+body.pl-shx #trk-fspanel.pst #trk-fs-pages-wrap>div:first-child{display:none}
 /* the shared grid popover, laid out as rows */
-body.ptly-appui #trk-fspanel.pst #trk-grid-pop{background:none!important;font-size:.9rem}
-body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row{display:flex;align-items:center;justify-content:space-between;min-height:46px;margin:0;padding:0;border-bottom:1px solid #f3e9ec;font-size:.9rem;color:#2b2226}
-body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row>span:first-child{font-weight:500}
-body.ptly-appui #trk-fspanel.pst #tg-lightup-row{margin:0!important;padding:10px 0!important;border-bottom:1px solid #f3e9ec!important}
-body.ptly-appui #trk-fspanel.pst #tg-lightup-row>span{font-size:.9rem!important;font-weight:500!important}
-body.ptly-appui #trk-fspanel.pst #tg-lightup-row>span>span{font-size:.72rem!important}
-body.ptly-appui #trk-fspanel.pst #tg-done-rows{margin:0!important;padding:4px 0 10px!important}
-body.ptly-appui #trk-fspanel.pst #trk-grid-pop input[type=checkbox]:not(#tg-lightup):not(#tg-widget-pin){-webkit-appearance:none;appearance:none;width:46px;height:28px;border-radius:14px;background:#ddd2d6;position:relative;cursor:pointer;transition:background .2s;flex:none;margin:0}
-body.ptly-appui #trk-fspanel.pst #trk-grid-pop input[type=checkbox]:not(#tg-lightup):not(#tg-widget-pin)::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
-body.ptly-appui #trk-fspanel.pst #trk-grid-pop input[type=checkbox]:not(#tg-lightup):not(#tg-widget-pin):checked{background:#8B1A2B}
-body.ptly-appui #trk-fspanel.pst #trk-grid-pop input[type=checkbox]:not(#tg-lightup):not(#tg-widget-pin):checked::after{transform:translateX(18px)}
-body.ptly-appui #trk-fspanel.pst #trk-grid-pop input[type=range]{width:100%;margin:2px 0 10px}
-body.ptly-appui #trk-fspanel.pst #tg-block{margin:0 0 10px}
-body.ptly-appui #trk-fspanel.pst .tg-color-row{margin:0 0 10px}
+body.pl-shx #trk-fspanel.pst #trk-grid-pop{background:none!important;font-size:.9rem}
+body.pl-shx #trk-fspanel.pst #trk-grid-pop .tg-row{display:flex;align-items:center;justify-content:space-between;min-height:46px;margin:0;padding:0;border-bottom:1px solid #f3e9ec;font-size:.9rem;color:#2b2226}
+body.pl-shx #trk-fspanel.pst #trk-grid-pop .tg-row>span:first-child{font-weight:500}
+body.pl-shx #trk-fspanel.pst #tg-lightup-row{margin:0!important;padding:10px 0!important;border-bottom:1px solid #f3e9ec!important}
+body.pl-shx #trk-fspanel.pst #tg-lightup-row>span{font-size:.9rem!important;font-weight:500!important}
+body.pl-shx #trk-fspanel.pst #tg-lightup-row>span>span{font-size:.72rem!important}
+body.pl-shx #trk-fspanel.pst #tg-done-rows{margin:0!important;padding:4px 0 10px!important}
+body.pl-shx #trk-fspanel.pst #trk-grid-pop input[type=checkbox]:not(#tg-lightup):not(#tg-widget-pin){-webkit-appearance:none;appearance:none;width:46px;height:28px;border-radius:14px;background:#ddd2d6;position:relative;cursor:pointer;transition:background .2s;flex:none;margin:0}
+body.pl-shx #trk-fspanel.pst #trk-grid-pop input[type=checkbox]:not(#tg-lightup):not(#tg-widget-pin)::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+body.pl-shx #trk-fspanel.pst #trk-grid-pop input[type=checkbox]:not(#tg-lightup):not(#tg-widget-pin):checked{background:#8B1A2B}
+body.pl-shx #trk-fspanel.pst #trk-grid-pop input[type=checkbox]:not(#tg-lightup):not(#tg-widget-pin):checked::after{transform:translateX(18px)}
+body.pl-shx #trk-fspanel.pst #trk-grid-pop input[type=range]{width:100%;margin:2px 0 10px}
+body.pl-shx #trk-fspanel.pst #tg-block{margin:0 0 10px}
+body.pl-shx #trk-fspanel.pst .tg-color-row{margin:0 0 10px}
 #pst-gridhd{display:none}
-body.ptly-appui #trk-fspanel.pst #pst-gridhd{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:0;border-top:1px solid #f3e9ec;background:none;font:inherit;font-size:.9rem;color:#2b2226;cursor:pointer;padding:0}
+body.pl-shx #trk-fspanel.pst #pst-gridhd{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:0;border-top:1px solid #f3e9ec;background:none;font:inherit;font-size:.9rem;color:#2b2226;cursor:pointer;padding:0}
 #pst-gridhd i{font-style:normal;color:#9a8890;transition:transform .2s}
 body.pst-gridopen #pst-gridhd i{transform:rotate(90deg)}
-body.ptly-appui:not(.pst-gridopen) #trk-fspanel.pst #trk-grid-pop .pst-g{display:none!important}
+body.pl-shx:not(.pst-gridopen) #trk-fspanel.pst #trk-grid-pop .pst-g{display:none!important}
 /* More: the generated action buttons become list rows */
-body.ptly-appui #trk-fspanel.pst .pst-more{margin:0!important;padding:4px 14px!important;border:1px solid #eee2e5!important;border-radius:16px;background:#fff;gap:0!important}
-body.ptly-appui #trk-fspanel.pst .pst-more>button{display:flex!important;align-items:center;justify-content:space-between;min-height:48px;padding:0!important;border:0!important;border-bottom:1px solid #f3e9ec!important;border-radius:0!important;background:none!important;font-weight:500!important;font-size:.9rem!important;text-align:left;color:#2b2226!important}
-body.ptly-appui #trk-fspanel.pst .pst-more>button::after{content:'›';color:#c3b3b9;font-size:1.2rem}
-body.ptly-appui #trk-fspanel.pst .pst-more>button:last-child{border-bottom:0!important}
-body.ptly-appui #trk-fspanel.pst .pst-more>button.pst-danger{color:#b23b3b!important}
-body.dark.ptly-appui #trk-fspanel.pst #trk-fspanel-body{background:#1a1524}
-body.dark #trk-fspanel .pst-card,body.dark.ptly-appui #trk-fspanel.pst .pst-more{background:#221c30;border-color:#37303f!important}
-body.dark #trk-fspanel .pst-row,body.dark.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row,body.dark.ptly-appui #trk-fspanel.pst #tg-lightup-row,body.dark.ptly-appui #trk-fspanel.pst #pst-gridhd,body.dark.ptly-appui #trk-fspanel.pst .pst-more>button{color:#ece4ef!important;border-color:#302839!important}
-body.dark #trk-fspanel .pst-seg,body.dark.ptly-appui #trk-fspanel.pst #trk-zoomgroup{background:#2c2438}
+body.pl-shx #trk-fspanel.pst .pst-more{margin:0!important;padding:4px 14px!important;border:1px solid #eee2e5!important;border-radius:16px;background:#fff;gap:0!important}
+body.pl-shx #trk-fspanel.pst .pst-more>button{display:flex!important;align-items:center;justify-content:space-between;min-height:48px;padding:0!important;border:0!important;border-bottom:1px solid #f3e9ec!important;border-radius:0!important;background:none!important;font-weight:500!important;font-size:.9rem!important;text-align:left;color:#2b2226!important}
+body.pl-shx #trk-fspanel.pst .pst-more>button::after{content:'›';color:#c3b3b9;font-size:1.2rem}
+body.pl-shx #trk-fspanel.pst .pst-more>button:last-child{border-bottom:0!important}
+body.pl-shx #trk-fspanel.pst .pst-more>button.pst-danger{color:#b23b3b!important}
+body.dark.pl-shx #trk-fspanel.pst #trk-fspanel-body{background:#1a1524}
+body.dark #trk-fspanel .pst-card,body.dark.pl-shx #trk-fspanel.pst .pst-more{background:#221c30;border-color:#37303f!important}
+body.dark #trk-fspanel .pst-row,body.dark.pl-shx #trk-fspanel.pst #trk-grid-pop .tg-row,body.dark.pl-shx #trk-fspanel.pst #tg-lightup-row,body.dark.pl-shx #trk-fspanel.pst #pst-gridhd,body.dark.pl-shx #trk-fspanel.pst .pst-more>button{color:#ece4ef!important;border-color:#302839!important}
+body.dark #trk-fspanel .pst-seg,body.dark.pl-shx #trk-fspanel.pst #trk-zoomgroup{background:#2c2438}
 body.dark #trk-fspanel .pst-seg button{color:#b3a8bd}
-body.dark #trk-fspanel .pst-seg button.on,body.dark.ptly-appui #trk-fspanel.pst #trk-zoomgroup button{background:#3a3048!important;color:#f1e9f3}
-body.dark.ptly-appui #trk-fspanel.pst #trk-grid-pop input[type=checkbox]:not(#tg-lightup):not(#tg-widget-pin){background:#3a3048}
+body.dark #trk-fspanel .pst-seg button.on,body.dark.pl-shx #trk-fspanel.pst #trk-zoomgroup button{background:#3a3048!important;color:#f1e9f3}
+body.dark.pl-shx #trk-fspanel.pst #trk-grid-pop input[type=checkbox]:not(#tg-lightup):not(#tg-widget-pin){background:#3a3048}
 /* v719: switches that are on stay red in dark mode too (the dark rule above used to win) */
-body.dark.ptly-appui #trk-fspanel.pst #trk-grid-pop input[type=checkbox]:not(#tg-lightup):not(#tg-widget-pin):checked{background:#8B1A2B}
-body.dark.ptly-appui #trk-fspanel.pst .trk-lu-switch input:not(:checked)+.trk-lu-slider{background:#3a3048}
-body.dark.ptly-appui #trk-fspanel.pst .pst-more>button.pst-danger{color:#f08a8a!important}
+body.dark.pl-shx #trk-fspanel.pst #trk-grid-pop input[type=checkbox]:not(#tg-lightup):not(#tg-widget-pin):checked{background:#8B1A2B}
+body.dark.pl-shx #trk-fspanel.pst .trk-lu-switch input:not(:checked)+.trk-lu-slider{background:#3a3048}
+body.dark.pl-shx #trk-fspanel.pst .pst-more>button.pst-danger{color:#f08a8a!important}
+/* v791: on the website the Settings sheet's switch list must not also be the website's own pop-up card */
+html.pws body.pl-shx:not(.ptly-appui):not(.plsx-on) #trk-fspanel.pst #trk-grid-pop{width:auto!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;max-height:none!important;overflow:visible!important;position:static!important;top:auto!important}
+html.pws body.pl-shx:not(.ptly-appui):not(.plsx-on) #trk-fspanel.pst #trk-grid-pop input[type=checkbox]::before{content:none!important;display:none!important}
 </style>
 <script id="pst-src">
 (function(){
@@ -41429,7 +41449,7 @@ body.dark.ptly-appui #trk-fspanel.pst .pst-more>button.pst-danger{color:#f08a8a!
   };
   try{ var T=window.PL_I18N; if(T) for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
   function tx(k){ var s=(window.plT?plT(k):null); if(!s||s===k) s=S.en[k]||k; return s; }
-  function app(){ return document.body.classList.contains('ptly-appui'); }
+  function app(){ return document.body.classList.contains('pl-shx'); }
   function $(id){ return document.getElementById(id); }
   function el(tag,cls,html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -41505,30 +41525,30 @@ body.dark.ptly-appui #trk-fspanel.pst .pst-more>button.pst-danger{color:#f08a8a!
 })();
 </script>
 <style id="pss-style">
-body.ptly-appui #trk-fspanel.pst .pss-card #tg-lightup-row>span>span[data-i18n]{font-size:.9rem!important;font-weight:500!important}
+body.pl-shx #trk-fspanel.pst .pss-card #tg-lightup-row>span>span[data-i18n]{font-size:.9rem!important;font-weight:500!important}
 /* v747 – app stitching Settings: options grouped into sections (Chart · Show on chart · Marking stitches ·
    Home screen · More), short labels, and an (i) button on every option that opens a card saying what it
    does with an Off / On picture. Same live controls; they go back to their place when the sheet closes. App only. */
-body.ptly-appui #trk-fspanel.pst .pst-card.pss-host{background:none!important;border:0!important;padding:0!important}
-body.ptly-appui #trk-fspanel.pst .pss-sec .pst-lbl{margin-top:16px}
-body.ptly-appui #trk-fspanel.pst .pss-sec:first-child .pst-lbl{margin-top:16px}
-body.ptly-appui #trk-fspanel.pst .pss-card{background:#fff;border:1px solid #eee2e5;border-radius:16px;padding:4px 14px 0;overflow:hidden}
-body.ptly-appui #trk-fspanel.pst .pss-card>*{margin-bottom:-1px!important}   /* hides the divider under the last visible row */
-body.ptly-appui #trk-fspanel.pst .pss-card>:last-child{border-bottom:0!important}
-body.ptly-appui #trk-fspanel.pst .pss-card #tg-lightup-row,body.ptly-appui #trk-fspanel.pst .pss-card #tg-widget-row{margin:0!important;padding:0!important;min-height:52px;border-bottom:1px solid #f3e9ec!important}
-body.ptly-appui #trk-fspanel.pst .pss-card #tg-done-rows{border-bottom:1px solid #f3e9ec!important}
-body.ptly-appui #trk-fspanel.pst .pss-card #tg-widget-row>span,body.ptly-appui #trk-fspanel.pst .pss-card #tg-lightup-row>span{font-size:.9rem!important;font-weight:500!important}
+body.pl-shx #trk-fspanel.pst .pst-card.pss-host{background:none!important;border:0!important;padding:0!important}
+body.pl-shx #trk-fspanel.pst .pss-sec .pst-lbl{margin-top:16px}
+body.pl-shx #trk-fspanel.pst .pss-sec:first-child .pst-lbl{margin-top:16px}
+body.pl-shx #trk-fspanel.pst .pss-card{background:#fff;border:1px solid #eee2e5;border-radius:16px;padding:4px 14px 0;overflow:hidden}
+body.pl-shx #trk-fspanel.pst .pss-card>*{margin-bottom:-1px!important}   /* hides the divider under the last visible row */
+body.pl-shx #trk-fspanel.pst .pss-card>:last-child{border-bottom:0!important}
+body.pl-shx #trk-fspanel.pst .pss-card #tg-lightup-row,body.pl-shx #trk-fspanel.pst .pss-card #tg-widget-row{margin:0!important;padding:0!important;min-height:52px;border-bottom:1px solid #f3e9ec!important}
+body.pl-shx #trk-fspanel.pst .pss-card #tg-done-rows{border-bottom:1px solid #f3e9ec!important}
+body.pl-shx #trk-fspanel.pst .pss-card #tg-widget-row>span,body.pl-shx #trk-fspanel.pst .pss-card #tg-lightup-row>span{font-size:.9rem!important;font-weight:500!important}
 /* the long explanations move into the (i) card */
-body.ptly-appui #trk-fspanel.pst [data-i18n="tg.tintsub"],body.ptly-appui #trk-fspanel.pst [data-i18n="wd.pin"],body.ptly-appui #trk-fspanel.pst .tg-ppk-row small{display:none!important}
-body.ptly-appui #trk-fspanel.pst .tg-ppk-row{padding:0!important;min-height:52px}
-body.ptly-appui #trk-fspanel.pst #tg-ppkmark-row{padding-left:14px!important}
+body.pl-shx #trk-fspanel.pst [data-i18n="tg.tintsub"],body.pl-shx #trk-fspanel.pst [data-i18n="wd.pin"],body.pl-shx #trk-fspanel.pst .tg-ppk-row small{display:none!important}
+body.pl-shx #trk-fspanel.pst .tg-ppk-row{padding:0!important;min-height:52px}
+body.pl-shx #trk-fspanel.pst #tg-ppkmark-row{padding-left:14px!important}
 /* the (i) button */
 .pst-i{display:none}
-body.ptly-appui #trk-fspanel.pst .pst-i{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;margin:0 auto 0 4px;border-radius:50%;color:#a8949c;cursor:pointer;vertical-align:middle;-webkit-tap-highlight-color:transparent}
-body.ptly-appui #trk-fspanel.pst .pst-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-body.ptly-appui #trk-fspanel.pst .pst-i:active{background:#f3ecef}
-body.ptly-appui #trk-fspanel.pst .pst-row>span:first-child,body.ptly-appui #trk-fspanel.pst #pst-gridhd>span{display:inline-flex;align-items:center}
-body.ptly-appui #trk-fspanel.pst #tg-lightup-row>span,body.ptly-appui #trk-fspanel.pst #tg-widget-row>span,body.ptly-appui #trk-fspanel.pst .tg-ppk-row>span{display:inline-flex;align-items:center;margin-right:auto}
+body.pl-shx #trk-fspanel.pst .pst-i{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;margin:0 auto 0 4px;border-radius:50%;color:#a8949c;cursor:pointer;vertical-align:middle;-webkit-tap-highlight-color:transparent}
+body.pl-shx #trk-fspanel.pst .pst-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+body.pl-shx #trk-fspanel.pst .pst-i:active{background:#f3ecef}
+body.pl-shx #trk-fspanel.pst .pst-row>span:first-child,body.pl-shx #trk-fspanel.pst #pst-gridhd>span{display:inline-flex;align-items:center}
+body.pl-shx #trk-fspanel.pst #tg-lightup-row>span,body.pl-shx #trk-fspanel.pst #tg-widget-row>span,body.pl-shx #trk-fspanel.pst .tg-ppk-row>span{display:inline-flex;align-items:center;margin-right:auto}
 /* info card */
 #pst-info{position:fixed;inset:0;z-index:10060;display:none;align-items:flex-end;justify-content:center;background:rgba(20,12,18,.45);padding:0 0 env(safe-area-inset-bottom,0)}
 #pst-info.on{display:flex}
@@ -41544,11 +41564,11 @@ body.ptly-appui #trk-fspanel.pst #tg-lightup-row>span,body.ptly-appui #trk-fspan
 #pst-info .pi-fig.on figcaption{color:#8B1A2B}
 #pst-info .pi-txt{font-size:.9rem;line-height:1.45;margin:14px 2px 16px;color:#4a3d43}
 #pst-info .pi-ok{width:100%;min-height:48px;border:0;border-radius:14px;background:#8B1A2B;color:#fff;font:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
-body.dark.ptly-appui #trk-fspanel.pst .pss-card{background:#221c30;border-color:#37303f}
-body.dark.ptly-appui #trk-fspanel.pst .pss-card #tg-lightup-row,body.dark.ptly-appui #trk-fspanel.pst .pss-card #tg-widget-row,body.dark.ptly-appui #trk-fspanel.pst .pss-card #tg-done-rows{border-color:#302839!important}
-body.dark.ptly-appui #trk-fspanel.pst .pss-card #tg-lightup-row>span,body.dark.ptly-appui #trk-fspanel.pst .pss-card #tg-widget-row>span{color:#ece4ef!important}
-body.dark.ptly-appui #trk-fspanel.pst .pst-i{color:#8f8199}
-body.dark.ptly-appui #trk-fspanel.pst .pst-i:active{background:#2c2438}
+body.dark.pl-shx #trk-fspanel.pst .pss-card{background:#221c30;border-color:#37303f}
+body.dark.pl-shx #trk-fspanel.pst .pss-card #tg-lightup-row,body.dark.pl-shx #trk-fspanel.pst .pss-card #tg-widget-row,body.dark.pl-shx #trk-fspanel.pst .pss-card #tg-done-rows{border-color:#302839!important}
+body.dark.pl-shx #trk-fspanel.pst .pss-card #tg-lightup-row>span,body.dark.pl-shx #trk-fspanel.pst .pss-card #tg-widget-row>span{color:#ece4ef!important}
+body.dark.pl-shx #trk-fspanel.pst .pst-i{color:#8f8199}
+body.dark.pl-shx #trk-fspanel.pst .pst-i:active{background:#2c2438}
 body.dark #pst-info .pi-card{background:#1f1a2b;color:#ece4ef}
 body.dark #pst-info .pi-x{background:#2c2438;color:#ece4ef}
 body.dark #pst-info .pi-fig{background:#2a2337;border-color:#37303f}
@@ -41666,7 +41686,7 @@ body.dark #pst-info .pi-txt{color:#cfc4d6}
   };
   try{ var T=window.PL_I18N; if(T) for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
   function tx(k,fb){ var s=(window.plT?plT(k):null); if(!s||s===k) s=S.en[k]||fb||k; return s; }
-  function app(){ return document.body.classList.contains('ptly-appui'); }
+  function app(){ return document.body.classList.contains('pl-shx'); }
   function $(id){ return document.getElementById(id); }
   function el(tag,cls,html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -41812,8 +41832,8 @@ body.dark #pst-info .pi-txt{color:#cfc4d6}
 /* v751 – app Tracker Settings, Pages: two picture tiles (Whole chart / Printed pages) and a page stepper
    under them that stays visible but locked until Printed pages is chosen (nothing expands). The old
    Full/Pages bar, per-page select and mini map stay in the DOM (hidden here) and are driven by clicks. */
-body.ptly-appui #trk-fspanel.pst #trk-fs-pages-wrap{display:none!important}
-body.ptly-appui #trk-fspanel.pst .ppg-row{flex-direction:column!important;align-items:stretch!important;padding:10px 0 14px!important}
+body.pl-shx #trk-fspanel.pst #trk-fs-pages-wrap{display:none!important}
+body.pl-shx #trk-fspanel.pst .ppg-row{flex-direction:column!important;align-items:stretch!important;padding:10px 0 14px!important}
 .ppg-hd{display:flex;align-items:center;min-height:30px}
 .ppg-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .ppg-tile{border:1.5px solid #eee2e5;border-radius:14px;background:#fff;padding:10px 8px 8px;text-align:center;font:inherit;font-size:.8rem;font-weight:600;color:#7c6f75;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -41915,8 +41935,8 @@ body.dark .ppg-chips button{color:#b3a8bd}
     refresh();
   }
   function init(){
-    if(!document.body.classList.contains('ptly-appui')){
-      if(!init._mo){ init._mo=new MutationObserver(function(){ if(document.body.classList.contains('ptly-appui')){ init._mo.disconnect(); init(); } }); init._mo.observe(document.body,{attributes:true,attributeFilter:['class']}); }
+    if(!document.body.classList.contains('pl-shx')){
+      if(!init._mo){ init._mo=new MutationObserver(function(){ if(document.body.classList.contains('pl-shx')){ init._mo.disconnect(); init(); } }); init._mo.observe(document.body,{attributes:true,attributeFilter:['class']}); }
       return;
     }
     var f=window.trkFsPanel; if(typeof f!=='function'||!f._pss){ setTimeout(init,250); return; }   // after the v747 sections are in place
