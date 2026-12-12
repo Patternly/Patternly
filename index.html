@@ -6041,7 +6041,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v785';
+window.PATTERNLY_BUILD='v786';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -13091,17 +13091,55 @@ function drawBrushSizeOverlay(){
   ctx.restore();
 }
 canvas.addEventListener('mouseleave',()=>{isDrawing=false;bsStart=null;panState=null;});
+// v786: on the WEBSITE one finger with the Move tool scrolls the chart in JS, the same on every browser.
+// Native scrolling of #canvas-area (touch-action pan-x pan-y) works in the store app, but in mobile Safari the
+// chart did not move: only pinch zoom worked. The store app keeps its native scrolling (unchanged).
+let _edTPan=null, _edTPanRaf=0;
+function _edWebPan(){ try{ return !(typeof plIsApp==='function' && plIsApp()); }catch(e){ return true; } }
+function _edTPanStop(){ if(_edTPanRaf){ cancelAnimationFrame(_edTPanRaf); _edTPanRaf=0; } }
 canvas.addEventListener('touchstart',e=>{
-  if(activeTool==='pan')return;
+  if(activeTool==='pan'){
+    if(!_edWebPan()) return;
+    _edTPanStop();
+    if(e.touches.length!==1){ _edTPan=null; return; }   // two fingers: the pinch handler zooms
+    const t=e.touches[0];
+    _edTPan={x:t.clientX,y:t.clientY,sl:canvasArea.scrollLeft,st:canvasArea.scrollTop,lx:t.clientX,ly:t.clientY,lt:performance.now(),vx:0,vy:0};
+    e.preventDefault();
+    return;
+  }
   if(e.touches.length>1)return;
   e.preventDefault();startInteraction(e.touches[0]);
 },{passive:false});
 canvas.addEventListener('touchmove',e=>{
-  if(activeTool==='pan')return;
+  if(activeTool==='pan'){
+    if(!_edTPan || e.touches.length!==1) return;
+    e.preventDefault();
+    const t=e.touches[0], now=performance.now(), dt=Math.max(1,now-_edTPan.lt);
+    _edTPan.vx=0.8*((_edTPan.lx-t.clientX)/dt)+0.2*_edTPan.vx; _edTPan.vy=0.8*((_edTPan.ly-t.clientY)/dt)+0.2*_edTPan.vy;
+    _edTPan.lx=t.clientX; _edTPan.ly=t.clientY; _edTPan.lt=now;
+    canvasArea.scrollLeft=_edTPan.sl-(t.clientX-_edTPan.x);
+    canvasArea.scrollTop=_edTPan.st-(t.clientY-_edTPan.y);
+    return;
+  }
   if(e.touches.length>1)return;
   e.preventDefault();moveInteraction(e.touches[0]);
 },{passive:false});
 canvas.addEventListener('touchend',e=>{
+  if(_edTPan && activeTool==='pan'){
+    const p=_edTPan; _edTPan=null;
+    if(e.touches && e.touches.length) return;
+    // a short glide after a flick, like native scrolling
+    let vx=p.vx, vy=p.vy, last=performance.now();
+    if(performance.now()-p.lt>80 || Math.hypot(vx,vy)<0.15) return;
+    const step=now=>{
+      const dt=Math.min(40,now-last); last=now;
+      canvasArea.scrollLeft+=vx*dt; canvasArea.scrollTop+=vy*dt;
+      const k=Math.pow(0.995,dt); vx*=k; vy*=k;
+      _edTPanRaf = Math.hypot(vx,vy)>0.02 ? requestAnimationFrame(step) : 0;
+    };
+    _edTPanRaf=requestAnimationFrame(step);
+    return;
+  }
   const t=e.changedTouches && e.changedTouches[0];
   if(t) endInteraction(t); else {isDrawing=false;bsStart=null;}
 });
@@ -13112,6 +13150,8 @@ canvas.addEventListener('touchend',e=>{
 function updateCursor(){
   if(activeTool==='pan'){ canvas.style.cursor='grab'; canvas.classList.add('pan-mode'); }
   else { canvas.style.cursor='crosshair'; canvas.classList.remove('pan-mode'); }
+  // v786: website = our own one-finger scrolling (see _edTPan), so the browser must not take the touch
+  try{ if(_edWebPan()) canvas.style.touchAction='none'; }catch(e){}
 }
 
 document.querySelectorAll('.view-btn').forEach(btn=>{
@@ -16990,6 +17030,7 @@ function _edPinchStart(e){
   const fx=Math.min(1,Math.max(0,(mx-cr.left)/(cr.width||1)));
   const fy=Math.min(1,Math.max(0,(my-cr.top)/(cr.height||1)));
   _edPinch={dist, mx, my, fx, fy, startCell:(cr.width/COLS)||CELL, ratio:1};
+  try{ _edTPan=null; _edTPanStop(); }catch(_e){}   // v786: a one-finger scroll that became a pinch ends here
   try{ edHiHide(); }catch(_e){}
   canvas.style.transformOrigin=(fx*cr.width)+'px '+(fy*cr.height)+'px';
   e.preventDefault(); e.stopPropagation();
