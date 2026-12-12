@@ -6019,7 +6019,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v781';
+window.PATTERNLY_BUILD='v782';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -45443,6 +45443,119 @@ body.ptly-appui:not(.app-mode){height:auto!important;min-height:100%}
     window.addEventListener('orientationchange',function(){ setTimeout(queue,300); });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
+<style id="pbo-style">
+/* v782 – app only: soft bounce at the top and bottom of the main pages (Cristian, 12 Dec: "I need it woobly, and so it
+   comes back to the original view"). The native iOS bounce is off in the Capacitor web view, so pages felt firm.
+   pbo-src stretches the page (and the app header above it) with a rubber-band curve while the finger pulls past the
+   end, springs it back on release, and gives a small bounce when a fling hits the end. The bottom menu stays still.
+   Android's own overscroll glow/stretch is turned off on the page so the two do not double up. */
+html.pbo-on,html.pbo-on body{overscroll-behavior-y:none}
+.pbo-move{will-change:transform}
+.pbo-back{transition:transform .5s cubic-bezier(.22,1,.36,1)!important}
+</style>
+<script id="pbo-src">
+/* v782 – see pbo-style. Only moves the page with a CSS transform for the length of the gesture; it never changes
+   scroll position, page content or anything saved. Off in the Editor, the Tracker stitching view, inside sheets,
+   pop-ups and inner scroll areas, and for sideways swipes. */
+(function(){
+  var IDS=['landing-page','projects-page','calc-page','pricing-page','threads-page','convert-page','account-page','subs-page','guide-page','trackerguide-page','tracker-page'];
+  var g=null, back=0;
+  function on(){ var b=document.body; return b&&b.classList.contains('ptly-appui')&&!b.classList.contains('app-mode')&&!b.classList.contains('trk-fs'); }
+  function page(){ for(var i=0;i<IDS.length;i++){ var e=document.getElementById(IDS[i]); if(e&&e.offsetParent!==null&&e.offsetHeight>0) return e; } return null; }
+  function maxY(){ var s=document.scrollingElement||document.documentElement; return Math.max(0,s.scrollHeight-window.innerHeight); }
+  function els(p){ var a=[p], h=document.getElementById('ptly-appheader'); if(h&&h.offsetParent!==null) a.unshift(h); return a; }
+  /* iOS-like rubber band: the further you pull, the less it follows. */
+  function band(d){ var H=window.innerHeight||800, s=d<0?-1:1; d=Math.abs(d); return s*(1-1/(d*0.55/H+1))*H; }
+  /* While the page is lifted from the bottom, the strip it uncovers takes the page's own colour instead of the
+     header tint (top pulls keep the header tint, which is what sits above the page). */
+  function tint(p,y){
+    var bs=document.body.style;
+    if(y<0&&p){ var c=getComputedStyle(p).backgroundColor; if(c&&c!=='transparent'&&!/rgba\(.*,\s*0\)$/.test(c)) bs.backgroundColor=c; }
+    else if(!y) bs.backgroundColor='';
+  }
+  function set(list,y,anim){
+    clearTimeout(back);
+    if(y) tint(list[list.length-1],y);
+    list.forEach(function(e){
+      if(anim) e.classList.add('pbo-back'); else e.classList.remove('pbo-back');
+      e.classList.add('pbo-move'); e.style.transform=y?('translate3d(0,'+y.toFixed(1)+'px,0)'):'translate3d(0,0,0)';
+    });
+    if(anim&&!y) back=setTimeout(function(){ list.forEach(function(e){ e.classList.remove('pbo-back','pbo-move'); e.style.transform=''; }); tint(null,0); },520);
+    else if(!anim&&!y) tint(null,0);
+  }
+  /* The gesture belongs to something else if it starts in a fixed layer (sheet, pop-up, menu), an inner area that
+     scrolls itself, a slider, a canvas or the Tracker workspace. */
+  function blocked(t,p){
+    for(var e=t;e&&e!==document.body;e=e.parentElement){
+      if(e===p) return false;
+      if(e.matches&&e.matches('input[type=range],canvas,#trk-workspace,[data-nobounce]')) return true;
+      var cs=getComputedStyle(e);
+      if(cs.position==='fixed') return true;
+      if(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+1) return true;
+      if(/(auto|scroll)/.test(cs.overflowX)&&e.scrollWidth>e.clientWidth+1) return true;
+    }
+    return true;
+  }
+  function start(ev){
+    g=null;
+    if(!on()||ev.touches.length!==1) return;
+    var p=page(); if(!p||!p.contains(ev.target)||blocked(ev.target,p)) return;
+    var t=ev.touches[0];
+    g={p:p,list:els(p),x:t.clientX,y:t.clientY,ly:t.clientY,dir:0,edge:null,off:0};
+  }
+  function move(ev){
+    if(!g||ev.touches.length!==1) return;
+    var t=ev.touches[0], dx=t.clientX-g.x, dy=t.clientY-g.y;
+    if(!g.dir){ if(Math.abs(dx)<6&&Math.abs(dy)<6) return; g.dir=Math.abs(dy)>=Math.abs(dx)?1:-1; }
+    if(g.dir<0){ g=null; return; }
+    var step=t.clientY-g.ly; g.ly=t.clientY;
+    var y=window.scrollY||0, m=maxY();
+    if(!g.edge){
+      if(y<=0&&step>0) g.edge='top';
+      else if(y>=m-1&&step<0) g.edge='bot';
+      else return;
+      g.off=0;
+    }
+    g.off+=step;
+    if((g.edge==='top'&&g.off<=0)||(g.edge==='bot'&&g.off>=0)){ g.edge=null; g.off=0; set(g.list,0,false); return; }
+    set(g.list,band(g.off),false);
+  }
+  var lastEnd=0;
+  function end(){
+    lastEnd=performance.now();
+    if(!g) return;
+    if(g.edge) set(g.list,0,true);
+    g=null;
+  }
+  /* Fling into the end: a small bounce sized by the speed, like iOS. */
+  var ly=0, lt=0, v=0, busy=0;
+  function onScroll(){
+    var y=window.scrollY||0, now=performance.now(), dt=now-lt;
+    if(dt>0&&dt<100) v=(y-ly)/dt; else v=0;
+    ly=y; lt=now;
+    if(g||busy||!on()||Math.abs(v)<0.6||now-lastEnd>2500) return;   /* only after a finger fling, never a jump made by the app */
+    var m=maxY(), dir=0;
+    if(y<=0&&v<0) dir=1; else if(m>0&&y>=m-1&&v>0) dir=-1;
+    if(!dir) return;
+    var p=page(); if(!p) return;
+    var list=els(p), amp=Math.min(44,Math.abs(v)*14)*dir;
+    busy=1; if(amp<0) tint(p,amp);
+    list.forEach(function(e){ e.classList.add('pbo-move'); e.style.transition='transform .14s cubic-bezier(.3,.7,.4,1)'; e.style.transform='translate3d(0,'+amp.toFixed(1)+'px,0)'; });
+    setTimeout(function(){ list.forEach(function(e){ e.style.transition=''; }); set(list,0,true); setTimeout(function(){ busy=0; },540); },140);
+  }
+  function init(){
+    /* the app look (ptly-appui) can be switched on a moment after load, so wait for it before turning Android's own stretch off */
+    var n=0, iv=setInterval(function(){ if(on()||document.body.classList.contains('ptly-appui')){ document.documentElement.classList.add('pbo-on'); clearInterval(iv); } else if(++n>40) clearInterval(iv); },250);
+    document.addEventListener('touchstart',start,{passive:true});
+    document.addEventListener('touchmove',move,{passive:true});
+    document.addEventListener('touchend',end,{passive:true});
+    document.addEventListener('touchcancel',end,{passive:true});
+    window.addEventListener('scroll',onScroll,{passive:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(init,0); });
+  else setTimeout(init,0);
 })();
 </script>
 <style id="pnv-style">
