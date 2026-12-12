@@ -5630,7 +5630,8 @@ html.pws body:not(.ptly-appui):not(.plsx-on) #trk-guide-banner{background:linear
 /* tracker workspace */
 html.pws body:not(.ptly-appui):not(.plsx-on) #trk-side{padding:1rem!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) #trk-zoombar .trk-group,html.pws body:not(.ptly-appui):not(.plsx-on) #trk-zoombar>button,html.pws body:not(.ptly-appui):not(.plsx-on) #trk-zoombar>span{border-radius:999px!important;border-color:var(--pw-line)!important;background:var(--pw-surface)!important}
-html.pws body:not(.ptly-appui):not(.plsx-on) #trk-canvas-wrap{border-radius:var(--pw-r)!important;border:1px solid var(--pw-line)!important;overflow:hidden;box-shadow:var(--pw-shadow)!important}
+/* v787: NO overflow:hidden here. This box is the Tracker's scroller: hidden switched off one-finger scrolling of the chart on phones and tablets in the browser (v765 to v786). */
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-canvas-wrap{border-radius:var(--pw-r)!important;border:1px solid var(--pw-line)!important;box-shadow:var(--pw-shadow)!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) .trk-crow{border-radius:10px}
 html.pws body:not(.ptly-appui):not(.plsx-on) .trk-crow:hover{background:var(--pw-hover)}
 
@@ -6041,7 +6042,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v786';
+window.PATTERNLY_BUILD='v787';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -13091,55 +13092,17 @@ function drawBrushSizeOverlay(){
   ctx.restore();
 }
 canvas.addEventListener('mouseleave',()=>{isDrawing=false;bsStart=null;panState=null;});
-// v786: on the WEBSITE one finger with the Move tool scrolls the chart in JS, the same on every browser.
-// Native scrolling of #canvas-area (touch-action pan-x pan-y) works in the store app, but in mobile Safari the
-// chart did not move: only pinch zoom worked. The store app keeps its native scrolling (unchanged).
-let _edTPan=null, _edTPanRaf=0;
-function _edWebPan(){ try{ return !(typeof plIsApp==='function' && plIsApp()); }catch(e){ return true; } }
-function _edTPanStop(){ if(_edTPanRaf){ cancelAnimationFrame(_edTPanRaf); _edTPanRaf=0; } }
 canvas.addEventListener('touchstart',e=>{
-  if(activeTool==='pan'){
-    if(!_edWebPan()) return;
-    _edTPanStop();
-    if(e.touches.length!==1){ _edTPan=null; return; }   // two fingers: the pinch handler zooms
-    const t=e.touches[0];
-    _edTPan={x:t.clientX,y:t.clientY,sl:canvasArea.scrollLeft,st:canvasArea.scrollTop,lx:t.clientX,ly:t.clientY,lt:performance.now(),vx:0,vy:0};
-    e.preventDefault();
-    return;
-  }
+  if(activeTool==='pan')return;
   if(e.touches.length>1)return;
   e.preventDefault();startInteraction(e.touches[0]);
 },{passive:false});
 canvas.addEventListener('touchmove',e=>{
-  if(activeTool==='pan'){
-    if(!_edTPan || e.touches.length!==1) return;
-    e.preventDefault();
-    const t=e.touches[0], now=performance.now(), dt=Math.max(1,now-_edTPan.lt);
-    _edTPan.vx=0.8*((_edTPan.lx-t.clientX)/dt)+0.2*_edTPan.vx; _edTPan.vy=0.8*((_edTPan.ly-t.clientY)/dt)+0.2*_edTPan.vy;
-    _edTPan.lx=t.clientX; _edTPan.ly=t.clientY; _edTPan.lt=now;
-    canvasArea.scrollLeft=_edTPan.sl-(t.clientX-_edTPan.x);
-    canvasArea.scrollTop=_edTPan.st-(t.clientY-_edTPan.y);
-    return;
-  }
+  if(activeTool==='pan')return;
   if(e.touches.length>1)return;
   e.preventDefault();moveInteraction(e.touches[0]);
 },{passive:false});
 canvas.addEventListener('touchend',e=>{
-  if(_edTPan && activeTool==='pan'){
-    const p=_edTPan; _edTPan=null;
-    if(e.touches && e.touches.length) return;
-    // a short glide after a flick, like native scrolling
-    let vx=p.vx, vy=p.vy, last=performance.now();
-    if(performance.now()-p.lt>80 || Math.hypot(vx,vy)<0.15) return;
-    const step=now=>{
-      const dt=Math.min(40,now-last); last=now;
-      canvasArea.scrollLeft+=vx*dt; canvasArea.scrollTop+=vy*dt;
-      const k=Math.pow(0.995,dt); vx*=k; vy*=k;
-      _edTPanRaf = Math.hypot(vx,vy)>0.02 ? requestAnimationFrame(step) : 0;
-    };
-    _edTPanRaf=requestAnimationFrame(step);
-    return;
-  }
   const t=e.changedTouches && e.changedTouches[0];
   if(t) endInteraction(t); else {isDrawing=false;bsStart=null;}
 });
@@ -13150,8 +13113,6 @@ canvas.addEventListener('touchend',e=>{
 function updateCursor(){
   if(activeTool==='pan'){ canvas.style.cursor='grab'; canvas.classList.add('pan-mode'); }
   else { canvas.style.cursor='crosshair'; canvas.classList.remove('pan-mode'); }
-  // v786: website = our own one-finger scrolling (see _edTPan), so the browser must not take the touch
-  try{ if(_edWebPan()) canvas.style.touchAction='none'; }catch(e){}
 }
 
 document.querySelectorAll('.view-btn').forEach(btn=>{
@@ -17030,7 +16991,6 @@ function _edPinchStart(e){
   const fx=Math.min(1,Math.max(0,(mx-cr.left)/(cr.width||1)));
   const fy=Math.min(1,Math.max(0,(my-cr.top)/(cr.height||1)));
   _edPinch={dist, mx, my, fx, fy, startCell:(cr.width/COLS)||CELL, ratio:1};
-  try{ _edTPan=null; _edTPanStop(); }catch(_e){}   // v786: a one-finger scroll that became a pinch ends here
   try{ edHiHide(); }catch(_e){}
   canvas.style.transformOrigin=(fx*cr.width)+'px '+(fy*cr.height)+'px';
   e.preventDefault(); e.stopPropagation();
@@ -17045,10 +17005,7 @@ function _edPinchMove(e){
   if(target<2) ratio=2/_edPinch.startCell;
   if(target>40) ratio=40/_edPinch.startCell;
   _edPinch.ratio=ratio;
-  // v785: two fingers also MOVE the chart (pan + zoom together, like a photo). The grid point that was under the
-  // fingers at the start follows their midpoint; before this a two-finger drag only zoomed and the chart could not be scrolled.
-  _edPinch.cx=(t1.clientX+t2.clientX)/2; _edPinch.cy=(t1.clientY+t2.clientY)/2;
-  canvas.style.transform='translate('+(_edPinch.cx-_edPinch.mx)+'px,'+(_edPinch.cy-_edPinch.my)+'px) scale('+ratio+')';   // smooth live feedback; bake on release
+  canvas.style.transform='scale('+ratio+')';   // smooth live feedback; bake on release
 }
 function _edPinchEnd(e){
   if(!_edPinch || e.touches.length>=2) return;
@@ -17057,9 +17014,8 @@ function _edPinchEnd(e){
   canvas.style.transform=''; canvas.style.transformOrigin='';
   const finalCell=edSetDisplayCell(p.startCell*p.ratio);   // resize + render once
   const ar=canvasArea.getBoundingClientRect();
-  const ex=(p.cx!=null?p.cx:p.mx), ey=(p.cy!=null?p.cy:p.my);   // v785: where the fingers ended, not where they started
-  canvasArea.scrollLeft = canvas.offsetLeft + p.fx*COLS*finalCell - (ex-ar.left);
-  canvasArea.scrollTop  = canvas.offsetTop  + p.fy*ROWS*finalCell - (ey-ar.top);
+  canvasArea.scrollLeft = canvas.offsetLeft + p.fx*COLS*finalCell - (p.mx-ar.left);
+  canvasArea.scrollTop  = canvas.offsetTop  + p.fy*ROWS*finalCell - (p.my-ar.top);
   let best=0;
   for(let i=0;i<zoomLevels.length;i++) if(Math.abs(zoomLevels[i]-finalCell)<Math.abs(zoomLevels[best]-finalCell)) best=i;
   zoomIdx=best;   // keep +/- stepping sensible
