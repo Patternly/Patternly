@@ -3982,7 +3982,7 @@ body.dark #trk-modes button{background:#221b2d;border-color:#4a3d55}
   #trk-main{flex-direction:column}
   #trk-side{width:100%;order:2;height:auto}
   #trk-main > div:last-child{order:1;width:100%}
-  #trk-colors{max-height:24vh}
+  #trk-colors{max-height:48vh}   /* v790: colour list twice as long on phones and tablets (was 24vh; Cristian 12 Dec) */
   #trk-canvas-wrap{height:62vh}
 }
 
@@ -6042,7 +6042,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v789';
+window.PATTERNLY_BUILD='v790';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
