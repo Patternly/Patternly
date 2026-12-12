@@ -6019,7 +6019,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v782';
+window.PATTERNLY_BUILD='v783';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -27875,7 +27875,8 @@ trkCanvas.addEventListener('pointermove', e=>{
       // level, so a pinch jumped between sizes instead of following the
       // fingers; with only the visible window being drawn, any cell size costs
       // the same to render, so there is no reason to quantise.
-      const target=Math.max(1.5, Math.min(64, (trkPinch.px||trackerCellPx)*ratio));
+      if(trkPinch.minPx===undefined) trkPinch.minPx=trkMinPx();   // v783: no zooming out past the whole chart on screen
+      const target=Math.max(Math.min(trkPinch.minPx||1.5, trkPinch.px||trackerCellPx), Math.min(64, (trkPinch.px||trackerCellPx)*ratio));
       // v620: while the fingers are down, only PREVIEW the zoom with a CSS scale of
       // the canvas about the pinch point. The real zoom (re-render + scroll to keep
       // that point under the fingers) is committed on release — iOS ignores
@@ -28585,6 +28586,16 @@ function trkZoomTo(px, anchorX, anchorY){
   return {sl:_sl, st:_st};                                                 // v620: the pinch commit re-applies these if WebKit swallowed them
 }
 function applyTrackerZoom(anchorX, anchorY){ trkZoomTo(trkZoomLevels[trkZoomIdx], anchorX, anchorY); }
+// v783: smallest cell size for the full view = the whole chart fits the window (same sum as trkFit). Cristian
+// (12 Dec): pinching out went on until the chart was a small picture in an empty screen. View only: nothing saved.
+function trkMinPx(){
+  try{
+    if(!trackerGrid||trkPageMode) return null;
+    const wrap=document.getElementById('trk-canvas-wrap'); if(!wrap||wrap.clientWidth<40) return null;   // hidden / not laid out yet: no floor
+    const w=wrap.clientWidth-2, h=Math.max(240, wrap.clientHeight-2 || (window.innerHeight*0.7));
+    return Math.min(64, Math.max(1.2, Math.min(w/trackerGrid.cols, h/trackerGrid.rows)));
+  }catch(e){ return null; }
+}
 function trkFit(){
   if(!trackerGrid) return;
   const wrap=document.getElementById('trk-canvas-wrap');
@@ -28630,7 +28641,16 @@ function trkZoomBy(steps, anchorX, anchorY){
     wrap.scrollLeft=g+cx*k-ox; wrap.scrollTop=g+cy*k-oy;
     renderTracker();
   } else {
-    trkZoomIdx=Math.max(0,Math.min(trkZoomLevels.length-1,trkZoomIdx+steps));
+    // v783: zooming out stops where the whole chart fits (the step below it lands exactly on the fit size)
+    const mn=trkMinPx();
+    let idx=Math.max(0,Math.min(trkZoomLevels.length-1,trkZoomIdx+steps));
+    if(steps<0 && mn && trkZoomLevels[idx]<mn){
+      idx=0; for(let i=0;i<trkZoomLevels.length;i++) if(trkZoomLevels[i]<mn) idx=i;   // the next zoom-in goes to the first step above the fit size
+      trkZoomIdx=idx;
+      if(trackerCellPx>mn+0.01) trkZoomTo(mn, anchorX, anchorY);
+      return;
+    }
+    trkZoomIdx=idx;
     applyTrackerZoom(anchorX, anchorY);
   }
 }
