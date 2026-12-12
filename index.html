@@ -6019,7 +6019,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v780';
+window.PATTERNLY_BUILD='v781';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -45413,6 +45413,11 @@ body.ptly-appui #guide-page,body.ptly-appui #trackerguide-page,body.ptly-appui #
   min-height:calc(100vh - var(--pns-off,164px))!important;min-height:calc(100dvh - var(--pns-off,164px))!important}
 /* Home kept its own bottom space for the old menu on top of the body's menu padding; one is enough. */
 body.ptly-appui #pl-apphome{padding-bottom:18px!important}
+/* v781 – app only: the end of long pages (e.g. Kit patterns) stayed hidden under the bottom menu (Cristian, 12 Dec).
+   html,body{height:100%} kept the body one screen tall, so its bottom-menu padding sat at the end of the first screen
+   and longer content ran past it with no room left below. Let the body grow with its content (still at least one
+   screen) so that padding always comes after the last item. Not in the Editor (app-mode), which needs a fixed body. */
+body.ptly-appui:not(.app-mode){height:auto!important;min-height:100%}
 </style>
 <script id="pns-src">
 /* v778 – see pns-style. */
