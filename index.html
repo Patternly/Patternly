@@ -6042,7 +6042,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v788';
+window.PATTERNLY_BUILD='v789';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -33250,8 +33250,9 @@ function trkSheetDrag(header, sheet, opts){
       if(Date.now()-(window._trkProgScroll||0)<500){ lastY=wrap.scrollTop; return; }   // v626: a zoom moved the scroller, not a finger
       const y=wrap.scrollTop, d=y-lastY;
       if(Math.abs(d)<6) return;                 // ignore jitter
-      if(d>0 && y>44) document.body.classList.add('fsbar-hidden');   // down → hide
-      else if(d<0) document.body.classList.remove('fsbar-hidden');   // up → show
+      // v789: the tool bar (Move / Mark / Erase ...) stays on screen while scrolling, on the website and in the app
+      // (Cristian 12 Dec: "don't hide it when someone scrolls down"). It used to slide away on scroll down.
+      document.body.classList.remove('fsbar-hidden');
       lastY=y;
     });
   }, {passive:true});
