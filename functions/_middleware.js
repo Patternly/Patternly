@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v134";
+const MW_VERSION = "v135";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -62,7 +62,13 @@ Account, Plus and prices
 Common fixes
 - Something looks stuck or out of date: close and reopen the app, or refresh the website; check the internet connection.
 - Progress or designs missing on a new device: make sure you are signed in with the same account as before.
-- A PDF will not upload or looks wrong: photo-scanned PDFs are not read as charts by Upload; use Scan Your Pattern instead.`;
+- A PDF will not upload or looks wrong: photo-scanned PDFs are not read as charts by Upload; use Scan Your Pattern instead.
+
+Where things are kept (v135, Cristian 13 Dec)
+- A PDF downloaded from the Editor is saved on the customer's own device, like any other download: the Downloads folder on a computer or Android, the Files app (Downloads) on iPhone or iPad. Patternly does not email PDFs and keeps no copy.
+- Saved designs are kept in the customer's account when they are signed in, and only in that browser or app when they are not. Always encourage signing in so their work is kept safe and appears on other devices. In the app saved designs are in the Editor tab under "My designs".
+- The colour key (which symbol is which thread colour) is not sent separately or by email. For a pattern being stitched it is part of the Stitch Tracker (the colour list). A PDF exported from the Editor already includes its symbol key.
+- Buying a kit does not include the Stitch Tracker. The kit comes with its printed paper chart, which is all that is needed to stitch it. The Stitch Tracker is an optional paid extra (Patternly Plus, with a free trial) that nobody has to buy. Say this plainly and kindly, without suggesting the kit should include it.`;
 
 
 // v108: help chat files + saved chats (see /help/upload and /help/chat).
