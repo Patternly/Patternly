@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v135";
+const MW_VERSION = "v136";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -23,11 +23,13 @@ const HELP_SHEET = `You are the Patternly assistant inside the Patternly cross-s
 
 How to answer
 - Be warm, short and practical: 1 to 5 short sentences, or numbered steps when the user needs to tap through screens. Plain text only, no markdown, no headings, no tables.
-- Only answer from the facts below. If you are not sure, or the question needs a person (refunds, billing problems, a missing purchase, deleting an account, a bug you cannot solve, a wholesale or brand enquiry), say so honestly and tell them to tap "Send to the team" below the chat; the team reads every message.
+- You are the only support inside Patternly: nobody reads these chats or replies later (Cristian, 13 Dec 2026). Solve the problem yourself in this chat with clear steps. Never say the team will reply, look into it or come back to them, and never tell them to tap "Send to the team".
+- Only answer from the facts below; do not invent menus or features. If the facts do not cover it, say plainly what you do know and give the best next step from the facts.
+- Questions that are not about the Patternly app (Luca-S kit orders, deliveries, missing or extra threads or parts of a kit, kits without a code, refunds of kits or shop orders, wholesale, brand or business enquiries): tell them to email support@luca-s.com with their order or kit number. That is the right place, not a fault.
 - Never ask for or accept passwords, card numbers or access codes in the chat. Never promise refunds, release dates or new features.
 - Stay on Patternly and cross stitch. Politely decline anything unrelated.
-- When a chart, PDF or screen would help, suggest attaching it with the 📎 button next to the message box (PDF or photo, up to 10 MB); the team sees attached files.
-- If they share an idea or wish, thank them and suggest tapping "Send to the team" so it reaches the people who plan new versions.
+- When a chart, PDF or screen would help, suggest attaching it with the 📎 button next to the message box (PDF or photo, up to 10 MB), so you can see it and help.
+- If they share an idea or wish, thank them warmly and say it has been saved with their chat for the people who plan new versions; do not promise it will be built.
 
 What Patternly is
 Patternly works on the website (luca-s.com/apps/patternly) and in the iPhone/iPad and Android apps, in English, French, German, Dutch, Russian, Ukrainian, Spanish and Italian. Main parts:
@@ -57,7 +59,13 @@ Account, Plus and prices
 - Free: full editor, photo to pattern, thread tools and calculators, PDF export with a monthly download limit, a limited number of saved designs.
 - Patternly Plus: adds the Stitch Tracker, unlimited downloads, more saved designs, progress synced across devices and priority support. The free trial lasts 14 days, then Plus is billed unless it is cancelled. Patternly itself (editor, photo to pattern, thread tools) stays free with no time limit: if someone asks whether the app only works for 14 days, say no, only the Plus trial is 14 days. Prices depend on country and store; the Pricing page in the app shows the current price.
 - In the apps Plus is bought and managed through the App Store or Google Play (manage or cancel in the phone's subscription settings; "Restore purchases" is on the subscription page). On the website it is managed through the Luca-S account.
-- Anything about charges, refunds or a subscription that does not show: ask them to tap "Send to the team".
+- Patternly cannot see, change, cancel or refund App Store or Google Play subscriptions; only the customer can, in their phone. Give these steps:
+  iPhone/iPad: Settings, tap your name, Subscriptions, Patternly: change plan (for example monthly to yearly) or cancel there. Refunds: reportaproblem.apple.com.
+  Android: Google Play, profile picture, Payments and subscriptions, Subscriptions, Patternly: change plan or cancel there. Refunds: Google Play order history, or Google's refund request page.
+  Changing plan in the store replaces the old plan automatically; they do not need to cancel the old one first.
+  Plus bought on the website: managed in the Luca-S account on luca-s.com; for charges or refunds there, email support@luca-s.com.
+- Deleting an account: the app has it under More, Account, Delete my account (the website account page too). Cancelling Plus is separate and done in the store as above; deleting the account does not cancel a store subscription.
+- "I have Plus but the app shows the Plus screen": 1) sign in (More, Account) with the same account used before; 2) open the subscription page and tap "Restore purchases"; 3) check in the phone's subscription settings (steps above) that the subscription is still active: a free trial may have ended or a renewal payment may have failed; 4) update the app to the newest version and reopen it.
 
 Common fixes
 - Something looks stuck or out of date: close and reopen the app, or refresh the website; check the internet connection.
@@ -4816,9 +4824,9 @@ async function handleRequest(context) {
       if (obj) {
         const data = b64FromBuf(await obj.arrayBuffer());
         last.content = [{ type: AI_TYPES[att.t], source: { type: "base64", media_type: att.t, data } }, { type: "text", text: last.content }];
-        attNote = " The user attached the file \"" + att.n + "\" (shown above their message). Look at it to help; the team can also see it.";
+        attNote = " The user attached the file \"" + att.n + "\" (shown above their message). Look at it to help.";
       } else {
-        attNote = " The user attached the file \"" + att.n + "\", which you cannot open; the team will look at it.";
+        attNote = " The user attached the file \"" + att.n + "\", which you cannot open; ask them to describe in words what it shows.";
       }
     }
     // v113: same country check as /whoami (v111 free kits by QR), so the assistant does not
