@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v136";
+const MW_VERSION = "v137";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -4129,6 +4129,48 @@ async function freeKitLatch(auth, request, env, sku) {
 // KIT_CODE_CAP_ANON per day per address when not signed in (default 6). A kit that
 // was already counted, or that the customer owns, never counts again.
 // Returns null when the code may be used, or the Response that refuses it.
+// ── v137: pay per pattern ──────────────────────────────────────────────────
+// Nine one-time store products, patternly_pattern_1 .. _9 (£1.99 .. £9.99), one
+// per size band: band = ceil(stitches / 15,000), 1..9 (Cristian, 15 Dec 2026).
+// KV:
+//   ppbuy:<cid>  [{id, tx, p, b, ts, used, rf}]  purchases from the RevenueCat webhook
+//   ppkeys:<cid> ["k:SKU" | "u:<hash>", ...]     patterns unlocked for this account
+// The app claims a waiting purchase for a pattern with POST /pattern-unlock.
+const PPP_PRODUCT_RE = /^patternly_pattern_([1-9])$/;
+const PPP_KEY_RE = /^(k:[A-Z0-9][A-Z0-9_.-]{0,39}|u:[a-f0-9]{32})$/;
+async function pppKeys(env, cid) {
+  if (!env.ENTITLEMENTS || !cid) return [];
+  try { const l = JSON.parse((await env.ENTITLEMENTS.get("ppkeys:" + cid)) || "[]"); return Array.isArray(l) ? l : []; }
+  catch (e) { return []; }
+}
+async function pppBuys(env, cid) {
+  try { const l = JSON.parse((await env.ENTITLEMENTS.get("ppbuy:" + cid)) || "[]"); return Array.isArray(l) ? l : []; }
+  catch (e) { return []; }
+}
+async function pppWebhook(env, cid, type, ev, product) {
+  if (!env.ENTITLEMENTS) return "no storage";
+  const band = +PPP_PRODUCT_RE.exec(product)[1];
+  const tx = String(ev.transaction_id || ev.original_transaction_id || "").slice(0, 120);
+  const list = await pppBuys(env, cid);
+  if (type === "CANCELLATION" || type === "REFUND") {
+    // A refunded unlock takes its pattern back.
+    const b = list.find(x => (tx && x.tx === tx) || x.id === ev.id);
+    if (!b || b.rf) return "nothing to refund";
+    b.rf = Date.now();
+    if (b.used) {
+      const keys = (await pppKeys(env, cid)).filter(k => k !== b.used);
+      await env.ENTITLEMENTS.put("ppkeys:" + cid, JSON.stringify(keys));
+    }
+    await env.ENTITLEMENTS.put("ppbuy:" + cid, JSON.stringify(list));
+    return "refunded";
+  }
+  if (type !== "NON_RENEWING_PURCHASE" && type !== "INITIAL_PURCHASE") return "ignored " + type;
+  if (list.some(x => x.id === ev.id || (tx && x.tx === tx))) return "duplicate";
+  list.push({ id: String(ev.id || "").slice(0, 64), tx, p: product, b: band, ts: Date.now(), used: null });
+  await env.ENTITLEMENTS.put("ppbuy:" + cid, JSON.stringify(list.slice(-500)));
+  return "waiting";
+}
+
 async function kitCodeGate(auth, request, env, sku) {
   const S = String(sku).toUpperCase();
   const json = (status, obj) => new Response(JSON.stringify(obj), {
@@ -4144,6 +4186,7 @@ async function kitCodeGate(auth, request, env, sku) {
       const kept = JSON.parse((env.ENTITLEMENTS && await env.ENTITLEMENTS.get("freekit:" + auth.customerId)) || "[]");
       if (Array.isArray(kept) && kept.indexOf(S) !== -1) allowed = true;
     } catch (e) {}
+    if (!allowed && (await pppKeys(env, auth.customerId)).indexOf("k:" + S) !== -1) allowed = true;   // v137
     if (!allowed) {
       let st = null;
       try { st = await plusState(auth, env); } catch (e) { st = { subsError: String(e && e.message || e) }; }
@@ -4648,6 +4691,17 @@ async function handleRequest(context) {
       return new Response(JSON.stringify({ ok: true, skipped: "no app_user_id" }), { headers: { "content-type": "application/json" } });
     }
     const type = String(ev.type || "").toUpperCase();
+    // v137: pay per pattern. The one-time "unlock this pattern" products are NOT
+    // Plus: they are recorded as purchases waiting to be claimed for a pattern
+    // (POST /pattern-unlock) and must never reach plusiap:, where a
+    // NON_RENEWING_PURCHASE with no expiry would read as Plus for ever.
+    const evProduct = String(ev.product_id || (Array.isArray(ev.product_ids) ? ev.product_ids[0] : "") || "");
+    if (PPP_PRODUCT_RE.test(evProduct)) {
+      const r = await pppWebhook(env, customerId, type, ev, evProduct);
+      return new Response(JSON.stringify({ ok: true, customerId, pattern: r }), {
+        headers: { "content-type": "application/json", "cache-control": "no-store" }
+      });
+    }
     const INACTIVE = new Set(["EXPIRATION", "CANCELLATION", "BILLING_ISSUE", "SUBSCRIPTION_PAUSED", "REFUND"]);
     const ACTIVE   = new Set(["INITIAL_PURCHASE", "RENEWAL", "UNCANCELLATION", "PRODUCT_CHANGE", "NON_RENEWING_PURCHASE", "SUBSCRIPTION_EXTENDED", "TEMPORARY_ENTITLEMENT_GRANT"]);
     const expiresMs = Number(ev.expiration_at_ms || 0) || 0;
@@ -5012,6 +5066,8 @@ async function handleRequest(context) {
       if (auth.loggedIn && auth.customerId && env.ENTITLEMENTS) {
         const kept = JSON.parse((await env.ENTITLEMENTS.get("freekit:" + auth.customerId)) || "[]");
         if (kept && kept.length) body.freeKitSkus = kept;
+        const paid = await pppKeys(env, auth.customerId);   // v137: patterns bought one by one
+        if (paid.length) body.paidPatterns = paid;
       }
     } catch (e) {}
 
@@ -5314,7 +5370,7 @@ async function handleRequest(context) {
         try { const dev = await env.ENTITLEMENTS.get(k); if (dev && /^push:/.test(dev)) await kvDel(dev); } catch (e) {}
         removed.devices += await kvDel(k);
       }
-      for (const k of ["stash:" + cid, "pushauto:u:" + cid, "freekit:" + cid, "cust:" + cid, "codeuse:c" + cid]) removed.other += await kvDel(k);
+      for (const k of ["stash:" + cid, "pushauto:u:" + cid, "freekit:" + cid, "cust:" + cid, "codeuse:c" + cid, "ppkeys:" + cid, "ppbuy:" + cid]) removed.other += await kvDel(k);
       _cache.delete("owned:" + cid);
       removed.files += await r2Wipe(env.USER_PATTERNS);
       removed.files += await r2Wipe(env.EDITOR_PATTERNS);
@@ -5341,6 +5397,39 @@ async function handleRequest(context) {
   // so removing a thread on one device removes it everywhere.
   //   GET /stash  -> {data:{h,c,m,u}|null, ts}
   //   PUT /stash  <- {data:{h,c,m,u}}
+  // ── v137: /pattern-unlock : claim a bought pattern ─────────────────────────
+  //   GET  -> {keys:[...], waiting:[band,...]}
+  //   POST <- {key:"k:SKU"|"u:<hash>", band:1..9}
+  //        -> {ok:true, keys} | {ok:false, pending:true} (store has not told us yet)
+  // A waiting purchase of the same or a higher band is used, smallest first.
+  if (url.pathname === "/pattern-unlock" || url.pathname.endsWith("/pattern-unlock")) {
+    const json = (obj, code) => new Response(JSON.stringify(obj), {
+      status: code || 200, headers: { "content-type": "application/json", "cache-control": "no-store" }
+    });
+    if (!auth.loggedIn || !auth.customerId) return json({ error: "signin" }, 401);
+    if (!env.ENTITLEMENTS) return json({ error: "storage not configured" }, 500);
+    const cid = auth.customerId;
+    if (request.method === "GET") {
+      const buys = await pppBuys(env, cid);
+      return json({ keys: await pppKeys(env, cid), waiting: buys.filter(x => !x.used && !x.rf).map(x => x.b) });
+    }
+    if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+    let body; try { body = JSON.parse((await request.text()).slice(0, 2000)); } catch (e) { return json({ error: "bad body" }, 400); }
+    const key = String(body && body.key || "");
+    const band = Math.max(1, Math.min(9, (body && body.band) | 0));
+    if (!PPP_KEY_RE.test(key)) return json({ error: "bad key" }, 400);
+    const keys = await pppKeys(env, cid);
+    if (keys.indexOf(key) !== -1) return json({ ok: true, keys });
+    const buys = await pppBuys(env, cid);
+    const free = buys.filter(x => !x.used && !x.rf && x.b >= band).sort((a, b) => a.b - b.b || a.ts - b.ts);
+    if (!free.length) return json({ ok: false, pending: true });
+    free[0].used = key; free[0].at = Date.now();
+    keys.push(key);
+    await env.ENTITLEMENTS.put("ppbuy:" + cid, JSON.stringify(buys));
+    await env.ENTITLEMENTS.put("ppkeys:" + cid, JSON.stringify(keys.slice(-3000)));
+    return json({ ok: true, keys });
+  }
+
   if (url.pathname === "/stash" || url.pathname.endsWith("/stash")) {
     const json = (obj, code) => new Response(JSON.stringify(obj), {
       status: code || 200, headers: { "content-type": "application/json", "cache-control": "no-store" }

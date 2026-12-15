@@ -6042,7 +6042,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v792';
+window.PATTERNLY_BUILD='v793';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -21205,7 +21205,7 @@ async function trkRecoverMissingBlob(id){
 }
 async function trkOpenProject(id){
   // v737: in free-kit countries only kit projects open without Plus.
-  if(trkFreeKitMode() || trkKeptKitMode()){ const _p=(trkIndex()||[]).find(x=>x && x.id===id); if(!(_p && _p.sku && trkKitFreeFor(_p.sku))){ try{ trkPlusGate(); }catch(e){} return; } }
+  if(trkFreeKitMode() || trkKeptKitMode()){ const _p=(trkIndex()||[]).find(x=>x && x.id===id); if(!(typeof trkPppProjectOk==='function' ? trkPppProjectOk(_p) : (_p && _p.sku && trkKitFreeFor(_p.sku)))){ try{ trkPlusGate(); }catch(e){} return; } }   // v793: bought patterns open too
   window._trkKitLoading=(window._trkKitLoading||0)+1;
   try{ return await trkOpenProjectRun(id); }
   finally{ window._trkKitLoading=Math.max(0,(window._trkKitLoading||1)-1); }
@@ -45558,6 +45558,297 @@ body.ptly-appui #plfb-fab{display:none!important}
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(init,0); });
   else setTimeout(init,0);
+})();
+</script>
+<style id="ppp-style">
+/* v793 – Pay per pattern: "Just this pattern" on the Tracker Plus screen (app only) */
+#ppp-box{border:1.5px solid #eadde1;border-radius:16px;padding:.9rem .95rem .8rem;margin:0 0 .8rem;background:#fffafb}
+#ppp-box .ppp-row{display:flex;gap:.75rem;align-items:center}
+#ppp-box .ppp-th{flex:none;width:64px;height:64px;border-radius:10px;background:#f4ecee center/contain no-repeat;border:1px solid #eee2e6;image-rendering:pixelated}
+#ppp-box .ppp-t{font-weight:800;font-size:.92rem;color:#2b2226}
+#ppp-box .ppp-m{font-size:.76rem;color:#7d6b72;margin-top:.15rem;line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#ppp-box .ppp-n{font-size:.72rem;color:#8a7d84;margin:.55rem 0 0;line-height:1.45}
+#ppp-buy{display:block;width:100%;margin-top:.7rem;border:0;border-radius:999px;background:#8B1A2B;color:#fff;font:inherit;font-weight:800;font-size:.9rem;padding:.75rem 1rem;cursor:pointer}
+#ppp-buy[disabled]{opacity:.6;cursor:default}
+#ppp-or{text-align:center;font-size:.72rem;font-weight:700;color:#9a8890;margin:.1rem 0 .6rem;text-transform:uppercase;letter-spacing:.06em}
+body.dark #ppp-box{background:#2b2228;border-color:#3d3239}
+body.dark #ppp-box .ppp-t{color:#f3eaee}
+body.dark #ppp-box .ppp-m,body.dark #ppp-box .ppp-n,body.dark #ppp-or{color:#b9aab1}
+body.dark #ppp-box .ppp-th{background-color:#1d171b;border-color:#3d3239}
+body.dark #ppp-buy{background:#c2415a}
+</style>
+<script id="ppp-src">
+// ─── v793: pay per pattern (Cristian, 15 Dec 2026) ─────────────────────────
+// Without Plus, a stitcher can buy one pattern for the Tracker instead of a
+// subscription. The price follows the size: band = ceil(stitches / 15,000),
+// 1..9 → £1.99 .. £9.99 (store products patternly_pattern_1 .. _9, one-time,
+// bought again for every pattern). App only: the purchase goes through the App
+// Store / Google Play via RevenueCat, the RevenueCat webhook tells the server,
+// and POST /pattern-unlock (middleware v137) ties the purchase to the pattern on
+// the account, so it is open on every device:
+//   kits     "k:<SKU>"  (price from the kit's canvas size)
+//   uploads  "u:<hash>" (hash of the chart itself, so the same file stays open)
+// Uploads and scans load first as a preview (the chart shows behind the offer),
+// nothing is saved until the pattern is unlocked, and "Not now" goes back home.
+// The option only shows once the store returns the products, so nothing appears
+// before they exist or on the website.
+(function(){
+  var TXT={
+    en:{"pp.title":"Just this pattern","pp.st":"{n} stitches","pp.buy":"Unlock for {p}","pp.note":"One payment. This pattern is yours to stitch, on all your devices.","pp.or":"or every pattern with Plus","pp.signin":"Sign in to unlock","pp.wait":"Unlocking your pattern…","pp.done":"Pattern unlocked","pp.slow":"Payment received. Your pattern unlocks in a moment.","pp.fail":"The payment did not go through. You were not charged.","pp.kit":"Luca-S kit"},
+    fr:{"pp.title":"Juste cette grille","pp.st":"{n} points","pp.buy":"Débloquer pour {p}","pp.note":"Un seul paiement. Cette grille est à vous, sur tous vos appareils.","pp.or":"ou toutes les grilles avec Plus","pp.signin":"Connectez-vous pour débloquer","pp.wait":"Déblocage de votre grille…","pp.done":"Grille débloquée","pp.slow":"Paiement reçu. Votre grille se débloque dans un instant.","pp.fail":"Le paiement n’a pas abouti. Rien n’a été débité.","pp.kit":"Kit Luca-S"},
+    de:{"pp.title":"Nur diese Vorlage","pp.st":"{n} Stiche","pp.buy":"Für {p} freischalten","pp.note":"Einmal zahlen. Diese Vorlage gehört dir, auf allen Geräten.","pp.or":"oder alle Vorlagen mit Plus","pp.signin":"Zum Freischalten anmelden","pp.wait":"Vorlage wird freigeschaltet…","pp.done":"Vorlage freigeschaltet","pp.slow":"Zahlung erhalten. Deine Vorlage wird gleich freigeschaltet.","pp.fail":"Die Zahlung hat nicht geklappt. Es wurde nichts abgebucht.","pp.kit":"Luca-S Kit"},
+    nl:{"pp.title":"Alleen dit patroon","pp.st":"{n} steken","pp.buy":"Ontgrendel voor {p}","pp.note":"Eenmalig betalen. Dit patroon is van jou, op al je apparaten.","pp.or":"of elk patroon met Plus","pp.signin":"Log in om te ontgrendelen","pp.wait":"Je patroon wordt ontgrendeld…","pp.done":"Patroon ontgrendeld","pp.slow":"Betaling ontvangen. Je patroon wordt zo ontgrendeld.","pp.fail":"De betaling is niet gelukt. Er is niets afgeschreven.","pp.kit":"Luca-S kit"},
+    ru:{"pp.title":"Только эта схема","pp.st":"{n} крестиков","pp.buy":"Открыть за {p}","pp.note":"Один платёж. Схема остаётся вашей на всех устройствах.","pp.or":"или все схемы с Plus","pp.signin":"Войдите, чтобы открыть","pp.wait":"Открываем схему…","pp.done":"Схема открыта","pp.slow":"Оплата получена. Схема откроется через минуту.","pp.fail":"Оплата не прошла. Деньги не списаны.","pp.kit":"Набор Luca-S"},
+    uk:{"pp.title":"Лише ця схема","pp.st":"{n} хрестиків","pp.buy":"Відкрити за {p}","pp.note":"Один платіж. Схема залишається вашою на всіх пристроях.","pp.or":"або всі схеми з Plus","pp.signin":"Увійдіть, щоб відкрити","pp.wait":"Відкриваємо схему…","pp.done":"Схему відкрито","pp.slow":"Оплату отримано. Схема відкриється за хвилину.","pp.fail":"Оплата не пройшла. Гроші не списано.","pp.kit":"Набір Luca-S"},
+    es:{"pp.title":"Solo este patrón","pp.st":"{n} puntadas","pp.buy":"Desbloquear por {p}","pp.note":"Un solo pago. Este patrón es tuyo, en todos tus dispositivos.","pp.or":"o todos los patrones con Plus","pp.signin":"Inicia sesión para desbloquear","pp.wait":"Desbloqueando tu patrón…","pp.done":"Patrón desbloqueado","pp.slow":"Pago recibido. Tu patrón se desbloquea en un momento.","pp.fail":"El pago no se completó. No se ha cobrado nada.","pp.kit":"Kit Luca-S"},
+    it:{"pp.title":"Solo questo schema","pp.st":"{n} punti","pp.buy":"Sblocca per {p}","pp.note":"Un solo pagamento. Lo schema è tuo, su tutti i tuoi dispositivi.","pp.or":"oppure tutti gli schemi con Plus","pp.signin":"Accedi per sbloccare","pp.wait":"Sblocco dello schema…","pp.done":"Schema sbloccato","pp.slow":"Pagamento ricevuto. Lo schema si sblocca tra un attimo.","pp.fail":"Il pagamento non è andato a buon fine. Non è stato addebitato nulla.","pp.kit":"Kit Luca-S"}
+  };
+  try{ var T=window.PL_I18N; if(T) for(var l in TXT){ T[l]=T[l]||{}; for(var k in TXT[l]) T[l][k]=TXT[l][k]; } }catch(e){}
+  function tx(k){ var v=window.plT?plT(k):null; return (v&&v!==k)?v:(TXT.en[k]||k); }
+  function esc(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+  var BAND=15000, LS_KEYS='patternly_ppp_keys', LS_CLAIMS='patternly_ppp_claims';
+  function band(st){ return Math.max(1, Math.min(9, Math.ceil((+st||1)/BAND))); }
+  function prodId(b){ return 'patternly_pattern_'+b; }
+  window.trkPppBand=band;
+
+  // ── store products (prices in the buyer's currency) ──
+  var prices={}, loading=null;
+  function app(){ try{ return typeof plIsApp==='function' && plIsApp() && typeof rc==='function' && !!rc(); }catch(e){ return false; } }
+  function ready(){ return Object.keys(prices).length>0; }
+  function loadProducts(){
+    if(loading) return loading;
+    loading=(async function(){
+      if(!app()) return;
+      try{ if(typeof rcConfigure==='function') await rcConfigure(); }catch(e){}
+      var P=rc(); if(!P||!P.getProducts) return;
+      var ids=[]; for(var b=1;b<=9;b++) ids.push(prodId(b));
+      try{
+        var r=await P.getProducts({productIdentifiers:ids, type:'NON_SUBSCRIPTION'});
+        var l=(r&&r.products)||(Array.isArray(r)?r:[]);
+        l.forEach(function(p){ var m=/^patternly_pattern_([1-9])$/.exec(p&&p.identifier||''); if(m) prices[m[1]]={str:p.priceString, product:p}; });
+      }catch(e){}
+    })();
+    loading.then(function(){ if(!ready()) loading=null; });   // try again next time if the store said nothing
+    return loading;
+  }
+
+  // ── which patterns this account has bought ──
+  function keys(){
+    var out=new Set();
+    try{ (JSON.parse(localStorage.getItem(LS_KEYS)||'[]')||[]).forEach(function(k){ out.add(k); }); }catch(e){}
+    try{ var a=lucasAuth(); (a.paidPatterns||[]).forEach(function(k){ out.add(k); }); }catch(e){}
+    return out;
+  }
+  function addKeys(list){
+    try{
+      var s=keys(); (list||[]).forEach(function(k){ s.add(k); });
+      localStorage.setItem(LS_KEYS, JSON.stringify(Array.from(s).slice(-3000)));
+      var a=window.__LUCAS_AUTH__; if(a) a.paidPatterns=Array.from(s);
+    }catch(e){}
+  }
+  function paid(key){ return !!key && keys().has(key); }
+  window.trkPppPaid=paid;
+  function kitKey(sku){ return 'k:'+String(sku||'').toUpperCase(); }
+
+  // Stitches and key of the chart that is loaded now.
+  function chartStitches(){
+    var n=0;
+    try{ var g=trackerGrid, m=trackerColourMap||{};
+      for(var r=0;r<g.rows;r++){ var row=g.cells[r]||[]; for(var c=0;c<g.cols;c++){ var s=row[c]; if(s!=null && s!=='' && m[s]) n++; } } }catch(e){}
+    return n;
+  }
+  async function chartKey(){
+    try{
+      var g=trackerGrid, m=trackerColourMap||{}, parts=[g.cols+'x'+g.rows];
+      // symbols differ between files of the same chart, so hash the colours instead
+      for(var r=0;r<g.rows;r++){ var row=g.cells[r]||[], line=''; for(var c=0;c<g.cols;c++){ var col=m[row[c]]; line+=col?((col.r|0)+','+(col.g|0)+','+(col.b|0)+';'):'.;'; } parts.push(line); }
+      var buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.join('\n')));
+      return 'u:'+Array.from(new Uint8Array(buf)).map(function(x){ return x.toString(16).padStart(2,'0'); }).join('').slice(0,32);
+    }catch(e){ return null; }
+  }
+  function thumb(){
+    try{
+      var g=trackerGrid, m=trackerColourMap||{}, k=Math.max(1, Math.floor(128/Math.max(g.cols,g.rows)));
+      var cv=document.createElement('canvas'); cv.width=g.cols*k; cv.height=g.rows*k;
+      var x=cv.getContext('2d');
+      for(var r=0;r<g.rows;r++){ var row=g.cells[r]||[]; for(var c=0;c<g.cols;c++){ var col=m[row[c]]; if(!col) continue; x.fillStyle='rgb('+(col.r|0)+','+(col.g|0)+','+(col.b|0)+')'; x.fillRect(c*k,r*k,k,k); } }
+      return cv.toDataURL('image/png');
+    }catch(e){ return ''; }
+  }
+  function kitStitches(kit){
+    var m=/^(\d{1,4})x(\d{1,4})$/i.exec(String(kit&&kit.canvasSize||''));
+    return m ? (+m[1])*(+m[2]) : 0;
+  }
+
+  // ── claim a purchase for a pattern on the account ──
+  function base(){ return TRK_KITS_BASE.replace(/\/patterns$/,'')+'/pattern-unlock'+plSessQS(); }
+  async function claimOnce(key, b){
+    try{
+      var r=await fetch(base(),{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify({key:key, band:b})});
+      var j=await r.json();
+      if(j && j.ok){ addKeys(j.keys||[key]); return 'ok'; }
+      return (j && j.pending) ? 'pending' : 'error';
+    }catch(e){ return 'pending'; }
+  }
+  function saveClaim(key, b){
+    try{ var l=JSON.parse(localStorage.getItem(LS_CLAIMS)||'[]')||[]; if(!l.some(function(x){ return x.k===key; })) l.push({k:key,b:b,t:Date.now()}); localStorage.setItem(LS_CLAIMS, JSON.stringify(l.slice(-50))); }catch(e){}
+  }
+  async function retryClaims(){
+    var l=[]; try{ l=JSON.parse(localStorage.getItem(LS_CLAIMS)||'[]')||[]; }catch(e){}
+    if(!l.length) return;
+    var keep=[];
+    for(var i=0;i<l.length;i++){ var x=l[i]; var r=await claimOnce(x.k, x.b); if(r!=='ok' && Date.now()-x.t<30*86400000) keep.push(x); }
+    try{ localStorage.setItem(LS_CLAIMS, JSON.stringify(keep)); }catch(e){}
+  }
+  async function claim(key, b){
+    for(var i=0;i<20;i++){
+      var r=await claimOnce(key, b);
+      if(r==='ok') return true;
+      await new Promise(function(res){ setTimeout(res, i<5?2000:4000); });
+    }
+    saveClaim(key, b);
+    return false;
+  }
+
+  // ── the offer on the Plus screen ──
+  // pending = {key, stitches, title, kind:'kit'|'upload', img, after()}
+  var pending=null;
+  function signedIn(){ try{ var a=lucasAuth(); return !!(a && a.loggedIn); }catch(e){ return false; } }
+  function inject(){
+    var ov=document.getElementById('trk-plus-gate'); if(!ov || !pending || !pending.stitches || document.getElementById('ppp-box')) return;
+    var b=band(pending.stitches), pr=prices[b]; if(!pr) return;
+    var card=ov.querySelector('.tpg-card'); var at=card && card.querySelector('ul'); if(!card||!at) return;
+    ov.style.zIndex='99990';   // over the upload notices, which follow once it is unlocked
+    var box=document.createElement('div'); box.id='ppp-box';
+    var meta=(pending.kind==='kit'?tx('pp.kit')+' · ':'')+tx('pp.st').replace('{n}', Number(pending.stitches).toLocaleString());
+    box.innerHTML='<div class="ppp-row">'
+      +(pending.img?'<div class="ppp-th" style="background-image:url(&quot;'+esc(pending.img)+'&quot;)"></div>':'')
+      +'<div style="min-width:0"><div class="ppp-t">'+esc(tx('pp.title'))+'</div>'
+      +'<div class="ppp-m">'+esc(pending.title||'')+(pending.title?' · ':'')+esc(meta)+'</div></div></div>'
+      +'<button id="ppp-buy" type="button">'+esc(signedIn()?tx('pp.buy').replace('{p}', pr.str):tx('pp.signin'))+'</button>'
+      +'<p class="ppp-n">'+esc(tx('pp.note'))+'</p>';
+    var or=document.createElement('div'); or.id='ppp-or'; or.textContent=tx('pp.or');
+    at.parentNode.insertBefore(box, at); at.parentNode.insertBefore(or, at);
+    var p=pending;
+    box.querySelector('#ppp-buy').onclick=function(){ buy(p, b, pr, this); };
+  }
+  async function buy(p, b, pr, btn){
+    if(!signedIn()){ try{ ov().remove(); }catch(e){} if(typeof acctOpenLogin==='function') acctOpenLogin(); return; }
+    var P=rc(); if(!P||!P.purchaseStoreProduct) return;
+    btn.disabled=true; var label=btn.textContent; btn.textContent=tx('pp.wait');
+    try{ if(typeof rcSyncUser==='function') await rcSyncUser(); }catch(e){}
+    try{
+      await P.purchaseStoreProduct({product: pr.product});
+    }catch(e){
+      btn.disabled=false; btn.textContent=label;
+      var cancelled=e && (e.userCancelled || e.code==='1' || /cancel/i.test(String(e.message||'')));
+      if(!cancelled && typeof toast==='function') toast(tx('pp.fail'));
+      return;
+    }
+    var ok=await claim(p.key, b);
+    p.unlocked=true;
+    try{ ov().remove(); }catch(e){}
+    if(ok){ if(typeof toast==='function') toast('✓ '+tx('pp.done')); }
+    else { addKeys([p.key]); if(typeof toast==='function') toast(tx('pp.slow')); }   // paid: open it now, the account catches up
+    try{ p.after && p.after(); }catch(e){}
+  }
+  function ov(){ return document.getElementById('trk-plus-gate'); }
+  // Gate closed without buying: a preview goes back to the Tracker home.
+  function watchClose(p){
+    var mo=new MutationObserver(function(){
+      if(ov()) return;
+      mo.disconnect();
+      if(pending===p) pending=null;
+      if(p.kind==='upload' && !p.unlocked){ window.__pppPreview=false; window.__pppLocked=false; try{ trkShowHome(); }catch(e){} }
+    });
+    mo.observe(document.body,{childList:true});
+  }
+  function wrapFn(name, mk){
+    (function t(){ var f=window[name]; if(typeof f!=='function'){ setTimeout(t,300); return; } if(f._ppp) return; var w=mk(f); w._ppp=1; window[name]=w; })();
+  }
+  wrapFn('trkPlusGate', function(f){ return function(){
+    var r=f.apply(this, arguments);
+    var p=pending;
+    if(p){ watchClose(p); if(ready()) inject(); else loadProducts().then(inject); }
+    return r;
+  }; });
+
+  // ── kits ──
+  wrapFn('trkKitFreeFor', function(f){ return function(sku){ return f.apply(this, arguments) || paid(kitKey(sku)); }; });
+  wrapFn('trkKeptKitMode', function(f){ return function(){
+    if(f.apply(this, arguments)) return true;
+    try{ var a=lucasAuth(); return !!(a.proxied && !a.plus && keys().size); }catch(e){ return false; }
+  }; });
+  wrapFn('trkOpenKit', function(f){ return function(kit){
+    var self=this, args=arguments;
+    if(kit && kit.sku && !paid(kitKey(kit.sku))){
+      var st=kitStitches(kit);
+      pending=st ? {key:kitKey(kit.sku), stitches:st, title:kit.title||kit.sku, kind:'kit', img:kit.image||'', after:function(){ trkOpenKit(kit); }} : null;
+    } else pending=null;
+    window.__pppPreview=false;
+    var r=f.apply(self, args);
+    Promise.resolve(r).finally(function(){ if(!ov()) pending=null; });
+    return r;
+  }; });
+
+  // ── uploads and scans: load as a preview, unlock to keep ──
+  function canPreview(){ return app() && ready(); }
+  wrapFn('trkFreeKitBlock', function(f){ return function(){
+    var blocked=(typeof trkFreeKitMode==='function' && trkFreeKitMode()) || (typeof trkKeptKitMode==='function' && trkKeptKitMode());
+    if(blocked && !window._trkKitLoading && canPreview()){ window.__pppPreview=true; return false; }
+    return f.apply(this, arguments);
+  }; });
+  var checking=false;
+  async function checkPreview(){
+    if(checking) return; checking=true;
+    try{
+      var key=await chartKey(), st=chartStitches();
+      if(key && paid(key)){ window.__pppPreview=false; window.__pppLocked=false; try{ trkSaveProject(); }catch(e){} return; }
+      window.__pppLocked=true;
+      pending={key:key, stitches:st, title:(typeof trackerProjectName==='string'?trackerProjectName:''), kind:'upload', img:thumb(),
+        after:function(){ window.__pppPreview=false; window.__pppLocked=false; try{ trkSaveProject(); }catch(e){} }};
+      if(!key){ pending=null; }
+      try{ trkPlusGate(); }catch(e){}
+    } finally { checking=false; }
+  }
+  // Nothing of an unpaid preview is saved; the first save is the moment to ask.
+  // A bought upload remembers its key on the saved project, so it opens at once next time.
+  wrapFn('trkSaveProject', function(f){ return function(){
+    if(window.__pppPreview && !window._trkKitLoading){
+      if(!ov()) checkPreview();
+      return;
+    }
+    var r=f.apply(this, arguments);
+    try{
+      if(trackerGrid && !trkCloudSku){
+        var id=trackerActiveProjectKey;
+        chartKey().then(function(k){
+          if(!k || !paid(k)) return;
+          var l=trkIndex(), e=l.find(function(x){ return x && x.id===id; });
+          if(e && e.ppp!==k){ e.ppp=k; trkIndexWrite(l); }
+        });
+      }
+    }catch(e){}
+    return r;
+  }; });
+
+  // Projects saved before (uploads): open if bought, else preview and ask.
+  window.trkPppProjectOk=function(p){
+    if(!p) return false;
+    if(p.sku) return typeof trkKitFreeFor==='function' && trkKitFreeFor(p.sku);
+    if(p.ppp && paid(p.ppp)) return true;
+    if(canPreview()){ window.__pppPreview=true; return true; }
+    return false;
+  };
+  wrapFn('trkOpenProject', function(f){ return function(){
+    var r=f.apply(this, arguments);
+    Promise.resolve(r).then(function(){ if(window.__pppPreview && !ov()) checkPreview(); });
+    return r;
+  }; });
+  // Start: prices from the store, and finish any unlock that was paid but not yet claimed.
+  setTimeout(function(){ if(app()){ loadProducts(); retryClaims(); } }, 4000);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible' && app()) retryClaims(); });
 })();
 </script>
 </body>
