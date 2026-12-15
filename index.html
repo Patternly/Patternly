@@ -77,6 +77,11 @@ try{
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>Patternly by Luca-S — Pattern Editor</title>
+<!-- v796: Patternly app icon "one big stitch" (Cristian, 15 Dec 2026) as the browser tab and home-screen icon. Absolute links so they also work through the luca-s.com app proxy. -->
+<link rel="icon" type="image/png" sizes="32x32" href="https://patternly.design/patternly-favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="https://patternly.design/patternly-favicon-64.png">
+<link rel="icon" type="image/png" sizes="192x192" href="https://patternly.design/patternly-icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://patternly.design/patternly-icon-180.png">
 <script>/* Third-party files (fonts, jsPDF, pdf.js). The iOS/Android apps ship copies in
    www/vendor/ so they never need Google or cdnjs (blocked in China, throttled in
    Russia, and offline). The website keeps loading them from the CDNs. If a bundled
@@ -6042,7 +6047,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v793';
+window.PATTERNLY_BUILD='v796';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
