@@ -6047,7 +6047,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v797';
+window.PATTERNLY_BUILD='v798';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -7092,6 +7092,11 @@ document.addEventListener('DOMContentLoaded', function(){
         <div class="trk-card-icon">📄</div>
         <h3 data-i18n="trk.uploadpattern">Upload Your Pattern</h3>
         <p style="color:#6a626f;font-size:.86rem;line-height:1.5;margin:.35rem 0 0" data-i18n="trk.descupload">Upload the chart and legend from any brand — PDF, OXS, .pat or .Ptly.</p>
+      </div>
+      <div class="trk-card" id="trk-src-knit" role="button" tabindex="0">
+        <div class="trk-card-icon"><svg viewBox="0 0 24 24"><path d="M5.5 18.5L17 7M18.5 18.5L7 7"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="6" r="1.6"/><path d="M3.5 21.5c1.6-1.1 3.4-1.1 5 0s3.4 1.1 5 0 3.4-1.1 5 0"/></svg></div>
+        <h3><span data-i18n="kc.title">Knitting &amp; crochet</span> <span class="pls-beta">BETA</span></h3>
+        <p style="color:#6a626f;font-size:.86rem;line-height:1.5;margin:.35rem 0 0" data-i18n="tl.knitsub2">Follow a written knitting or crochet pattern row by row, with a counter for every row and repeat.</p>
       </div>
       <div class="trk-card" id="trk-src-restore" role="button" tabindex="0"
            onclick="trkImportPick()"
@@ -39935,14 +39940,14 @@ body.dark.ptly-appui.pltl-home .trk-cardgrid > .trk-pcard > .pltl-hide{backgroun
 <script id="pltl-src">
 (function(){
   var S={
-    en:{"tl.title":"Stitch Tracker","tl.add":"Add pattern","tl.all":"All","tl.prog":"In progress","tl.fin":"Finished","tl.sheet":"Add a pattern to track","tl.kit":"Kit pattern","tl.kitsub":"Luca-S and partner kits, by QR or code","tl.scan":"Scan a paper chart","tl.scansub":"Photos or PDF of a printed chart","tl.up":"Upload a chart file","tl.upsub":"PDF, OXS, .pat or .ptly","tl.bk":"Restore a backup","tl.bksub":"A backup file saved from Patternly","tl.new":"New here?","tl.guide":"Read the guide","tl.empty":"No patterns yet","tl.emptysub":"Tap Add pattern to open a kit, scan a chart or upload one.","tl.nomatch":"Nothing here yet.","tl.hidden":"Hidden","tl.hide":"Hide","tl.unhide":"Show","tl.hideall":"Hide {n} not started","tl.nohidden":"Nothing hidden. Use ⋯ on a pattern to hide it."},
-    fr:{"tl.title":"Suivi de broderie","tl.add":"Ajouter","tl.all":"Tout","tl.prog":"En cours","tl.fin":"Terminés","tl.sheet":"Ajouter une grille à suivre","tl.kit":"Grille d'un kit","tl.kitsub":"Kits Luca-S et partenaires, par QR ou code","tl.scan":"Scanner une grille papier","tl.scansub":"Photos ou PDF d'une grille imprimée","tl.up":"Importer un fichier","tl.upsub":"PDF, OXS, .pat ou .ptly","tl.bk":"Restaurer une sauvegarde","tl.bksub":"Un fichier de sauvegarde Patternly","tl.new":"Nouveau ici ?","tl.guide":"Lire le guide","tl.empty":"Aucune grille pour l'instant","tl.emptysub":"Touchez Ajouter pour ouvrir un kit, scanner ou importer une grille.","tl.nomatch":"Rien ici pour l'instant.","tl.hidden":"Masqués","tl.hide":"Masquer","tl.unhide":"Afficher","tl.hideall":"Masquer {n} non commencés","tl.nohidden":"Rien de masqué. Touchez ⋯ sur une grille pour la masquer."},
-    de:{"tl.title":"Stich-Tracker","tl.add":"Hinzufügen","tl.all":"Alle","tl.prog":"In Arbeit","tl.fin":"Fertig","tl.sheet":"Muster zum Verfolgen hinzufügen","tl.kit":"Packungsmuster","tl.kitsub":"Luca-S- und Partnerpackungen, per QR oder Code","tl.scan":"Papiervorlage scannen","tl.scansub":"Fotos oder PDF einer gedruckten Vorlage","tl.up":"Vorlagendatei hochladen","tl.upsub":"PDF, OXS, .pat oder .ptly","tl.bk":"Sicherung wiederherstellen","tl.bksub":"Eine in Patternly gespeicherte Sicherung","tl.new":"Neu hier?","tl.guide":"Anleitung lesen","tl.empty":"Noch keine Muster","tl.emptysub":"Tippe auf Hinzufügen, um eine Packung zu öffnen, eine Vorlage zu scannen oder hochzuladen.","tl.nomatch":"Hier ist noch nichts.","tl.hidden":"Ausgeblendet","tl.hide":"Ausblenden","tl.unhide":"Anzeigen","tl.hideall":"{n} nicht begonnene ausblenden","tl.nohidden":"Nichts ausgeblendet. Tippe bei einem Muster auf ⋯, um es auszublenden."},
-    nl:{"tl.title":"Steekvolger","tl.add":"Toevoegen","tl.all":"Alles","tl.prog":"Bezig","tl.fin":"Klaar","tl.sheet":"Patroon toevoegen om te volgen","tl.kit":"Pakketpatroon","tl.kitsub":"Luca-S- en partnerpakketten, via QR of code","tl.scan":"Papieren patroon scannen","tl.scansub":"Foto's of PDF van een geprint patroon","tl.up":"Patroonbestand uploaden","tl.upsub":"PDF, OXS, .pat of .ptly","tl.bk":"Back-up terugzetten","tl.bksub":"Een back-upbestand uit Patternly","tl.new":"Nieuw hier?","tl.guide":"Lees de gids","tl.empty":"Nog geen patronen","tl.emptysub":"Tik op Toevoegen om een pakket te openen, een patroon te scannen of te uploaden.","tl.nomatch":"Hier staat nog niets.","tl.hidden":"Verborgen","tl.hide":"Verbergen","tl.unhide":"Tonen","tl.hideall":"{n} niet begonnen verbergen","tl.nohidden":"Niets verborgen. Tik op ⋯ bij een patroon om het te verbergen."},
-    ru:{"tl.title":"Трекер вышивки","tl.add":"Добавить","tl.all":"Все","tl.prog":"В работе","tl.fin":"Готовые","tl.sheet":"Добавить схему","tl.kit":"Схема из набора","tl.kitsub":"Наборы Luca-S и партнёров, по QR или коду","tl.scan":"Сканировать бумажную схему","tl.scansub":"Фото или PDF печатной схемы","tl.up":"Загрузить файл схемы","tl.upsub":"PDF, OXS, .pat или .ptly","tl.bk":"Восстановить из копии","tl.bksub":"Файл резервной копии Patternly","tl.new":"Впервые здесь?","tl.guide":"Прочитать руководство","tl.empty":"Пока нет схем","tl.emptysub":"Нажмите «Добавить», чтобы открыть набор, отсканировать или загрузить схему.","tl.nomatch":"Здесь пока ничего нет.","tl.hidden":"Скрытые","tl.hide":"Скрыть","tl.unhide":"Показать","tl.hideall":"Скрыть {n} не начатых","tl.nohidden":"Ничего не скрыто. Нажмите ⋯ у схемы, чтобы скрыть её."},
-    uk:{"tl.title":"Трекер вишивки","tl.add":"Додати","tl.all":"Усі","tl.prog":"У роботі","tl.fin":"Готові","tl.sheet":"Додати схему","tl.kit":"Схема з набору","tl.kitsub":"Набори Luca-S і партнерів, за QR або кодом","tl.scan":"Сканувати паперову схему","tl.scansub":"Фото або PDF друкованої схеми","tl.up":"Завантажити файл схеми","tl.upsub":"PDF, OXS, .pat або .ptly","tl.bk":"Відновити з копії","tl.bksub":"Файл резервної копії Patternly","tl.new":"Уперше тут?","tl.guide":"Прочитати посібник","tl.empty":"Поки немає схем","tl.emptysub":"Натисніть «Додати», щоб відкрити набір, відсканувати або завантажити схему.","tl.nomatch":"Тут поки нічого немає.","tl.hidden":"Приховані","tl.hide":"Приховати","tl.unhide":"Показати","tl.hideall":"Приховати {n} не розпочатих","tl.nohidden":"Нічого не приховано. Торкніться ⋯ біля схеми, щоб приховати її."},
-    es:{"tl.title":"Seguimiento de puntadas","tl.add":"Añadir","tl.all":"Todos","tl.prog":"En curso","tl.fin":"Terminados","tl.sheet":"Añadir un patrón para seguir","tl.kit":"Patrón de un kit","tl.kitsub":"Kits de Luca-S y marcas socias, por QR o código","tl.scan":"Escanear un patrón en papel","tl.scansub":"Fotos o PDF de un patrón impreso","tl.up":"Subir un archivo","tl.upsub":"PDF, OXS, .pat o .ptly","tl.bk":"Restaurar una copia","tl.bksub":"Un archivo de copia de Patternly","tl.new":"¿Nuevo aquí?","tl.guide":"Lee la guía","tl.empty":"Aún no hay patrones","tl.emptysub":"Toca Añadir para abrir un kit, escanear o subir un patrón.","tl.nomatch":"Aquí aún no hay nada.","tl.hidden":"Ocultos","tl.hide":"Ocultar","tl.unhide":"Mostrar","tl.hideall":"Ocultar {n} sin empezar","tl.nohidden":"Nada oculto. Toca ⋯ en un patrón para ocultarlo."},
-    it:{"tl.title":"Tracker dei punti","tl.add":"Aggiungi","tl.all":"Tutti","tl.prog":"In corso","tl.fin":"Finiti","tl.sheet":"Aggiungi uno schema da seguire","tl.kit":"Schema di un kit","tl.kitsub":"Kit Luca-S e dei partner, con QR o codice","tl.scan":"Scansiona uno schema cartaceo","tl.scansub":"Foto o PDF di uno schema stampato","tl.up":"Carica un file","tl.upsub":"PDF, OXS, .pat o .ptly","tl.bk":"Ripristina un backup","tl.bksub":"Un file di backup di Patternly","tl.new":"Nuovo qui?","tl.guide":"Leggi la guida","tl.empty":"Ancora nessuno schema","tl.emptysub":"Tocca Aggiungi per aprire un kit, scansionare o caricare uno schema.","tl.nomatch":"Qui non c'è ancora niente.","tl.hidden":"Nascosti","tl.hide":"Nascondi","tl.unhide":"Mostra","tl.hideall":"Nascondi {n} non iniziati","tl.nohidden":"Niente di nascosto. Tocca ⋯ su uno schema per nasconderlo."}
+    en:{"tl.knit":"Knitting or crochet pattern","tl.knitsub":"Written pattern, followed row by row","tl.knitsub2":"Follow a written knitting or crochet pattern row by row, with a counter for every row and repeat.","tl.title":"Stitch Tracker","tl.add":"Add pattern","tl.all":"All","tl.prog":"In progress","tl.fin":"Finished","tl.sheet":"Add a pattern to track","tl.kit":"Kit pattern","tl.kitsub":"Luca-S and partner kits, by QR or code","tl.scan":"Scan a paper chart","tl.scansub":"Photos or PDF of a printed chart","tl.up":"Upload a chart file","tl.upsub":"PDF, OXS, .pat or .ptly","tl.bk":"Restore a backup","tl.bksub":"A backup file saved from Patternly","tl.new":"New here?","tl.guide":"Read the guide","tl.empty":"No patterns yet","tl.emptysub":"Tap Add pattern to open a kit, scan a chart or upload one.","tl.nomatch":"Nothing here yet.","tl.hidden":"Hidden","tl.hide":"Hide","tl.unhide":"Show","tl.hideall":"Hide {n} not started","tl.nohidden":"Nothing hidden. Use ⋯ on a pattern to hide it."},
+    fr:{"tl.knit":"Modèle de tricot ou crochet","tl.knitsub":"Modèle écrit, suivi rang par rang","tl.knitsub2":"Suivez un modèle écrit de tricot ou de crochet rang par rang, avec un compteur pour chaque rang et répétition.","tl.title":"Suivi de broderie","tl.add":"Ajouter","tl.all":"Tout","tl.prog":"En cours","tl.fin":"Terminés","tl.sheet":"Ajouter une grille à suivre","tl.kit":"Grille d'un kit","tl.kitsub":"Kits Luca-S et partenaires, par QR ou code","tl.scan":"Scanner une grille papier","tl.scansub":"Photos ou PDF d'une grille imprimée","tl.up":"Importer un fichier","tl.upsub":"PDF, OXS, .pat ou .ptly","tl.bk":"Restaurer une sauvegarde","tl.bksub":"Un fichier de sauvegarde Patternly","tl.new":"Nouveau ici ?","tl.guide":"Lire le guide","tl.empty":"Aucune grille pour l'instant","tl.emptysub":"Touchez Ajouter pour ouvrir un kit, scanner ou importer une grille.","tl.nomatch":"Rien ici pour l'instant.","tl.hidden":"Masqués","tl.hide":"Masquer","tl.unhide":"Afficher","tl.hideall":"Masquer {n} non commencés","tl.nohidden":"Rien de masqué. Touchez ⋯ sur une grille pour la masquer."},
+    de:{"tl.knit":"Strick- oder Häkelanleitung","tl.knitsub":"Geschriebene Anleitung, Reihe für Reihe","tl.knitsub2":"Folge einer geschriebenen Strick- oder Häkelanleitung Reihe für Reihe, mit Zähler für jede Reihe und Wiederholung.","tl.title":"Stich-Tracker","tl.add":"Hinzufügen","tl.all":"Alle","tl.prog":"In Arbeit","tl.fin":"Fertig","tl.sheet":"Muster zum Verfolgen hinzufügen","tl.kit":"Packungsmuster","tl.kitsub":"Luca-S- und Partnerpackungen, per QR oder Code","tl.scan":"Papiervorlage scannen","tl.scansub":"Fotos oder PDF einer gedruckten Vorlage","tl.up":"Vorlagendatei hochladen","tl.upsub":"PDF, OXS, .pat oder .ptly","tl.bk":"Sicherung wiederherstellen","tl.bksub":"Eine in Patternly gespeicherte Sicherung","tl.new":"Neu hier?","tl.guide":"Anleitung lesen","tl.empty":"Noch keine Muster","tl.emptysub":"Tippe auf Hinzufügen, um eine Packung zu öffnen, eine Vorlage zu scannen oder hochzuladen.","tl.nomatch":"Hier ist noch nichts.","tl.hidden":"Ausgeblendet","tl.hide":"Ausblenden","tl.unhide":"Anzeigen","tl.hideall":"{n} nicht begonnene ausblenden","tl.nohidden":"Nichts ausgeblendet. Tippe bei einem Muster auf ⋯, um es auszublenden."},
+    nl:{"tl.knit":"Brei- of haakpatroon","tl.knitsub":"Geschreven patroon, toer voor toer","tl.knitsub2":"Volg een geschreven brei- of haakpatroon toer voor toer, met een teller voor elke toer en herhaling.","tl.title":"Steekvolger","tl.add":"Toevoegen","tl.all":"Alles","tl.prog":"Bezig","tl.fin":"Klaar","tl.sheet":"Patroon toevoegen om te volgen","tl.kit":"Pakketpatroon","tl.kitsub":"Luca-S- en partnerpakketten, via QR of code","tl.scan":"Papieren patroon scannen","tl.scansub":"Foto's of PDF van een geprint patroon","tl.up":"Patroonbestand uploaden","tl.upsub":"PDF, OXS, .pat of .ptly","tl.bk":"Back-up terugzetten","tl.bksub":"Een back-upbestand uit Patternly","tl.new":"Nieuw hier?","tl.guide":"Lees de gids","tl.empty":"Nog geen patronen","tl.emptysub":"Tik op Toevoegen om een pakket te openen, een patroon te scannen of te uploaden.","tl.nomatch":"Hier staat nog niets.","tl.hidden":"Verborgen","tl.hide":"Verbergen","tl.unhide":"Tonen","tl.hideall":"{n} niet begonnen verbergen","tl.nohidden":"Niets verborgen. Tik op ⋯ bij een patroon om het te verbergen."},
+    ru:{"tl.knit":"Схема вязания спицами или крючком","tl.knitsub":"Текстовая схема, по одному ряду","tl.knitsub2":"Вяжите по текстовой схеме ряд за рядом, со счётчиком рядов и повторов.","tl.title":"Трекер вышивки","tl.add":"Добавить","tl.all":"Все","tl.prog":"В работе","tl.fin":"Готовые","tl.sheet":"Добавить схему","tl.kit":"Схема из набора","tl.kitsub":"Наборы Luca-S и партнёров, по QR или коду","tl.scan":"Сканировать бумажную схему","tl.scansub":"Фото или PDF печатной схемы","tl.up":"Загрузить файл схемы","tl.upsub":"PDF, OXS, .pat или .ptly","tl.bk":"Восстановить из копии","tl.bksub":"Файл резервной копии Patternly","tl.new":"Впервые здесь?","tl.guide":"Прочитать руководство","tl.empty":"Пока нет схем","tl.emptysub":"Нажмите «Добавить», чтобы открыть набор, отсканировать или загрузить схему.","tl.nomatch":"Здесь пока ничего нет.","tl.hidden":"Скрытые","tl.hide":"Скрыть","tl.unhide":"Показать","tl.hideall":"Скрыть {n} не начатых","tl.nohidden":"Ничего не скрыто. Нажмите ⋯ у схемы, чтобы скрыть её."},
+    uk:{"tl.knit":"Схема в’язання спицями або гачком","tl.knitsub":"Текстова схема, по одному ряду","tl.knitsub2":"В’яжіть за текстовою схемою ряд за рядом, із лічильником рядів і повторів.","tl.title":"Трекер вишивки","tl.add":"Додати","tl.all":"Усі","tl.prog":"У роботі","tl.fin":"Готові","tl.sheet":"Додати схему","tl.kit":"Схема з набору","tl.kitsub":"Набори Luca-S і партнерів, за QR або кодом","tl.scan":"Сканувати паперову схему","tl.scansub":"Фото або PDF друкованої схеми","tl.up":"Завантажити файл схеми","tl.upsub":"PDF, OXS, .pat або .ptly","tl.bk":"Відновити з копії","tl.bksub":"Файл резервної копії Patternly","tl.new":"Уперше тут?","tl.guide":"Прочитати посібник","tl.empty":"Поки немає схем","tl.emptysub":"Натисніть «Додати», щоб відкрити набір, відсканувати або завантажити схему.","tl.nomatch":"Тут поки нічого немає.","tl.hidden":"Приховані","tl.hide":"Приховати","tl.unhide":"Показати","tl.hideall":"Приховати {n} не розпочатих","tl.nohidden":"Нічого не приховано. Торкніться ⋯ біля схеми, щоб приховати її."},
+    es:{"tl.knit":"Patrón de punto o ganchillo","tl.knitsub":"Patrón escrito, vuelta a vuelta","tl.knitsub2":"Sigue un patrón escrito de punto o ganchillo vuelta a vuelta, con contador para cada fila y repetición.","tl.title":"Seguimiento de puntadas","tl.add":"Añadir","tl.all":"Todos","tl.prog":"En curso","tl.fin":"Terminados","tl.sheet":"Añadir un patrón para seguir","tl.kit":"Patrón de un kit","tl.kitsub":"Kits de Luca-S y marcas socias, por QR o código","tl.scan":"Escanear un patrón en papel","tl.scansub":"Fotos o PDF de un patrón impreso","tl.up":"Subir un archivo","tl.upsub":"PDF, OXS, .pat o .ptly","tl.bk":"Restaurar una copia","tl.bksub":"Un archivo de copia de Patternly","tl.new":"¿Nuevo aquí?","tl.guide":"Lee la guía","tl.empty":"Aún no hay patrones","tl.emptysub":"Toca Añadir para abrir un kit, escanear o subir un patrón.","tl.nomatch":"Aquí aún no hay nada.","tl.hidden":"Ocultos","tl.hide":"Ocultar","tl.unhide":"Mostrar","tl.hideall":"Ocultar {n} sin empezar","tl.nohidden":"Nada oculto. Toca ⋯ en un patrón para ocultarlo."},
+    it:{"tl.knit":"Schema di maglia o uncinetto","tl.knitsub":"Schema scritto, un ferro alla volta","tl.knitsub2":"Segui uno schema scritto di maglia o uncinetto un ferro alla volta, con un contatore per ogni ferro e ripetizione.","tl.title":"Tracker dei punti","tl.add":"Aggiungi","tl.all":"Tutti","tl.prog":"In corso","tl.fin":"Finiti","tl.sheet":"Aggiungi uno schema da seguire","tl.kit":"Schema di un kit","tl.kitsub":"Kit Luca-S e dei partner, con QR o codice","tl.scan":"Scansiona uno schema cartaceo","tl.scansub":"Foto o PDF di uno schema stampato","tl.up":"Carica un file","tl.upsub":"PDF, OXS, .pat o .ptly","tl.bk":"Ripristina un backup","tl.bksub":"Un file di backup di Patternly","tl.new":"Nuovo qui?","tl.guide":"Leggi la guida","tl.empty":"Ancora nessuno schema","tl.emptysub":"Tocca Aggiungi per aprire un kit, scansionare o caricare uno schema.","tl.nomatch":"Qui non c'è ancora niente.","tl.hidden":"Nascosti","tl.hide":"Nascondi","tl.unhide":"Mostra","tl.hideall":"Nascondi {n} non iniziati","tl.nohidden":"Niente di nascosto. Tocca ⋯ su uno schema per nasconderlo."}
   };
   try{ var T=window.PL_I18N; if(T) for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
   function tx(k){ var s=(window.plT?plT(k):null); if(!s||s===k) s=S.en[k]||k; return s; }
@@ -39968,7 +39973,8 @@ body.dark.ptly-appui.pltl-home .trk-cardgrid > .trk-pcard > .pltl-hide{backgroun
     kit:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M20 20h.01M17 20v.01"/>',
     scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
     up:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',
-    bk:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>'
+    bk:'<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+    knit:'<path d="M5.5 18.5L17 7M18.5 18.5L7 7"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="6" r="1.6"/><path d="M3.5 21.5c1.6-1.1 3.4-1.1 5 0s3.4 1.1 5 0 3.4-1.1 5 0"/>'
   };
   function row(id,ic,cls,t,s,beta){ return '<button type="button" class="r" data-go="'+id+'"><span class="ic '+cls+'"><svg viewBox="0 0 24 24">'+IC[ic]+'</svg></span><span><b>'+t+(beta?'<span class="beta">BETA</span>':'')+'</b><small>'+s+'</small></span></button>'; }
   function render(){
@@ -39983,6 +39989,7 @@ body.dark.ptly-appui.pltl-home .trk-cardgrid > .trk-pcard > .pltl-hide{backgroun
       +row('lucas','kit','r',tx('tl.kit'),tx('tl.kitsub'))
       +row('scan','scan','p',tx('tl.scan'),tx('tl.scansub'),1)
       +row('other','up','r',tx('tl.up'),tx('tl.upsub'))
+      +row('knit','knit','g',tx('tl.knit'),tx('tl.knitsub'),1)
       +row('backup','bk','g',tx('tl.bk'),tx('tl.bksub'));
   }
   function sheet(on){ document.body.classList.toggle('pltl-sheet',!!on); }
@@ -40030,6 +40037,7 @@ body.dark.ptly-appui.pltl-home .trk-cardgrid > .trk-pcard > .pltl-hide{backgroun
   function go(kind){
     sheet(false);
     if(kind==='backup'){ try{ trkImportPick(); }catch(e){} return; }
+    if(kind==='knit'){ try{ pkcOpen('new'); }catch(e){} return; }
     try{ trkChooseSource(kind); }catch(e){}
   }
   function init(){
@@ -45862,6 +45870,809 @@ body.dark #ppp-buy{background:#c2415a}
   // Start: prices from the store, and finish any unlock that was paid but not yet claimed.
   setTimeout(function(){ if(app()){ loadProducts(); retryClaims(); } }, 4000);
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible' && app()) retryClaims(); });
+})();
+</script>
+<style id="pkc-style">
+/* v798 – Knit & Crochet Tracker (website + app): follow a written knitting or crochet pattern row by row.
+   One full-screen layer #pkc built by pkc-src: home list, add (PDF / text / paste / sample), reader with
+   row counter, repeats, size picker and tap-a-word stitch help. Saved per device (localStorage patternly_knit_v1). */
+#pkc{--k-bg:#fdf9f5;--k-card:#fff;--k-line:#eee2e5;--k-ink:#2b2226;--k-mute:#7d6e76;--k-chip:#f6eef1;--k-acc:#8B1A2B;--k-acc-ink:#fff;--k-soft:#faf5f6;--k-done:#2e7d4f;--k-donebg:#e4f3ea;--k-cur:#fff7f0;
+  position:fixed;inset:0;z-index:99000;background:var(--k-bg);color:var(--k-ink);font-family:'DM Sans',system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+#pkc[hidden],#pkc [hidden]{display:none!important}
+body.dark #pkc{--k-bg:#171220;--k-card:#221c30;--k-line:#37303f;--k-ink:#f1e9f3;--k-mute:#b6abc2;--k-chip:#2f2638;--k-acc:#f0b3c0;--k-acc-ink:#2a1018;--k-soft:#2a2338;--k-done:#8fd1a8;--k-donebg:#1f3328;--k-cur:#2b2236}
+body.pkc-open{overflow:hidden}
+#pkc *{box-sizing:border-box}
+#pkc button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#pkc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#pkc .v{display:none;flex:1;min-height:0;flex-direction:column}
+#pkc[data-view=home] .v-home,#pkc[data-view=new] .v-new,#pkc[data-view=read] .v-read{display:flex}
+#pkc .top{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;max-width:760px;width:100%;margin:0 auto}
+#pkc .rb{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--k-line);background:var(--k-card);display:grid;place-items:center;padding:0}
+#pkc .rb:active{transform:scale(.96)}
+#pkc .top .tt{flex:1;min-width:0}
+#pkc .top h1{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:1.45rem;line-height:1.15;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pkc .top small{display:block;color:var(--k-mute);font-size:.8rem;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pkc .beta{font-family:'DM Sans',system-ui,sans-serif;font-size:.58rem;font-weight:700;letter-spacing:.04em;color:#6b4fb0;background:#f0ebfc;border-radius:6px;padding:2px 6px;margin-left:8px;vertical-align:5px}
+body.dark #pkc .beta{background:#2b2338;color:#c4b0f0}
+#pkc .pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 18px;border-radius:999px;border:0;background:var(--k-acc);color:var(--k-acc-ink);font-weight:700;font-size:.92rem;white-space:nowrap}
+#pkc .pill.ghost{background:var(--k-card);color:var(--k-ink);border:1px solid var(--k-line)}
+#pkc .pill:disabled{opacity:.45;cursor:default}
+#pkc .scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#pkc .wrap{max-width:760px;margin:0 auto;padding:4px 14px 28px}
+/* home */
+#pkc .kc-list{display:flex;flex-direction:column;gap:10px}
+#pkc .kc-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--k-line);background:var(--k-card);border-radius:18px;padding:12px 12px 12px 14px}
+#pkc .kc-ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--k-chip);color:var(--k-acc)}
+#pkc .kc-ic.c{background:#f0ebfc;color:#6b4fb0}
+body.dark #pkc .kc-ic.c{background:#2b2338;color:#c4b0f0}
+#pkc .kc-ic svg{width:24px;height:24px}
+#pkc .kc-card .mid{flex:1;min-width:0}
+#pkc .kc-card b{display:block;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pkc .kc-card small{display:block;color:var(--k-mute);font-size:.8rem;margin-top:2px}
+#pkc .bar{height:5px;border-radius:5px;background:var(--k-chip);overflow:hidden;margin-top:7px}
+#pkc .bar i{display:block;height:100%;background:var(--k-acc);border-radius:5px;transition:width .25s}
+#pkc .kc-empty{text-align:center;border:1.5px dashed var(--k-line);border-radius:18px;padding:30px 18px;color:var(--k-mute);font-size:.9rem;line-height:1.45}
+#pkc .kc-empty b{display:block;color:var(--k-ink);font-size:1.02rem;margin-bottom:4px}
+#pkc .kc-foot{text-align:center;color:var(--k-mute);font-size:.78rem;margin:18px 0 0}
+/* add rows (home sheet + new screen) */
+#pkc .r{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:10px 4px;border-radius:12px}
+#pkc .r:active{background:var(--k-chip)}
+#pkc .r b{display:block;font-size:.95rem}
+#pkc .r small{display:block;color:var(--k-mute);font-size:.8rem}
+#pkc .r .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--k-chip);color:var(--k-acc)}
+/* new / paste */
+#pkc label.f{display:block;font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--k-mute);margin:14px 0 6px}
+#pkc input.t,#pkc textarea{width:100%;border:1px solid var(--k-line);background:var(--k-card);color:var(--k-ink);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;outline:none}
+#pkc textarea{min-height:46vh;resize:vertical;line-height:1.5;font-size:15px}
+#pkc input.t:focus,#pkc textarea:focus{border-color:var(--k-acc)}
+#pkc .seg{display:inline-flex;border:1px solid var(--k-line);border-radius:999px;background:var(--k-card);padding:3px;gap:2px}
+#pkc .seg button{border:0;background:none;border-radius:999px;padding:7px 14px;font-size:.85rem;font-weight:700;color:var(--k-mute)}
+#pkc .seg button[aria-pressed=true]{background:#1a1520;color:#fff}
+body.dark #pkc .seg button[aria-pressed=true]{background:#e8e3ee;color:#171220}
+#pkc .rowf{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#pkc .newfoot{flex:none;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--k-line);background:var(--k-bg)}
+#pkc .newfoot .in{max-width:760px;margin:0 auto;display:flex;justify-content:flex-end;gap:10px}
+#pkc .msg{color:var(--k-mute);font-size:.86rem;margin:10px 0 0}
+/* reader */
+#pkc .prog{flex:none;max-width:760px;width:100%;margin:0 auto;padding:0 14px 8px}
+#pkc .prog .lab{display:flex;justify-content:space-between;font-size:.78rem;color:var(--k-mute);margin-top:6px}
+#pkc .sizes{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 12px}
+#pkc .sizes span{font-size:.78rem;color:var(--k-mute);font-weight:700;margin-right:2px}
+#pkc .sizes button{border:1px solid var(--k-line);background:var(--k-card);border-radius:999px;padding:6px 13px;font-size:.84rem;font-weight:700;color:var(--k-mute)}
+#pkc .sizes button[aria-pressed=true]{background:var(--k-acc);border-color:var(--k-acc);color:var(--k-acc-ink)}
+#pkc details.info{border:1px solid var(--k-line);background:var(--k-card);border-radius:16px;margin:0 0 14px;overflow:hidden}
+#pkc details.info summary{list-style:none;cursor:pointer;padding:12px 14px;font-weight:700;font-size:.92rem;display:flex;align-items:center;gap:8px}
+#pkc details.info summary::-webkit-details-marker{display:none}
+#pkc details.info summary::after{content:'';margin-left:auto;width:9px;height:9px;border-right:2px solid var(--k-mute);border-bottom:2px solid var(--k-mute);transform:rotate(45deg);transition:transform .2s}
+#pkc details.info[open] summary::after{transform:rotate(225deg)}
+#pkc details.info .in{padding:0 14px 12px;font-size:.88rem;line-height:1.5;color:var(--k-mute)}
+#pkc details.info .in p{margin:0 0 6px}
+#pkc .sec{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:1.15rem;margin:18px 2px 8px}
+#pkc .st{display:block;width:100%;text-align:left;border:1px solid var(--k-line);background:var(--k-card);border-radius:16px;padding:11px 14px 12px;margin:0 0 8px;font-size:.98rem;line-height:1.55;position:relative;transition:opacity .2s}
+#pkc .st .lb{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.03em;color:var(--k-acc);background:var(--k-chip);border-radius:7px;padding:1px 7px;margin:0 6px 0 0;vertical-align:1px}
+#pkc .st.done{opacity:.5}
+#pkc .st.done::after{content:'';position:absolute;right:12px;top:12px;width:18px;height:18px;border-radius:50%;background:var(--k-donebg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e7d4f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E") center/11px no-repeat}
+#pkc .st.done{padding-right:38px}
+#pkc .st.cur{opacity:1;border:2px solid var(--k-acc);background:var(--k-cur);font-size:1.08rem;padding:13px 15px 14px;box-shadow:0 6px 20px rgba(139,26,43,.10)}
+body.dark #pkc .st.cur{box-shadow:none}
+#pkc .st.rep{border-style:dashed}
+#pkc .st.rep.cur{border-style:solid}
+#pkc .st .now{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px;font-size:.78rem;font-weight:800;color:var(--k-acc);text-transform:uppercase;letter-spacing:.05em}
+#pkc .st .now em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:700;background:var(--k-acc);color:var(--k-acc-ink);border-radius:999px;padding:2px 9px}
+#pkc .ab{border-bottom:1.5px dotted currentColor;cursor:help}
+#pkc .sz{font-weight:800;color:var(--k-acc);background:var(--k-chip);border-radius:5px;padding:0 2px;margin:0 -1px}
+#pkc .cnt{display:inline-block;font-size:.8em;font-weight:700;color:var(--k-mute);border:1px solid var(--k-line);border-radius:999px;padding:0 8px;white-space:nowrap}
+#pkc .fin{text-align:center;padding:22px 10px 6px;font-family:'DM Serif Display',Georgia,serif;font-size:1.3rem}
+#pkc .tip{font-size:.8rem;color:var(--k-mute);margin:0 2px 12px}
+#pkc .dock{flex:none;border-top:1px solid var(--k-line);background:var(--k-card);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+#pkc .dock .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#pkc .dock .cnt2{flex:1;min-width:0}
+#pkc .dock .cnt2 b{display:block;font-size:1.35rem;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pkc .dock .cnt2 small{display:block;font-size:.78rem;color:var(--k-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pkc .dock .nx{height:52px;padding:0 22px;font-size:1rem}
+#pkc .dock .nx svg{width:18px;height:18px;stroke-width:2.4}
+#pkc .dock .dr{height:52px;padding:0 14px;font-size:.84rem}
+#pkc .dock .rb{width:52px;height:52px}
+/* sheet */
+#pkc .scrim{position:fixed;inset:0;z-index:99010;background:rgba(10,5,15,.42);display:none}
+#pkc .sheet{position:fixed;left:0;right:0;bottom:0;z-index:99011;background:var(--k-card);border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.18);max-height:82vh;overflow-y:auto;display:none;max-width:640px;margin:0 auto}
+#pkc.sheet-on .scrim,#pkc.sheet-on .sheet{display:block}
+#pkc .sheet .grab{width:38px;height:4px;border-radius:4px;background:var(--k-line);margin:0 auto 10px}
+#pkc .sheet .lbl{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--k-mute);font-weight:700;margin:4px 0 6px}
+#pkc .sheet h3{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:1.5rem;margin:2px 0 2px}
+#pkc .sheet .full{font-weight:700;margin:0 0 8px}
+#pkc .sheet p{line-height:1.5;margin:0 0 10px;font-size:.93rem}
+#pkc .sheet .note{font-size:.8rem;color:var(--k-mute)}
+#pkc .sheet .opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;border-bottom:1px solid var(--k-line)}
+#pkc .sheet .opt:last-of-type{border-bottom:0}
+#pkc .sheet .opt>span{font-weight:700;font-size:.93rem}
+#pkc .sheet .r.red{color:#b3261e}
+body.dark #pkc .sheet .r.red{color:#ff9c94}
+#pkc .sheet .btns{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+#pkc .sw{width:46px;height:28px;border-radius:999px;border:0;background:var(--k-line);position:relative;padding:0}
+#pkc .sw::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .18s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+#pkc .sw[aria-pressed=true]{background:var(--k-acc)}
+#pkc .sw[aria-pressed=true]::after{left:21px}
+#pkc .spin{width:18px;height:18px;border:2.5px solid var(--k-line);border-top-color:var(--k-acc);border-radius:50%;animation:pkcspin .8s linear infinite;display:inline-block;vertical-align:-4px;margin-right:6px}
+@keyframes pkcspin{to{transform:rotate(360deg)}}
+/* Tracker home entry (website + app) */
+#pkc-strip{max-width:1000px;margin:.8rem auto 0;display:none}
+#pkc-strip.on{display:block}
+#pkc-strip button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--lp-border,#eadde1);background:#fff;border-radius:16px;padding:12px 14px;font:inherit;color:var(--lp-ink,#2b2226);cursor:pointer}
+body.dark #pkc-strip button{background:#221c30;border-color:#37303f;color:#f1e9f3}
+#pkc-strip .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:#fef6e4;color:#a86a00}
+body.dark #trk-src-knit .trk-card-icon svg{stroke:#e0a9b4}
+body.dark #pkc-strip .ic{background:#31281a;color:#e0a64a}
+#pkc-strip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#pkc-strip .mid{flex:1;min-width:0}
+#pkc-strip b{display:block;font-size:.98rem}
+#pkc-strip small{display:block;font-size:.8rem;color:var(--lp-muted,#6a626f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pkc-strip .go{flex:none;color:var(--lp-muted,#6a626f)}
+body.ptly-appui.pltl-home #pkc-strip{max-width:none;margin:0 0 14px}
+body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);background:var(--pap-card,#fff);border-radius:18px}
+#trk-src-knit .trk-card-icon svg{width:22px;height:22px;fill:none;stroke:var(--lp-red,#8B1A2B);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:520px){
+  #pkc .v-home [data-a=addsheet]{width:42px;padding:0}
+  #pkc .v-home [data-a=addsheet] span{display:none}
+}
+@media (min-width:900px){
+  #pkc .st{font-size:1.02rem}
+  #pkc .st.cur{font-size:1.14rem}
+}
+</style>
+<script id="pkc-src">
+/* v798 – Knit & Crochet Tracker (see pkc-style). API: pkcOpen() home, pkcOpen('new') add screen, pkcOpen(id) a pattern.
+   The pattern text is split into steps (rows, rounds, ranges "Rows 3-6", repeats "Rep rows 1-2 7 more times",
+   open steps "until ..."), then flattened into a plan of ticks; Next / Back move one tick. */
+(function(){
+  'use strict';
+  var S={
+    en:{'kc.title':'Knitting & crochet','kc.sub':'Written patterns, one row at a time','kc.add':'Add pattern','kc.empty':'No knitting or crochet patterns yet','kc.emptysub':'Add a PDF or paste a written pattern, then follow it one row at a time.','kc.pdf':'Upload a PDF or text file','kc.pdfsub':'We split it into rows and rounds for you','kc.paste':'Paste the pattern text','kc.pastesub':'Copied from a website, email or document','kc.sample':'Try a sample pattern','kc.samplesub':'Easy beanie (knitting) or round coaster (crochet)','kc.addlbl':'Add a knitting or crochet pattern','kc.name':'Pattern name','kc.text':'Pattern text','kc.craft':'Craft','kc.knit':'Knitting','kc.crochet':'Crochet','kc.start':'Start','kc.reading':'Reading the PDF…','kc.nopdf':'We found no text in this file. If it is a scanned picture, paste the text instead.','kc.nosteps':'We could not find any rows in this text. Check that it is a written pattern.','kc.next':'Next row','kc.nextrnd':'Next round','kc.done':'Done','kc.donerep':'Done repeating','kc.row':'Row','kc.rnd':'Round','kc.step':'Step','kc.rep':'Repeat {a} of {b}','kc.repopen':'Repeat {a}','kc.rowsof':'{a} of {b}','kc.open':'Work until it says, then tap {d}','kc.count':'Rows worked here: {n}','kc.steps':'{a} of {b}','kc.fin':'Finished! Well done.','kc.again':'Start again','kc.notes':'Materials and notes','kc.size':'Size','kc.terms':'Crochet terms','kc.screen':'Keep screen on','kc.edit':'Edit pattern text','kc.rename':'Rename','kc.del':'Delete','kc.delq':'Delete this pattern and its progress?','kc.save':'Save','kc.cancel':'Cancel','kc.tap':'Tap a step to jump to it. Tap an underlined word to see what it means.','kc.enonly':'Stitch explanations are in English for now.','kc.device':'Saved on this device.','kc.patterns':'{n} patterns','kc.pattern':'1 pattern','kc.cont':'Continue {x}','kc.now':'You are here','kc.yarn':'Get the yarn','kc.back':'Back','kc.more':'More','kc.notstarted':'Not started','kc.pct':'{p}% done','kc.whatis':'What is this?'},
+    fr:{'kc.title':'Tricot et crochet','kc.sub':'Modèles écrits, un rang à la fois','kc.add':'Ajouter','kc.empty':'Aucun modèle de tricot ou crochet','kc.emptysub':'Ajoutez un PDF ou collez un modèle écrit, puis suivez-le rang par rang.','kc.pdf':'Importer un PDF ou un fichier texte','kc.pdfsub':'Nous le découpons en rangs et en tours','kc.paste':'Coller le texte du modèle','kc.pastesub':'Copié d’un site, d’un e-mail ou d’un document','kc.sample':'Essayer un modèle exemple','kc.samplesub':'Bonnet facile (tricot) ou dessous de verre rond (crochet)','kc.addlbl':'Ajouter un modèle de tricot ou crochet','kc.name':'Nom du modèle','kc.text':'Texte du modèle','kc.craft':'Technique','kc.knit':'Tricot','kc.crochet':'Crochet','kc.start':'Commencer','kc.reading':'Lecture du PDF…','kc.nopdf':'Aucun texte trouvé dans ce fichier. Si c’est une image scannée, collez plutôt le texte.','kc.nosteps':'Aucun rang trouvé dans ce texte. Vérifiez que c’est un modèle écrit.','kc.next':'Rang suivant','kc.nextrnd':'Tour suivant','kc.done':'Fait','kc.donerep':'Fin des répétitions','kc.row':'Rang','kc.rnd':'Tour','kc.step':'Étape','kc.rep':'Répétition {a} sur {b}','kc.repopen':'Répétition {a}','kc.rowsof':'{a} sur {b}','kc.open':'Continuez comme indiqué, puis touchez {d}','kc.count':'Rangs faits ici : {n}','kc.steps':'{a} sur {b}','kc.fin':'Terminé ! Bravo.','kc.again':'Recommencer','kc.notes':'Matériel et notes','kc.size':'Taille','kc.terms':'Termes de crochet','kc.screen':'Garder l’écran allumé','kc.edit':'Modifier le texte','kc.rename':'Renommer','kc.del':'Supprimer','kc.delq':'Supprimer ce modèle et sa progression ?','kc.save':'Enregistrer','kc.cancel':'Annuler','kc.tap':'Touchez une étape pour y aller. Touchez un mot souligné pour son explication.','kc.enonly':'Les explications des points sont en anglais pour le moment.','kc.device':'Enregistré sur cet appareil.','kc.patterns':'{n} modèles','kc.pattern':'1 modèle','kc.cont':'Continuer {x}','kc.now':'Vous êtes ici','kc.yarn':'Acheter le fil','kc.back':'Retour','kc.more':'Plus','kc.notstarted':'Pas commencé','kc.pct':'{p} % fait','kc.whatis':'Qu’est-ce que c’est ?'},
+    de:{'kc.title':'Stricken & Häkeln','kc.sub':'Geschriebene Anleitungen, Reihe für Reihe','kc.add':'Hinzufügen','kc.empty':'Noch keine Strick- oder Häkelanleitungen','kc.emptysub':'Füge ein PDF hinzu oder füge eine Anleitung ein und folge ihr Reihe für Reihe.','kc.pdf':'PDF oder Textdatei hochladen','kc.pdfsub':'Wir teilen sie in Reihen und Runden auf','kc.paste':'Anleitungstext einfügen','kc.pastesub':'Aus einer Website, E-Mail oder einem Dokument kopiert','kc.sample':'Beispielanleitung testen','kc.samplesub':'Einfache Mütze (Stricken) oder runder Untersetzer (Häkeln)','kc.addlbl':'Strick- oder Häkelanleitung hinzufügen','kc.name':'Name der Anleitung','kc.text':'Anleitungstext','kc.craft':'Technik','kc.knit':'Stricken','kc.crochet':'Häkeln','kc.start':'Starten','kc.reading':'PDF wird gelesen…','kc.nopdf':'In dieser Datei wurde kein Text gefunden. Ist es ein eingescanntes Bild, füge den Text lieber ein.','kc.nosteps':'In diesem Text wurden keine Reihen gefunden. Ist es eine geschriebene Anleitung?','kc.next':'Nächste Reihe','kc.nextrnd':'Nächste Runde','kc.done':'Fertig','kc.donerep':'Wiederholen beendet','kc.row':'Reihe','kc.rnd':'Runde','kc.step':'Schritt','kc.rep':'Wiederholung {a} von {b}','kc.repopen':'Wiederholung {a}','kc.rowsof':'{a} von {b}','kc.open':'Arbeite wie angegeben, dann tippe auf {d}','kc.count':'Reihen hier gestrickt: {n}','kc.steps':'{a} von {b}','kc.fin':'Fertig! Gut gemacht.','kc.again':'Neu beginnen','kc.notes':'Material und Hinweise','kc.size':'Größe','kc.terms':'Häkelbegriffe','kc.screen':'Bildschirm anlassen','kc.edit':'Anleitungstext bearbeiten','kc.rename':'Umbenennen','kc.del':'Löschen','kc.delq':'Diese Anleitung und ihren Fortschritt löschen?','kc.save':'Speichern','kc.cancel':'Abbrechen','kc.tap':'Tippe auf einen Schritt, um dorthin zu springen. Tippe auf ein unterstrichenes Wort für die Erklärung.','kc.enonly':'Die Maschenerklärungen sind vorerst auf Englisch.','kc.device':'Auf diesem Gerät gespeichert.','kc.patterns':'{n} Anleitungen','kc.pattern':'1 Anleitung','kc.cont':'Weiter mit {x}','kc.now':'Du bist hier','kc.yarn':'Garn kaufen','kc.back':'Zurück','kc.more':'Mehr','kc.notstarted':'Nicht begonnen','kc.pct':'{p} % fertig','kc.whatis':'Was ist das?'},
+    nl:{'kc.title':'Breien & haken','kc.sub':'Geschreven patronen, één toer tegelijk','kc.add':'Toevoegen','kc.empty':'Nog geen brei- of haakpatronen','kc.emptysub':'Voeg een PDF toe of plak een geschreven patroon en volg het toer voor toer.','kc.pdf':'PDF of tekstbestand uploaden','kc.pdfsub':'Wij verdelen het in naalden en toeren','kc.paste':'Patroontekst plakken','kc.pastesub':'Gekopieerd van een website, e-mail of document','kc.sample':'Probeer een voorbeeldpatroon','kc.samplesub':'Makkelijke muts (breien) of ronde onderzetter (haken)','kc.addlbl':'Brei- of haakpatroon toevoegen','kc.name':'Naam van het patroon','kc.text':'Patroontekst','kc.craft':'Techniek','kc.knit':'Breien','kc.crochet':'Haken','kc.start':'Starten','kc.reading':'PDF wordt gelezen…','kc.nopdf':'Geen tekst gevonden in dit bestand. Is het een gescande afbeelding, plak dan de tekst.','kc.nosteps':'Geen toeren gevonden in deze tekst. Is het een geschreven patroon?','kc.next':'Volgende naald','kc.nextrnd':'Volgende toer','kc.done':'Klaar','kc.donerep':'Klaar met herhalen','kc.row':'Naald','kc.rnd':'Toer','kc.step':'Stap','kc.rep':'Herhaling {a} van {b}','kc.repopen':'Herhaling {a}','kc.rowsof':'{a} van {b}','kc.open':'Werk zoals beschreven en tik dan op {d}','kc.count':'Toeren hier gedaan: {n}','kc.steps':'{a} van {b}','kc.fin':'Klaar! Goed gedaan.','kc.again':'Opnieuw beginnen','kc.notes':'Materialen en notities','kc.size':'Maat','kc.terms':'Haaktermen','kc.screen':'Scherm aan laten','kc.edit':'Patroontekst bewerken','kc.rename':'Naam wijzigen','kc.del':'Verwijderen','kc.delq':'Dit patroon en de voortgang verwijderen?','kc.save':'Opslaan','kc.cancel':'Annuleren','kc.tap':'Tik op een stap om erheen te gaan. Tik op een onderstreept woord voor uitleg.','kc.enonly':'De uitleg van steken is voorlopig in het Engels.','kc.device':'Opgeslagen op dit apparaat.','kc.patterns':'{n} patronen','kc.pattern':'1 patroon','kc.cont':'Verder met {x}','kc.now':'Je bent hier','kc.yarn':'Garen kopen','kc.back':'Terug','kc.more':'Meer','kc.notstarted':'Niet begonnen','kc.pct':'{p}% klaar','kc.whatis':'Wat is dit?'},
+    ru:{'kc.title':'Вязание спицами и крючком','kc.sub':'Текстовые схемы, по одному ряду','kc.add':'Добавить','kc.empty':'Пока нет схем вязания','kc.emptysub':'Добавьте PDF или вставьте текст схемы и вяжите по одному ряду.','kc.pdf':'Загрузить PDF или текстовый файл','kc.pdfsub':'Мы разделим его на ряды и круги','kc.paste':'Вставить текст схемы','kc.pastesub':'Скопированный с сайта, из письма или документа','kc.sample':'Попробовать пример','kc.samplesub':'Простая шапка (спицы) или круглая подставка (крючок)','kc.addlbl':'Добавить схему вязания','kc.name':'Название','kc.text':'Текст схемы','kc.craft':'Техника','kc.knit':'Спицы','kc.crochet':'Крючок','kc.start':'Начать','kc.reading':'Читаем PDF…','kc.nopdf':'В этом файле нет текста. Если это скан, вставьте текст вручную.','kc.nosteps':'В этом тексте не найдены ряды. Проверьте, что это текстовая схема.','kc.next':'Следующий ряд','kc.nextrnd':'Следующий круг','kc.done':'Готово','kc.donerep':'Повторы закончены','kc.row':'Ряд','kc.rnd':'Круг','kc.step':'Шаг','kc.rep':'Повтор {a} из {b}','kc.repopen':'Повтор {a}','kc.rowsof':'{a} из {b}','kc.open':'Вяжите как указано, затем нажмите {d}','kc.count':'Рядов здесь: {n}','kc.steps':'{a} из {b}','kc.fin':'Готово! Отличная работа.','kc.again':'Начать заново','kc.notes':'Материалы и заметки','kc.size':'Размер','kc.terms':'Термины крючка','kc.screen':'Не выключать экран','kc.edit':'Изменить текст схемы','kc.rename':'Переименовать','kc.del':'Удалить','kc.delq':'Удалить эту схему и прогресс?','kc.save':'Сохранить','kc.cancel':'Отмена','kc.tap':'Нажмите на шаг, чтобы перейти к нему. Нажмите на подчёркнутое слово, чтобы увидеть объяснение.','kc.enonly':'Объяснения петель пока на английском.','kc.device':'Сохранено на этом устройстве.','kc.patterns':'Схем: {n}','kc.pattern':'1 схема','kc.cont':'Продолжить {x}','kc.now':'Вы здесь','kc.yarn':'Купить пряжу','kc.back':'Назад','kc.more':'Ещё','kc.notstarted':'Не начато','kc.pct':'Готово {p}%','kc.whatis':'Что это?'},
+    uk:{'kc.title':'В’язання спицями й гачком','kc.sub':'Текстові схеми, по одному ряду','kc.add':'Додати','kc.empty':'Поки немає схем в’язання','kc.emptysub':'Додайте PDF або вставте текст схеми й в’яжіть по одному ряду.','kc.pdf':'Завантажити PDF або текстовий файл','kc.pdfsub':'Ми розділимо його на ряди й кола','kc.paste':'Вставити текст схеми','kc.pastesub':'Скопійований із сайту, листа чи документа','kc.sample':'Спробувати приклад','kc.samplesub':'Проста шапка (спиці) або кругла підставка (гачок)','kc.addlbl':'Додати схему в’язання','kc.name':'Назва','kc.text':'Текст схеми','kc.craft':'Техніка','kc.knit':'Спиці','kc.crochet':'Гачок','kc.start':'Почати','kc.reading':'Читаємо PDF…','kc.nopdf':'У цьому файлі немає тексту. Якщо це скан, вставте текст вручну.','kc.nosteps':'У цьому тексті не знайдено рядів. Перевірте, що це текстова схема.','kc.next':'Наступний ряд','kc.nextrnd':'Наступне коло','kc.done':'Готово','kc.donerep':'Повтори завершено','kc.row':'Ряд','kc.rnd':'Коло','kc.step':'Крок','kc.rep':'Повтор {a} з {b}','kc.repopen':'Повтор {a}','kc.rowsof':'{a} з {b}','kc.open':'В’яжіть як указано, потім натисніть {d}','kc.count':'Рядів тут: {n}','kc.steps':'{a} з {b}','kc.fin':'Готово! Чудова робота.','kc.again':'Почати знову','kc.notes':'Матеріали й нотатки','kc.size':'Розмір','kc.terms':'Терміни гачка','kc.screen':'Не вимикати екран','kc.edit':'Змінити текст схеми','kc.rename':'Перейменувати','kc.del':'Видалити','kc.delq':'Видалити цю схему та прогрес?','kc.save':'Зберегти','kc.cancel':'Скасувати','kc.tap':'Торкніться кроку, щоб перейти до нього. Торкніться підкресленого слова, щоб побачити пояснення.','kc.enonly':'Пояснення петель поки англійською.','kc.device':'Збережено на цьому пристрої.','kc.patterns':'Схем: {n}','kc.pattern':'1 схема','kc.cont':'Продовжити {x}','kc.now':'Ви тут','kc.yarn':'Купити пряжу','kc.back':'Назад','kc.more':'Ще','kc.notstarted':'Не розпочато','kc.pct':'Готово {p}%','kc.whatis':'Що це?'},
+    es:{'kc.title':'Punto y ganchillo','kc.sub':'Patrones escritos, una vuelta cada vez','kc.add':'Añadir','kc.empty':'Aún no hay patrones de punto o ganchillo','kc.emptysub':'Añade un PDF o pega un patrón escrito y síguelo vuelta a vuelta.','kc.pdf':'Subir un PDF o archivo de texto','kc.pdfsub':'Lo dividimos en filas y vueltas','kc.paste':'Pegar el texto del patrón','kc.pastesub':'Copiado de una web, correo o documento','kc.sample':'Probar un patrón de ejemplo','kc.samplesub':'Gorro fácil (punto) o posavasos redondo (ganchillo)','kc.addlbl':'Añadir un patrón de punto o ganchillo','kc.name':'Nombre del patrón','kc.text':'Texto del patrón','kc.craft':'Técnica','kc.knit':'Punto','kc.crochet':'Ganchillo','kc.start':'Empezar','kc.reading':'Leyendo el PDF…','kc.nopdf':'No hay texto en este archivo. Si es una imagen escaneada, pega el texto.','kc.nosteps':'No encontramos filas en este texto. Comprueba que es un patrón escrito.','kc.next':'Siguiente fila','kc.nextrnd':'Siguiente vuelta','kc.done':'Hecho','kc.donerep':'Fin de repeticiones','kc.row':'Fila','kc.rnd':'Vuelta','kc.step':'Paso','kc.rep':'Repetición {a} de {b}','kc.repopen':'Repetición {a}','kc.rowsof':'{a} de {b}','kc.open':'Teje como indica y toca {d}','kc.count':'Filas hechas aquí: {n}','kc.steps':'{a} de {b}','kc.fin':'¡Terminado! Bien hecho.','kc.again':'Empezar de nuevo','kc.notes':'Materiales y notas','kc.size':'Talla','kc.terms':'Términos de ganchillo','kc.screen':'Mantener la pantalla encendida','kc.edit':'Editar el texto','kc.rename':'Renombrar','kc.del':'Eliminar','kc.delq':'¿Eliminar este patrón y su progreso?','kc.save':'Guardar','kc.cancel':'Cancelar','kc.tap':'Toca un paso para ir a él. Toca una palabra subrayada para ver qué significa.','kc.enonly':'Las explicaciones de puntos están en inglés por ahora.','kc.device':'Guardado en este dispositivo.','kc.patterns':'{n} patrones','kc.pattern':'1 patrón','kc.cont':'Continuar {x}','kc.now':'Estás aquí','kc.yarn':'Comprar el hilo','kc.back':'Volver','kc.more':'Más','kc.notstarted':'Sin empezar','kc.pct':'{p} % hecho','kc.whatis':'¿Qué es esto?'},
+    it:{'kc.title':'Maglia e uncinetto','kc.sub':'Schemi scritti, un giro alla volta','kc.add':'Aggiungi','kc.empty':'Ancora nessuno schema di maglia o uncinetto','kc.emptysub':'Aggiungi un PDF o incolla uno schema scritto e seguilo un ferro alla volta.','kc.pdf':'Carica un PDF o un file di testo','kc.pdfsub':'Lo dividiamo in ferri e giri','kc.paste':'Incolla il testo dello schema','kc.pastesub':'Copiato da un sito, un’e-mail o un documento','kc.sample':'Prova uno schema di esempio','kc.samplesub':'Berretto facile (maglia) o sottobicchiere rotondo (uncinetto)','kc.addlbl':'Aggiungi uno schema di maglia o uncinetto','kc.name':'Nome dello schema','kc.text':'Testo dello schema','kc.craft':'Tecnica','kc.knit':'Maglia','kc.crochet':'Uncinetto','kc.start':'Inizia','kc.reading':'Lettura del PDF…','kc.nopdf':'Nessun testo in questo file. Se è un’immagine scansionata, incolla il testo.','kc.nosteps':'Nessun ferro trovato in questo testo. Controlla che sia uno schema scritto.','kc.next':'Ferro successivo','kc.nextrnd':'Giro successivo','kc.done':'Fatto','kc.donerep':'Ripetizioni finite','kc.row':'Ferro','kc.rnd':'Giro','kc.step':'Passo','kc.rep':'Ripetizione {a} di {b}','kc.repopen':'Ripetizione {a}','kc.rowsof':'{a} di {b}','kc.open':'Lavora come indicato, poi tocca {d}','kc.count':'Ferri fatti qui: {n}','kc.steps':'{a} di {b}','kc.fin':'Finito! Ben fatto.','kc.again':'Ricomincia','kc.notes':'Materiali e note','kc.size':'Taglia','kc.terms':'Termini uncinetto','kc.screen':'Tieni lo schermo acceso','kc.edit':'Modifica il testo','kc.rename':'Rinomina','kc.del':'Elimina','kc.delq':'Eliminare questo schema e i progressi?','kc.save':'Salva','kc.cancel':'Annulla','kc.tap':'Tocca un passo per andarci. Tocca una parola sottolineata per vedere cosa significa.','kc.enonly':'Le spiegazioni dei punti per ora sono in inglese.','kc.device':'Salvato su questo dispositivo.','kc.patterns':'{n} schemi','kc.pattern':'1 schema','kc.cont':'Continua {x}','kc.now':'Sei qui','kc.yarn':'Compra il filato','kc.back':'Indietro','kc.more':'Altro','kc.notstarted':'Non iniziato','kc.pct':'{p}% fatto','kc.whatis':'Che cos’è?'}
+  };
+  try{ var T0=window.PL_I18N; if(T0) for(var l0 in S){ T0[l0]=T0[l0]||{}; for(var k0 in S[l0]) T0[l0][k0]=S[l0][k0]; } }catch(e){}
+  function lang(){ try{ return (window.plCurrentLang&&plCurrentLang())||'en'; }catch(e){ return 'en'; } }
+  function tx(k,v){ var L=S[lang()]||S.en, s=L[k]!=null?L[k]:(S.en[k]!=null?S.en[k]:k); if(v) for(var x in v) s=s.split('{'+x+'}').join(v[x]); return s; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  var IC={
+    back:'<path d="M15 18l-6-6 6-6"/>', more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>', next:'<path d="M9 6l6 6-6 6"/>', prev:'<path d="M15 6l-6 6 6 6"/>', check:'<path d="M20 6L9 17l-5-5"/>',
+    yarn:'<circle cx="12" cy="12" r="8.5"/><path d="M5.2 8.5c3.6.2 9 3.4 11.6 9.4M8.3 4.4c3.2 2 6.6 7.4 7.3 13.9M12.5 3.6c1.8 2.6 2.6 6.6 2 10.6M3.7 13.2c3.3-.6 8 1.2 11 5.8"/>',
+    hook:'<path d="M17 3l-9.5 15.5a2.4 2.4 0 1 1-3.5-1.3L6 15"/><path d="M17 3c1.5.4 2.3 1.8 1.6 3.2"/>',
+    file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',
+    paste:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+    needles:'<path d="M5.5 18.5L17 7M18.5 18.5L7 7"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="6" r="1.6"/><path d="M3.5 21.5c1.6-1.1 3.4-1.1 5 0s3.4 1.1 5 0 3.4-1.1 5 0"/>',
+    pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>'
+  };
+  function ic(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>'; }
+  window.PKC_ICON_YARN=IC.yarn;
+
+  /* ── storage ── */
+  var KEY='patternly_knit_v1';
+  function all(){ try{ var a=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+  function put(list){ try{ localStorage.setItem(KEY, JSON.stringify(list)); }catch(e){} try{ strip(); }catch(e){} }
+  function get(id){ var a=all(); for(var i=0;i<a.length;i++) if(a[i].id===id) return a[i]; return null; }
+  function upd(p){ var a=all(), f=false; p.updated=Date.now(); for(var i=0;i<a.length;i++) if(a[i].id===p.id){ a[i]=p; f=true; } if(!f) a.unshift(p); put(a); }
+  function del(id){ put(all().filter(function(p){ return p.id!==id; })); }
+
+  /* ── glossary (English for now) ── */
+  var GA={ // both crafts
+    'st':['stitch','One loop on your needle or hook.'],'sts':['stitches','Loops on your needle or hook. A number in brackets like (48 sts) is how many you should have at the end of the row.'],
+    'rep':['repeat','Work the instructions again, as many times as it says.'],'rnd':['round','One full circle when you work in the round.'],'rnds':['rounds','Full circles when you work in the round.'],
+    'beg':['beginning',''],'cont':['continue','Keep working as set.'],'dec':['decrease','Make the piece narrower by working stitches together.'],'inc':['increase','Make the piece wider by adding a stitch.'],
+    'tog':['together','Work the stitches as one.'],'rem':['remaining',''],'foll':['following',''],'patt':['pattern',''],'approx':['approximately',''],
+    'yo':['yarn over','Wrap the yarn over the needle or hook from back to front. On knitting this makes a new stitch and a small hole.'],
+    'rs':['right side','The side that shows when the piece is finished.'],'ws':['wrong side','The inside of the piece.'],'alt':['alternate','Every other one.'],
+    'pm':['place marker','Put a stitch marker on the needle (or in the stitch for crochet).'],'sm':['slip marker','Move the marker from the left to the right needle.'],'rm':['remove marker',''],
+    'sp':['space','The gap under a chain or between stitches.'],'est':['established','Keep going as already set.']
+  };
+  var GK={
+    'k':['knit','Put the right needle into the stitch from front to back, wrap the yarn round it and pull the new loop through. A number after it (k2) means do it that many times.'],
+    'p':['purl','With the yarn at the front, put the right needle into the stitch from back to front, wrap the yarn and pull the loop through.'],
+    'k2tog':['knit 2 together','Knit two stitches as if they were one. Takes away one stitch and leans to the right.'],
+    'k3tog':['knit 3 together','Knit three stitches as one. Takes away two stitches.'],
+    'p2tog':['purl 2 together','Purl two stitches as one. Takes away one stitch.'],
+    'ssk':['slip, slip, knit','Slip two stitches knitwise one at a time, put the left needle into their fronts and knit them together. Takes away one stitch and leans to the left.'],
+    'ssp':['slip, slip, purl','The purl version of ssk. Takes away one stitch.'],
+    'sl':['slip','Move a stitch from the left needle to the right one without working it.'],'sl1':['slip 1','Move one stitch to the right needle without working it.'],
+    'kfb':['knit front and back','Knit into the front of the stitch, then into the back of the same stitch. Adds one stitch.'],'pfb':['purl front and back','Purl into the front and back of the same stitch. Adds one stitch.'],
+    'm1':['make 1','Lift the strand between two stitches onto the left needle and knit it through the back. Adds one stitch.'],
+    'm1l':['make 1 left','Lift the strand between stitches from front to back and knit it through the back loop. Adds a stitch that leans left.'],
+    'm1r':['make 1 right','Lift the strand between stitches from back to front and knit it through the front loop. Adds a stitch that leans right.'],
+    'psso':['pass slipped stitch over','Lift the slipped stitch over the stitch you just worked and off the needle.'],
+    'sk2p':['slip 1, knit 2 together, pass slipped stitch over','Takes away two stitches.'],'cdd':['centred double decrease','Slip two together knitwise, knit one, pass the two slipped stitches over. Takes away two stitches in the middle.'],
+    's2kp':['slip 2, knit 1, pass 2 over','A centred double decrease: takes away two stitches.'],
+    'co':['cast on','Put the first stitches on the needle.'],'bo':['bind off','Finish the stitches so they cannot unravel. Called cast off in the UK.'],
+    'tbl':['through the back loop','Work into the back leg of the stitch. It twists the stitch.'],'wyif':['with yarn in front',''],'wyib':['with yarn in back',''],
+    'dpn':['double-pointed needle','Short needles with points at both ends for small rounds.'],'dpns':['double-pointed needles','Short needles with points at both ends for small rounds.'],
+    'lh':['left-hand',''],'rh':['right-hand',''],'w&t':['wrap and turn','Used for short rows: wrap the yarn round the next stitch, then turn the work.'],
+    'cn':['cable needle','A short needle that holds stitches while you cross a cable.'],'garter':['garter stitch','Knit every row (or knit one round, purl one round).'],
+    'st st':['stocking stitch (stockinette)','Knit the right-side rows and purl the wrong-side rows, or knit every round.'],'rib':['ribbing','Knit and purl stitches in columns, like k2, p2. It stretches.'],
+    'sl st':['slip stitch','Move a stitch to the right needle without working it.']
+  };
+  var GC={
+    'ch':['chain','Wrap the yarn over the hook and pull it through the loop on the hook. A number after it (ch 3) means that many chains.'],
+    'sl st':['slip stitch','Put the hook in the stitch, wrap the yarn and pull it through the stitch and the loop on the hook in one go. Often used to join a round.'],
+    'sk':['skip','Miss the next stitch and work into the one after.'],'mr':['magic ring','An adjustable loop to start working in the round. Pull the tail to close the centre.'],
+    'blo':['back loop only','Work into the back loop of the stitch only.'],'flo':['front loop only','Work into the front loop of the stitch only.'],
+    'tch':['turning chain','The chains at the start of a row that bring you up to the height of the stitches.'],'fo':['fasten off','Cut the yarn and pull it through the last loop.'],
+    'magic':['magic ring','An adjustable loop to start working in the round. Pull the tail to close the centre.']
+  };
+  var GUS={
+    'sc':['single crochet (US)','Insert the hook, yarn over and pull up a loop (2 loops on hook), yarn over and pull through both. In UK terms this is double crochet (dc).'],
+    'hdc':['half double crochet (US)','Yarn over, insert the hook, pull up a loop (3 loops), yarn over and pull through all 3. UK: half treble (htr).'],
+    'dc':['double crochet (US)','Yarn over, insert the hook, pull up a loop (3 loops), then twice: yarn over and pull through 2 loops. UK: treble (tr).'],
+    'tr':['treble crochet (US)','Yarn over twice, insert the hook, pull up a loop, then three times: yarn over and pull through 2 loops. UK: double treble (dtr).'],
+    'sc2tog':['single crochet 2 together (US)','Pull up a loop in each of the next two stitches, yarn over and pull through all 3 loops. Takes away one stitch.'],
+    'dc2tog':['double crochet 2 together (US)','Work two double crochets but stop before the last step of each, then pull through all loops. Takes away one stitch.'],
+    'fpdc':['front post double crochet','A double crochet worked around the post of the stitch below, from the front.'],'bpdc':['back post double crochet','A double crochet worked around the post of the stitch below, from the back.']
+  };
+  var GUK={
+    'dc':['double crochet (UK)','Insert the hook, yarn round hook and pull up a loop (2 loops), yarn round hook and pull through both. Same as US single crochet (sc).'],
+    'htr':['half treble (UK)','Yarn round hook, insert the hook, pull up a loop (3 loops), yarn round hook and pull through all 3. Same as US half double (hdc).'],
+    'tr':['treble (UK)','Yarn round hook, insert the hook, pull up a loop, then twice: yarn round hook and pull through 2 loops. Same as US double crochet (dc).'],
+    'dtr':['double treble (UK)','Yarn round hook twice, insert the hook, pull up a loop, then three times: yarn round hook and pull through 2 loops. Same as US treble (tr).'],
+    'ss':['slip stitch (UK)','Put the hook in the stitch, yarn round hook and pull through the stitch and the loop on the hook.'],
+    'yrh':['yarn round hook','Wrap the yarn over the hook from back to front. US: yarn over (yo).'],'miss':['miss','Skip the next stitch. US: skip (sk).'],
+    'dc2tog':['double crochet 2 together (UK)','Pull up a loop in each of the next two stitches, yarn round hook and pull through all 3. Same as US sc2tog.']
+  };
+  function gl(tok, P){
+    var t=tok.toLowerCase(), M=[];
+    if(P.craft==='c'){ M.push(P.terms==='uk'?GUK:GUS, GC); } else M.push(GK);
+    M.push(GA);
+    for(var i=0;i<M.length;i++) if(M[i][t]) return M[i][t];
+    return null;
+  }
+  function glTok(tok, P){
+    var t=tok.toLowerCase(), g=gl(t,P); if(g) return {k:t,g:g};
+    var m=/^([a-z]+?)(\d+)$/.exec(t); if(m && (g=gl(m[1],P)) && m[1].length<=4) return {k:m[1],g:g};
+    m=/^([a-z]+)(\d+)tog$/.exec(t); if(m) return {k:t,g:[m[1]+' '+m[2]+' together','Work '+m[2]+' stitches as if they were one. Takes away '+(m[2]-1)+' stitch'+(m[2]>2?'es':'')+'.']};
+    m=/^c(\d+)([fb])$/.exec(t); if(m && P.craft!=='c') return {k:t,g:['cable '+m[1]+(m[2]==='f'?' front':' back'),'Put '+(m[1]/2)+' stitches on a cable needle and hold it at the '+(m[2]==='f'?'front':'back')+', knit '+(m[1]/2)+' from the left needle, then knit the ones from the cable needle.']};
+    return null;
+  }
+
+  /* ── pattern reading ── */
+  var NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,once:1,twice:2};
+  var RX_START=/^(?:(?:rows?|rnds?|rounds?|r)\s*\d|(?:set-?up|next|foundation|last|final)\s+(?:row|rnd|round|chain)|cast\s+on\b|co\s+\d|ch\s*\d|chain\s+\d|make\s+(?:a\s+)?(?:magic|adjustable)\s+ring|mr\b|bind\s+off\b|cast\s+off\b|bo\b|fasten\s+off\b|join\b|turn\b|rep(?:eat)?\b)/i;
+  var RX_INFO=/^(?:materials?|yarns?|needles?|hooks?|gauge|tension|notions|abbreviations?|notes?|sizes?|finished|to fit|you will need|supplies|skill|special|stitch(?:es)? used|techniques?|measurements?|about|designer|copyright|level|difficulty|equipment)/i;
+  var RX_RANGE=/^(?:rows?|rnds?|rounds?|r)\s*(\d+)(?:\s*(?:-|–|—|to|through|thru|and|&)\s*(\d+))?/i;
+  function isHead(l){
+    if(l.length>48 || RX_START.test(l)) return false;
+    var w=l.replace(/:$/,'').split(/\s+/);
+    if(/:$/.test(l) && w.length<=6) return true;
+    if(/[a-z]/i.test(l) && l===l.toUpperCase() && /[A-Z].*[A-Z].*[A-Z]/.test(l) && !/[.;]$/.test(l)) return true;
+    if(w.length<=5 && !/\d/.test(l) && !/[.,;!?]$/.test(l) && w.every(function(x){ return /^[A-Z(&]/.test(x) || /^(?:and|or|of|the|a|an|for|to|in|on|with)$/.test(x); })) return true;
+    return false;
+  }
+  function blocks(text){
+    var lines=String(text||'').replace(/\r/g,'').replace(/ /g,' ').split('\n'), out=[], cur=null;
+    lines.forEach(function(raw){
+      var l=raw.replace(/^\s*(?:[•·▪◦●\-–*]\s+)/,'').replace(/\s+/g,' ').trim();
+      if(!l){ cur=null; return; }
+      var cont=cur && !RX_START.test(l) && !isHead(l) && !isHead(cur.t) && (/^[a-z(]/.test(l) || /[,\-–(]$/.test(cur.t) || (!/[.:!?)\]]$/.test(cur.t) && cur.t.length>55));
+      if(cont){ cur.t=cur.t.replace(/-$/,'')+(/-$/.test(cur.t)?'':' ')+l; return; }
+      cur={t:l}; out.push(cur);
+    });
+    return out.map(function(b){ return b.t; });
+  }
+  function sizeLabels(items){
+    for(var i=0;i<items.length;i++){
+      var m=/^(?:sizes?|to fit|finished sizes?|size)\b\s*[:\-–]?\s*(.+)$/i.exec(items[i]); if(!m) continue;
+      var v=m[1], p=v.indexOf('(');
+      if(p>0 && v.indexOf(')')>p){
+        var first=v.slice(0,p).trim(), inner=v.slice(p+1, v.lastIndexOf(')')).split(/\s*[,;]\s*/).map(function(s){ return s.trim(); }).filter(Boolean);
+        if(first && inner.length && inner.length<=8) return [first].concat(inner).map(function(s){ return s.length>16?s.slice(0,16)+'…':s; });
+      }
+    }
+    return [];
+  }
+  // "108 (120, 132) sts" → the number for the chosen size. Returns [{s:text}|{z:value}] segments.
+  var RX_SZ=/(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?)(\s*(?:cm|mm|in|"|m|g|yds?)?)\s*\(\s*([^()]*?)\s*\)/g;
+  function sizeSegs(text, n, idx){
+    if(n<2) return [{s:text}];
+    var out=[], last=0, m; RX_SZ.lastIndex=0;
+    while((m=RX_SZ.exec(text))){
+      var parts=m[3].split(/\s*[,;]\s*/);
+      if(parts.length!==n-1 || !parts.every(function(x){ return /^(?:\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(?:cm|mm|in|"|m|g|yds?)?|-|–|—)$/.test(x); })) continue;
+      if(m.index>last) out.push({s:text.slice(last,m.index)});
+      out.push({z:(idx===0?m[1]:parts[idx-1].replace(/\s*(?:cm|mm|in|"|m|g|yds?)$/,''))+m[2]});
+      last=m.index+m[0].length;
+    }
+    if(last<text.length) out.push({s:text.slice(last)});
+    return out;
+  }
+  function sized(text, n, idx){ return sizeSegs(text,n,idx).map(function(x){ return x.s!=null?x.s:x.z; }).join(''); }
+  function num(w){ if(!w) return NaN; w=String(w).toLowerCase(); return NUMW[w]!=null?NUMW[w]:parseInt(w,10); }
+  function detectCraft(t){
+    var k=(t.match(/\b(?:k\d+|p\d+|k2tog|ssk|knit|purl|needles?|cast on|bind off|st st|stockinette|stocking stitch)\b/gi)||[]).length;
+    var c=(t.match(/\b(?:ch\s?\d+|sc|hdc|dc|htr|hooks?|crochet|sl st|magic ring|chain)\b/gi)||[]).length;
+    return c>k?'c':'k';
+  }
+  function detectTerms(t){ return (/\buk terms\b|\bhtr\b|\byrh\b/i.test(t) && !/\bus terms\b|\bsc\b|\bhdc\b/i.test(t))?'uk':'us'; }
+  // items: {k:'title'|'head'|'info'|'step'|'rep', t, lab, a, b, open, sec}
+  function parse(text){
+    var bl=blocks(text), items=[], started=false, info=false, sec=0;
+    bl.forEach(function(t,i){
+      if(i===0 && (isHead(t) || (t.length<60 && !RX_START.test(t) && !/[:.;\d]/.test(t)))){ items.push({k:'title',t:t}); return; }
+      if(isHead(t)){ sec++; info=RX_INFO.test(t); if(!info && items.length) started=true; items.push({k:'head',t:t.replace(/:$/,''),info:info,sec:sec}); return; }
+      if(!started && RX_START.test(t) && !RX_INFO.test(t)) started=true;
+      if(!started || info || RX_INFO.test(t) && !RX_START.test(t)){ items.push({k:'info',t:t,sec:sec}); return; }
+      var it={k:'step',t:t,sec:sec}, m=RX_RANGE.exec(t);
+      if(/^rep(?:eat)?\b/i.test(t) && refOf(t)) it.k='rep';
+      else if(m){ it.a=+m[1]; it.b=m[2]?+m[2]:+m[1]; if(it.b<it.a||it.b-it.a>400) it.b=it.a; it.lab=t.slice(0,m[0].length).replace(/\s+/g,' '); it.rnd=/^r(?:nd|ound)/i.test(t); }
+      else if(/\buntil\b/i.test(t)) it.open=true;
+      if(it.k==='step' && !it.lab && it.a==null){ var nm=/^(?:next|following|work)\s+(\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(rows?|rnds?|rounds?)\b/i.exec(t); if(nm && num(nm[1])>1 && num(nm[1])<=200){ it.cnt=num(nm[1]); it.lab=nm[0]; it.rnd=/^r(?:nd|ound)/i.test(nm[2]); } }
+      if(it.k==='step' && !it.lab){ var lm=/^((?:set-?up|next|foundation|last|final)\s+(?:row|rnd|round))\b/i.exec(t); if(lm){ it.lab=lm[1]; it.rnd=/r(?:nd|ound)/i.test(lm[1]); } }
+      items.push(it);
+    });
+    return items;
+  }
+  function refOf(t){
+    var m=/(?:rows?|rnds?|rounds?|r)\s*(\d+)\s*(?:-|–|—|to|through|thru|and|&)\s*(\d+)/i.exec(t);
+    if(m) return {a:+m[1],b:+m[2]};
+    m=/(?:last|these|previous|prev)\s+(\d+|two|three|four|five|six|seven|eight|nine|ten)\s+(?:rows?|rnds?|rounds?)/i.exec(t);
+    if(m) return {last:num(m[1])};
+    if(/(?:last|this|previous)\s+(?:row|rnd|round)\b/i.test(t)) return {last:1};
+    m=/(?:row|rnd|round)\s+(\d+)\b/i.exec(t); if(m) return {a:+m[1],b:+m[1]};
+    return null;
+  }
+  function times(t){
+    if(/\bonce more\b/i.test(t)) return {n:1,more:true};
+    if(/\btwice more\b/i.test(t)) return {n:2,more:true};
+    var m=/(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(more\s+)?times?\b/i.exec(t);
+    if(m) return {n:num(m[1]),more:!!m[2]||/\bmore\b/i.test(t.slice(m.index+m[0].length,m.index+m[0].length+12))};
+    m=/\bx\s*(\d+)\b|\b(\d+)\s*x\b/i.exec(t); if(m) return {n:+(m[1]||m[2]),more:false};
+    if(/\btwice\b/i.test(t)) return {n:2,more:false};
+    return null;
+  }
+  // ticks: {s, n?, rep?, rc?, rt?, open?, refs?}
+  function plan(items, nsz, idx){
+    var ticks=[];
+    items.forEach(function(it,i){
+      if(it.k==='step'){
+        if(it.open) ticks.push({s:i,open:true});
+        else if(it.a!=null) for(var n=it.a;n<=it.b;n++) ticks.push({s:i,n:n});
+        else if(it.cnt) for(var q=1;q<=it.cnt;q++) ticks.push({s:i,q:q,qt:it.cnt});
+        else ticks.push({s:i});
+        return;
+      }
+      if(it.k!=='rep') return;
+      var t=sized(it.t,nsz,idx), r=refOf(t), tm=times(t), refs=[];
+      if(r && r.last){ var base=ticks.filter(function(x){ return !x.open; }); refs=base.slice(-r.last).map(function(x){ return {s:x.s,n:x.n}; }); }
+      else if(r){
+        for(var n2=r.a;n2<=r.b && n2-r.a<200;n2++){
+          for(var j=ticks.length-1;j>=0;j--){ if(ticks[j].n===n2 && ticks[j].rep==null){ refs.push({s:ticks[j].s,n:n2}); break; } }
+        }
+        if(refs.length!==r.b-r.a+1) refs=[];
+      }
+      if(!refs.length){ ticks.push({s:i}); return; }
+      if(!tm || /\buntil\b/i.test(t)){ ticks.push({s:i,open:true,refs:refs,rep:i}); return; }
+      var T=tm.n;
+      if(!tm.more){ var lt=ticks[ticks.length-1], lr=refs[refs.length-1]; if(lt && lt.s===lr.s && lt.n===lr.n) T=T-1; }
+      if(T<1 || T>300) { ticks.push({s:i}); return; }
+      for(var c=1;c<=T;c++) refs.forEach(function(rf){ ticks.push({s:rf.s,n:rf.n,rep:i,rc:c,rt:T}); });
+    });
+    return ticks;
+  }
+
+  /* ── formatting a step's text ── */
+  function fmt(text, P, nsz){
+    var segs=sizeSegs(text, nsz, P.size||0), h='';
+    segs.forEach(function(sg){
+      if(sg.z!=null){ h+='<span class="sz">'+esc(sg.z)+'</span>'; return; }
+      h+=words(sg.s, P);
+    });
+    return h;
+  }
+  function words(s, P){
+    // stitch counts "(48 sts)" become small chips; then glossary words get a dotted underline
+    var out='', last=0, m, re=/\((\d+(?:\s*[-–]\s*\d+)?\s*(?:sts?|stitches|sc|dc|hdc|tr|htr|loops?|petals?|ch-?sps?|chains?))\)/gi;
+    while((m=re.exec(s))){ out+=tok(s.slice(last,m.index),P)+'<span class="cnt">'+esc(m[1])+'</span>'; last=m.index+m[0].length; }
+    return out+tok(s.slice(last),P);
+  }
+  function tok(s, P){
+    var parts=s.split(/([A-Za-z][A-Za-z0-9&]*)/), h='';
+    for(var i=0;i<parts.length;i++){
+      var p=parts[i]; if(!p) continue;
+      if(i%2===1){
+        if(parts[i+1]===' ' && parts[i+2]){ var pair=(p+' '+parts[i+2]).toLowerCase(), g2=gl(pair,P); if(g2){ h+='<span class="ab" data-k="'+esc(pair)+'">'+esc(p+' '+parts[i+2])+'</span>'; i+=2; continue; } }
+        var g=glTok(p,P);
+        if(g) h+='<span class="ab" data-k="'+esc(p.toLowerCase())+'">'+esc(p)+'</span>';
+        else h+=esc(p);
+      } else h+=esc(p);
+    }
+    return h;
+  }
+
+  /* ── samples (written for Patternly, HobbyJobby Cottelle: 50/50 cotton/acrylic, 140 m, 4 mm) ── */
+  var SAMPLE={
+    k:{name:'Easy ribbed beanie',craft:'k',yarn:'HobbyJobby Cottelle',text:[
+      'Easy ribbed beanie','',
+      'Sizes: Child (Adult S, Adult L)','Head: 50 (54, 58) cm','',
+      'Materials','Yarn: HobbyJobby Cottelle (50% cotton, 50% acrylic, 140 m per ball), 1 (2, 2) balls','Needles: 3.5 mm and 4 mm circular needles, 40 cm long, and 4 mm double-pointed needles for the crown','12 stitch markers, one in a different colour for the start of the round','',
+      'Tension: 24 sts and 32 rnds = 10 cm in stocking stitch on 4 mm needles','',
+      'BRIM','With 3.5 mm needle, cast on 108 (120, 132) sts. Place the start-of-round marker and join to work in the round, taking care not to twist.',
+      'Rnds 1-14: *k2, p2; rep from * to end.','',
+      'BODY','Change to 4 mm needle.','Knit every round until the hat measures 15 (17, 19) cm from the cast-on edge.',
+      'Next rnd: *k9 (10, 11), pm; rep from * to end. (12 sections)','',
+      'CROWN','Change to double-pointed needles when the stitches no longer fit round the circular needle.',
+      'Rnd 1: *knit to 2 sts before marker, k2tog, sm; rep from * to end. (96 (108, 120) sts)','Rnd 2: Knit.',
+      'Repeat rnds 1-2 7 (8, 9) more times. (12 sts)',
+      'Next rnd: *k2tog; rep from * to end, removing the markers. (6 sts)','',
+      'FINISHING','Cut the yarn, leaving a 20 cm tail. Thread it through the remaining 6 sts, pull tight and fasten off.','Weave in the ends.'].join('\n')},
+    c:{name:'Round coaster',craft:'c',terms:'us',yarn:'HobbyJobby Cottelle',text:[
+      'Round coaster','',
+      'Materials','Yarn: HobbyJobby Cottelle (140 m per ball), 1 ball makes 4 coasters','Hook: 4 mm','Finished size: about 11 cm across','US crochet terms','',
+      'COASTER','Make a magic ring.',
+      'Rnd 1: Ch 3 (counts as dc), 11 dc in the ring, sl st to the top of the ch-3 to join. (12 sts)',
+      'Rnd 2: Ch 3, dc in the same st, 2 dc in each st around, sl st to join. (24 sts)',
+      'Rnd 3: Ch 3, 2 dc in the next st, *dc in the next st, 2 dc in the next st; rep from * around, sl st to join. (36 sts)',
+      'Rnd 4: Ch 3, dc in the next st, 2 dc in the next st, *dc in the next 2 sts, 2 dc in the next st; rep from * around, sl st to join. (48 sts)',
+      'Rnd 5: Ch 1, sc in each st around, sl st to the first sc to join. (48 sts)','',
+      'FINISHING','Fasten off and weave in the ends. Press lightly with a warm iron through a damp cloth.'].join('\n')}
+  };
+  var YARN_URL='https://luca-s.com/search?q=HobbyJobby+Cottelle';
+
+  /* ── UI ── */
+  var root, cur=null, items=[], ticks=[], nsz=0, sizes=[], wake=null, screenOn=true, newState={craft:'',src:''};
+  try{ screenOn=localStorage.getItem('patternly_knit_screen')!=='0'; }catch(e){}
+  function $(s){ return root.querySelector(s); }
+  function build(){
+    root=document.createElement('div'); root.id='pkc'; root.hidden=true; root.setAttribute('role','dialog'); root.setAttribute('aria-modal','true');
+    root.innerHTML=
+      '<div class="v v-home"><div class="top"><button type="button" class="rb" data-a="close">'+ic('back')+'</button><div class="tt"><h1></h1><small></small></div><button type="button" class="pill" data-a="addsheet">'+ic('plus')+'<span></span></button></div>'
+        +'<div class="scroll"><div class="wrap"><div class="kc-list"></div><p class="kc-foot"></p></div></div></div>'
+      +'<div class="v v-new"><div class="top"><button type="button" class="rb" data-a="newback">'+ic('back')+'</button><div class="tt"><h1></h1></div></div>'
+        +'<div class="scroll"><div class="wrap"><label class="f" data-l="kc.name"></label><input class="t" id="pkc-name" maxlength="80" autocomplete="off">'
+        +'<label class="f" data-l="kc.craft"></label><div class="rowf"><div class="seg" id="pkc-craft"><button type="button" data-c="k" aria-pressed="false"></button><button type="button" data-c="c" aria-pressed="false"></button></div><div class="seg" id="pkc-terms" hidden><button type="button" data-t="us" aria-pressed="true">US</button><button type="button" data-t="uk" aria-pressed="false">UK</button></div></div>'
+        +'<label class="f" data-l="kc.text"></label><textarea id="pkc-text" spellcheck="false"></textarea><p class="msg" id="pkc-msg" hidden></p></div></div>'
+        +'<div class="newfoot"><div class="in"><button type="button" class="pill" data-a="create"></button></div></div></div>'
+      +'<div class="v v-read"><div class="top"><button type="button" class="rb" data-a="home">'+ic('back')+'</button><div class="tt"><h1></h1><small></small></div><button type="button" class="rb" data-a="menu">'+ic('more')+'</button></div>'
+        +'<div class="prog"><div class="bar"><i></i></div><div class="lab"><span></span><span></span></div></div>'
+        +'<div class="scroll" id="pkc-body"><div class="wrap"></div></div>'
+        +'<div class="dock"><div class="in"><button type="button" class="rb" data-a="prev">'+ic('prev')+'</button><div class="cnt2"><b></b><small></small></div><button type="button" class="pill ghost dr" data-a="donerep" hidden></button><button type="button" class="pill nx" data-a="next"><span></span>'+ic('next')+'</button></div></div></div>'
+      +'<div class="scrim" data-a="sheetoff"></div><div class="sheet" role="dialog"></div>'
+      +'<input type="file" id="pkc-file" accept=".pdf,.txt,application/pdf,text/plain" hidden>';
+    document.body.appendChild(root);
+    root.addEventListener('click', onClick);
+    $('#pkc-file').addEventListener('change', onFile);
+    $('#pkc-craft').addEventListener('click', function(e){ var b=e.target.closest('[data-c]'); if(b){ newState.craft=b.getAttribute('data-c'); newSeg(); } });
+    $('#pkc-terms').addEventListener('click', function(e){ var b=e.target.closest('[data-t]'); if(b){ newState.terms=b.getAttribute('data-t'); newSeg(); } });
+    $('#pkc-text').addEventListener('input', function(){ if(!newState.manual){ var t=$('#pkc-text').value; newState.craft=detectCraft(t); newState.terms=detectTerms(t); newSeg(); } });
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden && root && !root.hidden && root.getAttribute('data-view')==='read') lockScreen(true); });
+  }
+  function show(view){
+    if(!root) build();
+    root.hidden=false; root.setAttribute('data-view',view); document.body.classList.add('pkc-open'); sheet(false);
+    if(view!=='read') lockScreen(false);
+  }
+  function close(){ if(!root) return; sheet(false); root.hidden=true; document.body.classList.remove('pkc-open'); lockScreen(false); cur=null; strip(); }
+  function lockScreen(on){
+    try{
+      if(on && screenOn && navigator.wakeLock && !wake){ navigator.wakeLock.request('screen').then(function(w){ wake=w; w.addEventListener('release',function(){ wake=null; }); }).catch(function(){}); }
+      if(!on && wake){ wake.release(); wake=null; }
+    }catch(e){}
+  }
+  function pctOf(p){
+    try{ var it=parse(p.text), n=sizeLabels(it.filter(function(x){ return x.k==='info'||x.k==='title'; }).map(function(x){ return x.t; })).length; var tk=plan(it,n,p.size||0); return tk.length?Math.min(100,Math.round((p.pos||0)/tk.length*100)):0; }catch(e){ return 0; }
+  }
+  /* home */
+  function home(){
+    show('home');
+    $('.v-home h1').innerHTML=esc(tx('kc.title'))+'<span class="beta">BETA</span>';
+    $('.v-home .top small').textContent=tx('kc.sub');
+    $('.v-home [data-a=addsheet] span').textContent=tx('kc.add');
+    $('.v-home [data-a=close]').setAttribute('aria-label',tx('kc.back'));
+    var list=all(), h='';
+    list.sort(function(a,b){ return (b.updated||0)-(a.updated||0); });
+    list.forEach(function(p){
+      var pc=pctOf(p);
+      h+='<button type="button" class="kc-card" data-open="'+esc(p.id)+'"><span class="kc-ic'+(p.craft==='c'?' c':'')+'">'+ic(p.craft==='c'?'hook':'yarn')+'</span><span class="mid"><b>'+esc(p.name)+'</b><small>'+esc(p.craft==='c'?tx('kc.crochet'):tx('kc.knit'))+' · '+esc(p.pos?tx('kc.pct',{p:pc}):tx('kc.notstarted'))+'</small><span class="bar"><i style="width:'+pc+'%"></i></span></span></button>';
+    });
+    if(!list.length) h='<div class="kc-empty"><b>'+esc(tx('kc.empty'))+'</b>'+esc(tx('kc.emptysub'))+'</div>'+addRows();
+    $('.kc-list').innerHTML=h;
+    $('.kc-foot').textContent=tx('kc.device');
+  }
+  function addRows(){
+    return '<div style="margin-top:10px">'
+      +'<button type="button" class="r" data-a="pickfile"><span class="ic">'+ic('file')+'</span><span><b>'+esc(tx('kc.pdf'))+'</b><small>'+esc(tx('kc.pdfsub'))+'</small></span></button>'
+      +'<button type="button" class="r" data-a="paste"><span class="ic">'+ic('paste')+'</span><span><b>'+esc(tx('kc.paste'))+'</b><small>'+esc(tx('kc.pastesub'))+'</small></span></button>'
+      +'<button type="button" class="r" data-a="samples"><span class="ic">'+ic('spark')+'</span><span><b>'+esc(tx('kc.sample'))+'</b><small>'+esc(tx('kc.samplesub'))+'</small></span></button></div>';
+  }
+  function sheet(html){
+    if(!root) return;
+    if(html===false){ root.classList.remove('sheet-on'); return; }
+    $('.sheet').innerHTML='<div class="grab"></div>'+html; root.classList.add('sheet-on'); $('.sheet').scrollTop=0;
+  }
+  /* new */
+  function newScreen(text, name, craft, terms){
+    show('new');
+    newState={craft:craft||(text?detectCraft(text):''),terms:terms||(text?detectTerms(text):'us'),manual:!!craft};
+    $('.v-new h1').textContent=tx('kc.addlbl');
+    root.querySelectorAll('.v-new [data-l]').forEach(function(l){ l.textContent=tx(l.getAttribute('data-l')); });
+    var cb=root.querySelectorAll('#pkc-craft button'); cb[0].textContent=tx('kc.knit'); cb[1].textContent=tx('kc.crochet');
+    $('#pkc-name').value=name||''; $('#pkc-text').value=text||'';
+    $('[data-a=create]').textContent=tx('kc.start');
+    msg('');
+    newSeg();
+    if(!text) setTimeout(function(){ try{ $('#pkc-text').focus(); }catch(e){} },60);
+  }
+  function newSeg(){
+    root.querySelectorAll('#pkc-craft button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-c')===newState.craft)); });
+    $('#pkc-terms').hidden=newState.craft!=='c';
+    root.querySelectorAll('#pkc-terms button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-t')===(newState.terms||'us'))); });
+  }
+  function msg(t, busy){ var m=$('#pkc-msg'); m.hidden=!t; m.innerHTML=(busy?'<span class="spin"></span>':'')+esc(t||''); }
+  function create(){
+    var text=$('#pkc-text').value.trim(); if(!text){ $('#pkc-text').focus(); return; }
+    var it=parse(text);
+    if(!it.some(function(x){ return x.k==='step'||x.k==='rep'; })){ msg(tx('kc.nosteps')); return; }
+    var name=$('#pkc-name').value.trim(); if(!name){ var tt=it.filter(function(x){ return x.k==='title'; })[0]; name=tt?tt.t:(text.split('\n')[0].slice(0,40)); }
+    var p={id:'kc'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:name,craft:newState.craft||detectCraft(text),terms:newState.terms||detectTerms(text),text:text,size:0,pos:0,loops:{},created:Date.now(),yarn:newState.yarn||''};
+    upd(p); open(p.id);
+  }
+  function onFile(e){
+    var f=e.target.files && e.target.files[0]; e.target.value=''; if(!f) return;
+    var name=f.name.replace(/\.[a-z0-9]+$/i,'').replace(/[_]+/g,' ');
+    newScreen('', name); msg(tx('kc.reading'), true);
+    var isPdf=/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name);
+    (isPdf?pdfText(f):f.text()).then(function(t){
+      t=String(t||'').trim();
+      if(!t){ msg(tx('kc.nopdf')); return; }
+      $('#pkc-text').value=t; try{ var f0=parse(t)[0]; if(f0 && f0.k==='title') $('#pkc-name').value=f0.t; }catch(_){}
+      newState.craft=detectCraft(t); newState.terms=detectTerms(t); newSeg(); msg('');
+    }).catch(function(){ msg(tx('kc.nopdf')); });
+  }
+  function pdfText(file){
+    return file.arrayBuffer().then(function(buf){
+      return (window.PL_VENDOR?PL_VENDOR.need('pdfjs'):Promise.resolve(!!window.pdfjsLib)).then(function(ok){
+        if(!ok || !window.pdfjsLib) throw new Error('pdfjs');
+        return pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
+      });
+    }).then(function(pdf){
+      var out=[], chain=Promise.resolve();
+      for(var i=1;i<=Math.min(pdf.numPages,60);i++) (function(n){ chain=chain.then(function(){ return pdf.getPage(n).then(function(pg){ return pg.getTextContent(); }).then(function(tc){ out.push(pageLines(tc.items)); }); }); })(i);
+      return chain.then(function(){ return out.join('\n\n'); });
+    });
+  }
+  function pageLines(its){
+    var rows=[];
+    its.forEach(function(it){
+      if(!it.str || !it.str.trim() && !it.hasEOL) return;
+      var y=it.transform[5], x=it.transform[4], h=Math.abs(it.transform[3])||it.height||10, r=null;
+      for(var i=0;i<rows.length;i++) if(Math.abs(rows[i].y-y)<h*0.45){ r=rows[i]; break; }
+      if(!r){ r={y:y,h:h,p:[]}; rows.push(r); }
+      r.p.push({x:x,w:it.width||0,s:it.str});
+    });
+    rows.sort(function(a,b){ return b.y-a.y; });
+    var lines=[], prev=null;
+    rows.forEach(function(r){
+      r.p.sort(function(a,b){ return a.x-b.x; });
+      var s='', end=null;
+      r.p.forEach(function(q){ if(end!=null && q.x-end>r.h*0.15 && !/\s$/.test(s) && !/^\s/.test(q.s)) s+=' '; s+=q.s; end=q.x+q.w; });
+      if(prev && prev.y-r.y>Math.max(prev.h,r.h)*1.9) lines.push('');
+      lines.push(s.replace(/\s+/g,' ').trim()); prev=r;
+    });
+    return lines.join('\n');
+  }
+  /* reader */
+  function load(p){
+    items=parse(p.text);
+    sizes=sizeLabels(items.filter(function(x){ return x.k==='info'||x.k==='title'; }).map(function(x){ return x.t; }));
+    nsz=sizes.length; if((p.size||0)>=nsz) p.size=0;
+    ticks=plan(items,nsz,p.size||0);
+    if(p.pos>ticks.length) p.pos=ticks.length;
+  }
+  function open(id){
+    var p=get(id); if(!p) return home();
+    cur=p; load(p); show('read'); lockScreen(true);
+    $('.v-read [data-a=home]').setAttribute('aria-label',tx('kc.back')); $('.v-read [data-a=menu]').setAttribute('aria-label',tx('kc.more'));
+    render(true);
+  }
+  function stepState(){
+    var lastAt={}, firstAt={};
+    ticks.forEach(function(t,i){ lastAt[t.s]=i; if(firstAt[t.s]==null) firstAt[t.s]=i; if(t.rep!=null){ lastAt[t.rep]=i; if(firstAt[t.rep]==null) firstAt[t.rep]=i; } });
+    return {lastAt:lastAt, firstAt:firstAt};
+  }
+  function render(scroll){
+    var p=cur; if(!p) return;
+    var pos=p.pos||0, tk=ticks[pos], fin=pos>=ticks.length, st=stepState();
+    $('.v-read h1').textContent=p.name;
+    $('.v-read .top small').textContent=(p.craft==='c'?tx('kc.crochet')+(p.terms==='uk'?' · UK':' · US'):tx('kc.knit'))+(nsz?' · '+tx('kc.size')+' '+sizes[p.size||0]:'');
+    var pc=ticks.length?Math.round(pos/ticks.length*100):0;
+    $('.v-read .bar i').style.width=pc+'%';
+    var lab=$('.v-read .prog .lab').children; lab[0].textContent=tx('kc.steps',{a:Math.min(pos+(fin?0:1),ticks.length),b:ticks.length}); lab[1].textContent=tx('kc.pct',{p:pc});
+    var h='';
+    if(nsz){ h+='<div class="sizes"><span>'+esc(tx('kc.size'))+'</span>'; sizes.forEach(function(s,i){ h+='<button type="button" data-size="'+i+'" aria-pressed="'+((p.size||0)===i)+'">'+esc(s)+'</button>'; }); h+='</div>'; }
+    h+='<p class="tip">'+esc(tx('kc.tap'))+'</p>';
+    var info=items.filter(function(x){ return x.k==='info'; });
+    if(info.length){ h+='<details class="info"><summary>'+esc(tx('kc.notes'))+'</summary><div class="in">'+info.map(function(x){ return '<p>'+fmt(x.t,p,nsz)+'</p>'; }).join('')+(p.yarn?'<p><a href="'+YARN_URL+'" target="_blank" rel="noopener" style="color:var(--k-acc);font-weight:700">'+esc(tx('kc.yarn'))+' ›</a></p>':'')+'</div></details>'; }
+    items.forEach(function(it,i){
+      if(it.k==='head' && !it.info){ h+='<h2 class="sec">'+esc(it.t)+'</h2>'; return; }
+      if(it.k!=='step' && it.k!=='rep') return;
+      var cr=(!fin && tk)?curRow():null, isCur=!fin && tk && (tk.s===i || tk.rep===i || (cr && cr.s===i)), done=!isCur && st.lastAt[i]!=null && st.lastAt[i]<pos;
+      var lb=it.lab?'<span class="lb">'+esc(it.lab)+'</span>':'', body=fmt(it.lab?it.t.slice(it.lab.length).replace(/^\s*[:.\-–]?\s*/,''):it.t, p, nsz);
+      var now='';
+      if(isCur && tk.open && tk.refs && tk.rep!==i){
+        now='<div class="now">'+esc(tx('kc.now'))+'</div>';
+      } else if(isCur && tk.s===i && !(tk.open && tk.refs)){
+        var bits=[];
+        if(it.a!=null && it.b>it.a) bits.push(tx('kc.rowsof',{a:tk.n-it.a+1,b:it.b-it.a+1}));
+        if(tk.qt) bits.push(tx('kc.rowsof',{a:tk.q,b:tk.qt}));
+        if(tk.rep!=null) bits.push(tx('kc.rep',{a:tk.rc||1,b:tk.rt||1}));
+        if(tk.open) bits.push(tx('kc.count',{n:loopsOf(pos)}));
+        now='<div class="now">'+esc(tx('kc.now'))+bits.map(function(b){ return '<em>'+esc(b)+'</em>'; }).join('')+'</div>';
+      } else if(isCur && tk.rep===i){
+        now='<div class="now">'+(tk.open?'<em>'+esc(tx('kc.repopen',{a:Math.floor(loopsOf(pos)/tk.refs.length)+1}))+'</em><em>'+esc(tx('kc.count',{n:loopsOf(pos)}))+'</em>':'<em>'+esc(tx('kc.rep',{a:tk.rc,b:tk.rt}))+'</em>')+'</div>';
+      }
+      h+='<button type="button" class="st'+(it.k==='rep'?' rep':'')+(isCur?' cur':'')+(done?' done':'')+'" data-jump="'+i+'">'+now+lb+body+'</button>';
+    });
+    if(fin) h+='<div class="fin">'+esc(tx('kc.fin'))+'</div>';
+    h+='<p class="kc-foot">'+esc(tx('kc.device'))+(lang()!=='en'?' '+esc(tx('kc.enonly')):'')+'</p>';
+    var w=$('#pkc-body .wrap'), sc=$('#pkc-body'), keep=sc.scrollTop; w.innerHTML=h; sc.scrollTop=keep;
+    dock();
+    if(scroll){ var c=w.querySelector('.st.cur')||w.querySelector('.fin'); if(c){ var r=c.getBoundingClientRect(), b=sc.getBoundingClientRect(); if(r.top<b.top+60 || r.bottom>b.bottom-20) sc.scrollTop+= r.top-b.top-Math.max(70,(b.height-r.height)/3); } }
+  }
+  function loopsOf(pos){ return (cur.loops&&cur.loops[pos])||0; }
+  function curRow(){
+    var p=cur, tk=ticks[p.pos||0]; if(!tk) return null;
+    if(tk.open && tk.refs){ var l=loopsOf(p.pos), rf=tk.refs[l%tk.refs.length]; return {s:rf.s,n:rf.n}; }
+    return tk;
+  }
+  function dock(){
+    var p=cur, pos=p.pos||0, tk=ticks[pos], fin=pos>=ticks.length, b=$('.dock .cnt2 b'), sm=$('.dock .cnt2 small'), nx=$('[data-a=next]'), dr=$('[data-a=donerep]');
+    $('[data-a=prev]').disabled=pos===0 && !loopsOf(0);
+    $('[data-a=prev]').setAttribute('aria-label',tx('kc.back'));
+    if(fin){ b.textContent=tx('kc.fin'); sm.textContent=''; nx.hidden=true; dr.hidden=false; dr.textContent=tx('kc.again'); dr.setAttribute('data-a2','again'); return; }
+    nx.hidden=false; dr.removeAttribute('data-a2');
+    var r=curRow(), it=items[r.s], rnd=it && (it.rnd || (it.k==='step' && /\br(?:nd|ound)s?\b/i.test(it.t)) || (p.craft==='c' && /\brnds?\b/i.test(p.text)));
+    var word=rnd?tx('kc.rnd'):tx('kc.row');
+    if(r.n!=null) b.textContent=word+' '+r.n; else if(tk.qt) b.textContent=word+' '+tx('kc.rowsof',{a:tk.q,b:tk.qt}); else if(tk.open) b.textContent=word+' +'+(loopsOf(pos)+1); else b.textContent=tx('kc.step')+' '+(pos+1);
+    var sub=[];
+    if(tk.rep!=null && !tk.open) sub.push(tx('kc.rep',{a:tk.rc,b:tk.rt}));
+    if(tk.open && tk.refs) sub.push(tx('kc.repopen',{a:Math.floor(loopsOf(pos)/tk.refs.length)+1}));
+    if(tk.open) sub.push(tx('kc.count',{n:loopsOf(pos)}));
+    sm.textContent=sub.join(' · ')||tx('kc.steps',{a:pos+1,b:ticks.length});
+    dr.hidden=!tk.open; dr.textContent=tx('kc.donerep');
+    nx.querySelector('span').textContent=(r.n!=null||tk.open||it&&it.lab)?(rnd?tx('kc.nextrnd'):tx('kc.next')):tx('kc.done');
+  }
+  function save(){ upd(cur); }
+  function next(){
+    var p=cur, pos=p.pos||0, tk=ticks[pos]; if(!tk) return;
+    if(tk.open){ p.loops=p.loops||{}; p.loops[pos]=loopsOf(pos)+1; save(); render(false); buzz(); return; }
+    p.pos=pos+1; save(); render(true); buzz();
+  }
+  function doneRep(){ var p=cur; if((p.pos||0)<ticks.length){ p.pos=(p.pos||0)+1; save(); render(true); buzz(); } }
+  function prev(){
+    var p=cur, pos=p.pos||0, tk=ticks[pos];
+    if(tk && tk.open && loopsOf(pos)>0){ p.loops[pos]--; save(); render(false); return; }
+    if(pos>0){ p.pos=pos-1; save(); render(true); }
+  }
+  function buzz(){ try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){} }
+  function jump(i){
+    var st=stepState(), at=st.firstAt[i]; if(at==null) return;
+    cur.pos=at; save(); render(true);
+  }
+  function menu(){
+    var p=cur, h='<p class="lbl">'+esc(p.name)+'</p>';
+    if(nsz){ h+='<div class="opt"><span>'+esc(tx('kc.size'))+'</span><div class="seg" data-sheet="size">'+sizes.map(function(s,i){ return '<button type="button" data-v="'+i+'" aria-pressed="'+((p.size||0)===i)+'">'+esc(s)+'</button>'; }).join('')+'</div></div>'; }
+    if(p.craft==='c') h+='<div class="opt"><span>'+esc(tx('kc.terms'))+'</span><div class="seg" data-sheet="terms"><button type="button" data-v="us" aria-pressed="'+(p.terms!=='uk')+'">US</button><button type="button" data-v="uk" aria-pressed="'+(p.terms==='uk')+'">UK</button></div></div>';
+    h+='<div class="opt"><span>'+esc(tx('kc.craft'))+'</span><div class="seg" data-sheet="craft"><button type="button" data-v="k" aria-pressed="'+(p.craft!=='c')+'">'+esc(tx('kc.knit'))+'</button><button type="button" data-v="c" aria-pressed="'+(p.craft==='c')+'">'+esc(tx('kc.crochet'))+'</button></div></div>';
+    if(navigator.wakeLock) h+='<div class="opt"><span>'+esc(tx('kc.screen'))+'</span><button type="button" class="sw" data-a="screen" aria-pressed="'+screenOn+'"></button></div>';
+    h+='<button type="button" class="r" data-a="rename"><span class="ic">'+ic('pen')+'</span><span><b>'+esc(tx('kc.rename'))+'</b></span></button>'
+      +'<button type="button" class="r" data-a="edit"><span class="ic">'+ic('file')+'</span><span><b>'+esc(tx('kc.edit'))+'</b></span></button>'
+      +'<button type="button" class="r" data-a="restart"><span class="ic">'+ic('prev')+'</span><span><b>'+esc(tx('kc.again'))+'</b></span></button>'
+      +'<button type="button" class="r red" data-a="delask"><span class="ic">'+ic('trash')+'</span><span><b>'+esc(tx('kc.del'))+'</b></span></button>';
+    sheet(h);
+  }
+  function setOpt(kind, v){
+    var p=cur;
+    if(kind==='size'){ var at=ticks.length?(p.pos||0)/ticks.length:0; p.size=+v; ticks=plan(items,nsz,p.size); p.pos=Math.min(ticks.length, Math.round(at*ticks.length)); p.loops={}; }
+    if(kind==='terms') p.terms=v;
+    if(kind==='craft') p.craft=v;
+    save(); render(false); menu();
+  }
+  function glossary(k){
+    var p=cur, g=gl(k,p)||(glTok(k,p)||{}).g; if(!g) return;
+    sheet('<p class="lbl">'+esc(tx('kc.whatis'))+'</p><h3>'+esc(k)+'</h3><p class="full">'+esc(g[0])+'</p>'+(g[1]?'<p>'+esc(g[1])+'</p>':'')+(lang()!=='en'?'<p class="note">'+esc(tx('kc.enonly'))+'</p>':''));
+  }
+  function samples(){
+    sheet('<p class="lbl">'+esc(tx('kc.sample'))+'</p>'
+      +'<button type="button" class="r" data-sample="k"><span class="ic">'+ic('yarn')+'</span><span><b>'+esc(SAMPLE.k.name)+'</b><small>'+esc(tx('kc.knit'))+' · HobbyJobby Cottelle</small></span></button>'
+      +'<button type="button" class="r" data-sample="c"><span class="ic">'+ic('hook')+'</span><span><b>'+esc(SAMPLE.c.name)+'</b><small>'+esc(tx('kc.crochet'))+' · HobbyJobby Cottelle</small></span></button>');
+  }
+  function addSample(k){
+    var s=SAMPLE[k];
+    var p={id:'kc'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:s.name,craft:s.craft,terms:s.terms||'us',text:s.text,size:0,pos:0,loops:{},created:Date.now(),yarn:s.yarn,sample:k};
+    upd(p); open(p.id);
+  }
+  function onClick(e){
+    var a=e.target.closest('[data-a]'), el;
+    if((el=e.target.closest('.ab')) && cur){ e.preventDefault(); e.stopPropagation(); glossary(el.getAttribute('data-k')); return; }
+    if((el=e.target.closest('[data-open]'))){ open(el.getAttribute('data-open')); return; }
+    if((el=e.target.closest('[data-jump]'))){ jump(+el.getAttribute('data-jump')); return; }
+    if((el=e.target.closest('[data-size]'))){ setOpt('size', el.getAttribute('data-size')); sheet(false); return; }
+    if((el=e.target.closest('[data-sheet] [data-v]'))){ setOpt(el.parentNode.getAttribute('data-sheet'), el.getAttribute('data-v')); return; }
+    if((el=e.target.closest('[data-sample]'))){ addSample(el.getAttribute('data-sample')); return; }
+    if(!a) return;
+    var act=a.getAttribute('data-a2')||a.getAttribute('data-a');
+    switch(act){
+      case 'close': close(); break;
+      case 'home': cur=null; home(); break;
+      case 'addsheet': sheet('<p class="lbl">'+esc(tx('kc.addlbl'))+'</p>'+addRows()); break;
+      case 'pickfile': sheet(false); $('#pkc-file').click(); break;
+      case 'paste': sheet(false); newScreen(''); break;
+      case 'samples': samples(); break;
+      case 'newback': home(); break;
+      case 'create': create(); break;
+      case 'sheetoff': sheet(false); break;
+      case 'menu': menu(); break;
+      case 'next': next(); break;
+      case 'prev': prev(); break;
+      case 'donerep': doneRep(); break;
+      case 'again': case 'restart': cur.pos=0; cur.loops={}; save(); sheet(false); render(true); break;
+      case 'screen': screenOn=!screenOn; try{ localStorage.setItem('patternly_knit_screen', screenOn?'1':'0'); }catch(_){} a.setAttribute('aria-pressed',String(screenOn)); lockScreen(screenOn); break;
+      case 'rename': sheet('<p class="lbl">'+esc(tx('kc.rename'))+'</p><input class="t" id="pkc-rn" maxlength="80" value="'+esc(cur.name)+'"><div class="btns"><button type="button" class="pill ghost" data-a="sheetoff">'+esc(tx('kc.cancel'))+'</button><button type="button" class="pill" data-a="rnsave">'+esc(tx('kc.save'))+'</button></div>'); setTimeout(function(){ try{ $('#pkc-rn').focus(); }catch(_){} },50); break;
+      case 'rnsave': var v=$('#pkc-rn').value.trim(); if(v){ cur.name=v; save(); } sheet(false); render(false); break;
+      case 'edit': sheet('<p class="lbl">'+esc(tx('kc.edit'))+'</p><textarea id="pkc-ed" spellcheck="false" style="min-height:50vh">'+esc(cur.text)+'</textarea><div class="btns"><button type="button" class="pill ghost" data-a="sheetoff">'+esc(tx('kc.cancel'))+'</button><button type="button" class="pill" data-a="edsave">'+esc(tx('kc.save'))+'</button></div>'); break;
+      case 'edsave': var t=$('#pkc-ed').value.trim(); if(t){ cur.text=t; load(cur); save(); } sheet(false); render(true); break;
+      case 'delask': sheet('<p class="lbl">'+esc(cur.name)+'</p><p>'+esc(tx('kc.delq'))+'</p><div class="btns"><button type="button" class="pill ghost" data-a="sheetoff">'+esc(tx('kc.cancel'))+'</button><button type="button" class="pill" data-a="delyes" style="background:#b3261e;color:#fff">'+esc(tx('kc.del'))+'</button></div>'); break;
+      case 'delyes': del(cur.id); cur=null; home(); break;
+    }
+  }
+  function onKey(e){
+    if(!root || root.hidden) return;
+    if(e.key==='Escape'){ if(root.classList.contains('sheet-on')) sheet(false); else if(root.getAttribute('data-view')==='read') home(); else close(); e.preventDefault(); return; }
+    if(root.getAttribute('data-view')!=='read' || root.classList.contains('sheet-on')) return;
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')) return;
+    if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){ e.preventDefault(); if((cur.pos||0)<ticks.length) next(); }
+    else if(e.key==='ArrowLeft'){ e.preventDefault(); prev(); }
+  }
+
+  /* ── Tracker home entry: one row card when there are knit/crochet patterns ── */
+  var stripEl=null;
+  function strip(){
+    var up=document.getElementById('trk-upload'); if(!up) return;
+    if(!stripEl){
+      stripEl=document.createElement('div'); stripEl.id='pkc-strip';
+      stripEl.innerHTML='<button type="button"><span class="ic"><svg viewBox="0 0 24 24">'+IC.needles+'</svg></span><span class="mid"><b></b><small></small></span><span class="go"><svg viewBox="0 0 24 24">'+IC.next+'</svg></span></button>';
+      stripEl.querySelector('button').onclick=function(){ pkcOpen(); };
+    }
+    var anchor=document.getElementById('pltl-head')||document.getElementById('trk-newpat');
+    if(anchor && stripEl.previousSibling!==anchor) anchor.parentNode.insertBefore(stripEl, anchor.nextSibling);
+    var list=all(); list.sort(function(a,b){ return (b.updated||0)-(a.updated||0); });
+    stripEl.classList.toggle('on', list.length>0);
+    if(!list.length) return;
+    stripEl.querySelector('b').textContent=tx('kc.title');
+    stripEl.querySelector('small').textContent=(list.length===1?tx('kc.pattern'):tx('kc.patterns',{n:list.length}))+' · '+tx('kc.cont',{x:list[0].name});
+  }
+  window.pkcOpen=function(what){
+    try{
+      if(what==='new'){ home(); sheet('<p class="lbl">'+esc(tx('kc.addlbl'))+'</p>'+addRows()); return; }
+      if(what) return open(what);
+      home();
+    }catch(e){ try{ console.error('[pkc]',e); }catch(_){} }
+  };
+  window.pkcParse=parse; window.pkcPlan=plan;   // for tests
+  function init(){
+    strip();
+    var wrap=document.getElementById('trk-upload');
+    if(wrap){ try{ new MutationObserver(function(){ if(stripEl && !stripEl.parentNode) strip(); else if(document.getElementById('pltl-head') && stripEl && stripEl.previousSibling!==document.getElementById('pltl-head')) strip(); }).observe(wrap,{childList:true}); }catch(e){} }
+    var pl=window.plApplyLang;
+    if(typeof pl==='function' && !pl._pkc){ window.plApplyLang=function(){ var r=pl.apply(this,arguments); try{ strip(); if(root && !root.hidden){ var v=root.getAttribute('data-view'); if(v==='home') home(); else if(v==='read') render(false); } }catch(e){} return r; }; window.plApplyLang._pkc=1; }
+    var c=document.getElementById('trk-src-knit');
+    if(c){ c.onclick=function(){ pkcOpen(all().length?null:'new'); }; c.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); c.onclick(); } }; }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
 </body>
