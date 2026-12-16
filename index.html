@@ -6047,7 +6047,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v798';
+window.PATTERNLY_BUILD='v799';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -45962,6 +45962,8 @@ body.dark #pkc .st.cur{box-shadow:none}
 #pkc .ab{border-bottom:1.5px dotted currentColor;cursor:help}
 #pkc .sz{font-weight:800;color:var(--k-acc);background:var(--k-chip);border-radius:5px;padding:0 2px;margin:0 -1px}
 #pkc .cnt{display:inline-block;font-size:.8em;font-weight:700;color:var(--k-mute);border:1px solid var(--k-line);border-radius:999px;padding:0 8px;white-space:nowrap}
+#pkc .nt{font-size:.88rem;line-height:1.5;color:var(--k-mute);margin:2px 4px 10px;padding-left:10px;border-left:3px solid var(--k-line)}
+#pkc .sec .lb{font-family:'DM Sans',system-ui,sans-serif;font-size:.7rem;font-weight:800;color:var(--k-acc);background:var(--k-chip);border-radius:7px;padding:2px 8px;vertical-align:3px;margin-left:4px}
 #pkc .fin{text-align:center;padding:22px 10px 6px;font-family:'DM Serif Display',Georgia,serif;font-size:1.3rem}
 #pkc .tip{font-size:.8rem;color:var(--k-mute);margin:0 2px 12px}
 #pkc .dock{flex:none;border-top:1px solid var(--k-line);background:var(--k-card);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
@@ -46027,14 +46029,14 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
 (function(){
   'use strict';
   var S={
-    en:{'kc.title':'Knitting & crochet','kc.sub':'Written patterns, one row at a time','kc.add':'Add pattern','kc.empty':'No knitting or crochet patterns yet','kc.emptysub':'Add a PDF or paste a written pattern, then follow it one row at a time.','kc.pdf':'Upload a PDF or text file','kc.pdfsub':'We split it into rows and rounds for you','kc.paste':'Paste the pattern text','kc.pastesub':'Copied from a website, email or document','kc.sample':'Try a sample pattern','kc.samplesub':'Easy beanie (knitting) or round coaster (crochet)','kc.addlbl':'Add a knitting or crochet pattern','kc.name':'Pattern name','kc.text':'Pattern text','kc.craft':'Craft','kc.knit':'Knitting','kc.crochet':'Crochet','kc.start':'Start','kc.reading':'Reading the PDF…','kc.nopdf':'We found no text in this file. If it is a scanned picture, paste the text instead.','kc.nosteps':'We could not find any rows in this text. Check that it is a written pattern.','kc.next':'Next row','kc.nextrnd':'Next round','kc.done':'Done','kc.donerep':'Done repeating','kc.row':'Row','kc.rnd':'Round','kc.step':'Step','kc.rep':'Repeat {a} of {b}','kc.repopen':'Repeat {a}','kc.rowsof':'{a} of {b}','kc.open':'Work until it says, then tap {d}','kc.count':'Rows worked here: {n}','kc.steps':'{a} of {b}','kc.fin':'Finished! Well done.','kc.again':'Start again','kc.notes':'Materials and notes','kc.size':'Size','kc.terms':'Crochet terms','kc.screen':'Keep screen on','kc.edit':'Edit pattern text','kc.rename':'Rename','kc.del':'Delete','kc.delq':'Delete this pattern and its progress?','kc.save':'Save','kc.cancel':'Cancel','kc.tap':'Tap a step to jump to it. Tap an underlined word to see what it means.','kc.enonly':'Stitch explanations are in English for now.','kc.device':'Saved on this device.','kc.patterns':'{n} patterns','kc.pattern':'1 pattern','kc.cont':'Continue {x}','kc.now':'You are here','kc.yarn':'Get the yarn','kc.back':'Back','kc.more':'More','kc.notstarted':'Not started','kc.pct':'{p}% done','kc.whatis':'What is this?'},
-    fr:{'kc.title':'Tricot et crochet','kc.sub':'Modèles écrits, un rang à la fois','kc.add':'Ajouter','kc.empty':'Aucun modèle de tricot ou crochet','kc.emptysub':'Ajoutez un PDF ou collez un modèle écrit, puis suivez-le rang par rang.','kc.pdf':'Importer un PDF ou un fichier texte','kc.pdfsub':'Nous le découpons en rangs et en tours','kc.paste':'Coller le texte du modèle','kc.pastesub':'Copié d’un site, d’un e-mail ou d’un document','kc.sample':'Essayer un modèle exemple','kc.samplesub':'Bonnet facile (tricot) ou dessous de verre rond (crochet)','kc.addlbl':'Ajouter un modèle de tricot ou crochet','kc.name':'Nom du modèle','kc.text':'Texte du modèle','kc.craft':'Technique','kc.knit':'Tricot','kc.crochet':'Crochet','kc.start':'Commencer','kc.reading':'Lecture du PDF…','kc.nopdf':'Aucun texte trouvé dans ce fichier. Si c’est une image scannée, collez plutôt le texte.','kc.nosteps':'Aucun rang trouvé dans ce texte. Vérifiez que c’est un modèle écrit.','kc.next':'Rang suivant','kc.nextrnd':'Tour suivant','kc.done':'Fait','kc.donerep':'Fin des répétitions','kc.row':'Rang','kc.rnd':'Tour','kc.step':'Étape','kc.rep':'Répétition {a} sur {b}','kc.repopen':'Répétition {a}','kc.rowsof':'{a} sur {b}','kc.open':'Continuez comme indiqué, puis touchez {d}','kc.count':'Rangs faits ici : {n}','kc.steps':'{a} sur {b}','kc.fin':'Terminé ! Bravo.','kc.again':'Recommencer','kc.notes':'Matériel et notes','kc.size':'Taille','kc.terms':'Termes de crochet','kc.screen':'Garder l’écran allumé','kc.edit':'Modifier le texte','kc.rename':'Renommer','kc.del':'Supprimer','kc.delq':'Supprimer ce modèle et sa progression ?','kc.save':'Enregistrer','kc.cancel':'Annuler','kc.tap':'Touchez une étape pour y aller. Touchez un mot souligné pour son explication.','kc.enonly':'Les explications des points sont en anglais pour le moment.','kc.device':'Enregistré sur cet appareil.','kc.patterns':'{n} modèles','kc.pattern':'1 modèle','kc.cont':'Continuer {x}','kc.now':'Vous êtes ici','kc.yarn':'Acheter le fil','kc.back':'Retour','kc.more':'Plus','kc.notstarted':'Pas commencé','kc.pct':'{p} % fait','kc.whatis':'Qu’est-ce que c’est ?'},
-    de:{'kc.title':'Stricken & Häkeln','kc.sub':'Geschriebene Anleitungen, Reihe für Reihe','kc.add':'Hinzufügen','kc.empty':'Noch keine Strick- oder Häkelanleitungen','kc.emptysub':'Füge ein PDF hinzu oder füge eine Anleitung ein und folge ihr Reihe für Reihe.','kc.pdf':'PDF oder Textdatei hochladen','kc.pdfsub':'Wir teilen sie in Reihen und Runden auf','kc.paste':'Anleitungstext einfügen','kc.pastesub':'Aus einer Website, E-Mail oder einem Dokument kopiert','kc.sample':'Beispielanleitung testen','kc.samplesub':'Einfache Mütze (Stricken) oder runder Untersetzer (Häkeln)','kc.addlbl':'Strick- oder Häkelanleitung hinzufügen','kc.name':'Name der Anleitung','kc.text':'Anleitungstext','kc.craft':'Technik','kc.knit':'Stricken','kc.crochet':'Häkeln','kc.start':'Starten','kc.reading':'PDF wird gelesen…','kc.nopdf':'In dieser Datei wurde kein Text gefunden. Ist es ein eingescanntes Bild, füge den Text lieber ein.','kc.nosteps':'In diesem Text wurden keine Reihen gefunden. Ist es eine geschriebene Anleitung?','kc.next':'Nächste Reihe','kc.nextrnd':'Nächste Runde','kc.done':'Fertig','kc.donerep':'Wiederholen beendet','kc.row':'Reihe','kc.rnd':'Runde','kc.step':'Schritt','kc.rep':'Wiederholung {a} von {b}','kc.repopen':'Wiederholung {a}','kc.rowsof':'{a} von {b}','kc.open':'Arbeite wie angegeben, dann tippe auf {d}','kc.count':'Reihen hier gestrickt: {n}','kc.steps':'{a} von {b}','kc.fin':'Fertig! Gut gemacht.','kc.again':'Neu beginnen','kc.notes':'Material und Hinweise','kc.size':'Größe','kc.terms':'Häkelbegriffe','kc.screen':'Bildschirm anlassen','kc.edit':'Anleitungstext bearbeiten','kc.rename':'Umbenennen','kc.del':'Löschen','kc.delq':'Diese Anleitung und ihren Fortschritt löschen?','kc.save':'Speichern','kc.cancel':'Abbrechen','kc.tap':'Tippe auf einen Schritt, um dorthin zu springen. Tippe auf ein unterstrichenes Wort für die Erklärung.','kc.enonly':'Die Maschenerklärungen sind vorerst auf Englisch.','kc.device':'Auf diesem Gerät gespeichert.','kc.patterns':'{n} Anleitungen','kc.pattern':'1 Anleitung','kc.cont':'Weiter mit {x}','kc.now':'Du bist hier','kc.yarn':'Garn kaufen','kc.back':'Zurück','kc.more':'Mehr','kc.notstarted':'Nicht begonnen','kc.pct':'{p} % fertig','kc.whatis':'Was ist das?'},
-    nl:{'kc.title':'Breien & haken','kc.sub':'Geschreven patronen, één toer tegelijk','kc.add':'Toevoegen','kc.empty':'Nog geen brei- of haakpatronen','kc.emptysub':'Voeg een PDF toe of plak een geschreven patroon en volg het toer voor toer.','kc.pdf':'PDF of tekstbestand uploaden','kc.pdfsub':'Wij verdelen het in naalden en toeren','kc.paste':'Patroontekst plakken','kc.pastesub':'Gekopieerd van een website, e-mail of document','kc.sample':'Probeer een voorbeeldpatroon','kc.samplesub':'Makkelijke muts (breien) of ronde onderzetter (haken)','kc.addlbl':'Brei- of haakpatroon toevoegen','kc.name':'Naam van het patroon','kc.text':'Patroontekst','kc.craft':'Techniek','kc.knit':'Breien','kc.crochet':'Haken','kc.start':'Starten','kc.reading':'PDF wordt gelezen…','kc.nopdf':'Geen tekst gevonden in dit bestand. Is het een gescande afbeelding, plak dan de tekst.','kc.nosteps':'Geen toeren gevonden in deze tekst. Is het een geschreven patroon?','kc.next':'Volgende naald','kc.nextrnd':'Volgende toer','kc.done':'Klaar','kc.donerep':'Klaar met herhalen','kc.row':'Naald','kc.rnd':'Toer','kc.step':'Stap','kc.rep':'Herhaling {a} van {b}','kc.repopen':'Herhaling {a}','kc.rowsof':'{a} van {b}','kc.open':'Werk zoals beschreven en tik dan op {d}','kc.count':'Toeren hier gedaan: {n}','kc.steps':'{a} van {b}','kc.fin':'Klaar! Goed gedaan.','kc.again':'Opnieuw beginnen','kc.notes':'Materialen en notities','kc.size':'Maat','kc.terms':'Haaktermen','kc.screen':'Scherm aan laten','kc.edit':'Patroontekst bewerken','kc.rename':'Naam wijzigen','kc.del':'Verwijderen','kc.delq':'Dit patroon en de voortgang verwijderen?','kc.save':'Opslaan','kc.cancel':'Annuleren','kc.tap':'Tik op een stap om erheen te gaan. Tik op een onderstreept woord voor uitleg.','kc.enonly':'De uitleg van steken is voorlopig in het Engels.','kc.device':'Opgeslagen op dit apparaat.','kc.patterns':'{n} patronen','kc.pattern':'1 patroon','kc.cont':'Verder met {x}','kc.now':'Je bent hier','kc.yarn':'Garen kopen','kc.back':'Terug','kc.more':'Meer','kc.notstarted':'Niet begonnen','kc.pct':'{p}% klaar','kc.whatis':'Wat is dit?'},
-    ru:{'kc.title':'Вязание спицами и крючком','kc.sub':'Текстовые схемы, по одному ряду','kc.add':'Добавить','kc.empty':'Пока нет схем вязания','kc.emptysub':'Добавьте PDF или вставьте текст схемы и вяжите по одному ряду.','kc.pdf':'Загрузить PDF или текстовый файл','kc.pdfsub':'Мы разделим его на ряды и круги','kc.paste':'Вставить текст схемы','kc.pastesub':'Скопированный с сайта, из письма или документа','kc.sample':'Попробовать пример','kc.samplesub':'Простая шапка (спицы) или круглая подставка (крючок)','kc.addlbl':'Добавить схему вязания','kc.name':'Название','kc.text':'Текст схемы','kc.craft':'Техника','kc.knit':'Спицы','kc.crochet':'Крючок','kc.start':'Начать','kc.reading':'Читаем PDF…','kc.nopdf':'В этом файле нет текста. Если это скан, вставьте текст вручную.','kc.nosteps':'В этом тексте не найдены ряды. Проверьте, что это текстовая схема.','kc.next':'Следующий ряд','kc.nextrnd':'Следующий круг','kc.done':'Готово','kc.donerep':'Повторы закончены','kc.row':'Ряд','kc.rnd':'Круг','kc.step':'Шаг','kc.rep':'Повтор {a} из {b}','kc.repopen':'Повтор {a}','kc.rowsof':'{a} из {b}','kc.open':'Вяжите как указано, затем нажмите {d}','kc.count':'Рядов здесь: {n}','kc.steps':'{a} из {b}','kc.fin':'Готово! Отличная работа.','kc.again':'Начать заново','kc.notes':'Материалы и заметки','kc.size':'Размер','kc.terms':'Термины крючка','kc.screen':'Не выключать экран','kc.edit':'Изменить текст схемы','kc.rename':'Переименовать','kc.del':'Удалить','kc.delq':'Удалить эту схему и прогресс?','kc.save':'Сохранить','kc.cancel':'Отмена','kc.tap':'Нажмите на шаг, чтобы перейти к нему. Нажмите на подчёркнутое слово, чтобы увидеть объяснение.','kc.enonly':'Объяснения петель пока на английском.','kc.device':'Сохранено на этом устройстве.','kc.patterns':'Схем: {n}','kc.pattern':'1 схема','kc.cont':'Продолжить {x}','kc.now':'Вы здесь','kc.yarn':'Купить пряжу','kc.back':'Назад','kc.more':'Ещё','kc.notstarted':'Не начато','kc.pct':'Готово {p}%','kc.whatis':'Что это?'},
-    uk:{'kc.title':'В’язання спицями й гачком','kc.sub':'Текстові схеми, по одному ряду','kc.add':'Додати','kc.empty':'Поки немає схем в’язання','kc.emptysub':'Додайте PDF або вставте текст схеми й в’яжіть по одному ряду.','kc.pdf':'Завантажити PDF або текстовий файл','kc.pdfsub':'Ми розділимо його на ряди й кола','kc.paste':'Вставити текст схеми','kc.pastesub':'Скопійований із сайту, листа чи документа','kc.sample':'Спробувати приклад','kc.samplesub':'Проста шапка (спиці) або кругла підставка (гачок)','kc.addlbl':'Додати схему в’язання','kc.name':'Назва','kc.text':'Текст схеми','kc.craft':'Техніка','kc.knit':'Спиці','kc.crochet':'Гачок','kc.start':'Почати','kc.reading':'Читаємо PDF…','kc.nopdf':'У цьому файлі немає тексту. Якщо це скан, вставте текст вручну.','kc.nosteps':'У цьому тексті не знайдено рядів. Перевірте, що це текстова схема.','kc.next':'Наступний ряд','kc.nextrnd':'Наступне коло','kc.done':'Готово','kc.donerep':'Повтори завершено','kc.row':'Ряд','kc.rnd':'Коло','kc.step':'Крок','kc.rep':'Повтор {a} з {b}','kc.repopen':'Повтор {a}','kc.rowsof':'{a} з {b}','kc.open':'В’яжіть як указано, потім натисніть {d}','kc.count':'Рядів тут: {n}','kc.steps':'{a} з {b}','kc.fin':'Готово! Чудова робота.','kc.again':'Почати знову','kc.notes':'Матеріали й нотатки','kc.size':'Розмір','kc.terms':'Терміни гачка','kc.screen':'Не вимикати екран','kc.edit':'Змінити текст схеми','kc.rename':'Перейменувати','kc.del':'Видалити','kc.delq':'Видалити цю схему та прогрес?','kc.save':'Зберегти','kc.cancel':'Скасувати','kc.tap':'Торкніться кроку, щоб перейти до нього. Торкніться підкресленого слова, щоб побачити пояснення.','kc.enonly':'Пояснення петель поки англійською.','kc.device':'Збережено на цьому пристрої.','kc.patterns':'Схем: {n}','kc.pattern':'1 схема','kc.cont':'Продовжити {x}','kc.now':'Ви тут','kc.yarn':'Купити пряжу','kc.back':'Назад','kc.more':'Ще','kc.notstarted':'Не розпочато','kc.pct':'Готово {p}%','kc.whatis':'Що це?'},
-    es:{'kc.title':'Punto y ganchillo','kc.sub':'Patrones escritos, una vuelta cada vez','kc.add':'Añadir','kc.empty':'Aún no hay patrones de punto o ganchillo','kc.emptysub':'Añade un PDF o pega un patrón escrito y síguelo vuelta a vuelta.','kc.pdf':'Subir un PDF o archivo de texto','kc.pdfsub':'Lo dividimos en filas y vueltas','kc.paste':'Pegar el texto del patrón','kc.pastesub':'Copiado de una web, correo o documento','kc.sample':'Probar un patrón de ejemplo','kc.samplesub':'Gorro fácil (punto) o posavasos redondo (ganchillo)','kc.addlbl':'Añadir un patrón de punto o ganchillo','kc.name':'Nombre del patrón','kc.text':'Texto del patrón','kc.craft':'Técnica','kc.knit':'Punto','kc.crochet':'Ganchillo','kc.start':'Empezar','kc.reading':'Leyendo el PDF…','kc.nopdf':'No hay texto en este archivo. Si es una imagen escaneada, pega el texto.','kc.nosteps':'No encontramos filas en este texto. Comprueba que es un patrón escrito.','kc.next':'Siguiente fila','kc.nextrnd':'Siguiente vuelta','kc.done':'Hecho','kc.donerep':'Fin de repeticiones','kc.row':'Fila','kc.rnd':'Vuelta','kc.step':'Paso','kc.rep':'Repetición {a} de {b}','kc.repopen':'Repetición {a}','kc.rowsof':'{a} de {b}','kc.open':'Teje como indica y toca {d}','kc.count':'Filas hechas aquí: {n}','kc.steps':'{a} de {b}','kc.fin':'¡Terminado! Bien hecho.','kc.again':'Empezar de nuevo','kc.notes':'Materiales y notas','kc.size':'Talla','kc.terms':'Términos de ganchillo','kc.screen':'Mantener la pantalla encendida','kc.edit':'Editar el texto','kc.rename':'Renombrar','kc.del':'Eliminar','kc.delq':'¿Eliminar este patrón y su progreso?','kc.save':'Guardar','kc.cancel':'Cancelar','kc.tap':'Toca un paso para ir a él. Toca una palabra subrayada para ver qué significa.','kc.enonly':'Las explicaciones de puntos están en inglés por ahora.','kc.device':'Guardado en este dispositivo.','kc.patterns':'{n} patrones','kc.pattern':'1 patrón','kc.cont':'Continuar {x}','kc.now':'Estás aquí','kc.yarn':'Comprar el hilo','kc.back':'Volver','kc.more':'Más','kc.notstarted':'Sin empezar','kc.pct':'{p} % hecho','kc.whatis':'¿Qué es esto?'},
-    it:{'kc.title':'Maglia e uncinetto','kc.sub':'Schemi scritti, un giro alla volta','kc.add':'Aggiungi','kc.empty':'Ancora nessuno schema di maglia o uncinetto','kc.emptysub':'Aggiungi un PDF o incolla uno schema scritto e seguilo un ferro alla volta.','kc.pdf':'Carica un PDF o un file di testo','kc.pdfsub':'Lo dividiamo in ferri e giri','kc.paste':'Incolla il testo dello schema','kc.pastesub':'Copiato da un sito, un’e-mail o un documento','kc.sample':'Prova uno schema di esempio','kc.samplesub':'Berretto facile (maglia) o sottobicchiere rotondo (uncinetto)','kc.addlbl':'Aggiungi uno schema di maglia o uncinetto','kc.name':'Nome dello schema','kc.text':'Testo dello schema','kc.craft':'Tecnica','kc.knit':'Maglia','kc.crochet':'Uncinetto','kc.start':'Inizia','kc.reading':'Lettura del PDF…','kc.nopdf':'Nessun testo in questo file. Se è un’immagine scansionata, incolla il testo.','kc.nosteps':'Nessun ferro trovato in questo testo. Controlla che sia uno schema scritto.','kc.next':'Ferro successivo','kc.nextrnd':'Giro successivo','kc.done':'Fatto','kc.donerep':'Ripetizioni finite','kc.row':'Ferro','kc.rnd':'Giro','kc.step':'Passo','kc.rep':'Ripetizione {a} di {b}','kc.repopen':'Ripetizione {a}','kc.rowsof':'{a} di {b}','kc.open':'Lavora come indicato, poi tocca {d}','kc.count':'Ferri fatti qui: {n}','kc.steps':'{a} di {b}','kc.fin':'Finito! Ben fatto.','kc.again':'Ricomincia','kc.notes':'Materiali e note','kc.size':'Taglia','kc.terms':'Termini uncinetto','kc.screen':'Tieni lo schermo acceso','kc.edit':'Modifica il testo','kc.rename':'Rinomina','kc.del':'Elimina','kc.delq':'Eliminare questo schema e i progressi?','kc.save':'Salva','kc.cancel':'Annulla','kc.tap':'Tocca un passo per andarci. Tocca una parola sottolineata per vedere cosa significa.','kc.enonly':'Le spiegazioni dei punti per ora sono in inglese.','kc.device':'Salvato su questo dispositivo.','kc.patterns':'{n} schemi','kc.pattern':'1 schema','kc.cont':'Continua {x}','kc.now':'Sei qui','kc.yarn':'Compra il filato','kc.back':'Indietro','kc.more':'Altro','kc.notstarted':'Non iniziato','kc.pct':'{p}% fatto','kc.whatis':'Che cos’è?'}
+    en:{'kc.again1':'Second time','kc.piece':'Piece {a} of {b}','kc.pieces':'{n} pieces','kc.title':'Knitting & crochet','kc.sub':'Written patterns, one row at a time','kc.add':'Add pattern','kc.empty':'No knitting or crochet patterns yet','kc.emptysub':'Add a PDF or paste a written pattern, then follow it one row at a time.','kc.pdf':'Upload a PDF or text file','kc.pdfsub':'We split it into rows and rounds for you','kc.paste':'Paste the pattern text','kc.pastesub':'Copied from a website, email or document','kc.sample':'Try a sample pattern','kc.samplesub':'Easy beanie (knitting) or round coaster (crochet)','kc.addlbl':'Add a knitting or crochet pattern','kc.name':'Pattern name','kc.text':'Pattern text','kc.craft':'Craft','kc.knit':'Knitting','kc.crochet':'Crochet','kc.start':'Start','kc.reading':'Reading the PDF…','kc.nopdf':'We found no text in this file. If it is a scanned picture, paste the text instead.','kc.nosteps':'We could not find any rows in this text. Check that it is a written pattern.','kc.next':'Next row','kc.nextrnd':'Next round','kc.done':'Done','kc.donerep':'Done repeating','kc.row':'Row','kc.rnd':'Round','kc.step':'Step','kc.rep':'Repeat {a} of {b}','kc.repopen':'Repeat {a}','kc.rowsof':'{a} of {b}','kc.open':'Work until it says, then tap {d}','kc.count':'Rows worked here: {n}','kc.steps':'{a} of {b}','kc.fin':'Finished! Well done.','kc.again':'Start again','kc.notes':'Materials and notes','kc.size':'Size','kc.terms':'Crochet terms','kc.screen':'Keep screen on','kc.edit':'Edit pattern text','kc.rename':'Rename','kc.del':'Delete','kc.delq':'Delete this pattern and its progress?','kc.save':'Save','kc.cancel':'Cancel','kc.tap':'Tap a step to jump to it. Tap an underlined word to see what it means.','kc.enonly':'Stitch explanations are in English for now.','kc.device':'Saved on this device.','kc.patterns':'{n} patterns','kc.pattern':'1 pattern','kc.cont':'Continue {x}','kc.now':'You are here','kc.yarn':'Get the yarn','kc.back':'Back','kc.more':'More','kc.notstarted':'Not started','kc.pct':'{p}% done','kc.whatis':'What is this?'},
+    fr:{'kc.again1':'Deuxième fois','kc.piece':'Pièce {a} sur {b}','kc.pieces':'{n} pièces','kc.title':'Tricot et crochet','kc.sub':'Modèles écrits, un rang à la fois','kc.add':'Ajouter','kc.empty':'Aucun modèle de tricot ou crochet','kc.emptysub':'Ajoutez un PDF ou collez un modèle écrit, puis suivez-le rang par rang.','kc.pdf':'Importer un PDF ou un fichier texte','kc.pdfsub':'Nous le découpons en rangs et en tours','kc.paste':'Coller le texte du modèle','kc.pastesub':'Copié d’un site, d’un e-mail ou d’un document','kc.sample':'Essayer un modèle exemple','kc.samplesub':'Bonnet facile (tricot) ou dessous de verre rond (crochet)','kc.addlbl':'Ajouter un modèle de tricot ou crochet','kc.name':'Nom du modèle','kc.text':'Texte du modèle','kc.craft':'Technique','kc.knit':'Tricot','kc.crochet':'Crochet','kc.start':'Commencer','kc.reading':'Lecture du PDF…','kc.nopdf':'Aucun texte trouvé dans ce fichier. Si c’est une image scannée, collez plutôt le texte.','kc.nosteps':'Aucun rang trouvé dans ce texte. Vérifiez que c’est un modèle écrit.','kc.next':'Rang suivant','kc.nextrnd':'Tour suivant','kc.done':'Fait','kc.donerep':'Fin des répétitions','kc.row':'Rang','kc.rnd':'Tour','kc.step':'Étape','kc.rep':'Répétition {a} sur {b}','kc.repopen':'Répétition {a}','kc.rowsof':'{a} sur {b}','kc.open':'Continuez comme indiqué, puis touchez {d}','kc.count':'Rangs faits ici : {n}','kc.steps':'{a} sur {b}','kc.fin':'Terminé ! Bravo.','kc.again':'Recommencer','kc.notes':'Matériel et notes','kc.size':'Taille','kc.terms':'Termes de crochet','kc.screen':'Garder l’écran allumé','kc.edit':'Modifier le texte','kc.rename':'Renommer','kc.del':'Supprimer','kc.delq':'Supprimer ce modèle et sa progression ?','kc.save':'Enregistrer','kc.cancel':'Annuler','kc.tap':'Touchez une étape pour y aller. Touchez un mot souligné pour son explication.','kc.enonly':'Les explications des points sont en anglais pour le moment.','kc.device':'Enregistré sur cet appareil.','kc.patterns':'{n} modèles','kc.pattern':'1 modèle','kc.cont':'Continuer {x}','kc.now':'Vous êtes ici','kc.yarn':'Acheter le fil','kc.back':'Retour','kc.more':'Plus','kc.notstarted':'Pas commencé','kc.pct':'{p} % fait','kc.whatis':'Qu’est-ce que c’est ?'},
+    de:{'kc.again1':'Zweites Mal','kc.piece':'Teil {a} von {b}','kc.pieces':'{n} Teile','kc.title':'Stricken & Häkeln','kc.sub':'Geschriebene Anleitungen, Reihe für Reihe','kc.add':'Hinzufügen','kc.empty':'Noch keine Strick- oder Häkelanleitungen','kc.emptysub':'Füge ein PDF hinzu oder füge eine Anleitung ein und folge ihr Reihe für Reihe.','kc.pdf':'PDF oder Textdatei hochladen','kc.pdfsub':'Wir teilen sie in Reihen und Runden auf','kc.paste':'Anleitungstext einfügen','kc.pastesub':'Aus einer Website, E-Mail oder einem Dokument kopiert','kc.sample':'Beispielanleitung testen','kc.samplesub':'Einfache Mütze (Stricken) oder runder Untersetzer (Häkeln)','kc.addlbl':'Strick- oder Häkelanleitung hinzufügen','kc.name':'Name der Anleitung','kc.text':'Anleitungstext','kc.craft':'Technik','kc.knit':'Stricken','kc.crochet':'Häkeln','kc.start':'Starten','kc.reading':'PDF wird gelesen…','kc.nopdf':'In dieser Datei wurde kein Text gefunden. Ist es ein eingescanntes Bild, füge den Text lieber ein.','kc.nosteps':'In diesem Text wurden keine Reihen gefunden. Ist es eine geschriebene Anleitung?','kc.next':'Nächste Reihe','kc.nextrnd':'Nächste Runde','kc.done':'Fertig','kc.donerep':'Wiederholen beendet','kc.row':'Reihe','kc.rnd':'Runde','kc.step':'Schritt','kc.rep':'Wiederholung {a} von {b}','kc.repopen':'Wiederholung {a}','kc.rowsof':'{a} von {b}','kc.open':'Arbeite wie angegeben, dann tippe auf {d}','kc.count':'Reihen hier gestrickt: {n}','kc.steps':'{a} von {b}','kc.fin':'Fertig! Gut gemacht.','kc.again':'Neu beginnen','kc.notes':'Material und Hinweise','kc.size':'Größe','kc.terms':'Häkelbegriffe','kc.screen':'Bildschirm anlassen','kc.edit':'Anleitungstext bearbeiten','kc.rename':'Umbenennen','kc.del':'Löschen','kc.delq':'Diese Anleitung und ihren Fortschritt löschen?','kc.save':'Speichern','kc.cancel':'Abbrechen','kc.tap':'Tippe auf einen Schritt, um dorthin zu springen. Tippe auf ein unterstrichenes Wort für die Erklärung.','kc.enonly':'Die Maschenerklärungen sind vorerst auf Englisch.','kc.device':'Auf diesem Gerät gespeichert.','kc.patterns':'{n} Anleitungen','kc.pattern':'1 Anleitung','kc.cont':'Weiter mit {x}','kc.now':'Du bist hier','kc.yarn':'Garn kaufen','kc.back':'Zurück','kc.more':'Mehr','kc.notstarted':'Nicht begonnen','kc.pct':'{p} % fertig','kc.whatis':'Was ist das?'},
+    nl:{'kc.again1':'Tweede keer','kc.piece':'Deel {a} van {b}','kc.pieces':'{n} delen','kc.title':'Breien & haken','kc.sub':'Geschreven patronen, één toer tegelijk','kc.add':'Toevoegen','kc.empty':'Nog geen brei- of haakpatronen','kc.emptysub':'Voeg een PDF toe of plak een geschreven patroon en volg het toer voor toer.','kc.pdf':'PDF of tekstbestand uploaden','kc.pdfsub':'Wij verdelen het in naalden en toeren','kc.paste':'Patroontekst plakken','kc.pastesub':'Gekopieerd van een website, e-mail of document','kc.sample':'Probeer een voorbeeldpatroon','kc.samplesub':'Makkelijke muts (breien) of ronde onderzetter (haken)','kc.addlbl':'Brei- of haakpatroon toevoegen','kc.name':'Naam van het patroon','kc.text':'Patroontekst','kc.craft':'Techniek','kc.knit':'Breien','kc.crochet':'Haken','kc.start':'Starten','kc.reading':'PDF wordt gelezen…','kc.nopdf':'Geen tekst gevonden in dit bestand. Is het een gescande afbeelding, plak dan de tekst.','kc.nosteps':'Geen toeren gevonden in deze tekst. Is het een geschreven patroon?','kc.next':'Volgende naald','kc.nextrnd':'Volgende toer','kc.done':'Klaar','kc.donerep':'Klaar met herhalen','kc.row':'Naald','kc.rnd':'Toer','kc.step':'Stap','kc.rep':'Herhaling {a} van {b}','kc.repopen':'Herhaling {a}','kc.rowsof':'{a} van {b}','kc.open':'Werk zoals beschreven en tik dan op {d}','kc.count':'Toeren hier gedaan: {n}','kc.steps':'{a} van {b}','kc.fin':'Klaar! Goed gedaan.','kc.again':'Opnieuw beginnen','kc.notes':'Materialen en notities','kc.size':'Maat','kc.terms':'Haaktermen','kc.screen':'Scherm aan laten','kc.edit':'Patroontekst bewerken','kc.rename':'Naam wijzigen','kc.del':'Verwijderen','kc.delq':'Dit patroon en de voortgang verwijderen?','kc.save':'Opslaan','kc.cancel':'Annuleren','kc.tap':'Tik op een stap om erheen te gaan. Tik op een onderstreept woord voor uitleg.','kc.enonly':'De uitleg van steken is voorlopig in het Engels.','kc.device':'Opgeslagen op dit apparaat.','kc.patterns':'{n} patronen','kc.pattern':'1 patroon','kc.cont':'Verder met {x}','kc.now':'Je bent hier','kc.yarn':'Garen kopen','kc.back':'Terug','kc.more':'Meer','kc.notstarted':'Niet begonnen','kc.pct':'{p}% klaar','kc.whatis':'Wat is dit?'},
+    ru:{'kc.again1':'Второй раз','kc.piece':'Деталь {a} из {b}','kc.pieces':'Деталей: {n}','kc.title':'Вязание спицами и крючком','kc.sub':'Текстовые схемы, по одному ряду','kc.add':'Добавить','kc.empty':'Пока нет схем вязания','kc.emptysub':'Добавьте PDF или вставьте текст схемы и вяжите по одному ряду.','kc.pdf':'Загрузить PDF или текстовый файл','kc.pdfsub':'Мы разделим его на ряды и круги','kc.paste':'Вставить текст схемы','kc.pastesub':'Скопированный с сайта, из письма или документа','kc.sample':'Попробовать пример','kc.samplesub':'Простая шапка (спицы) или круглая подставка (крючок)','kc.addlbl':'Добавить схему вязания','kc.name':'Название','kc.text':'Текст схемы','kc.craft':'Техника','kc.knit':'Спицы','kc.crochet':'Крючок','kc.start':'Начать','kc.reading':'Читаем PDF…','kc.nopdf':'В этом файле нет текста. Если это скан, вставьте текст вручную.','kc.nosteps':'В этом тексте не найдены ряды. Проверьте, что это текстовая схема.','kc.next':'Следующий ряд','kc.nextrnd':'Следующий круг','kc.done':'Готово','kc.donerep':'Повторы закончены','kc.row':'Ряд','kc.rnd':'Круг','kc.step':'Шаг','kc.rep':'Повтор {a} из {b}','kc.repopen':'Повтор {a}','kc.rowsof':'{a} из {b}','kc.open':'Вяжите как указано, затем нажмите {d}','kc.count':'Рядов здесь: {n}','kc.steps':'{a} из {b}','kc.fin':'Готово! Отличная работа.','kc.again':'Начать заново','kc.notes':'Материалы и заметки','kc.size':'Размер','kc.terms':'Термины крючка','kc.screen':'Не выключать экран','kc.edit':'Изменить текст схемы','kc.rename':'Переименовать','kc.del':'Удалить','kc.delq':'Удалить эту схему и прогресс?','kc.save':'Сохранить','kc.cancel':'Отмена','kc.tap':'Нажмите на шаг, чтобы перейти к нему. Нажмите на подчёркнутое слово, чтобы увидеть объяснение.','kc.enonly':'Объяснения петель пока на английском.','kc.device':'Сохранено на этом устройстве.','kc.patterns':'Схем: {n}','kc.pattern':'1 схема','kc.cont':'Продолжить {x}','kc.now':'Вы здесь','kc.yarn':'Купить пряжу','kc.back':'Назад','kc.more':'Ещё','kc.notstarted':'Не начато','kc.pct':'Готово {p}%','kc.whatis':'Что это?'},
+    uk:{'kc.again1':'Другий раз','kc.piece':'Деталь {a} з {b}','kc.pieces':'Деталей: {n}','kc.title':'В’язання спицями й гачком','kc.sub':'Текстові схеми, по одному ряду','kc.add':'Додати','kc.empty':'Поки немає схем в’язання','kc.emptysub':'Додайте PDF або вставте текст схеми й в’яжіть по одному ряду.','kc.pdf':'Завантажити PDF або текстовий файл','kc.pdfsub':'Ми розділимо його на ряди й кола','kc.paste':'Вставити текст схеми','kc.pastesub':'Скопійований із сайту, листа чи документа','kc.sample':'Спробувати приклад','kc.samplesub':'Проста шапка (спиці) або кругла підставка (гачок)','kc.addlbl':'Додати схему в’язання','kc.name':'Назва','kc.text':'Текст схеми','kc.craft':'Техніка','kc.knit':'Спиці','kc.crochet':'Гачок','kc.start':'Почати','kc.reading':'Читаємо PDF…','kc.nopdf':'У цьому файлі немає тексту. Якщо це скан, вставте текст вручну.','kc.nosteps':'У цьому тексті не знайдено рядів. Перевірте, що це текстова схема.','kc.next':'Наступний ряд','kc.nextrnd':'Наступне коло','kc.done':'Готово','kc.donerep':'Повтори завершено','kc.row':'Ряд','kc.rnd':'Коло','kc.step':'Крок','kc.rep':'Повтор {a} з {b}','kc.repopen':'Повтор {a}','kc.rowsof':'{a} з {b}','kc.open':'В’яжіть як указано, потім натисніть {d}','kc.count':'Рядів тут: {n}','kc.steps':'{a} з {b}','kc.fin':'Готово! Чудова робота.','kc.again':'Почати знову','kc.notes':'Матеріали й нотатки','kc.size':'Розмір','kc.terms':'Терміни гачка','kc.screen':'Не вимикати екран','kc.edit':'Змінити текст схеми','kc.rename':'Перейменувати','kc.del':'Видалити','kc.delq':'Видалити цю схему та прогрес?','kc.save':'Зберегти','kc.cancel':'Скасувати','kc.tap':'Торкніться кроку, щоб перейти до нього. Торкніться підкресленого слова, щоб побачити пояснення.','kc.enonly':'Пояснення петель поки англійською.','kc.device':'Збережено на цьому пристрої.','kc.patterns':'Схем: {n}','kc.pattern':'1 схема','kc.cont':'Продовжити {x}','kc.now':'Ви тут','kc.yarn':'Купити пряжу','kc.back':'Назад','kc.more':'Ще','kc.notstarted':'Не розпочато','kc.pct':'Готово {p}%','kc.whatis':'Що це?'},
+    es:{'kc.again1':'Segunda vez','kc.piece':'Pieza {a} de {b}','kc.pieces':'{n} piezas','kc.title':'Punto y ganchillo','kc.sub':'Patrones escritos, una vuelta cada vez','kc.add':'Añadir','kc.empty':'Aún no hay patrones de punto o ganchillo','kc.emptysub':'Añade un PDF o pega un patrón escrito y síguelo vuelta a vuelta.','kc.pdf':'Subir un PDF o archivo de texto','kc.pdfsub':'Lo dividimos en filas y vueltas','kc.paste':'Pegar el texto del patrón','kc.pastesub':'Copiado de una web, correo o documento','kc.sample':'Probar un patrón de ejemplo','kc.samplesub':'Gorro fácil (punto) o posavasos redondo (ganchillo)','kc.addlbl':'Añadir un patrón de punto o ganchillo','kc.name':'Nombre del patrón','kc.text':'Texto del patrón','kc.craft':'Técnica','kc.knit':'Punto','kc.crochet':'Ganchillo','kc.start':'Empezar','kc.reading':'Leyendo el PDF…','kc.nopdf':'No hay texto en este archivo. Si es una imagen escaneada, pega el texto.','kc.nosteps':'No encontramos filas en este texto. Comprueba que es un patrón escrito.','kc.next':'Siguiente fila','kc.nextrnd':'Siguiente vuelta','kc.done':'Hecho','kc.donerep':'Fin de repeticiones','kc.row':'Fila','kc.rnd':'Vuelta','kc.step':'Paso','kc.rep':'Repetición {a} de {b}','kc.repopen':'Repetición {a}','kc.rowsof':'{a} de {b}','kc.open':'Teje como indica y toca {d}','kc.count':'Filas hechas aquí: {n}','kc.steps':'{a} de {b}','kc.fin':'¡Terminado! Bien hecho.','kc.again':'Empezar de nuevo','kc.notes':'Materiales y notas','kc.size':'Talla','kc.terms':'Términos de ganchillo','kc.screen':'Mantener la pantalla encendida','kc.edit':'Editar el texto','kc.rename':'Renombrar','kc.del':'Eliminar','kc.delq':'¿Eliminar este patrón y su progreso?','kc.save':'Guardar','kc.cancel':'Cancelar','kc.tap':'Toca un paso para ir a él. Toca una palabra subrayada para ver qué significa.','kc.enonly':'Las explicaciones de puntos están en inglés por ahora.','kc.device':'Guardado en este dispositivo.','kc.patterns':'{n} patrones','kc.pattern':'1 patrón','kc.cont':'Continuar {x}','kc.now':'Estás aquí','kc.yarn':'Comprar el hilo','kc.back':'Volver','kc.more':'Más','kc.notstarted':'Sin empezar','kc.pct':'{p} % hecho','kc.whatis':'¿Qué es esto?'},
+    it:{'kc.again1':'Seconda volta','kc.piece':'Pezzo {a} di {b}','kc.pieces':'{n} pezzi','kc.title':'Maglia e uncinetto','kc.sub':'Schemi scritti, un giro alla volta','kc.add':'Aggiungi','kc.empty':'Ancora nessuno schema di maglia o uncinetto','kc.emptysub':'Aggiungi un PDF o incolla uno schema scritto e seguilo un ferro alla volta.','kc.pdf':'Carica un PDF o un file di testo','kc.pdfsub':'Lo dividiamo in ferri e giri','kc.paste':'Incolla il testo dello schema','kc.pastesub':'Copiato da un sito, un’e-mail o un documento','kc.sample':'Prova uno schema di esempio','kc.samplesub':'Berretto facile (maglia) o sottobicchiere rotondo (uncinetto)','kc.addlbl':'Aggiungi uno schema di maglia o uncinetto','kc.name':'Nome dello schema','kc.text':'Testo dello schema','kc.craft':'Tecnica','kc.knit':'Maglia','kc.crochet':'Uncinetto','kc.start':'Inizia','kc.reading':'Lettura del PDF…','kc.nopdf':'Nessun testo in questo file. Se è un’immagine scansionata, incolla il testo.','kc.nosteps':'Nessun ferro trovato in questo testo. Controlla che sia uno schema scritto.','kc.next':'Ferro successivo','kc.nextrnd':'Giro successivo','kc.done':'Fatto','kc.donerep':'Ripetizioni finite','kc.row':'Ferro','kc.rnd':'Giro','kc.step':'Passo','kc.rep':'Ripetizione {a} di {b}','kc.repopen':'Ripetizione {a}','kc.rowsof':'{a} di {b}','kc.open':'Lavora come indicato, poi tocca {d}','kc.count':'Ferri fatti qui: {n}','kc.steps':'{a} di {b}','kc.fin':'Finito! Ben fatto.','kc.again':'Ricomincia','kc.notes':'Materiali e note','kc.size':'Taglia','kc.terms':'Termini uncinetto','kc.screen':'Tieni lo schermo acceso','kc.edit':'Modifica il testo','kc.rename':'Rinomina','kc.del':'Elimina','kc.delq':'Eliminare questo schema e i progressi?','kc.save':'Salva','kc.cancel':'Annulla','kc.tap':'Tocca un passo per andarci. Tocca una parola sottolineata per vedere cosa significa.','kc.enonly':'Le spiegazioni dei punti per ora sono in inglese.','kc.device':'Salvato su questo dispositivo.','kc.patterns':'{n} schemi','kc.pattern':'1 schema','kc.cont':'Continua {x}','kc.now':'Sei qui','kc.yarn':'Compra il filato','kc.back':'Indietro','kc.more':'Altro','kc.notstarted':'Non iniziato','kc.pct':'{p}% fatto','kc.whatis':'Che cos’è?'}
   };
   try{ var T0=window.PL_I18N; if(T0) for(var l0 in S){ T0[l0]=T0[l0]||{}; for(var k0 in S[l0]) T0[l0][k0]=S[l0][k0]; } }catch(e){}
   function lang(){ try{ return (window.plCurrentLang&&plCurrentLang())||'en'; }catch(e){ return 'en'; } }
@@ -46128,8 +46130,9 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
     var t=tok.toLowerCase(), M=[];
     if(P.craft==='c'){ M.push(P.terms==='uk'?GUK:GUS, GC); } else M.push(GK);
     M.push(GA);
-    for(var i=0;i<M.length;i++) if(M[i][t]) return M[i][t];
-    return null;
+    var own=(items && items.ab && items.ab[t])||null;
+    for(var i=0;i<M.length;i++) if(M[i][t]) return own?[own[0],M[i][t][1]]:M[i][t];
+    return own;
   }
   function glTok(tok, P){
     var t=tok.toLowerCase(), g=gl(t,P); if(g) return {k:t,g:g};
@@ -46142,12 +46145,17 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
   /* ── pattern reading ── */
   var NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,once:1,twice:2};
   var RX_START=/^(?:(?:rows?|rnds?|rounds?|r)\s*\d|(?:set-?up|next|foundation|last|final)\s+(?:row|rnd|round|chain)|cast\s+on\b|co\s+\d|ch\s*\d|chain\s+\d|make\s+(?:a\s+)?(?:magic|adjustable)\s+ring|mr\b|bind\s+off\b|cast\s+off\b|bo\b|fasten\s+off\b|join\b|turn\b|rep(?:eat)?\b)/i;
-  var RX_INFO=/^(?:materials?|yarns?|needles?|hooks?|gauge|tension|notions|abbreviations?|notes?|sizes?|finished|to fit|you will need|supplies|skill|special|stitch(?:es)? used|techniques?|measurements?|about|designer|copyright|level|difficulty|equipment)/i;
+  var RX_INFO=/^(?:materials?|yarns?|needles?|hooks?|gauge|tension|notions|abbreviations?|notes?|sizes?|finished|to fit|you will need|supplies|skill|special|stitch(?:es)? used|techniques?|measurements?|about|designer|copyright|level|difficulty|equipment|before you|introduction|intro\b|tools)/i;
+  var RX_ACTION=/\b(?:cast on|make (?:a|an) (?:magic|adjustable) ring|join|pick up|bind off|cast off|fasten off|sew|insert|attach|embroider|weave in|fold|turn)\b/i;
+  var RX_NOTE=/^(?:notes?|tips?|hints?|important|before you)\b/i;
+  var RX_PIECES=/\b(?:make|work|crochet|knit)\s+(\d+|two|three|four|five|six)\s+(?:pieces|parts|of these|the same)\b|\b(\d+|two|three|four|five|six)\s+pieces\b/i;
   var RX_RANGE=/^(?:rows?|rnds?|rounds?|r)\s*(\d+)(?:\s*(?:-|–|—|to|through|thru|and|&)\s*(\d+))?/i;
   function isHead(l){
-    if(l.length>48 || RX_START.test(l)) return false;
+    if(l.length>64 || RX_START.test(l)) return false;
+    if(/:$/.test(l) && l.split(/\s+/).length<=9 && !/^[a-z]/.test(l)) return true;
+    if(/^\d{1,2}\s+[A-Z][^.,;]*$/.test(l) && l.split(/\s+/).length<=10) return true;
     var w=l.replace(/:$/,'').split(/\s+/);
-    if(/:$/.test(l) && w.length<=6) return true;
+    if(/:$/.test(l) && w.length<=6 && !/^[a-z]/.test(l)) return true;
     if(/[a-z]/i.test(l) && l===l.toUpperCase() && /[A-Z].*[A-Z].*[A-Z]/.test(l) && !/[.;]$/.test(l)) return true;
     if(w.length<=5 && !/\d/.test(l) && !/[.,;!?]$/.test(l) && w.every(function(x){ return /^[A-Z(&]/.test(x) || /^(?:and|or|of|the|a|an|for|to|in|on|with)$/.test(x); })) return true;
     return false;
@@ -46196,28 +46204,51 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
     var c=(t.match(/\b(?:ch\s?\d+|sc|hdc|dc|htr|hooks?|crochet|sl st|magic ring|chain)\b/gi)||[]).length;
     return c>k?'c':'k';
   }
-  function detectTerms(t){ return (/\buk terms\b|\bhtr\b|\byrh\b/i.test(t) && !/\bus terms\b|\bsc\b|\bhdc\b/i.test(t))?'uk':'us'; }
+  function detectTerms(t){ var uk=/\buk (?:crochet )?terms\b/i.test(t), us=/\bus (?:crochet )?terms\b/i.test(t); if(uk!==us) return uk?'uk':'us'; return (/\bhtr\b|\byrh\b/i.test(t) && !/\bsc\b|\bhdc\b/i.test(t))?'uk':'us'; }
   // items: {k:'title'|'head'|'info'|'step'|'rep', t, lab, a, b, open, sec}
   function parse(text){
     var bl=blocks(text), items=[], started=false, info=false, sec=0;
     bl.forEach(function(t,i){
       if(i===0 && (isHead(t) || (t.length<60 && !RX_START.test(t) && !/[:.;\d]/.test(t)))){ items.push({k:'title',t:t}); return; }
-      if(isHead(t)){ sec++; info=RX_INFO.test(t); if(!info && items.length) started=true; items.push({k:'head',t:t.replace(/:$/,''),info:info,sec:sec}); return; }
-      if(!started && RX_START.test(t) && !RX_INFO.test(t)) started=true;
-      if(!started || info || RX_INFO.test(t) && !RX_START.test(t)){ items.push({k:'info',t:t,sec:sec}); return; }
+      if(isHead(t)){ sec++; info=RX_INFO.test(t); items.push({k:'head',t:t.replace(/:$/,''),info:info,sec:sec}); return; }
+      if(!started && !info && (RX_START.test(t) || RX_ACTION.test(t)) && !RX_INFO.test(t)){ started=true; items.forEach(function(x){ if(x.k==='info' && x.sec===sec && sec>0) x.k='step'; }); }
+      if(!started || info){ items.push({k:'info',t:t,sec:sec}); return; }
       var it={k:'step',t:t,sec:sec}, m=RX_RANGE.exec(t);
       if(/^rep(?:eat)?\b/i.test(t) && refOf(t)) it.k='rep';
+      else if(/\b(?:in the same way|the same way as|as for the first|same as the first)\b/i.test(t) && /(?:rows?|rnds?|rounds?)\s*\d+\s*(?:-|–|—|to|through)/i.test(t) && refOf(t)){ it.k='rep'; it.once=true; }
       else if(m){ it.a=+m[1]; it.b=m[2]?+m[2]:+m[1]; if(it.b<it.a||it.b-it.a>400) it.b=it.a; it.lab=t.slice(0,m[0].length).replace(/\s+/g,' '); it.rnd=/^r(?:nd|ound)/i.test(t); }
       else if(/\buntil\b/i.test(t)) it.open=true;
       if(it.k==='step' && !it.lab && it.a==null){ var nm=/^(?:next|following|work)\s+(\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(rows?|rnds?|rounds?)\b/i.exec(t); if(nm && num(nm[1])>1 && num(nm[1])<=200){ it.cnt=num(nm[1]); it.lab=nm[0]; it.rnd=/^r(?:nd|ound)/i.test(nm[2]); } }
       if(it.k==='step' && !it.lab){ var lm=/^((?:set-?up|next|foundation|last|final)\s+(?:row|rnd|round))\b/i.exec(t); if(lm){ it.lab=lm[1]; it.rnd=/r(?:nd|ound)/i.test(lm[1]); } }
       items.push(it);
     });
+    // notes: paragraphs before a section's first row that are not actions, and "Note:" paragraphs, are shown but not counted
+    var first={}, rows={};
+    items.forEach(function(it,i){ if((it.k==='step'&&(it.lab||it.a!=null||it.open||it.cnt))||it.k==='rep'){ rows[it.sec]=1; if(first[it.sec]==null) first[it.sec]=i; } });
+    items.forEach(function(it,i){
+      if(it.k!=='step') return;
+      if(RX_NOTE.test(it.t)){ it.k='note'; return; }
+      if(rows[it.sec] && i<first[it.sec] && !RX_START.test(it.t) && !RX_ACTION.test(it.t)) it.k='note';
+    });
+    // "Make 2 pieces": the section is worked that many times
+    var mult={};
+    items.forEach(function(it){ if(it.sec && mult[it.sec]==null && it.k!=='step'){ var m=RX_PIECES.exec(it.t); if(m){ var n=num(m[1]||m[2]); if(n>1 && n<=10) mult[it.sec]=n; } } });
+    items.forEach(function(it){ if(it.k==='head' && mult[it.sec]) it.mult=mult[it.sec]; });
+    items.mult=mult;
+    // the pattern's own abbreviation list wins over the built-in one
+    var ab={}, inAb=false;
+    items.forEach(function(it){
+      if(it.k==='head'){ inAb=/abbrev/i.test(it.t); return; }
+      if(!inAb || it.k!=='info') return;
+      var m=/^([A-Za-z][A-Za-z0-9&-]{0,7}|\(\.\.\.\)\s*[×x]\s*X|\(X\))\s+(.{3,})$/.exec(it.t);
+      if(m && !/\s/.test(m[1]) && !WDS[m[1].toLowerCase()]) ab[m[1].toLowerCase()]=[m[2].replace(/\s+/g,' '),'From this pattern’s abbreviations.'];
+    });
+    items.ab=ab;
     return items;
   }
   function refOf(t){
-    var m=/(?:rows?|rnds?|rounds?|r)\s*(\d+)\s*(?:-|–|—|to|through|thru|and|&)\s*(\d+)/i.exec(t);
-    if(m) return {a:+m[1],b:+m[2]};
+    var m=/(?:rows?|rnds?|rounds?|r)\s*(\d+)\s*(?:-|–|—|to|through|thru|and|&)\s*(?:(?:rows?|rnds?|rounds?)\s*)?(\d+)/i.exec(t);
+    if(m && +m[2]>=+m[1]) return {a:+m[1],b:+m[2]};
     m=/(?:last|these|previous|prev)\s+(\d+|two|three|four|five|six|seven|eight|nine|ten)\s+(?:rows?|rnds?|rounds?)/i.exec(t);
     if(m) return {last:num(m[1])};
     if(/(?:last|this|previous)\s+(?:row|rnd|round)\b/i.test(t)) return {last:1};
@@ -46235,8 +46266,17 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
   }
   // ticks: {s, n?, rep?, rc?, rt?, open?, refs?}
   function plan(items, nsz, idx){
-    var ticks=[];
+    var ticks=[], mult=items.mult||{}, secAt=0, secNo=null;
+    function pieces(){ var m=mult[secNo]; if(!m || m<2) return; var part=ticks.slice(secAt), end=0;
+      part.forEach(function(t,k){ if(t.n!=null||t.q!=null||t.rep!=null||t.open) end=k+1; });
+      if(!end) return;
+      if(part[end] && /^fasten off/i.test(items[part[end].s].t)) end++;
+      var body=part.slice(0,end), rest=part.slice(end), more=[];
+      body.forEach(function(t){ t.pc=1; t.pt=m; });
+      for(var c=2;c<=m;c++) body.forEach(function(t){ var x={}; for(var k in t) x[k]=t[k]; x.pc=c; more.push(x); });
+      ticks.length=secAt; body.concat(more, rest).forEach(function(t){ ticks.push(t); }); }
     items.forEach(function(it,i){
+      if(it.k==='head' && it.sec!==secNo){ pieces(); secNo=it.sec; secAt=ticks.length; }
       if(it.k==='step'){
         if(it.open) ticks.push({s:i,open:true});
         else if(it.a!=null) for(var n=it.a;n<=it.b;n++) ticks.push({s:i,n:n});
@@ -46254,12 +46294,14 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
         if(refs.length!==r.b-r.a+1) refs=[];
       }
       if(!refs.length){ ticks.push({s:i}); return; }
+      if(!tm && it.once) tm={n:1,more:true};
       if(!tm || /\buntil\b/i.test(t)){ ticks.push({s:i,open:true,refs:refs,rep:i}); return; }
       var T=tm.n;
       if(!tm.more){ var lt=ticks[ticks.length-1], lr=refs[refs.length-1]; if(lt && lt.s===lr.s && lt.n===lr.n) T=T-1; }
       if(T<1 || T>300) { ticks.push({s:i}); return; }
       for(var c=1;c<=T;c++) refs.forEach(function(rf){ ticks.push({s:rf.s,n:rf.n,rep:i,rc:c,rt:T}); });
     });
+    pieces();
     return ticks;
   }
 
@@ -46432,6 +46474,10 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
       newState.craft=detectCraft(t); newState.terms=detectTerms(t); newSeg(); msg('');
     }).catch(function(){ msg(tx('kc.nopdf')); });
   }
+  /* PDF → pattern text. Real patterns are laid out in columns and tables (round | instruction | count),
+     with small-caps labels, photo captions and a repeated page footer. pdfText reads every page's text items,
+     builds rows → segments (split at wide gaps), finds a two-column split per page, rebuilds table rows as
+     "Rnd 12: instruction (36 sts)", drops captions/footers, and writes headings as "Heading:" lines. */
   function pdfText(file){
     return file.arrayBuffer().then(function(buf){
       return (window.PL_VENDOR?PL_VENDOR.need('pdfjs'):Promise.resolve(!!window.pdfjsLib)).then(function(ok){
@@ -46439,31 +46485,155 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
         return pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;
       });
     }).then(function(pdf){
-      var out=[], chain=Promise.resolve();
-      for(var i=1;i<=Math.min(pdf.numPages,60);i++) (function(n){ chain=chain.then(function(){ return pdf.getPage(n).then(function(pg){ return pg.getTextContent(); }).then(function(tc){ out.push(pageLines(tc.items)); }); }); })(i);
-      return chain.then(function(){ return out.join('\n\n'); });
+      var pages=[], chain=Promise.resolve();
+      for(var i=1;i<=Math.min(pdf.numPages,60);i++) (function(n){ chain=chain.then(function(){
+        return pdf.getPage(n).then(function(pg){ var vp=pg.getViewport({scale:1}); return pg.getTextContent().then(function(tc){ pages.push({w:vp.width, h:vp.height, items:tc.items}); }); });
+      }); })(i);
+      return chain.then(function(){ return layoutText(pages); });
     });
   }
-  function pageLines(its){
+  var RX_LABEL=/^(?:rnds?|rows?|rounds?|r)\s*\d+(?:\s*[-–—]\s*\d+)?\.?$/i;
+  function isNum(s){ return /^\(?\d{1,4}\)?$/.test(s); }
+  function nWords(s){ return s.trim().split(/\s+/).length; }
+  function rowsOf(items){
     var rows=[];
-    its.forEach(function(it){
-      if(!it.str || !it.str.trim() && !it.hasEOL) return;
+    items.forEach(function(it){
+      if(it.str==null) return;
       var y=it.transform[5], x=it.transform[4], h=Math.abs(it.transform[3])||it.height||10, r=null;
-      for(var i=0;i<rows.length;i++) if(Math.abs(rows[i].y-y)<h*0.45){ r=rows[i]; break; }
+      if(!it.str.trim()){ return; }
+      var s0=it.str, tr=s0.trim(); if((/^(?:\S{1,2} ){2,}\S{1,2}$/.test(tr) && tr.split(' ').filter(function(w){ return w.length===1; }).length>=tr.split(' ').length*0.6) || /^(?:[A-Z] )+[A-Z]$/.test(tr)) s0=unspace(tr.replace(/ /g,''));
+      for(var i=0;i<rows.length;i++) if(Math.abs(rows[i].y-y)<Math.min(rows[i].h,h)*0.5){ r=rows[i]; break; }
       if(!r){ r={y:y,h:h,p:[]}; rows.push(r); }
-      r.p.push({x:x,w:it.width||0,s:it.str});
+      r.h=Math.max(r.h,h);
+      r.p.push({x:x,y:y,w:it.width||0,s:s0,h:h});
     });
     rows.sort(function(a,b){ return b.y-a.y; });
-    var lines=[], prev=null;
     rows.forEach(function(r){
       r.p.sort(function(a,b){ return a.x-b.x; });
-      var s='', end=null;
-      r.p.forEach(function(q){ if(end!=null && q.x-end>r.h*0.15 && !/\s$/.test(s) && !/^\s/.test(q.s)) s+=' '; s+=q.s; end=q.x+q.w; });
-      if(prev && prev.y-r.y>Math.max(prev.h,r.h)*1.9) lines.push('');
-      lines.push(s.replace(/\s+/g,' ').trim()); prev=r;
+      // letter-spaced labels ("M A K E  2  P I E C E S"): one item per letter; word gaps are clearly wider
+      var singles=r.p.filter(function(q){ return q.s.trim().length===1; }).length, spaced=r.p.length>=4 && singles>=r.p.length*0.6, thr=r.h*0.18;
+      if(spaced){ var gs=[]; for(var i=1;i<r.p.length;i++){ var g=r.p[i].x-(r.p[i-1].x+r.p[i-1].w); if(g>0) gs.push(g); } gs.sort(function(a,b){ return a-b; }); var mg=gs.length?gs[Math.floor(gs.length*0.2)]:0; thr=Math.max(mg*1.7, mg+r.h*0.12); }
+      var segs=[], cur=null;
+      r.p.forEach(function(q){
+        var s=spaced?q.s.trim():q.s;
+        if(cur){
+          var gap=q.x-cur.x1;
+          if(gap>r.h*1.4){ cur=null; }
+          else { if(gap>thr && !/\s$/.test(cur.s) && !/^\s/.test(s)) cur.s+=' '; cur.s+=s; cur.x1=Math.max(cur.x1,q.x+q.w); cur.h=Math.max(cur.h,q.h); cur.hmin=Math.min(cur.hmin,q.h); return; }
+        }
+        cur={x0:q.x,x1:q.x+q.w,s:s,h:q.h,hmin:q.h,y:q.y}; segs.push(cur);
+      });
+      segs.forEach(function(sg){ sg.s=sg.s.replace(/\s+/g,' ').trim(); });
+      r.segs=segs.filter(function(sg){ return sg.s; });
     });
-    return lines.join('\n');
+    return rows.filter(function(r){ return r.segs.length; });
   }
+  // "THREADFORTHEFACE" (letter-spaced label with its word gaps lost) → "THREAD FOR THE FACE"
+  var WD=('a an and as at all are be by for from in into is it of on one or the to with your you yarn yarns hook hooks needle needles thread threads face eyes eye '
+    +'stuffing tools tool optional extras extra notes note uk us terms term make made worked work working piece pieces part parts ear ears trunk tail head body arm arms leg legs '
+    +'assembling assembly finishing finished done grey gray lavender white black pink blue red green yellow brown cream beige crochet knit knitting pattern patterns beginner '
+    +'easy intermediate advanced skill level materials material abbreviations gauge tension size sizes you will need what before begin start safety eyes round rounds row rows '
+    +'two three four five six seven eight nine ten first second third front back left right side sides top bottom other each per colour color colours colors stitch stitches '
+    +'marker markers how to small large medium tip tips important special finished measurements equipment supplies yardage weight cotton wool acrylic').split(' ');
+  var WDS={}; WD.forEach(function(w){ WDS[w]=1; });
+  function unspace(s){
+    if(/\d/.test(s)) return s.split(/(\d+)/).filter(Boolean).map(function(x){ return /^\d+$/.test(x)?x:unspace(x); }).join(' ').replace(/\s+:/g,':');
+    if(s.length<6 || !/^[A-Za-z]+$/.test(s)) return s;
+    var low=s.toLowerCase(), n=low.length, best=new Array(n+1); best[0]=[];
+    for(var i=0;i<n;i++){ if(!best[i]) continue; for(var j=i+1;j<=Math.min(n,i+13);j++){ var w=low.slice(i,j); if(WDS[w] && (!best[j] || best[j].length>best[i].length+1)) best[j]=best[i].concat([s.slice(i,j)]); } }
+    return best[n]?best[n].join(' '):s;
+  }
+  function layoutText(pages){
+    var all=[];
+    pages.forEach(function(pg){ pg.rows=rowsOf(pg.items); pg.rows.forEach(function(r){ r.segs.forEach(function(sg){ if(sg.s.length>=25) for(var k=0;k<Math.min(sg.s.length,80);k++) all.push(sg.h); }); }); });
+    all.sort(function(a,b){ return a-b; });
+    var med=all.length?all[Math.floor(all.length/2)]:10;
+    // repeated header/footer lines (same text, digits ignored, on a third of the pages or more)
+    var seen={}, np=pages.length;
+    function edge(pg,r){ var H=pg.h||842; return r.y<H*0.09 || r.y>H*0.91; }
+    pages.forEach(function(pg){ var once={}; pg.rows.forEach(function(r){ if(!edge(pg,r)) return; var k=r.segs.map(function(s){ return s.s; }).join(' ').replace(/\d+/g,'#').toLowerCase(); if(!once[k]){ once[k]=1; seen[k]=(seen[k]||0)+1; } }); });
+    var rep=function(r){ var k=r.segs.map(function(s){ return s.s; }).join(' ').replace(/\d+/g,'#').toLowerCase(); return np>=3 && seen[k]>=Math.max(3,np/3); };
+    var title='', big=0;
+    if(pages[0]) pages[0].rows.forEach(function(r){ var t=r.segs.map(function(s){ return s.s; }).join(' '); if(r.h>big && t.length>2 && t.length<60 && !/^[A-Z](?: [A-Z])+$/.test(t)){ big=r.h; title=t; } });
+    var out=[];
+    if(title) out.push(title,'');
+    pages.forEach(function(pg){
+      var rows=pg.rows.filter(function(r){ return !(edge(pg,r) && rep(r)); }), W=pg.w||600;
+      // captions: "3  Head finished, eyes in place" (small number + short small text) are dropped
+      rows.forEach(function(r){
+        var keep=[];
+        for(var i=0;i<r.segs.length;i++){
+          var a=r.segs[i], b=r.segs[i+1];
+          if(/^\d{1,2}$/.test(a.s) && b && /[a-z]/i.test(b.s) && nWords(b.s)<=7 && b.hmin<=med*0.9 && !/^\d/.test(b.s) && !RX_START.test(b.s) && !/[.:]$/.test(b.s)){ i++; continue; }
+          if(/^\d{1,2}$/.test(a.s) && !b && i===0 && r.segs.length===1) continue;   // lone photo number
+          if(/^\d{1,2}\s+[A-Z][^.:;]{0,40}$/.test(a.s) && a.hmin<=med*0.9) continue;   // "3 Head finished, eyes in place"
+          keep.push(a);
+        }
+        r.segs=keep;
+      });
+      rows=rows.filter(function(r){ return r.segs.length && !(r.segs[0].s===title && r.h===big); });
+      // column split: x where many rows have a text segment starting after a wide gap
+      var bins={};
+      rows.forEach(function(r){ r.segs.forEach(function(sg,i){ if(isNum(sg.s) || (i===0 && sg.x0<W*0.3) || sg.x0<W*0.33 || sg.x0>W*0.72) return; var b=Math.round(sg.x0/6); (bins[b]=bins[b]||{})[r.y]=1; }); });
+      var best=null, bc=0;
+      Object.keys(bins).forEach(function(b){ b=+b; var c={}; [b-1,b,b+1].forEach(function(x){ if(bins[x]) for(var y in bins[x]) c[y]=1; }); var n=Object.keys(c).length; if(n>bc){ bc=n; best=b; } });
+      var split=bc>=3?best*6-8:null;
+      var L=[], R=[], lines=[];
+      function flush(){ emit(L); if(R.length){ lines.push(''); emit(R); } L=[]; R=[]; }
+      rows.forEach(function(r){
+        if(split==null){ L.push(r); return; }
+        var left=[], right=[], cross=false;
+        r.segs.forEach(function(sg){ if(sg.x0<split-4 && sg.x1>split+10) cross=true; if(sg.x0<split-4) left.push(sg); else right.push(sg); });
+        if(right.length && right.every(function(sg){ return isNum(sg.s); }) && left.length){ left=left.concat(right); right=[]; }
+        if(cross){ if(R.length) flush(); L.push(r); return; }
+        var bigLeft=left.length && !right.length && r.h>=med*1.2 && nWords(left.map(function(s){ return s.s; }).join(' '))<=8;
+        if(bigLeft && R.length) flush();
+        function hh(a){ var m=0; a.forEach(function(sg){ m=Math.max(m,sg.h); }); return m; }
+        if(left.length) L.push({y:left[0].y,h:hh(left),segs:left});
+        if(right.length) R.push({y:right[0].y,h:hh(right),segs:right});
+      });
+      flush();
+      function emit(rs){
+        var i=0, prev=null, label=null;
+        while(i<rs.length){
+          var r=rs[i], t=r.segs.map(function(s){ return s.s; }).join(' ');
+          if(prev && prev.y-r.y>Math.max(prev.h,r.h)*1.9) lines.push('');
+          // table row: "Rnd 4–5 | 15 dc (2 rounds) | 15", wrapped lines continue in the instruction column
+          if(r.segs.length>=2 && RX_LABEL.test(r.segs[0].s)){
+            var lab=r.segs[0].s.replace(/\.$/,''), ix=r.segs[1].x0, ins=[], cnt=null;
+            r.segs.slice(1).forEach(function(sg,k,arr){ if(k===arr.length-1 && k>0 && isNum(sg.s)) cnt=sg.s.replace(/[()]/g,''); else ins.push(sg.s); });
+            var j=i+1;
+            while(j<rs.length && Math.abs(rs[j].segs[0].x0-ix)<10 && !RX_LABEL.test(rs[j].segs[0].s) && rs[j].y>r.y-r.h*3.2*(j-i)){
+              rs[j].segs.forEach(function(sg,k,arr){ if(k===arr.length-1 && isNum(sg.s) && cnt==null && arr.length>1) cnt=sg.s.replace(/[()]/g,''); else ins.push(sg.s); });
+              j++;
+            }
+            lines.push(lab+': '+ins.join(' ')+(cnt?' ('+cnt+' sts)':''));
+            prev=rs[j-1]; i=j; continue;
+          }
+          // headings (bigger type) become "Heading:" lines; consecutive big lines are one heading
+          var paraBig=prev && Math.abs(prev.h-r.h)<0.6 && prev.y-r.y<r.h*1.9 && !prev.head;
+          if(r.h>=med*1.2 && nWords(t)<=10 && !RX_START.test(t) && !paraBig){
+            r.head=1;
+            var ht=t, j2=i+1;
+            while(j2<rs.length && rs[j2].h>=med*1.2 && Math.abs(rs[j2].h-r.h)<1 && r.y-rs[j2].y<r.h*1.8*(j2-i) && nWords(ht+' '+rs[j2].segs.map(function(s){ return s.s; }).join(' '))<=10){ ht+=' '+rs[j2].segs.map(function(s){ return s.s; }).join(' '); j2++; }
+            ht=ht.replace(/\b[A-Z]{3,}\b/g,function(w){ return /^(?:UK|US|DPN)$/.test(w)?w:w.toLowerCase(); });
+            lines.push('', ht.replace(/[:.]$/,'')+':'); prev=rs[j2-1]; prev.head=1; i=j2; continue;
+          }
+          // small-caps labels ("YARN", "NOTE", "MAKE 2 PIECES") become "Label:" in front of the next line
+          if(/[A-Z]/.test(t) && t===t.toUpperCase() && nWords(t)<=6 && t.length<=40 && !RX_START.test(t)){
+            label=t.split(' ').map(function(w,k){ return /^(?:UK|US|MR|DK|DPN)$/.test(w)?w:(k?w.toLowerCase():w[0]+w.slice(1).toLowerCase()); }).join(' ');
+            if(prev && prev.y-r.y>r.h*1.2) lines.push('');
+            prev=r; i++; continue;
+          }
+          lines.push((label?label.replace(/:$/,'')+': ':'')+t); label=null; prev=r; i++;
+        }
+        if(label) lines.push(label+':');
+      }
+      out.push(lines.join('\n'));
+    });
+    return out.join('\n\n').replace(/\n{3,}/g,'\n\n').trim();
+  }
+  window.pkcLayout=layoutText;
   /* reader */
   function load(p){
     items=parse(p.text);
@@ -46497,7 +46667,9 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
     var info=items.filter(function(x){ return x.k==='info'; });
     if(info.length){ h+='<details class="info"><summary>'+esc(tx('kc.notes'))+'</summary><div class="in">'+info.map(function(x){ return '<p>'+fmt(x.t,p,nsz)+'</p>'; }).join('')+(p.yarn?'<p><a href="'+YARN_URL+'" target="_blank" rel="noopener" style="color:var(--k-acc);font-weight:700">'+esc(tx('kc.yarn'))+' ›</a></p>':'')+'</div></details>'; }
     items.forEach(function(it,i){
-      if(it.k==='head' && !it.info){ h+='<h2 class="sec">'+esc(it.t)+'</h2>'; return; }
+      if(it.k==='head' && !it.info && !items.some(function(x){ return x.sec===it.sec && x.k!=='head' && x.k!=='info'; })) return;
+      if(it.k==='head' && !it.info){ h+='<h2 class="sec">'+esc(it.t)+(it.mult?' <span class="lb">'+esc(tx('kc.pieces',{n:it.mult}))+'</span>':'')+'</h2>'; return; }
+      if(it.k==='note'){ h+='<p class="nt">'+fmt(it.t,p,nsz)+'</p>'; return; }
       if(it.k!=='step' && it.k!=='rep') return;
       var cr=(!fin && tk)?curRow():null, isCur=!fin && tk && (tk.s===i || tk.rep===i || (cr && cr.s===i)), done=!isCur && st.lastAt[i]!=null && st.lastAt[i]<pos;
       var lb=it.lab?'<span class="lb">'+esc(it.lab)+'</span>':'', body=fmt(it.lab?it.t.slice(it.lab.length).replace(/^\s*[:.\-–]?\s*/,''):it.t, p, nsz);
@@ -46508,11 +46680,12 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
         var bits=[];
         if(it.a!=null && it.b>it.a) bits.push(tx('kc.rowsof',{a:tk.n-it.a+1,b:it.b-it.a+1}));
         if(tk.qt) bits.push(tx('kc.rowsof',{a:tk.q,b:tk.qt}));
-        if(tk.rep!=null) bits.push(tx('kc.rep',{a:tk.rc||1,b:tk.rt||1}));
+        if(tk.pt) bits.unshift(tx('kc.piece',{a:tk.pc,b:tk.pt}));
+        if(tk.rep!=null) bits.push(tk.rt===1?tx('kc.again1'):tx('kc.rep',{a:tk.rc||1,b:tk.rt||1}));
         if(tk.open) bits.push(tx('kc.count',{n:loopsOf(pos)}));
         now='<div class="now">'+esc(tx('kc.now'))+bits.map(function(b){ return '<em>'+esc(b)+'</em>'; }).join('')+'</div>';
       } else if(isCur && tk.rep===i){
-        now='<div class="now">'+(tk.open?'<em>'+esc(tx('kc.repopen',{a:Math.floor(loopsOf(pos)/tk.refs.length)+1}))+'</em><em>'+esc(tx('kc.count',{n:loopsOf(pos)}))+'</em>':'<em>'+esc(tx('kc.rep',{a:tk.rc,b:tk.rt}))+'</em>')+'</div>';
+        now='<div class="now">'+(tk.open?'<em>'+esc(tx('kc.repopen',{a:Math.floor(loopsOf(pos)/tk.refs.length)+1}))+'</em><em>'+esc(tx('kc.count',{n:loopsOf(pos)}))+'</em>':'<em>'+esc(tk.rt===1?tx('kc.again1'):tx('kc.rep',{a:tk.rc,b:tk.rt}))+'</em>')+'</div>';
       }
       h+='<button type="button" class="st'+(it.k==='rep'?' rep':'')+(isCur?' cur':'')+(done?' done':'')+'" data-jump="'+i+'">'+now+lb+body+'</button>';
     });
@@ -46538,7 +46711,8 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
     var word=rnd?tx('kc.rnd'):tx('kc.row');
     if(r.n!=null) b.textContent=word+' '+r.n; else if(tk.qt) b.textContent=word+' '+tx('kc.rowsof',{a:tk.q,b:tk.qt}); else if(tk.open) b.textContent=word+' +'+(loopsOf(pos)+1); else b.textContent=tx('kc.step')+' '+(pos+1);
     var sub=[];
-    if(tk.rep!=null && !tk.open) sub.push(tx('kc.rep',{a:tk.rc,b:tk.rt}));
+    if(tk.pt) sub.push(tx('kc.piece',{a:tk.pc,b:tk.pt}));
+    if(tk.rep!=null && !tk.open) sub.push(tk.rt===1?tx('kc.again1'):tx('kc.rep',{a:tk.rc,b:tk.rt}));
     if(tk.open && tk.refs) sub.push(tx('kc.repopen',{a:Math.floor(loopsOf(pos)/tk.refs.length)+1}));
     if(tk.open) sub.push(tx('kc.count',{n:loopsOf(pos)}));
     sm.textContent=sub.join(' · ')||tx('kc.steps',{a:pos+1,b:ticks.length});
