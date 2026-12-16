@@ -6047,7 +6047,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v799';
+window.PATTERNLY_BUILD='v800';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -45885,7 +45885,7 @@ body.pkc-open{overflow:hidden}
 #pkc button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #pkc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #pkc .v{display:none;flex:1;min-height:0;flex-direction:column}
-#pkc[data-view=home] .v-home,#pkc[data-view=new] .v-new,#pkc[data-view=read] .v-read{display:flex}
+#pkc[data-view=home] .v-home,#pkc[data-view=new] .v-new,#pkc[data-view=read] .v-read,#pkc[data-view=make] .v-make{display:flex}
 #pkc .top{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;max-width:760px;width:100%;margin:0 auto}
 #pkc .rb{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--k-line);background:var(--k-card);display:grid;place-items:center;padding:0}
 #pkc .rb:active{transform:scale(.96)}
@@ -45997,6 +45997,52 @@ body.dark #pkc .sheet .r.red{color:#ff9c94}
 #pkc .sw[aria-pressed=true]::after{left:21px}
 #pkc .spin{width:18px;height:18px;border:2.5px solid var(--k-line);border-top-color:var(--k-acc);border-radius:50%;animation:pkcspin .8s linear infinite;display:inline-block;vertical-align:-4px;margin-right:6px}
 @keyframes pkcspin{to{transform:rotate(360deg)}}
+/* v800 pattern maker */
+#pkc .kc-make{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:18px;padding:12px 14px;background:linear-gradient(135deg,var(--k-chip),var(--k-card));box-shadow:inset 0 0 0 1px var(--k-line);margin:0 0 4px}
+#pkc .kc-make .mid{flex:1;min-width:0}
+#pkc .kc-make b{display:block;font-size:.98rem}
+#pkc .kc-make small{display:block;color:var(--k-mute);font-size:.8rem;margin-top:2px}
+#pkc .kc-make>svg{color:var(--k-mute)}
+#pkc .mk-prev{display:flex;align-items:center;gap:12px;border:1px solid var(--k-line);background:var(--k-card);border-radius:20px;padding:8px 14px 8px 8px;margin:2px 0 4px;position:sticky;top:0;z-index:2;box-shadow:0 -8px 0 var(--k-bg)}
+#pkc .mk-art{flex:none;width:42%;max-width:200px}
+#pkc .mk-pic{width:100%;height:auto;display:block;stroke:none;stroke-width:0}
+#pkc .mk-facts{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#pkc .mk-facts b{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:1.35rem;line-height:1.1}
+#pkc .mk-facts span{font-weight:700;font-size:.95rem}
+#pkc .mk-facts small{color:var(--k-mute);font-size:.8rem}
+#pkc .mk-items{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#pkc .mk-item{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--k-line);background:var(--k-card);border-radius:16px;padding:12px 4px 10px;font-size:.82rem;font-weight:700;color:var(--k-mute)}
+#pkc .mk-item svg{width:26px;height:26px}
+#pkc .mk-item[aria-pressed=true]{border:2px solid var(--k-acc);color:var(--k-acc);background:var(--k-cur);padding:11px 3px 9px}
+#pkc .mk-chips{display:flex;flex-wrap:wrap;gap:7px}
+#pkc .mk-chip{border:1px solid var(--k-line);background:var(--k-card);border-radius:999px;padding:8px 13px;font-size:.84rem;font-weight:700;color:var(--k-mute)}
+#pkc .mk-chip[aria-pressed=true]{background:#1a1520;border-color:#1a1520;color:#fff}
+body.dark #pkc .mk-chip[aria-pressed=true]{background:#e8e3ee;border-color:#e8e3ee;color:#171220}
+#pkc .mk-nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#pkc .mk-nums label{display:flex;flex-direction:column;gap:5px;font-size:.78rem;color:var(--k-mute);font-weight:700}
+#pkc .mk-nums input{padding:10px 12px}
+#pkc .mk-wt{font-size:.72rem;font-weight:800;color:var(--k-mute);margin:12px 2px 6px;letter-spacing:.04em}
+#pkc .mk-wt:first-of-type{margin-top:2px}
+#pkc .mk-yarns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pkc .mk-yarn{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid var(--k-line);background:var(--k-card);border-radius:14px;padding:9px 10px;min-width:0}
+#pkc .mk-yarn i{flex:none;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);display:grid;place-items:center}
+#pkc .mk-yarn i.own{background:var(--k-chip);color:var(--k-acc);box-shadow:none}
+#pkc .mk-yarn i.own svg{width:18px;height:18px}
+#pkc .mk-yarn span{min-width:0}
+#pkc .mk-yarn b{display:block;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pkc .mk-yarn small{display:block;font-size:.72rem;color:var(--k-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pkc .mk-yarn em{display:block;font-style:normal;font-size:.6rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--k-mute);opacity:.8}
+#pkc .mk-yarn[aria-pressed=true]{border:2px solid var(--k-acc);background:var(--k-cur);padding:8px 9px}
+#pkc .mk-yarns+.mk-yarns{margin-top:8px}
+#pkc .mk-cols{display:flex;flex-wrap:wrap;gap:10px}
+#pkc .mk-cols button{width:34px;height:34px;border-radius:50%;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);padding:0}
+#pkc .mk-cols button[aria-pressed=true]{box-shadow:0 0 0 2px var(--k-bg),0 0 0 4px var(--k-acc)}
+#pkc .mk-note{font-size:.78rem;color:var(--k-mute);margin:16px 2px 4px;line-height:1.45}
+#pkc .mk-foot .in{justify-content:space-between;align-items:center}
+#pkc .mk-sum{min-width:0}
+#pkc .mk-sum b{display:block;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pkc .mk-sum small{display:block;font-size:.78rem;color:var(--k-mute)}
+@media (min-width:700px){ #pkc .mk-yarns{grid-template-columns:1fr 1fr 1fr} }
 /* Tracker home entry (website + app) */
 #pkc-strip{max-width:1000px;margin:.8rem auto 0;display:none}
 #pkc-strip.on{display:block}
@@ -46216,7 +46262,7 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
       var it={k:'step',t:t,sec:sec}, m=RX_RANGE.exec(t);
       if(/^rep(?:eat)?\b/i.test(t) && refOf(t)) it.k='rep';
       else if(/\b(?:in the same way|the same way as|as for the first|same as the first)\b/i.test(t) && /(?:rows?|rnds?|rounds?)\s*\d+\s*(?:-|–|—|to|through)/i.test(t) && refOf(t)){ it.k='rep'; it.once=true; }
-      else if(m){ it.a=+m[1]; it.b=m[2]?+m[2]:+m[1]; if(it.b<it.a||it.b-it.a>400) it.b=it.a; it.lab=t.slice(0,m[0].length).replace(/\s+/g,' '); it.rnd=/^r(?:nd|ound)/i.test(t); }
+      else if(m){ it.a=+m[1]; it.b=m[2]?+m[2]:+m[1]; if(it.b<it.a||it.b-it.a>1500) it.b=it.a; it.lab=t.slice(0,m[0].length).replace(/\s+/g,' '); it.rnd=/^r(?:nd|ound)/i.test(t); }
       else if(/\buntil\b/i.test(t)) it.open=true;
       if(it.k==='step' && !it.lab && it.a==null){ var nm=/^(?:next|following|work)\s+(\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(rows?|rnds?|rounds?)\b/i.exec(t); if(nm && num(nm[1])>1 && num(nm[1])<=200){ it.cnt=num(nm[1]); it.lab=nm[0]; it.rnd=/^r(?:nd|ound)/i.test(nm[2]); } }
       if(it.k==='step' && !it.lab){ var lm=/^((?:set-?up|next|foundation|last|final)\s+(?:row|rnd|round))\b/i.exec(t); if(lm){ it.lab=lm[1]; it.rnd=/r(?:nd|ound)/i.test(lm[1]); } }
@@ -46298,7 +46344,7 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
       if(!tm || /\buntil\b/i.test(t)){ ticks.push({s:i,open:true,refs:refs,rep:i}); return; }
       var T=tm.n;
       if(!tm.more){ var lt=ticks[ticks.length-1], lr=refs[refs.length-1]; if(lt && lt.s===lr.s && lt.n===lr.n) T=T-1; }
-      if(T<1 || T>300) { ticks.push({s:i}); return; }
+      if(T<1 || T>1000) { ticks.push({s:i}); return; }
       for(var c=1;c<=T;c++) refs.forEach(function(rf){ ticks.push({s:rf.s,n:rf.n,rep:i,rc:c,rt:T}); });
     });
     pieces();
@@ -46421,11 +46467,13 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
       h+='<button type="button" class="kc-card" data-open="'+esc(p.id)+'"><span class="kc-ic'+(p.craft==='c'?' c':'')+'">'+ic(p.craft==='c'?'hook':'yarn')+'</span><span class="mid"><b>'+esc(p.name)+'</b><small>'+esc(p.craft==='c'?tx('kc.crochet'):tx('kc.knit'))+' · '+esc(p.pos?tx('kc.pct',{p:pc}):tx('kc.notstarted'))+'</small><span class="bar"><i style="width:'+pc+'%"></i></span></span></button>';
     });
     if(!list.length) h='<div class="kc-empty"><b>'+esc(tx('kc.empty'))+'</b>'+esc(tx('kc.emptysub'))+'</div>'+addRows();
+    else h='<button type="button" class="kc-make" data-a="maker"><span class="kc-ic">'+ic('wand')+'</span><span class="mid"><b>'+esc(tx('mk.add'))+'</b><small>'+esc(tx('mk.addsub'))+'</small></span>'+ic('next')+'</button>'+h;
     $('.kc-list').innerHTML=h;
     $('.kc-foot').textContent=tx('kc.device');
   }
   function addRows(){
     return '<div style="margin-top:10px">'
+      +'<button type="button" class="r" data-a="maker"><span class="ic">'+ic('wand')+'</span><span><b>'+esc(tx('mk.add'))+'</b><small>'+esc(tx('mk.addsub'))+'</small></span></button>'
       +'<button type="button" class="r" data-a="pickfile"><span class="ic">'+ic('file')+'</span><span><b>'+esc(tx('kc.pdf'))+'</b><small>'+esc(tx('kc.pdfsub'))+'</small></span></button>'
       +'<button type="button" class="r" data-a="paste"><span class="ic">'+ic('paste')+'</span><span><b>'+esc(tx('kc.paste'))+'</b><small>'+esc(tx('kc.pastesub'))+'</small></span></button>'
       +'<button type="button" class="r" data-a="samples"><span class="ic">'+ic('spark')+'</span><span><b>'+esc(tx('kc.sample'))+'</b><small>'+esc(tx('kc.samplesub'))+'</small></span></button></div>';
@@ -46665,7 +46713,7 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
     if(nsz){ h+='<div class="sizes"><span>'+esc(tx('kc.size'))+'</span>'; sizes.forEach(function(s,i){ h+='<button type="button" data-size="'+i+'" aria-pressed="'+((p.size||0)===i)+'">'+esc(s)+'</button>'; }); h+='</div>'; }
     h+='<p class="tip">'+esc(tx('kc.tap'))+'</p>';
     var info=items.filter(function(x){ return x.k==='info'; });
-    if(info.length){ h+='<details class="info"><summary>'+esc(tx('kc.notes'))+'</summary><div class="in">'+info.map(function(x){ return '<p>'+fmt(x.t,p,nsz)+'</p>'; }).join('')+(p.yarn?'<p><a href="'+YARN_URL+'" target="_blank" rel="noopener" style="color:var(--k-acc);font-weight:700">'+esc(tx('kc.yarn'))+' ›</a></p>':'')+'</div></details>'; }
+    if(info.length){ h+='<details class="info"><summary>'+esc(tx('kc.notes'))+'</summary><div class="in">'+info.map(function(x){ return '<p>'+fmt(x.t,p,nsz)+'</p>'; }).join('')+(p.yarn?'<p><a href="'+esc(p.yarnUrl||YARN_URL)+'" target="_blank" rel="noopener" style="color:var(--k-acc);font-weight:700">'+esc(tx('kc.yarn'))+' ›</a></p>':'')+'</div></details>'; }
     items.forEach(function(it,i){
       if(it.k==='head' && !it.info && !items.some(function(x){ return x.sec===it.sec && x.k!=='head' && x.k!=='info'; })) return;
       if(it.k==='head' && !it.info){ h+='<h2 class="sec">'+esc(it.t)+(it.mult?' <span class="lb">'+esc(tx('kc.pieces',{n:it.mult}))+'</span>':'')+'</h2>'; return; }
@@ -46777,6 +46825,7 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
     if((el=e.target.closest('[data-size]'))){ setOpt('size', el.getAttribute('data-size')); sheet(false); return; }
     if((el=e.target.closest('[data-sheet] [data-v]'))){ setOpt(el.parentNode.getAttribute('data-sheet'), el.getAttribute('data-v')); return; }
     if((el=e.target.closest('[data-sample]'))){ addSample(el.getAttribute('data-sample')); return; }
+    if((el=e.target.closest('[data-mk],[data-mkp],[data-mks],[data-mkb],[data-mkt],[data-mky],[data-mkc]'))){ mkClick(el); return; }
     if(!a) return;
     var act=a.getAttribute('data-a2')||a.getAttribute('data-a');
     switch(act){
@@ -46786,6 +46835,8 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
       case 'pickfile': sheet(false); $('#pkc-file').click(); break;
       case 'paste': sheet(false); newScreen(''); break;
       case 'samples': samples(); break;
+      case 'maker': sheet(false); maker(); break;
+      case 'mkcreate': mkCreate(); break;
       case 'newback': home(); break;
       case 'create': create(); break;
       case 'sheetoff': sheet(false); break;
@@ -46805,12 +46856,328 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
   }
   function onKey(e){
     if(!root || root.hidden) return;
-    if(e.key==='Escape'){ if(root.classList.contains('sheet-on')) sheet(false); else if(root.getAttribute('data-view')==='read') home(); else close(); e.preventDefault(); return; }
+    if(e.key==='Escape'){ if(root.classList.contains('sheet-on')) sheet(false); else if(/^(?:read|make)$/.test(root.getAttribute('data-view'))) home(); else close(); e.preventDefault(); return; }
     if(root.getAttribute('data-view')!=='read' || root.classList.contains('sheet-on')) return;
     if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')) return;
     if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){ e.preventDefault(); if((cur.pos||0)<ticks.length) next(); }
     else if(e.key==='ArrowLeft'){ e.preventDefault(); prev(); }
   }
+
+  /* ── v800 Pattern maker: hat, scarf, cowl, blanket, knitted or crocheted, sized to a HobbyJobby yarn (or the
+     knitter's own). Builds the written pattern in the reader's own format and opens it in the Tracker.
+     Maths: tension from the yarn's ball band (stocking stitch); other stitches scale from it; yarn per stitch
+     = stitch width x a factor per stitch type, +10% and tails. Pattern text is English (US crochet terms). ── */
+  var MS={
+    en:{'mk.title':'Pattern maker','mk.sub':'Your own pattern in a few taps','mk.add':'Make your own pattern','mk.addsub':'Hat, scarf, cowl or blanket in HobbyJobby yarn','mk.what':'What to make','mk.hat':'Hat','mk.scarf':'Scarf','mk.cowl':'Cowl','mk.blanket':'Blanket','mk.size':'Size','mk.custom':'Custom','mk.head':'Head (cm)','mk.width':'Width (cm)','mk.length':'Length (cm)','mk.around':'Around (cm)','mk.depth':'Depth (cm)','mk.stitch':'Stitch','mk.brim':'Brim','mk.extras':'Extras','mk.pompom':'Pompom','mk.slouch':'Slouchy','mk.fringe':'Fringe','mk.yarn':'Yarn','mk.own':'My own yarn','mk.ownsub':'Copy these from the ball band','mk.gst':'Stitches in 10 cm','mk.grw':'Rows in 10 cm','mk.mball':'Metres per ball','mk.mm':'Needle or hook (mm)','mk.colour':'Colour in the picture','mk.need':'About {m} m of yarn','mk.balls':'{n} balls','mk.ball1':'1 ball','mk.make':'Create pattern','mk.engl':'The pattern is written in English for now.','mk.est':'Yarn amounts are estimates. One extra ball is a good idea.','mk.dims':'{a} sts · {b} {c}','mk.rows':'rows','mk.rnds':'rounds','mk.s.baby':'Baby','mk.s.toddler':'Toddler','mk.s.child':'Child','mk.s.adult':'Adult','mk.s.classic':'Classic','mk.s.wide':'Wide','mk.s.snug':'Snug','mk.s.long':'Long loop','mk.s.lap':'Lap','mk.s.throw':'Throw','mk.st.stocking':'Stocking stitch','mk.st.garter':'Garter stitch','mk.st.seed':'Seed stitch','mk.st.rib':'Rib','mk.st.border':'Stocking stitch, garter border','mk.st.sc':'Single crochet','mk.st.hdc':'Half double crochet','mk.st.dc':'Double crochet','mk.br.r1':'Rib 1×1','mk.br.r2':'Rib 2×2','mk.br.fold':'Folded rib','mk.per':'{m} m per ball · {mm} mm'},
+    fr:{'mk.title':'Créateur de modèles','mk.sub':'Votre propre modèle en quelques touches','mk.add':'Créer votre modèle','mk.addsub':'Bonnet, écharpe, snood ou couverture en fil HobbyJobby','mk.what':'À réaliser','mk.hat':'Bonnet','mk.scarf':'Écharpe','mk.cowl':'Snood','mk.blanket':'Couverture','mk.size':'Taille','mk.custom':'Sur mesure','mk.head':'Tour de tête (cm)','mk.width':'Largeur (cm)','mk.length':'Longueur (cm)','mk.around':'Tour (cm)','mk.depth':'Hauteur (cm)','mk.stitch':'Point','mk.brim':'Bordure','mk.extras':'Options','mk.pompom':'Pompon','mk.slouch':'Ample','mk.fringe':'Franges','mk.yarn':'Fil','mk.own':'Mon propre fil','mk.ownsub':'Recopiez-les depuis l’étiquette','mk.gst':'Mailles pour 10 cm','mk.grw':'Rangs pour 10 cm','mk.mball':'Mètres par pelote','mk.mm':'Aiguille ou crochet (mm)','mk.colour':'Couleur de l’image','mk.need':'Environ {m} m de fil','mk.balls':'{n} pelotes','mk.ball1':'1 pelote','mk.make':'Créer le modèle','mk.engl':'Le modèle est rédigé en anglais pour le moment.','mk.est':'Les quantités de fil sont estimées. Prévoyez une pelote de plus.','mk.dims':'{a} m. · {b} {c}','mk.rows':'rangs','mk.rnds':'tours','mk.s.baby':'Bébé','mk.s.toddler':'Petit enfant','mk.s.child':'Enfant','mk.s.adult':'Adulte','mk.s.classic':'Classique','mk.s.wide':'Large','mk.s.snug':'Ajusté','mk.s.long':'Long','mk.s.lap':'Plaid','mk.s.throw':'Grand plaid','mk.st.stocking':'Jersey','mk.st.garter':'Point mousse','mk.st.seed':'Point de riz','mk.st.rib':'Côtes','mk.st.border':'Jersey, bordure mousse','mk.st.sc':'Mailles serrées','mk.st.hdc':'Demi-brides','mk.st.dc':'Brides','mk.br.r1':'Côtes 1×1','mk.br.r2':'Côtes 2×2','mk.br.fold':'Côtes repliées','mk.per':'{m} m par pelote · {mm} mm'},
+    de:{'mk.title':'Anleitungs-Generator','mk.sub':'Deine eigene Anleitung mit ein paar Fingertipps','mk.add':'Eigene Anleitung erstellen','mk.addsub':'Mütze, Schal, Loop oder Decke aus HobbyJobby-Garn','mk.what':'Was möchtest du machen?','mk.hat':'Mütze','mk.scarf':'Schal','mk.cowl':'Loop','mk.blanket':'Decke','mk.size':'Größe','mk.custom':'Eigene Maße','mk.head':'Kopfumfang (cm)','mk.width':'Breite (cm)','mk.length':'Länge (cm)','mk.around':'Umfang (cm)','mk.depth':'Höhe (cm)','mk.stitch':'Muster','mk.brim':'Bund','mk.extras':'Extras','mk.pompom':'Bommel','mk.slouch':'Weit (Beanie)','mk.fringe':'Fransen','mk.yarn':'Garn','mk.own':'Mein eigenes Garn','mk.ownsub':'Werte von der Banderole übernehmen','mk.gst':'Maschen auf 10 cm','mk.grw':'Reihen auf 10 cm','mk.mball':'Meter pro Knäuel','mk.mm':'Nadel oder Häkelnadel (mm)','mk.colour':'Farbe im Bild','mk.need':'Etwa {m} m Garn','mk.balls':'{n} Knäuel','mk.ball1':'1 Knäuel','mk.make':'Anleitung erstellen','mk.engl':'Die Anleitung ist vorerst auf Englisch.','mk.est':'Garnmengen sind Schätzungen. Ein Knäuel mehr ist sicherer.','mk.dims':'{a} M. · {b} {c}','mk.rows':'Reihen','mk.rnds':'Runden','mk.s.baby':'Baby','mk.s.toddler':'Kleinkind','mk.s.child':'Kind','mk.s.adult':'Erwachsene','mk.s.classic':'Klassisch','mk.s.wide':'Breit','mk.s.snug':'Eng','mk.s.long':'Lang','mk.s.lap':'Kuscheldecke','mk.s.throw':'Plaid','mk.st.stocking':'Glatt rechts','mk.st.garter':'Kraus rechts','mk.st.seed':'Perlmuster','mk.st.rib':'Rippen','mk.st.border':'Glatt rechts, kraus Rand','mk.st.sc':'Feste Maschen','mk.st.hdc':'Halbe Stäbchen','mk.st.dc':'Stäbchen','mk.br.r1':'Rippen 1×1','mk.br.r2':'Rippen 2×2','mk.br.fold':'Umschlag','mk.per':'{m} m pro Knäuel · {mm} mm'},
+    nl:{'mk.title':'Patroonmaker','mk.sub':'Je eigen patroon in een paar tikken','mk.add':'Maak je eigen patroon','mk.addsub':'Muts, sjaal, col of deken in HobbyJobby-garen','mk.what':'Wat ga je maken?','mk.hat':'Muts','mk.scarf':'Sjaal','mk.cowl':'Col','mk.blanket':'Deken','mk.size':'Maat','mk.custom':'Eigen maat','mk.head':'Hoofdomtrek (cm)','mk.width':'Breedte (cm)','mk.length':'Lengte (cm)','mk.around':'Omtrek (cm)','mk.depth':'Hoogte (cm)','mk.stitch':'Steek','mk.brim':'Boord','mk.extras':'Extra','mk.pompom':'Pompon','mk.slouch':'Ruim','mk.fringe':'Franjes','mk.yarn':'Garen','mk.own':'Mijn eigen garen','mk.ownsub':'Neem deze over van de wikkel','mk.gst':'Steken per 10 cm','mk.grw':'Naalden per 10 cm','mk.mball':'Meter per bol','mk.mm':'Naald of haaknaald (mm)','mk.colour':'Kleur in de afbeelding','mk.need':'Ongeveer {m} m garen','mk.balls':'{n} bollen','mk.ball1':'1 bol','mk.make':'Patroon maken','mk.engl':'Het patroon is voorlopig in het Engels.','mk.est':'Garenhoeveelheden zijn schattingen. Neem een bol extra.','mk.dims':'{a} st · {b} {c}','mk.rows':'naalden','mk.rnds':'toeren','mk.s.baby':'Baby','mk.s.toddler':'Peuter','mk.s.child':'Kind','mk.s.adult':'Volwassene','mk.s.classic':'Klassiek','mk.s.wide':'Breed','mk.s.snug':'Nauw','mk.s.long':'Lang','mk.s.lap':'Plaid','mk.s.throw':'Groot plaid','mk.st.stocking':'Tricotsteek','mk.st.garter':'Ribbelsteek','mk.st.seed':'Gerstekorrel','mk.st.rib':'Boordsteek','mk.st.border':'Tricotsteek, ribbelrand','mk.st.sc':'Vasten','mk.st.hdc':'Halve stokjes','mk.st.dc':'Stokjes','mk.br.r1':'Boord 1×1','mk.br.r2':'Boord 2×2','mk.br.fold':'Omgeslagen boord','mk.per':'{m} m per bol · {mm} mm'},
+    ru:{'mk.title':'Конструктор схем','mk.sub':'Своя схема за пару касаний','mk.add':'Создать свою схему','mk.addsub':'Шапка, шарф, снуд или плед из пряжи HobbyJobby','mk.what':'Что вязать','mk.hat':'Шапка','mk.scarf':'Шарф','mk.cowl':'Снуд','mk.blanket':'Плед','mk.size':'Размер','mk.custom':'Свой','mk.head':'Обхват головы (см)','mk.width':'Ширина (см)','mk.length':'Длина (см)','mk.around':'Обхват (см)','mk.depth':'Высота (см)','mk.stitch':'Узор','mk.brim':'Отворот','mk.extras':'Дополнительно','mk.pompom':'Помпон','mk.slouch':'Свободная','mk.fringe':'Бахрома','mk.yarn':'Пряжа','mk.own':'Своя пряжа','mk.ownsub':'Возьмите данные с этикетки','mk.gst':'Петель в 10 см','mk.grw':'Рядов в 10 см','mk.mball':'Метров в мотке','mk.mm':'Спицы или крючок (мм)','mk.colour':'Цвет на картинке','mk.need':'Около {m} м пряжи','mk.balls':'Мотков: {n}','mk.ball1':'1 моток','mk.make':'Создать схему','mk.engl':'Схема пока на английском.','mk.est':'Расход пряжи примерный. Лучше взять на моток больше.','mk.dims':'{a} п. · {b} {c}','mk.rows':'рядов','mk.rnds':'кругов','mk.s.baby':'Малыш','mk.s.toddler':'Ребёнок 1–3','mk.s.child':'Ребёнок','mk.s.adult':'Взрослый','mk.s.classic':'Классический','mk.s.wide':'Широкий','mk.s.snug':'Облегающий','mk.s.long':'Длинный','mk.s.lap':'Плед','mk.s.throw':'Большой плед','mk.st.stocking':'Лицевая гладь','mk.st.garter':'Платочная вязка','mk.st.seed':'Путанка','mk.st.rib':'Резинка','mk.st.border':'Гладь с каймой','mk.st.sc':'Столбики без накида','mk.st.hdc':'Полустолбики с накидом','mk.st.dc':'Столбики с накидом','mk.br.r1':'Резинка 1×1','mk.br.r2':'Резинка 2×2','mk.br.fold':'Двойной отворот','mk.per':'{m} м в мотке · {mm} мм'},
+    uk:{'mk.title':'Конструктор схем','mk.sub':'Власна схема за кілька дотиків','mk.add':'Створити свою схему','mk.addsub':'Шапка, шарф, снуд або плед із пряжі HobbyJobby','mk.what':'Що в’язати','mk.hat':'Шапка','mk.scarf':'Шарф','mk.cowl':'Снуд','mk.blanket':'Плед','mk.size':'Розмір','mk.custom':'Свій','mk.head':'Обхват голови (см)','mk.width':'Ширина (см)','mk.length':'Довжина (см)','mk.around':'Обхват (см)','mk.depth':'Висота (см)','mk.stitch':'Візерунок','mk.brim':'Відворот','mk.extras':'Додатково','mk.pompom':'Помпон','mk.slouch':'Вільна','mk.fringe':'Бахрома','mk.yarn':'Пряжа','mk.own':'Своя пряжа','mk.ownsub':'Візьміть дані з етикетки','mk.gst':'Петель у 10 см','mk.grw':'Рядів у 10 см','mk.mball':'Метрів у мотку','mk.mm':'Спиці або гачок (мм)','mk.colour':'Колір на малюнку','mk.need':'Близько {m} м пряжі','mk.balls':'Мотків: {n}','mk.ball1':'1 моток','mk.make':'Створити схему','mk.engl':'Схема поки англійською.','mk.est':'Витрата пряжі приблизна. Краще взяти на моток більше.','mk.dims':'{a} п. · {b} {c}','mk.rows':'рядів','mk.rnds':'кіл','mk.s.baby':'Малюк','mk.s.toddler':'Дитина 1–3','mk.s.child':'Дитина','mk.s.adult':'Дорослий','mk.s.classic':'Класичний','mk.s.wide':'Широкий','mk.s.snug':'Щільний','mk.s.long':'Довгий','mk.s.lap':'Плед','mk.s.throw':'Великий плед','mk.st.stocking':'Лицьова гладь','mk.st.garter':'Хусткова в’язка','mk.st.seed':'Перлинна в’язка','mk.st.rib':'Резинка','mk.st.border':'Гладь з облямівкою','mk.st.sc':'Стовпчики без накиду','mk.st.hdc':'Півстовпчики з накидом','mk.st.dc':'Стовпчики з накидом','mk.br.r1':'Резинка 1×1','mk.br.r2':'Резинка 2×2','mk.br.fold':'Подвійний відворот','mk.per':'{m} м у мотку · {mm} мм'},
+    es:{'mk.title':'Creador de patrones','mk.sub':'Tu propio patrón en unos toques','mk.add':'Crea tu propio patrón','mk.addsub':'Gorro, bufanda, cuello o manta en hilo HobbyJobby','mk.what':'Qué hacer','mk.hat':'Gorro','mk.scarf':'Bufanda','mk.cowl':'Cuello','mk.blanket':'Manta','mk.size':'Talla','mk.custom':'A medida','mk.head':'Contorno de cabeza (cm)','mk.width':'Ancho (cm)','mk.length':'Largo (cm)','mk.around':'Contorno (cm)','mk.depth':'Alto (cm)','mk.stitch':'Punto','mk.brim':'Borde','mk.extras':'Extras','mk.pompom':'Pompón','mk.slouch':'Holgado','mk.fringe':'Flecos','mk.yarn':'Hilo','mk.own':'Mi propio hilo','mk.ownsub':'Cópialos de la etiqueta del ovillo','mk.gst':'Puntos en 10 cm','mk.grw':'Filas en 10 cm','mk.mball':'Metros por ovillo','mk.mm':'Aguja o ganchillo (mm)','mk.colour':'Color en la imagen','mk.need':'Unos {m} m de hilo','mk.balls':'{n} ovillos','mk.ball1':'1 ovillo','mk.make':'Crear patrón','mk.engl':'Por ahora el patrón está en inglés.','mk.est':'Las cantidades de hilo son aproximadas. Mejor un ovillo de más.','mk.dims':'{a} pts · {b} {c}','mk.rows':'filas','mk.rnds':'vueltas','mk.s.baby':'Bebé','mk.s.toddler':'Niño pequeño','mk.s.child':'Niño','mk.s.adult':'Adulto','mk.s.classic':'Clásica','mk.s.wide':'Ancha','mk.s.snug':'Ajustado','mk.s.long':'Largo','mk.s.lap':'Para sofá','mk.s.throw':'Grande','mk.st.stocking':'Punto jersey','mk.st.garter':'Punto bobo','mk.st.seed':'Punto de arroz','mk.st.rib':'Elástico','mk.st.border':'Jersey con borde bobo','mk.st.sc':'Punto bajo','mk.st.hdc':'Media vareta','mk.st.dc':'Vareta','mk.br.r1':'Elástico 1×1','mk.br.r2':'Elástico 2×2','mk.br.fold':'Elástico doblado','mk.per':'{m} m por ovillo · {mm} mm'},
+    it:{'mk.title':'Crea schema','mk.sub':'Il tuo schema in pochi tocchi','mk.add':'Crea il tuo schema','mk.addsub':'Berretto, sciarpa, scaldacollo o coperta in filato HobbyJobby','mk.what':'Cosa realizzare','mk.hat':'Berretto','mk.scarf':'Sciarpa','mk.cowl':'Scaldacollo','mk.blanket':'Coperta','mk.size':'Taglia','mk.custom':'Su misura','mk.head':'Circonferenza testa (cm)','mk.width':'Larghezza (cm)','mk.length':'Lunghezza (cm)','mk.around':'Circonferenza (cm)','mk.depth':'Altezza (cm)','mk.stitch':'Punto','mk.brim':'Bordo','mk.extras':'Extra','mk.pompom':'Pompon','mk.slouch':'Morbido','mk.fringe':'Frange','mk.yarn':'Filato','mk.own':'Il mio filato','mk.ownsub':'Copiali dalla fascetta del gomitolo','mk.gst':'Maglie in 10 cm','mk.grw':'Ferri in 10 cm','mk.mball':'Metri per gomitolo','mk.mm':'Ferri o uncinetto (mm)','mk.colour':'Colore nell’immagine','mk.need':'Circa {m} m di filato','mk.balls':'{n} gomitoli','mk.ball1':'1 gomitolo','mk.make':'Crea lo schema','mk.engl':'Per ora lo schema è in inglese.','mk.est':'Le quantità di filato sono stime. Meglio un gomitolo in più.','mk.dims':'{a} m. · {b} {c}','mk.rows':'ferri','mk.rnds':'giri','mk.s.baby':'Neonato','mk.s.toddler':'Bimbo piccolo','mk.s.child':'Bambino','mk.s.adult':'Adulto','mk.s.classic':'Classica','mk.s.wide':'Larga','mk.s.snug':'Aderente','mk.s.long':'Lungo','mk.s.lap':'Plaid','mk.s.throw':'Grande','mk.st.stocking':'Maglia rasata','mk.st.garter':'Punto legaccio','mk.st.seed':'Punto riso','mk.st.rib':'Coste','mk.st.border':'Rasata con bordo a legaccio','mk.st.sc':'Maglia bassa','mk.st.hdc':'Mezza maglia alta','mk.st.dc':'Maglia alta','mk.br.r1':'Coste 1×1','mk.br.r2':'Coste 2×2','mk.br.fold':'Coste risvoltate','mk.per':'{m} m per gomitolo · {mm} mm'}
+  };
+  for(var ml in MS){ if(S[ml]) for(var mk in MS[ml]) S[ml][mk]=MS[ml][mk]; }
+  IC.wand='<path d="M4 20L15 9"/><path d="M14 4v3M19 9h-3M17.5 5.5l-2 2M9.5 4.5l1 1.6M19.5 14.5l-1.6-1"/><path d="M13 8l3 3"/>';
+  IC.hat='<path d="M5 17c0-6 3-10 7-10s7 4 7 10"/><rect x="3.5" y="16" width="17" height="4" rx="1.5"/><circle cx="12" cy="5" r="2"/>';
+  IC.scarf='<path d="M7 3h6v10l-3 3v5H6v-6l1-1z"/><path d="M13 13h4v8h-4"/>';
+  IC.cowl='<ellipse cx="12" cy="7" rx="7" ry="2.6"/><path d="M5 7v9c0 1.5 3.1 2.6 7 2.6s7-1.1 7-2.6V7"/>';
+  IC.blanket='<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/>';
+
+  /* HobbyJobby yarns (ball bands): tension = sts x rows per 10 cm in stocking stitch, middle of the range. */
+  /* Luca-S + HobbyJobby yarn range (product pages on luca-s.com / lucasyarns.com / hobbyjobby.co.uk, Dec 2026).
+     tension = sts x rows per 10 cm in stocking stitch, middle of the ball-band range; nc = number of colours. */
+  var LY='https://luca-s.com/products/', LYY='https://lucasyarns.com/products/', HJ='https://hobbyjobby.co.uk/products/';
+  var YARNS=[
+    {id:'kidsilk',b:'Luca-S',n:'Luca-S Soft Kid-Silk',fib:'75% mohair, 25% silk',wt:'Lace',g:25,m:210,mm:3.5,st:23,rw:30,nc:31,col:'#c9a7c7',u:LYY+'luca-s-soft-kid-silk'},
+    {id:'celestial',b:'Luca-S',n:'Luca-S Celestial',fib:'78% kid mohair, 14% silk, 4% polyamide, 4% metallic',wt:'Lace',g:25,m:200,mm:3.5,st:23,rw:30,nc:3,col:'#d8cbb4',u:LY+'luca-s-celestial'},
+    {id:'meraki',b:'Luca-S',n:'Luca-S Meraki',fib:'70% superfine alpaca, 30% polyamide',wt:'4 ply',g:50,m:210,mm:3,st:30,rw:39,nc:6,col:'#e3b9a5',u:LY+'luca-s-meraki'},
+    {id:'eclipse',b:'Luca-S',n:'Luca-S Eclipse',fib:'80% superfine merino, 20% cashmere',wt:'4 ply',g:50,m:200,mm:3.5,st:22,rw:31,nc:18,col:'#6d7fa8',u:LYY+'luca-s-eclipse'},
+    {id:'woolenwalk',b:'Luca-S',n:'Luca-S WoolenWalk',fib:'75% wool, 25% polyamide',wt:'4 ply',g:50,m:205,mm:3,st:24,rw:32,nc:43,col:'#4f8a8b',u:LY+'luca-s-woolenwalk-merino'},
+    {id:'palermo',b:'Luca-S',n:'Luca-S Palermo',fib:'100% mercerised cotton',wt:'Sport',g:50,m:125,mm:3,st:26,rw:36,nc:40,col:'#e8c35a',u:LY+'luca-s-palermo'},
+    {id:'premmerino',b:'Luca-S',n:'Luca-S Premium Merino',fib:'100% superfine merino',wt:'Sport',g:50,m:175,mm:3,st:24,rw:32,nc:28,col:'#9a4e5e',u:LY+'luca-s-premium-merino'},
+    {id:'cottelle',b:'HobbyJobby',n:'HobbyJobby Cottelle',fib:'50% cotton, 50% acrylic',wt:'Sport',g:50,m:140,mm:4,st:25,rw:34,nc:39,col:'#2F7FC1',u:HJ+'cottelle'},
+    {id:'alpakita',b:'Luca-S',n:'Luca-S Alpakita',fib:'100% baby alpaca',wt:'DK',g:50,m:125,mm:4,st:22,rw:30,nc:15,col:'#b89a7c',u:LY+'luca-s-alpakita'},
+    {id:'ssmerino',b:'Luca-S',n:'Luca-S Super-Soft Merino',fib:'100% superfine merino',wt:'DK',g:50,m:105,mm:4,st:21,rw:28,nc:28,col:'#5d7d5a',u:LY+'luca-s-super-soft-merino'},
+    {id:'alpacadream',b:'Luca-S',n:'Luca-S Alpaca Dream',fib:'100% baby alpaca',wt:'DK',g:50,m:100,mm:4.5,st:20,rw:28,nc:16,col:'#c98b6b',u:LY+'luca-s-alpaca-dream'},
+    {id:'babycotton',b:'HobbyJobby',n:'HobbyJobby Baby Cotton',fib:'100% cotton',wt:'DK',g:50,m:105,mm:5,st:18,rw:25,nc:33,col:'#e9b8c4',u:HJ+'baby-cotton'},
+    {id:'alpaca',b:'HobbyJobby',n:'HobbyJobby Highland Alpaca',fib:'40% acrylic, 35% wool, 25% alpaca',wt:'DK',g:100,m:220,mm:4,st:22,rw:30,nc:12,col:'#3f8f6a',u:HJ+'highland-alpaca'},
+    {id:'wooland',b:'HobbyJobby',n:'HobbyJobby Wooland',fib:'60% acrylic, 40% wool',wt:'DK',g:100,m:230,mm:4,st:22,rw:30,nc:13,col:'#8a6046',u:HJ+'wooland'},
+    {id:'cloud',b:'Luca-S',n:'Luca-S Cloud',fib:'65% alpaca, 28% nylon, 7% wool',wt:'Aran',g:50,m:150,mm:5,st:17,rw:22,nc:9,col:'#a9b8c9',u:LY+'luca-s-air'},
+    {id:'brushed',b:'Luca-S',n:'Luca-S Brushed Alpaca',fib:'89% alpaca, 11% polyamide',wt:'Aran',g:25,m:125,mm:4.5,st:17,rw:23,nc:13,col:'#d7a0a8',u:LY+'luca-s-brushed-alpaca'},
+    {id:'alpino',b:'Luca-S',n:'Luca-S Alpino',fib:'60% alpaca, 40% superfine merino',wt:'Aran',g:50,m:75,mm:5,st:17,rw:23,nc:15,col:'#7a6a9a',u:LY+'luca-s-alpino'},
+    {id:'merinique',b:'HobbyJobby',n:'HobbyJobby Merinique',fib:'65% acrylic, 35% merino wool',wt:'Aran',g:100,m:165,mm:5.5,st:17,rw:24,nc:15,col:'#d9798c',u:HJ+'merinique'}
+  ];
+  var WTS=['Lace','4 ply','Sport','DK','Aran'];
+  var MK_COLS=['#c94f5d','#2F7FC1','#3f8f6a','#e2a23a','#8a6bbf','#efe4d2','#8a6046','#8f98a3'];
+  var PRESETS={
+    hat:[['baby',42],['toddler',46],['child',50],['adult','S',54],['adult','M',56],['adult','L',58],['adult','XL',60]],
+    scarf:[['child',14,120],['classic',20,170],['wide',30,180]],
+    cowl:[['snug',55,25],['long',130,20]],
+    blanket:[['baby',75,90],['lap',100,130],['throw',130,160]]
+  };
+  var STITCHES={k:{hat:['stocking'],scarf:['garter','seed','rib'],cowl:['rib','seed','garter'],blanket:['garter','seed','border']},
+                c:{hat:['sc','hdc','dc'],scarf:['sc','hdc','dc'],cowl:['sc','hdc','dc'],blanket:['sc','hdc','dc']}};
+  var MK_KEY='patternly_knit_maker';
+  var mkS=null;
+  function mkLoad(){
+    var d={craft:'k',item:'hat',preset:{hat:4,scarf:1,cowl:0,blanket:0},custom:null,a:56,b:0,stitch:{},brim:'r2',pompom:true,slouch:false,fringe:true,yarn:'alpaca',own:{st:22,rw:30,m:200,mm:4},col:'#c94f5d'};
+    try{ var s=JSON.parse(localStorage.getItem(MK_KEY)||'null'); if(s && typeof s==='object') for(var k in s) if(k in d) d[k]=s[k]; }catch(e){}
+    if(!PRESETS[d.item]) d.item='hat'; if(d.craft!=='c') d.craft='k';
+    return d;
+  }
+  function mkSave(){ try{ localStorage.setItem(MK_KEY, JSON.stringify(mkS)); }catch(e){} }
+  function mkYarn(){
+    if(mkS.yarn==='own'){ var o=mkS.own||{}; function n(v,d,lo,hi){ v=parseFloat(String(v).replace(',','.')); return isFinite(v)&&v>=lo&&v<=hi?v:d; }
+      return {id:'own',n:'your yarn',own:1,st:n(o.st,22,5,60),rw:n(o.rw,30,5,80),m:n(o.m,200,10,2000),mm:n(o.mm,4,1.5,25)}; }
+    for(var i=0;i<YARNS.length;i++) if(YARNS[i].id===mkS.yarn) return YARNS[i];
+    return YARNS[2];
+  }
+  function mkStitch(){ var l=STITCHES[mkS.craft][mkS.item], s=mkS.stitch[mkS.craft+mkS.item]; return l.indexOf(s)>=0?s:l[0]; }
+  function mkDims(){
+    var P=PRESETS[mkS.item], i=mkS.preset[mkS.item];
+    if(i==='c'){ var c=mkS.custom||{}; var a=+c.a, b=+c.b, def=mkS.item==='hat'?[56]:P[0].slice(-2);
+      function cl(v,lo,hi,d){ return isFinite(v)&&v>=lo&&v<=hi?Math.round(v):d; }
+      if(mkS.item==='hat') return {a:cl(a,30,70,56)};
+      if(mkS.item==='scarf') return {a:cl(a,8,60,def[0]),b:cl(b,40,300,def[1])};
+      if(mkS.item==='cowl') return {a:cl(a,40,180,def[0]),b:cl(b,8,60,def[1])};
+      return {a:cl(a,30,250,def[0]),b:cl(b,30,250,def[1])};
+    }
+    var p=P[i]||P[0]; if(mkS.item==='hat') return {a:p[p.length-1]};
+    return {a:p[p.length-2],b:p[p.length-1]};
+  }
+  function presetName(item,p){ return tx('mk.s.'+p[0])+(item==='hat'&&p[0]==='adult'?' '+p[1]:''); }
+  /* gauge per stitch: sts and rows per 10 cm, and yarn used per stitch as a multiple of the stitch width */
+  function gauge(st,y){
+    var G=y.st, R=y.rw;
+    return ({stocking:{s:G,r:R,f:4.0},border:{s:G,r:R,f:4.0},garter:{s:G,r:R*1.4,f:4.2},seed:{s:G,r:R*1.15,f:4.3},rib:{s:G*1.25,r:R,f:4.3},
+      sc:{s:G*.82,r:G*.9,f:5.2},hdc:{s:G*.75,r:G*.58,f:6.8},dc:{s:G*.7,r:G*.39,f:8}})[st];
+  }
+  function r1(v){ return Math.round(v*10)/10; }
+  function sts(n){ return n===1?'1 st':n+' sts'; }
+  function nx(n,w){ return n===1?'the next st':'each of the next '+n+' sts'; }
+  var CHS={sc:1,hdc:2,dc:2};
+  function mkBuild(){
+    var y=mkYarn(), d=mkDims(), st=mkStitch(), k=mkS.craft, it=mkS.item, g=gauge(st,y), L=[], used=0, rowsN=0, wide=0, inRnd=false;
+    function useSt(n,gg){ used+=n*(10/gg.s)*gg.f/100; }
+    var mm=y.mm, hook=y.mm, ystr=y.own?'Your own yarn':y.n+' ('+y.fib+', '+y.m+' m per ball)';
+    var stName={stocking:'stocking stitch',garter:'garter stitch',seed:'seed stitch',rib:'2x2 rib',border:'stocking stitch with a garter border',sc:'single crochet',hdc:'half double crochet',dc:'double crochet'}[st];
+    var title, size, body=[], info=[];
+    var ten=k==='k'?'Tension: '+y.st+' sts and '+y.rw+' rows = 10 cm in stocking stitch on '+mm+' mm needles. Use a bigger needle if you have more stitches, a smaller one if you have fewer.'
+                   :'Tension: '+Math.round(g.s)+' '+st+' and '+Math.round(g.r)+' rows = 10 cm on a '+hook+' mm hook. Use a bigger hook if you have more stitches, a smaller one if you have fewer.';
+    if(it==='hat' && k==='k'){
+      var H=d.a, G=y.st, R=y.rw, CO=Math.max(48,Math.round(H*0.9*G/10/8)*8), s=CO/8, brimCm=H<=46?3:(H<=52?4:5), fold=mkS.brim==='fold';
+      var brimR=Math.max(4,Math.round(brimCm*(fold?2:1)*R/10)), crownR=2*(s-2)+1, crownCm=crownR*10/R;
+      var tall=H*0.36+(mkS.slouch?6:0), bodyR=Math.max(4,Math.round((tall-brimCm-crownCm)*R/10));
+      var rib=mkS.brim==='r1'?'*k1, p1; rep from * to end.':'*k2, p2; rep from * to end.';
+      title=(mkS.slouch?'Slouchy ':'')+(mkS.brim==='r1'?'Classic':'Ribbed')+' beanie'; size=H+' cm head';
+      info.push('Finished size: to fit a '+H+' cm head. The hat measures about '+Math.round(CO/G*10)+' cm around, unstretched, and about '+Math.round(brimCm+bodyR*10/R+crownCm)+' cm tall'+(fold?' with the brim folded':'')+'.');
+      info.push('Needles: '+(mm-0.5)+' mm and '+mm+' mm circular needles, 40 cm long, and '+mm+' mm double-pointed needles for the crown. 8 stitch markers, one in a different colour for the start of the round.');
+      body.push('BRIM','With the '+(mm-0.5)+' mm needle, cast on '+CO+' sts. Place the start-of-round marker and join to work in the round, taking care not to twist.','Rnds 1-'+brimR+': '+rib,'');
+      body.push('BODY','Change to the '+mm+' mm needle.','Rnds 1-'+(bodyR-1)+': Knit.','Next rnd: *k'+s+', place marker; rep from * to end. The last marker is the start-of-round marker. (8 sections)','');
+      body.push('CROWN','Change to double-pointed needles when the stitches no longer fit round the circular needle.','Rnd 1: *knit to 2 sts before the marker, k2tog, slip the marker; rep from * to end. ('+(CO-8)+' sts)','Rnd 2: Knit.');
+      if(s>3) body.push('Repeat rnds 1-2 '+(s-3)+' more '+(s-3===1?'time':'times')+'. (16 sts)');
+      body.push('Next rnd: *k2tog; rep from * to end, removing the markers. (8 sts)','');
+      body.push('FINISHING','Cut the yarn, leaving a 20 cm tail. Thread it through the remaining 8 sts, pull tight and fasten off.');
+      if(fold) body.push('Fold the brim up in half to the outside.');
+      if(mkS.pompom) body.push('Make a pompom about '+(H<50?6:8)+' cm across and sew it to the top of the hat.');
+      body.push('Weave in the ends.');
+      var gr=gauge('rib',y), gk=gauge('stocking',y); gr={s:G,r:R,f:4.3};
+      useSt(CO*brimR,gr); useSt(CO*bodyR,gk); var cs=0; for(var j=1;j<=s-2;j++) cs+=2*(CO-8*j); useSt(cs+8,gk);
+      if(mkS.pompom) used+=(H<50?12:20)*(y.st/22);
+      wide=CO; rowsN=brimR+bodyR+crownR; inRnd=true;
+    } else if(it==='hat'){
+      var H2=d.a, kk={sc:6,hdc:8,dc:12}[st], ch=CHS[st], n=Math.max(3,Math.round(H2*0.92*g.s/10/kk)), N=n*kk;
+      var gsc=gauge('sc',y), brimR2=Math.max(3,Math.round(3*gsc.r/10)), tall2=H2*0.36+(mkS.slouch?6:0), even=Math.max(1,Math.round((tall2-3)*g.r/10)-n);
+      title=(mkS.slouch?'Slouchy crochet beanie':'Crochet beanie')+', '+stName; size=H2+' cm head';
+      info.push('Finished size: to fit a '+H2+' cm head. The hat measures about '+Math.round(N/g.s*10)+' cm around and about '+Math.round(n*10/g.r+even*10/g.r+3)+' cm tall.');
+      info.push('Hook: '+hook+' mm. Worked from the top down in joined rounds. US crochet terms. The chain at the start of each round does not count as a stitch.');
+      body.push('CROWN','Make a magic ring.','Rnd 1: Ch '+ch+', '+kk+' '+st+' in the ring, pull the ring closed, sl st to the first st to join. ('+kk+' sts)','Rnd 2: Ch '+ch+', 2 '+st+' in each st around, sl st to join. ('+(2*kk)+' sts)');
+      for(var r=3;r<=n;r++) body.push('Rnd '+r+': Ch '+ch+', *'+st+' in '+nx(r-2)+', 2 '+st+' in the next st; rep from * around, sl st to join. ('+(r*kk)+' sts)');
+      body.push('','BODY',(even>1?'Rnds '+(n+1)+'-'+(n+even):'Rnd '+(n+1))+': Ch '+ch+', '+st+' in each st around, sl st to join. ('+N+' sts)','');
+      body.push('BRIM',(brimR2>1?'Rnds '+(n+even+1)+'-'+(n+even+brimR2):'Rnd '+(n+even+1))+': Ch 1, sc in the back loop of each st around, sl st to join. ('+N+' sts)','');
+      body.push('FINISHING','Fasten off.');
+      if(mkS.pompom) body.push('Make a pompom about '+(H2<50?6:8)+' cm across and sew it to the top of the hat.');
+      body.push('Weave in the ends.');
+      var cs2=0; for(var r2=1;r2<=n;r2++) cs2+=r2*kk; useSt(cs2+N*even,g); useSt(N*brimR2,gsc);
+      if(mkS.pompom) used+=(H2<50?12:20)*(y.st/22);
+      wide=N; rowsN=n+even+brimR2; inRnd=true;
+    } else if(k==='k' && it!=='cowl'){
+      var W=d.a, Ln=d.b, Nk=Math.round(W*g.s/10), rows=Math.max(4,Math.round(Ln*g.r/10)), bl=it==='blanket';
+      if(st==='seed'){ if(Nk%2===0) Nk++; } else if(st==='rib'){ Nk=Math.max(10,Math.round((Nk-2)/4)*4+2); } else Nk=Math.max(8,Nk);
+      title=({garter:'Garter stitch',seed:'Seed stitch',rib:'Ribbed',border:'Bordered'})[st]+' '+(bl?'blanket':'scarf'); size=W+' x '+Ln+' cm';
+      info.push('Finished size: about '+W+' cm wide and '+Ln+' cm long'+(it==='scarf'&&mkS.fringe?', plus the fringe':'')+'.');
+      info.push('Needles: '+mm+' mm'+(bl?' circular needle, 80 cm or longer, worked back and forth':' needles')+'.');
+      body.push(bl?'BLANKET':'SCARF','Cast on '+Nk+' sts.');
+      if(st==='garter') body.push('Rows 1-'+rows+': Knit.');
+      else if(st==='seed') body.push('Rows 1-'+rows+': *k1, p1; rep from * to last st, k1.');
+      else if(st==='rib'){ var pr=Math.max(1,Math.round(rows/2)); rows=pr*2; body.push('Row 1 (right side): k2, *p2, k2; rep from * to end.','Row 2: p2, *k2, p2; rep from * to end.'); if(pr>1) body.push('Repeat rows 1-2 '+(pr-1)+' more '+(pr-1===1?'time':'times')+'.'); }
+      else { var bR=Math.max(6,Math.round(2.5*g.r*1.4/10)); if(bR%2) bR++; var mid=Math.max(1,Math.round((rows-2*bR)/2)); rows=2*bR+2*mid;
+        body.push('','BOTTOM BORDER','Rows 1-'+bR+': Knit.','','MIDDLE','Row 1 (right side): Knit.','Row 2: K5, purl to the last 5 sts, k5.'); if(mid>1) body.push('Repeat rows 1-2 '+(mid-1)+' more '+(mid-1===1?'time':'times')+'.');
+        body.push('','TOP BORDER','Rows 1-'+bR+': Knit.'); }
+      body.push('','FINISHING','Bind off loosely'+(st==='rib'||st==='seed'?' in pattern':' knitwise')+'.');
+      if(it==='scarf' && mkS.fringe){ var fr=Math.max(4,Math.round(W/2.5)); body.push('Fringe: cut '+(fr*4)+' pieces of yarn, each 30 cm long. Fold 2 pieces in half, pull the loop through the edge with a crochet hook and pull the ends through the loop. Make '+fr+' tassels evenly along each short end. Trim them to the same length.'); used+=fr*4*0.3; }
+      body.push('Weave in the ends.'+(bl?' Block the blanket to size.':''));
+      useSt(Nk*rows,g); wide=Nk; rowsN=rows;
+    } else if(k==='k'){
+      var C=d.a, D=d.b, Nc=Math.round(C*g.s/10), rc=Math.max(4,Math.round(D*g.r/10));
+      Nc=st==='rib'?Math.max(48,Math.round(Nc/4)*4):Math.max(48,Math.round(Nc/2)*2);
+      title=({rib:'Ribbed',seed:'Seed stitch',garter:'Garter stitch'})[st]+' cowl'; size=C+' x '+D+' cm';
+      info.push('Finished size: about '+C+' cm around and '+D+' cm deep.');
+      info.push('Needles: '+mm+' mm circular needle, '+(C>80?'80':'40')+' cm long. 1 stitch marker for the start of the round.');
+      body.push('COWL','Cast on '+Nc+' sts. Place the marker and join to work in the round, taking care not to twist.');
+      if(st==='rib') body.push('Rnds 1-'+rc+': *k2, p2; rep from * to end.');
+      else { var pc=Math.max(1,Math.round(rc/2)); rc=pc*2; body.push(st==='seed'?'Rnd 1: *k1, p1; rep from * to end.':'Rnd 1: Knit.', st==='seed'?'Rnd 2: *p1, k1; rep from * to end.':'Rnd 2: Purl.'); if(pc>1) body.push('Repeat rnds 1-2 '+(pc-1)+' more '+(pc-1===1?'time':'times')+'.'); }
+      body.push('','FINISHING','Bind off loosely in pattern.','Weave in the ends.');
+      useSt(Nc*rc,g); wide=Nc; rowsN=rc; inRnd=true;
+    } else {
+      var ch2=CHS[st], W2=d.a, L2=d.b, rnd=it==='cowl';
+      if(rnd){ var Nr=Math.max(40,Math.round(W2*g.s/10)), rr=Math.max(2,Math.round(L2*g.r/10));
+        title='Crochet cowl, '+stName; size=W2+' x '+L2+' cm';
+        info.push('Finished size: about '+W2+' cm around and '+L2+' cm deep.');
+        info.push('Hook: '+hook+' mm. Worked in joined rounds. US crochet terms. The chain at the start of each round does not count as a stitch.');
+        body.push('COWL','Ch '+Nr+'. Join with a sl st to the first ch to make a ring, taking care not to twist the chain.','Rnd 1: Ch '+ch2+', '+st+' in each ch around, sl st to the first st to join. ('+Nr+' sts)','Rnds 2-'+rr+': Ch '+ch2+', '+st+' in each st around, sl st to join. ('+Nr+' sts)','','FINISHING','Fasten off and weave in the ends.');
+        useSt(Nr*rr,g); wide=Nr; rowsN=rr; inRnd=true;
+      } else {
+        var bl2=it==='blanket', Nf=Math.max(6,Math.round(W2*g.s/10)), rw2=Math.max(2,Math.round(L2*g.r/10)), first={sc:'2nd',hdc:'3rd',dc:'3rd'}[st];
+        title='Crochet '+(bl2?'blanket':'scarf')+', '+stName; size=W2+' x '+L2+' cm';
+        info.push('Finished size: about '+W2+' cm wide and '+L2+' cm long'+(it==='scarf'&&mkS.fringe?', plus the fringe':'')+'.');
+        info.push('Hook: '+hook+' mm. Worked in rows. US crochet terms. The turning chain does not count as a stitch.');
+        body.push(bl2?'BLANKET':'SCARF','Foundation chain: ch '+(Nf+ch2)+'.','Row 1: '+st+' in the '+first+' ch from the hook and in each ch across. ('+Nf+' sts)','Rows 2-'+rw2+': Ch '+ch2+', turn, '+st+' in each st across. ('+Nf+' sts)','');
+        if(bl2){ body.push('EDGING','Rnd 1: Ch 1, turn, sc evenly around all four sides, working 3 sc in each corner. Sl st to the first sc to join.'); used+=2*(W2+L2)*10/gauge('sc',y).s*5.2*(10/gauge('sc',y).s)/100*gauge('sc',y).s/10; }
+        body.push('FINISHING','Fasten off.');
+        if(it==='scarf' && mkS.fringe){ var fr2=Math.max(4,Math.round(W2/2.5)); body.push('Fringe: cut '+(fr2*4)+' pieces of yarn, each 30 cm long. Fold 2 pieces in half, pull the loop through the edge with the hook and pull the ends through the loop. Make '+fr2+' tassels evenly along each short end. Trim them to the same length.'); used+=fr2*4*0.3; }
+        body.push('Weave in the ends.');
+        useSt(Nf*rw2,g); wide=Nf; rowsN=rw2;
+      }
+    }
+    var m=Math.ceil((used*1.1+2)/5)*5, balls=Math.max(1,Math.ceil(m/y.m));
+    var hdr=[title,'','About this pattern: made with the Patternly pattern maker for '+(y.own?'your own yarn':y.n)+'. Check your tension before you start.','Size: '+size].concat(info);
+    hdr.push('Yarn: '+ystr+', '+(y.own?'about '+m+' m':balls+' '+(balls===1?'ball':'balls')+', about '+m+' m')+'.');
+    hdr.push(ten);
+    if(k==='c') hdr.push('Abbreviations: ch = chain, sl st = slip stitch, sc = single crochet, hdc = half double crochet, dc = double crochet, st(s) = stitch(es), rep = repeat.');
+    else hdr.push('Abbreviations: k = knit, p = purl, k2tog = knit 2 together, st(s) = stitch(es), rep = repeat.');
+    hdr.push('');
+    return {title:title+' · '+size.replace(' x ',' × '), text:hdr.concat(body).join('\n').replace(/\n{3,}/g,'\n\n'), m:m, balls:balls, y:y, wide:wide, rows:rowsN, rnd:inRnd, st:st, d:d};
+  }
+
+  /* drawing: a flat picture of the item in the chosen colour, with a stitch texture */
+  function shade(hex,f){ var n=parseInt(hex.slice(1),16), r=n>>16, g=(n>>8)&255, b=n&255;
+    function c(v){ v=f<0?v*(1+f):v+(255-v)*f; return Math.max(0,Math.min(255,Math.round(v))); }
+    return '#'+((1<<24)+(c(r)<<16)+(c(g)<<8)+c(b)).toString(16).slice(1); }
+  function mkSvg(res){
+    var c=mkS.col, dk=shade(c,-.28), lt=shade(c,.35), st=res.st, it=mkS.item, d=res.d, id='pkm'+(++mkSvg.n);
+    var tex={stocking:'<path d="M1 1.5L4 6.5 7 1.5" fill="none" stroke="'+dk+'" stroke-width="1" opacity=".45"/>',border:'<path d="M1 1.5L4 6.5 7 1.5" fill="none" stroke="'+dk+'" stroke-width="1" opacity=".45"/>',
+      garter:'<path d="M0 4q2-2 4 0t4 0" fill="none" stroke="'+dk+'" stroke-width="1.1" opacity=".45"/>',seed:'<circle cx="2" cy="2" r=".9" fill="'+dk+'" opacity=".5"/><circle cx="6" cy="6" r=".9" fill="'+dk+'" opacity=".5"/>',
+      rib:'<path d="M2 0v8" stroke="'+dk+'" stroke-width="1.6" opacity=".4"/>',sc:'<path d="M1 7h6M4 7V3M2 3h4" fill="none" stroke="'+dk+'" stroke-width=".9" opacity=".45"/>',
+      hdc:'<path d="M1 7.5h6M4 7.5V1.5M2 1.5h4" fill="none" stroke="'+dk+'" stroke-width=".9" opacity=".45"/>',dc:'<path d="M1 7.5h6M4 7.5V.8M2 .8h4M3 3.5l2 1" fill="none" stroke="'+dk+'" stroke-width=".9" opacity=".45"/>'}[st];
+    var defs='<defs><pattern id="'+id+'" width="8" height="8" patternUnits="userSpaceOnUse">'+tex+'</pattern><pattern id="'+id+'r" width="5" height="8" patternUnits="userSpaceOnUse"><path d="M1.5 0v8" stroke="'+dk+'" stroke-width="1.5" opacity=".45"/></pattern></defs>';
+    var s='';
+    function fill(path){ return '<path d="'+path+'" fill="'+c+'"/><path d="'+path+'" fill="url(#'+id+')"/>'; }
+    if(it==='hat'){
+      var top=mkS.slouch?16:30, brimH=mkS.craft==='k'?(mkS.brim==='fold'?30:22):16, by=128-brimH;
+      var dome=mkS.slouch?'M42 '+by+' C38 60 70 '+top+' 112 '+(top+4)+' C150 '+(top+10)+' 162 70 158 '+by+' Z':'M42 '+by+' C42 58 70 '+top+' 100 '+top+' C130 '+top+' 158 58 158 '+by+' Z';
+      s+=fill(dome);
+      var brim='M38 '+by+' h124 a6 6 0 0 1 6 6 v'+(brimH-12)+' a6 6 0 0 1 -6 6 h-124 a6 6 0 0 1 -6 -6 v-'+(brimH-12)+' a6 6 0 0 1 6 -6z';
+      s+='<path d="'+brim+'" fill="'+dk+'"/><path d="'+brim+'" fill="url(#'+id+(mkS.craft==='k'?'r':'')+')"/>';
+      if(mkS.pompom){ var px=mkS.slouch?118:100, py=top-6; s+='<circle cx="'+px+'" cy="'+py+'" r="17" fill="'+lt+'"/><circle cx="'+px+'" cy="'+py+'" r="17" fill="none" stroke="'+c+'" stroke-width="3" stroke-dasharray="1 3" opacity=".6"/>'; }
+    } else if(it==='scarf'){
+      var Lp=176, Wp=Math.max(12,Math.min(60,d.a/d.b*Lp*1.6)), y0=80-Wp/2;
+      s+=fill('M12 '+y0+' h'+Lp+' v'+Wp+' h-'+Lp+' z');
+      if(mkS.fringe){ for(var i=0;i<6;i++){ var yy=y0+Wp*(i+.5)/6; s+='<path d="M12 '+yy+' l-9 2M188 '+yy+' l9 2" stroke="'+dk+'" stroke-width="2" stroke-linecap="round"/>'; } }
+    } else if(it==='cowl'){
+      var hh=Math.max(26,Math.min(80,d.b/d.a*260)), cy=58-hh/4;
+      s+=fill('M30 '+cy+' v'+hh+' a70 20 0 0 0 140 0 v-'+hh+' a70 20 0 0 1 -140 0z');
+      s+='<ellipse cx="100" cy="'+cy+'" rx="70" ry="20" fill="'+dk+'"/><ellipse cx="100" cy="'+(cy+3)+'" rx="56" ry="13" fill="'+shade(c,-.5)+'"/>';
+    } else {
+      var ar=d.a/d.b, bw=ar>1.2?160:Math.max(70,130*ar), bh=bw/ar; if(bh>130){ bh=130; bw=bh*ar; } var x0=100-bw/2, yb=80-bh/2;
+      s+=fill('M'+x0+' '+yb+' h'+bw+' v'+bh+' h-'+bw+' z');
+      s+='<rect x="'+(x0+6)+'" y="'+(yb+6)+'" width="'+(bw-12)+'" height="'+(bh-12)+'" fill="none" stroke="'+(res.st==='border'||mkS.craft==='c'?dk:lt)+'" stroke-width="'+(res.st==='border'?5:2)+'" opacity=".7"/>';
+    }
+    return '<svg viewBox="0 0 200 160" class="mk-pic" aria-hidden="true">'+defs+s+'</svg>';
+  }
+  mkSvg.n=0;
+
+  function chip(attr,val,label,on){ return '<button type="button" class="mk-chip" '+attr+'="'+esc(val)+'" aria-pressed="'+(!!on)+'">'+esc(label)+'</button>'; }
+  function maker(){
+    if(!mkS) mkS=mkLoad();
+    show('make');
+    var v=$('.v-make');
+    if(!v){ v=document.createElement('div'); v.className='v v-make';
+      v.innerHTML='<div class="top"><button type="button" class="rb" data-a="home">'+ic('back')+'</button><div class="tt"><h1></h1><small></small></div></div><div class="scroll"><div class="wrap"></div></div><div class="newfoot mk-foot"><div class="in"><div class="mk-sum"><b></b><small></small></div><button type="button" class="pill" data-a="mkcreate"></button></div></div>';
+      root.insertBefore(v, $('.scrim'));
+      v.addEventListener('input', mkInput);
+    }
+    v.querySelector('h1').innerHTML=esc(tx('mk.title'))+'<span class="beta">BETA</span>';
+    v.querySelector('.top small').textContent=tx('mk.sub');
+    v.querySelector('[data-a=home]').setAttribute('aria-label',tx('kc.back'));
+    v.querySelector('[data-a=mkcreate]').textContent=tx('mk.make');
+    mkForm();
+  }
+  function mkForm(){
+    var it=mkS.item, k=mkS.craft, P=PRESETS[it], pi=mkS.preset[it], h='';
+    h+='<div class="mk-prev"><div class="mk-art"></div><div class="mk-facts"></div></div>';
+    h+='<label class="f">'+esc(tx('kc.craft'))+'</label><div class="seg mk-craft">'+['k','c'].map(function(c){ return '<button type="button" data-mk="craft" data-v="'+c+'" aria-pressed="'+(k===c)+'">'+esc(tx(c==='k'?'kc.knit':'kc.crochet'))+'</button>'; }).join('')+'</div>';
+    h+='<label class="f">'+esc(tx('mk.what'))+'</label><div class="mk-items">'+['hat','scarf','cowl','blanket'].map(function(x){ return '<button type="button" class="mk-item" data-mk="item" data-v="'+x+'" aria-pressed="'+(it===x)+'">'+ic(x)+'<span>'+esc(tx('mk.'+x))+'</span></button>'; }).join('')+'</div>';
+    h+='<label class="f">'+esc(tx('mk.size'))+'</label><div class="mk-chips">'+P.map(function(p,i){ return chip('data-mkp',i,presetName(it,p)+' · '+(it==='hat'?p[p.length-1]+' cm':p[p.length-2]+'×'+p[p.length-1]),pi===i); }).join('')+chip('data-mkp','c',tx('mk.custom'),pi==='c')+'</div>';
+    if(pi==='c'){ var dd=mkDims(), c=mkS.custom||{};
+      if(it==='hat') h+='<div class="mk-nums"><label><span>'+esc(tx('mk.head'))+'</span><input class="t" type="number" inputmode="decimal" data-mkn="a" value="'+esc(c.a!=null?c.a:dd.a)+'"></label></div>';
+      else h+='<div class="mk-nums"><label><span>'+esc(tx(it==='cowl'?'mk.around':'mk.width'))+'</span><input class="t" type="number" inputmode="decimal" data-mkn="a" value="'+esc(c.a!=null?c.a:dd.a)+'"></label><label><span>'+esc(tx(it==='cowl'?'mk.depth':'mk.length'))+'</span><input class="t" type="number" inputmode="decimal" data-mkn="b" value="'+esc(c.b!=null?c.b:dd.b)+'"></label></div>';
+    }
+    var SL=STITCHES[k][it], cs=mkStitch();
+    if(SL.length>1) h+='<label class="f">'+esc(tx('mk.stitch'))+'</label><div class="mk-chips">'+SL.map(function(s){ return chip('data-mks',s,tx('mk.st.'+s),cs===s); }).join('')+'</div>';
+    if(it==='hat' && k==='k') h+='<label class="f">'+esc(tx('mk.brim'))+'</label><div class="mk-chips">'+['r1','r2','fold'].map(function(b){ return chip('data-mkb',b,tx('mk.br.'+b),mkS.brim===b); }).join('')+'</div>';
+    if(it==='hat'||it==='scarf'){ h+='<label class="f">'+esc(tx('mk.extras'))+'</label><div class="mk-chips">';
+      if(it==='hat') h+=chip('data-mkt','pompom',tx('mk.pompom'),mkS.pompom)+chip('data-mkt','slouch',tx('mk.slouch'),mkS.slouch);
+      else h+=chip('data-mkt','fringe',tx('mk.fringe'),mkS.fringe);
+      h+='</div>'; }
+    h+='<label class="f">'+esc(tx('mk.yarn'))+'</label>';
+    WTS.forEach(function(w){ h+='<p class="mk-wt">'+esc(w)+'</p><div class="mk-yarns">'+YARNS.filter(function(y){ return y.wt===w; }).map(function(y){
+      return '<button type="button" class="mk-yarn" data-mky="'+y.id+'" aria-pressed="'+(mkS.yarn===y.id)+'"><i style="background:'+y.col+'"></i><span><em>'+esc(y.b)+'</em><b>'+esc(y.n.replace(/^(?:HobbyJobby|Luca-S) /,''))+'</b><small>'+esc(y.g+' g · '+y.m+' m · '+y.mm+' mm')+'</small></span></button>'; }).join('')+'</div>'; });
+    h+='<div class="mk-yarns"><button type="button" class="mk-yarn" data-mky="own" aria-pressed="'+(mkS.yarn==='own')+'"><i class="own">'+ic('yarn')+'</i><span><b>'+esc(tx('mk.own'))+'</b><small>'+esc(tx('mk.ownsub'))+'</small></span></button></div>';
+    if(mkS.yarn==='own'){ var o=mkS.own||{};
+      h+='<div class="mk-nums four">'+[['st','mk.gst'],['rw','mk.grw'],['m','mk.mball'],['mm','mk.mm']].map(function(f){ return '<label><span>'+esc(tx(f[1]))+'</span><input class="t" type="number" inputmode="decimal" data-mko="'+f[0]+'" value="'+esc(o[f[0]]!=null?o[f[0]]:'')+'"></label>'; }).join('')+'</div>'; }
+    h+='<label class="f">'+esc(tx('mk.colour'))+'</label><div class="mk-cols">'+MK_COLS.map(function(c){ return '<button type="button" data-mkc="'+c+'" aria-pressed="'+(mkS.col===c)+'" style="background:'+c+'" aria-label="'+c+'"></button>'; }).join('')+'</div>';
+    h+='<p class="mk-note">'+esc(tx('mk.est'))+(lang()!=='en'?' '+esc(tx('mk.engl')):'')+'</p>';
+    var sc=$('.v-make .scroll'), top=sc.scrollTop;
+    $('.v-make .wrap').innerHTML=h; sc.scrollTop=top;
+    mkLive();
+  }
+  function mkLive(){
+    var res; try{ res=mkBuild(); }catch(e){ try{ console.error('[pkc maker]',e); }catch(_){} return; }
+    var v=$('.v-make'); mkS._res=res;
+    v.querySelector('.mk-art').innerHTML=mkSvg(res);
+    var d=res.d, it=mkS.item;
+    v.querySelector('.mk-facts').innerHTML='<b>'+esc(tx('mk.'+it))+'</b><span>'+esc(it==='hat'?d.a+' cm':d.a+' × '+d.b+' cm')+'</span><small>'+esc(tx('mk.dims',{a:res.wide,b:res.rows,c:tx(res.rnd?'mk.rnds':'mk.rows')}))+'</small><small>'+esc(tx('mk.st.'+res.st))+'</small>';
+    v.querySelector('.mk-sum b').textContent=res.y.own?tx('mk.need',{m:res.m}):(res.balls===1?tx('mk.ball1'):tx('mk.balls',{n:res.balls}))+' · '+res.y.n.replace(/^(?:HobbyJobby|Luca-S) /,'');
+    v.querySelector('.mk-sum small').textContent=res.y.own?tx('mk.own'):tx('mk.need',{m:res.m});
+  }
+  function mkInput(e){
+    var t=e.target, f;
+    if((f=t.getAttribute('data-mkn'))){ mkS.custom=mkS.custom||{}; mkS.custom[f]=t.value; }
+    else if((f=t.getAttribute('data-mko'))){ mkS.own=mkS.own||{}; mkS.own[f]=t.value; }
+    else return;
+    mkSave(); mkLive();
+  }
+  function mkClick(el){
+    var a;
+    if((a=el.getAttribute('data-mk'))){ mkS[a]=el.getAttribute('data-v'); }
+    else if((a=el.getAttribute('data-mkp'))!=null){ mkS.preset[mkS.item]=a==='c'?'c':+a; if(a==='c'){ var dd=mkDims(); mkS.custom={a:dd.a,b:dd.b}; } }
+    else if((a=el.getAttribute('data-mks'))){ mkS.stitch[mkS.craft+mkS.item]=a; }
+    else if((a=el.getAttribute('data-mkb'))){ mkS.brim=a; }
+    else if((a=el.getAttribute('data-mkt'))){ mkS[a]=!mkS[a]; }
+    else if((a=el.getAttribute('data-mky'))){ mkS.yarn=a; var yy=YARNS.filter(function(y){ return y.id===a; })[0]; if(yy) mkS.col=yy.col; }
+    else if((a=el.getAttribute('data-mkc'))){ mkS.col=a; }
+    mkSave(); mkForm();
+  }
+  function mkCreate(){
+    var res=mkBuild();
+    var p={id:'kc'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:res.title,craft:mkS.craft,terms:'us',text:res.text,size:0,pos:0,loops:{},created:Date.now(),
+      yarn:res.y.own?'':res.y.n, yarnUrl:res.y.own?'':res.y.u, made:1, col:mkS.col};
+    upd(p); open(p.id);
+  }
+  window.pkcMake=function(){ try{ maker(); }catch(e){ try{ console.error('[pkc maker]',e); }catch(_){} } };
+  window.pkcMakeText=function(state){ var keep=mkS; mkS=mkLoad(); if(state) for(var k in state) mkS[k]=state[k]; var r=mkBuild(); mkS=keep; return r; };  // for tests
 
   /* ── Tracker home entry: one row card when there are knit/crochet patterns ── */
   var stripEl=null;
@@ -46831,6 +47198,7 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
   }
   window.pkcOpen=function(what){
     try{
+      if(what==='make'){ maker(); return; }
       if(what==='new'){ home(); sheet('<p class="lbl">'+esc(tx('kc.addlbl'))+'</p>'+addRows()); return; }
       if(what) return open(what);
       home();
@@ -46842,7 +47210,7 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
     var wrap=document.getElementById('trk-upload');
     if(wrap){ try{ new MutationObserver(function(){ if(stripEl && !stripEl.parentNode) strip(); else if(document.getElementById('pltl-head') && stripEl && stripEl.previousSibling!==document.getElementById('pltl-head')) strip(); }).observe(wrap,{childList:true}); }catch(e){} }
     var pl=window.plApplyLang;
-    if(typeof pl==='function' && !pl._pkc){ window.plApplyLang=function(){ var r=pl.apply(this,arguments); try{ strip(); if(root && !root.hidden){ var v=root.getAttribute('data-view'); if(v==='home') home(); else if(v==='read') render(false); } }catch(e){} return r; }; window.plApplyLang._pkc=1; }
+    if(typeof pl==='function' && !pl._pkc){ window.plApplyLang=function(){ var r=pl.apply(this,arguments); try{ strip(); if(root && !root.hidden){ var v=root.getAttribute('data-view'); if(v==='home') home(); else if(v==='read') render(false); else if(v==='make') maker(); } }catch(e){} return r; }; window.plApplyLang._pkc=1; }
     var c=document.getElementById('trk-src-knit');
     if(c){ c.onclick=function(){ pkcOpen(all().length?null:'new'); }; c.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); c.onclick(); } }; }
   }
