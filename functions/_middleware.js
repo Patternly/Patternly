@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v137";
+const MW_VERSION = "v139";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -2282,6 +2282,104 @@ async function handlePartnerApi(request, url, env) {
     }
     return partnerJson(404, { ok:false, error:"unknown kit files route" });
   }
+  // ── v139: Knitting & crochet patterns (Studio tab; needs the Patterns permission) ──
+  //   GET  admin/knit                 -> {items:[summary...], shops:n}
+  //   GET  admin/knit/get?id=         -> {item}
+  //   POST admin/knit/save            <- {id?, name, craft, terms, text, access, skus[], buy, yarn, note, live, steps}
+  //   POST admin/knit/picture?id=     <- image body (jpeg / png / webp, up to 3 MB)
+  //   GET  admin/knit/pic?id=         -> the picture (also for hidden patterns)
+  //   POST admin/knit/delete          <- {id}
+  if (sub === "admin/knit" || sub.startsWith("admin/knit/")) {
+    if (!adminOk) return partnerJson(401, { ok:false, error:"admin key required" });
+    { const d = scopeDenied(ADM, "patterns"); if (d) return d; }
+    if (!env.PATTERNS) return partnerJson(503, { ok:false, error:"pattern store not configured" });
+    const kClean = (v, n) => String(v == null ? "" : v).replace(/[<>]/g, "").trim().slice(0, n);
+    const who = ADM.name || (ADM.master ? "Owner" : "Team");
+    if (sub === "admin/knit" && request.method === "GET") {
+      const items = (await knitIndex(env)).slice().sort((a, b) => (b.updated || 0) - (a.updated || 0));
+      return partnerJson(200, { ok:true, items, shops: 1 + knitExtraStores(env).length });
+    }
+    if (sub === "admin/knit/get" && request.method === "GET") {
+      const id = String(url.searchParams.get("id") || "");
+      const rec = KNIT_ID_RE.test(id) ? await knitGet(env, id) : null;
+      if (!rec) return partnerJson(404, { ok:false, error:"not found" });
+      return partnerJson(200, { ok:true, item: rec });
+    }
+    if (sub === "admin/knit/pic" && request.method === "GET") {
+      const id = String(url.searchParams.get("id") || "");
+      const it = KNIT_ID_RE.test(id) ? (await knitIndex(env)).find(x => x.id === id) : null;
+      const obj = it && it.pic && /^knit\//.test(it.pic) ? await env.PATTERNS.get(it.pic) : null;
+      if (!obj) return partnerJson(404, { ok:false, error:"no picture" });
+      return new Response(obj.body, { headers: { "content-type": (obj.httpMetadata && obj.httpMetadata.contentType) || "image/jpeg", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
+    }
+    if (sub === "admin/knit/picture" && request.method === "POST") {
+      const id = String(url.searchParams.get("id") || "");
+      const rec = KNIT_ID_RE.test(id) ? await knitGet(env, id) : null;
+      if (!rec) return partnerJson(404, { ok:false, error:"Save the pattern first." });
+      const type = kClean(request.headers.get("content-type"), 40).split(";")[0];
+      const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[type];
+      if (!ext) return partnerJson(400, { ok:false, error:"The picture must be a JPG, PNG or WebP." });
+      const buf = await request.arrayBuffer();
+      if (!buf.byteLength) return partnerJson(400, { ok:false, error:"The picture is empty." });
+      if (buf.byteLength > 3 * 1024 * 1024) return partnerJson(400, { ok:false, error:"The picture is over 3 MB." });
+      const k = "knit/" + id + "/" + randAlpha(8).toLowerCase() + "." + ext;
+      await env.PATTERNS.put(k, buf, { httpMetadata: { contentType: type } });
+      if (rec.pic && /^knit\//.test(rec.pic)) { try { await env.PATTERNS.delete(rec.pic); } catch (e) {} }
+      rec.pic = k; rec.updated = Date.now(); rec.by = who;
+      await env.PATTERNS.put("knit/" + id + "/pattern.json", JSON.stringify(rec), { httpMetadata: { contentType: "application/json" } });
+      const list = (await knitIndex(env)).filter(x => x.id !== id); list.push(knitSummary(rec));
+      await knitIndexPut(env, list);
+      return partnerJson(200, { ok:true, item: rec });
+    }
+    if (request.method !== "POST") return partnerJson(405, { ok:false, error:"method not allowed" });
+    let b; try { b = JSON.parse((await request.text()).slice(0, 400000)); } catch (e) { return partnerJson(400, { ok:false, error:"bad json" }); }
+    if (sub === "admin/knit/save") {
+      const name = kClean(b.name, 100);
+      if (!name) return partnerJson(400, { ok:false, error:"Type the pattern name." });
+      const text = String(b.text == null ? "" : b.text).replace(/\r\n?/g, "\n").trim();
+      if (text.length < 40) return partnerJson(400, { ok:false, error:"Add the pattern text (upload the PDF or paste it)." });
+      if (text.length > 200000) return partnerJson(400, { ok:false, error:"The pattern text is too long." });
+      const access = ["free", "buy", "plus"].includes(b.access) ? b.access : "buy";
+      const skus = [];
+      for (const s of (Array.isArray(b.skus) ? b.skus : String(b.skus || "").split(/[\s,;]+/))) {
+        const v = String(s || "").trim().toUpperCase();
+        if (!v) continue;
+        if (!/^[A-Z0-9][A-Z0-9_.\-]{1,39}$/.test(v)) return partnerJson(400, { ok:false, error:"“" + v.slice(0, 40) + "” is not a valid SKU." });
+        if (skus.indexOf(v) === -1 && skus.length < 12) skus.push(v);
+      }
+      if (access !== "free" && !skus.length) return partnerJson(400, { ok:false, error:"Add the shop SKU of this pattern, or make it free." });
+      const buy = kClean(b.buy, 300);
+      if (buy && !/^https:\/\/[^\s"<>]+$/.test(buy)) return partnerJson(400, { ok:false, error:"The shop link must start with https://" });
+      if (access !== "free" && !buy) return partnerJson(400, { ok:false, error:"Add the shop link where people buy this pattern." });
+      let id = String(b.id || "");
+      let old = null;
+      if (id) { if (!KNIT_ID_RE.test(id)) return partnerJson(400, { ok:false, error:"bad id" }); old = await knitGet(env, id); if (!old) return partnerJson(404, { ok:false, error:"not found" }); }
+      else {
+        const slug = name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "pattern";
+        id = slug + "-" + randAlpha(4).toLowerCase();
+      }
+      const rec = old || { id, created: Date.now(), pic: "" };
+      rec.name = name; rec.craft = b.craft === "c" ? "c" : "k"; rec.terms = b.terms === "uk" ? "uk" : "us";
+      rec.text = text; rec.access = access; rec.skus = skus; rec.buy = buy;
+      rec.yarn = kClean(b.yarn, 60); rec.note = kClean(b.note, 300);
+      rec.steps = Math.max(0, Math.min(20000, b.steps | 0)); rec.live = !!b.live;
+      rec.updated = Date.now(); rec.by = who;
+      await env.PATTERNS.put("knit/" + id + "/pattern.json", JSON.stringify(rec), { httpMetadata: { contentType: "application/json" } });
+      const list = (await knitIndex(env)).filter(x => x.id !== id); list.push(knitSummary(rec));
+      if (list.length > 2000) return partnerJson(400, { ok:false, error:"Too many patterns." });
+      await knitIndexPut(env, list);
+      return partnerJson(200, { ok:true, item: rec, created: !old });
+    }
+    if (sub === "admin/knit/delete") {
+      const id = String(b.id || "");
+      if (!KNIT_ID_RE.test(id)) return partnerJson(400, { ok:false, error:"bad id" });
+      const listed = await env.PATTERNS.list({ prefix: "knit/" + id + "/" });
+      for (const o of listed.objects) { try { await env.PATTERNS.delete(o.key); } catch (e) {} }
+      await knitIndexPut(env, (await knitIndex(env)).filter(x => x.id !== id));
+      return partnerJson(200, { ok:true, deleted:true });
+    }
+    return partnerJson(404, { ok:false, error:"unknown knit route" });
+  }
   // ── v106: feedback inbox (owner only) + weekly summary for the GitHub job ──
   // GET admin/feedback            -> {items:[...newest first]}   (x-admin-key, owner)
   // POST admin/feedback/update    -> {id, status} or {id, delete:true}
@@ -4171,6 +4269,114 @@ async function pppWebhook(env, cid, type, ev, product) {
   return "waiting";
 }
 
+// ── v139: Knitting & crochet patterns uploaded by the Luca-S team ───────────
+// Written patterns (text, read from the PDF in Studio) that open in the app's
+// row-by-row Knit & Crochet Tracker. R2 (PATTERNS), all under knit/ which the
+// public pattern route never serves:
+//   knit/index.json           [{id,name,craft,access,skus,buy,yarn,pic,steps,live,updated}]
+//   knit/<id>/pattern.json    the index entry + {terms, text, note, by, created}
+//   knit/<id>/<rand>.jpg      the picture (public through /knit/pic)
+// access: "free" = everyone; "buy" = only customers who bought one of `skus` in a
+// Luca-S shop (Cristian, 16 Dec 2026: bought on any of our websites = free in
+// Patternly); "plus" = buyers and Plus members.
+// Orders: the main shop through ownedSkus(); more shops (lucasyarns.com,
+// hobbyjobby.co.uk are separate Shopify stores) through SHOPIFY_STORE_2 /
+// SHOPIFY_ADMIN_TOKEN_2 and _3, looked up by the account's email. Unset = off.
+// What a customer may open is latched in KV knitown:<cid> so it stays theirs.
+const KNIT_ID_RE = /^[a-z0-9][a-z0-9-]{1,47}$/;
+async function knitIndex(env) {
+  const hit = cacheGet("knit:index");
+  if (hit) return hit;
+  let list = [];
+  try { const o = await env.PATTERNS.get("knit/index.json"); if (o) { const j = JSON.parse(await o.text()); if (Array.isArray(j)) list = j; } } catch (e) {}
+  cacheSet("knit:index", list, 30 * 1000);
+  return list;
+}
+async function knitIndexPut(env, list) {
+  await env.PATTERNS.put("knit/index.json", JSON.stringify(list), { httpMetadata: { contentType: "application/json" } });
+  _cache.delete("knit:index");
+}
+async function knitGet(env, id) {
+  try { const o = await env.PATTERNS.get("knit/" + id + "/pattern.json"); return o ? JSON.parse(await o.text()) : null; } catch (e) { return null; }
+}
+function knitSummary(rec) {
+  return { id: rec.id, name: rec.name, craft: rec.craft, access: rec.access, skus: rec.skus || [], buy: rec.buy || "", yarn: rec.yarn || "",
+    pic: rec.pic || "", steps: rec.steps | 0, live: !!rec.live, updated: rec.updated || 0 };
+}
+function knitExtraStores(env) {
+  const out = [];
+  for (const n of ["2", "3"]) {
+    const store = String(env["SHOPIFY_STORE_" + n] || "").trim(), token = env["SHOPIFY_ADMIN_TOKEN_" + n];
+    if (/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(store) && token) out.push({ store, token });
+  }
+  return out;
+}
+// SKUs this account's email bought in the other Luca-S shops. Failures count as "nothing new".
+async function knitExtraSkus(env, cid) {
+  const stores = knitExtraStores(env);
+  if (!stores.length) return new Set();
+  const ck = "knitx:" + cid, hit = cacheGet(ck);
+  if (hit) return hit;
+  const skus = new Set();
+  try {
+    const who = await adminQuery(env, CUSTOMER_EMAIL_QUERY, { id: "gid://shopify/Customer/" + cid });
+    const email = who && who.customer && who.customer.email;
+    if (email) {
+      const version = env.SHOPIFY_API_VERSION || "2026-07";
+      for (const st of stores) {
+        try {
+          let cursor = null;
+          for (let page = 0; page < 4; page++) {
+            const resp = await fetch("https://" + st.store + "/admin/api/" + version + "/graphql.json", {
+              method: "POST", headers: { "content-type": "application/json", "X-Shopify-Access-Token": st.token },
+              body: JSON.stringify({ query: ORDER_SKUS_QUERY, variables: { q: "email:" + JSON.stringify(email), cursor } })
+            });
+            if (!resp.ok) throw new Error("admin API " + resp.status);
+            const j = await resp.json();
+            const orders = j && j.data && j.data.orders;
+            if (!orders) break;
+            for (const o of orders.nodes) for (const li of o.lineItems.nodes) {
+              if (!li.sku || lineIsVoid(o, li)) continue;
+              skus.add(String(li.sku).trim().toUpperCase());
+            }
+            if (!orders.pageInfo.hasNextPage) break;
+            cursor = orders.pageInfo.endCursor;
+          }
+        } catch (e) { console.warn("knit: orders lookup failed for " + st.store + ":", e.message); }
+      }
+    }
+  } catch (e) { console.warn("knit: customer lookup failed:", e.message); }
+  cacheSet(ck, skus, 60 * 1000);
+  return skus;
+}
+// Which of these patterns may this visitor open? -> { ids:Set, plus:bool }
+async function knitAccess(auth, env, items) {
+  const ids = new Set();
+  for (const it of items) if (it.access === "free") ids.add(it.id);
+  if (!auth || !auth.loggedIn || !auth.customerId) return { ids, plus: false };
+  const cid = auth.customerId;
+  let kept = [];
+  if (env.ENTITLEMENTS) { try { const l = JSON.parse((await env.ENTITLEMENTS.get("knitown:" + cid)) || "[]"); if (Array.isArray(l)) kept = l; } catch (e) {} }
+  for (const id of kept) ids.add(id);
+  const paid = items.filter(it => it.access !== "free" && !ids.has(it.id) && (it.skus || []).length);
+  let fresh = false;
+  if (paid.length) {
+    let owned = null;
+    try { owned = await ownedSkus(cid, env); } catch (e) { console.warn("knit: ownedSkus failed:", e.message); }
+    const extra = await knitExtraSkus(env, cid);
+    for (const it of paid) {
+      if (it.skus.some(s => (owned && owned.has(s)) || extra.has(s))) { ids.add(it.id); kept.push(it.id); fresh = true; }
+    }
+  }
+  if (fresh && env.ENTITLEMENTS) { try { await env.ENTITLEMENTS.put("knitown:" + cid, JSON.stringify(kept.slice(-2000))); } catch (e) {} }
+  let plus = false;
+  if (items.some(it => it.access === "plus" && !ids.has(it.id))) {
+    try { const st = await plusState(auth, env); plus = !!(st && st.plus); } catch (e) { plus = false; }
+    if (plus) for (const it of items) if (it.access === "plus") ids.add(it.id);
+  }
+  return { ids, plus };
+}
+
 async function kitCodeGate(auth, request, env, sku) {
   const S = String(sku).toUpperCase();
   const json = (status, obj) => new Response(JSON.stringify(obj), {
@@ -4241,7 +4447,7 @@ async function servePattern(key, auth, request, url, env) {
   // v121: the bucket also holds private things that are not kit files: help chat
   // attachments (fbf/), the team's Kit files (kitsrc/) and the partner manifest.
   // They have their own signed-in routes; this public route never serves them.
-  if (/^(fbf|kitsrc)\//i.test(key) || /^partner-kits\.json$/i.test(key)) {
+  if (/^(fbf|kitsrc|knit)\//i.test(key) || /^partner-kits\.json$/i.test(key)) {
     return new Response("not found", { status: 404 });
   }
 
@@ -5428,6 +5634,46 @@ async function handleRequest(context) {
     await env.ENTITLEMENTS.put("ppbuy:" + cid, JSON.stringify(buys));
     await env.ENTITLEMENTS.put("ppkeys:" + cid, JSON.stringify(keys.slice(-3000)));
     return json({ ok: true, keys });
+  }
+
+  // ── v139: /knit : knitting & crochet patterns from the Luca-S team ─────────
+  //   GET /knit            -> {items:[{id,name,craft,access,buy,yarn,pic,steps,v,open}], signedIn}
+  //   GET /knit/pic?id=    -> the picture (public)
+  //   GET /knit/get?id=    -> {ok, id, name, craft, terms, text, yarn, buy, v}
+  //                           401 {error:"signin"} / 402 {error:"buy"|"plus", buy}
+  {
+    const km = /\/knit(\/pic|\/get)?$/.exec(url.pathname);
+    if (km && url.pathname.indexOf("/partner/") < 0 && request.method === "GET" && env.PATTERNS) {
+      const json = (obj, code) => new Response(JSON.stringify(obj), {
+        status: code || 200, headers: { "content-type": "application/json", "cache-control": "no-store" }
+      });
+      const live = (await knitIndex(env)).filter(x => x.live);
+      if (km[1] === "/pic") {
+        const it = live.find(x => x.id === url.searchParams.get("id"));
+        if (!it || !it.pic || !/^knit\/[a-z0-9-]+\/[a-z0-9]+\.(jpg|png|webp)$/.test(it.pic)) return new Response("not found", { status: 404 });
+        const obj = await env.PATTERNS.get(it.pic);
+        if (!obj) return new Response("not found", { status: 404 });
+        return new Response(obj.body, { headers: { "content-type": (obj.httpMetadata && obj.httpMetadata.contentType) || "image/jpeg", "cache-control": "public, max-age=604800", "x-content-type-options": "nosniff" } });
+      }
+      const acc = await knitAccess(auth, env, live);
+      const signedIn = !!(auth && auth.loggedIn && auth.customerId);
+      if (!km[1]) {
+        const items = live.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0)).map(x => ({
+          id: x.id, name: x.name, craft: x.craft, access: x.access, buy: x.buy || "", yarn: x.yarn || "",
+          pic: x.pic ? 1 : 0, steps: x.steps | 0, v: x.updated || 0, open: acc.ids.has(x.id)
+        }));
+        return json({ items, signedIn });
+      }
+      const it = live.find(x => x.id === url.searchParams.get("id"));
+      if (!it) return json({ error: "notfound" }, 404);
+      if (!acc.ids.has(it.id)) {
+        if (!signedIn) return json({ error: "signin", buy: it.buy || "" }, 401);
+        return json({ error: it.access === "plus" ? "plus" : "buy", buy: it.buy || "" }, 402);
+      }
+      const rec = await knitGet(env, it.id);
+      if (!rec) return json({ error: "notfound" }, 404);
+      return json({ ok: true, id: rec.id, name: rec.name, craft: rec.craft, terms: rec.terms || "us", text: rec.text, yarn: rec.yarn || "", buy: rec.buy || "", note: rec.note || "", v: rec.updated || 0 });
+    }
   }
 
   if (url.pathname === "/stash" || url.pathname.endsWith("/stash")) {

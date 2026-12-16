@@ -4,7 +4,7 @@
   Proprietary software: no part of this code may be copied, modified, reused or
   redistributed without written permission from UK Luca-S LTD.
   Third-party parts keep their own licences (noted where they appear).
-  Studio v89
+  Studio v90
 -->
 <html lang="en">
 <head>
@@ -235,6 +235,16 @@
     .filebox{padding:.7rem}
     input[type=file]{font-size:.8rem}
   }
+  /* v90: Knitting & crochet tab. The app runs in #kn-frame: it reads the PDF and shows the real preview. */
+  .kn-prev{position:fixed;inset:0;z-index:5000;background:rgba(15,10,18,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+  .kn-prev.kn-off{left:-9999px;right:auto;width:400px;height:800px;background:none;padding:0;visibility:hidden}
+  .kn-phone{width:min(400px,100%);height:min(820px,100%);display:flex;flex-direction:column;gap:8px}
+  .kn-phone iframe{flex:1;width:100%;border:0;border-radius:22px;background:#fdf9f5;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .kn-phone button{align-self:flex-end;border:0;border-radius:999px;padding:.45rem 1rem;font:inherit;font-size:.82rem;font-weight:700;background:#fff;color:#1a1520;cursor:pointer}
+  .kn-tag{display:inline-block;font-size:.68rem;font-weight:800;border-radius:999px;padding:.12rem .55rem;margin-left:.4rem;vertical-align:1px;background:var(--bg);border:1px solid var(--border);color:var(--muted)}
+  .kn-tag.live{background:#e4f3ea;border-color:#bfe3cd;color:#22663f}
+  :root[data-theme=dark] .kn-tag.live{background:#1f3328;border-color:#2f4d3b;color:#8fd1a8}
+  @media (prefers-color-scheme:dark){ :root:not([data-theme=light]) .kn-tag.live{background:#1f3328;border-color:#2f4d3b;color:#8fd1a8} }
   /* v56: Kit files tab */
   .ks-zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.8rem;margin-top:1rem}
   .ks-drop{display:flex;flex-direction:column;gap:.35rem;border:1.5px dashed #d7c3c9;border-radius:12px;padding:1rem;background:#fff;cursor:pointer;min-height:120px;transition:border-color .15s,background .15s}
@@ -1102,6 +1112,62 @@
         <iframe id="as-frame" title="Pattern Assistant" style="display:none;width:100%;height:640px;border:0;background:transparent"></iframe>
       </div>
     </div><!-- /tab-aassist -->
+
+    <div id="tab-aknit" style="display:none">
+      <!-- v90: Knitting & crochet patterns for the app's row-by-row Tracker (middleware v139, admin/knit) -->
+      <div class="card" id="kn-list-card">
+        <h2>Knitting &amp; crochet
+          <button class="ghost" id="kn-refresh" style="float:right;padding:.3rem .7rem;font-size:.76rem">Refresh</button>
+          <button class="primary" id="kn-new" style="float:right;margin-right:.5rem;padding:.3rem .8rem;font-size:.76rem">+ New pattern</button></h2>
+        <div class="note" style="margin:0 0 .8rem">Written knitting and crochet patterns for the app. People follow them row by row in the Tracker. A pattern opens for free for anyone who bought it in one of our shops. <span id="kn-shops"></span></div>
+        <div id="kn-box"><div class="note">Loading…</div></div>
+      </div>
+      <div class="card" id="kn-edit" style="display:none">
+        <h2><span id="kn-title">New pattern</span> <a href="#" id="kn-back" style="float:right;font-size:.8rem;font-weight:600;color:var(--red)">← All patterns</a></h2>
+        <div class="ks-zones" style="margin-top:.2rem">
+          <label class="ks-drop" id="kn-pdf-drop">
+            <input type="file" id="kn-pdf" accept=".pdf,.txt,application/pdf,text/plain" hidden>
+            <span class="ks-dt">1 · Pattern file</span>
+            <span class="ks-dd">Drop the pattern PDF here or click to choose. We read the text out of it and split it into rows. You can also paste the text below.</span>
+            <span id="kn-pdf-msg" class="note" style="margin:0"></span>
+          </label>
+          <label class="ks-drop" id="kn-pic-drop">
+            <input type="file" id="kn-pic" accept="image/jpeg,image/png,image/webp" hidden>
+            <span class="ks-dt">2 · Picture</span>
+            <span class="ks-dd">The photo people see in the app. JPG or PNG. It is made smaller for you.</span>
+            <span id="kn-pic-prev" class="ks-prev"></span>
+          </label>
+        </div>
+        <div class="row" style="margin-top:1rem">
+          <div><label for="kn-name">Pattern name</label><input type="text" id="kn-name" maxlength="100" placeholder="Little Elephant"></div>
+          <div style="max-width:170px"><label for="kn-craft">Craft</label><select id="kn-craft" style="width:100%;padding:.55rem"><option value="k">Knitting</option><option value="c">Crochet</option></select></div>
+          <div style="max-width:150px" id="kn-terms-wrap"><label for="kn-terms">Crochet terms</label><select id="kn-terms" style="width:100%;padding:.55rem"><option value="us">US</option><option value="uk">UK</option></select></div>
+        </div>
+        <div style="margin-top:.8rem">
+          <label for="kn-text">Pattern text</label>
+          <textarea id="kn-text" rows="14" spellcheck="false" style="width:100%;padding:.6rem;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:.86rem;line-height:1.5;box-sizing:border-box" placeholder="Drop the PDF above, or paste the pattern here."></textarea>
+          <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:.5rem">
+            <div id="kn-facts" class="ks-facts" style="margin:0"></div>
+            <button class="ghost" id="kn-preview" type="button" style="margin-left:auto">See it as in the app</button>
+          </div>
+          <div class="note">Check the rows in the preview. If a line is wrong, fix it in the text: one row per line, like “Rnd 4: … (24 sts)”, and headings in capitals on their own line.</div>
+        </div>
+        <div class="row" style="margin-top:1rem">
+          <div><label for="kn-access">Who can open it</label><select id="kn-access" style="width:100%;padding:.55rem"><option value="buy">Only people who bought it in our shops</option><option value="plus">People who bought it, and Plus members</option><option value="free">Everyone, for free</option></select></div>
+          <div><label for="kn-yarn">Yarn <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input type="text" id="kn-yarn" maxlength="60" list="kn-yarns" placeholder="Luca-S Palermo"><datalist id="kn-yarns"></datalist></div>
+        </div>
+        <div class="row" style="margin-top:.8rem" id="kn-shoprow">
+          <div><label for="kn-skus">Shop SKU of the pattern <span style="font-weight:400;color:var(--muted)">(more than one: use commas)</span></label><input type="text" id="kn-skus" maxlength="300" spellcheck="false" placeholder="KP-ELEPHANT" style="text-transform:uppercase"></div>
+          <div><label for="kn-buy">Shop link <span style="font-weight:400;color:var(--muted)">(where people buy it)</span></label><input type="url" id="kn-buy" maxlength="300" placeholder="https://luca-s.com/products/…"></div>
+        </div>
+        <div class="note" id="kn-skunote">The SKU must be the same as on the product in Shopify (Product, Variants, SKU). That is how the app knows who bought the pattern.</div>
+        <div style="margin-top:.8rem"><label for="kn-note">Note for the team <span style="font-weight:400;color:var(--muted)">(optional, not shown in the app)</span></label><input type="text" id="kn-note" maxlength="300"></div>
+        <div style="margin-top:1rem"><label class="switch"><input type="checkbox" id="kn-live"><span class="knob"></span><span>Show in the app</span></label></div>
+        <div style="margin-top:1rem" class="row"><button class="primary" id="kn-save">Save pattern</button> <button class="ghost" id="kn-del" style="display:none">Delete pattern</button></div>
+        <div id="kn-msg" style="margin-top:.5rem"></div>
+      </div>
+      <div id="kn-prev" class="kn-prev" style="display:none"><div class="kn-phone"><button type="button" id="kn-prev-x" aria-label="Close preview">Close preview</button><iframe id="kn-frame" title="Pattern preview"></iframe></div></div>
+    </div><!-- /tab-aknit -->
 
     <div id="tab-akits" style="display:none">
       <!-- v56: Kit files (Luca-S team only): design picture + XSPro exports per SKU, kept for legends and covers -->
@@ -3518,7 +3584,7 @@ function convUrl(){
 // ── tabs (v7) ────────────────────────────────────────────────────
 let CUST_LOADED=false;
 function showTab(name){
-  ['overview','patterns','converter','customers','account','aov','abrands','apatterns','acustomers','abranding','ausers','apush','afeedback','akits','aassist'].forEach(t=>{
+  ['overview','patterns','converter','customers','account','aov','abrands','apatterns','acustomers','abranding','ausers','apush','afeedback','akits','aassist','aknit'].forEach(t=>{
     const el=$('tab-'+t); if(el) el.style.display = (t===name)?'':'none';
   });
   document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
@@ -3543,6 +3609,7 @@ function showTab(name){
   if(name==='afeedback'){ fbBind(); fbLoad(); }
   if(name==='akits'){ ksBind(); ksFont(); ksShowList(); ksLoad(); }   // v56
   if(name==='aassist') asLoad();   // v76
+  if(name==='aknit'){ knBind(); knShowList(); knLoad(); }   // v90
 }
 document.querySelectorAll('#tabbar button').forEach(b=>{ b.onclick=()=>showTab(b.dataset.tab); });
 function showPublish(on){
@@ -3640,7 +3707,7 @@ $('ov-refresh').onclick=loadOverview;
 
 // v43: every tab has its own URL (#overview, #users, #notifications …) so a
 // reload lands on the same page. Internal tab ids stay as they are.
-const TAB_SLUGS={aov:'overview',abrands:'brands',apatterns:'patterns',converter:'converter',acustomers:'customers',abranding:'branding',ausers:'users',apush:'notifications',afeedback:'feedback',akits:'kit-files',aassist:'pattern-assistant',overview:'overview',patterns:'patterns',customers:'customers',account:'account'};
+const TAB_SLUGS={aov:'overview',abrands:'brands',apatterns:'patterns',converter:'converter',acustomers:'customers',abranding:'branding',ausers:'users',apush:'notifications',afeedback:'feedback',akits:'kit-files',aassist:'pattern-assistant',aknit:'knitting-crochet',overview:'overview',patterns:'patterns',customers:'customers',account:'account'};
 function tabFromHash(){
   const h=(location.hash||'').replace(/^#\/?/,'').toLowerCase(); if(!h) return null;
   const admin=!!(SESSION&&SESSION.admin);
@@ -3650,7 +3717,7 @@ function tabFromHash(){
 window.addEventListener('hashchange',()=>{ if(SESSION){ const t=tabFromHash(); if(t) showTab(t); } });
 const TABS_PARTNER=[['overview','Overview'],['patterns','My Patterns'],['converter','Converter'],['customers','My Customers'],['account','My Account']];
 // v37: third element = scope a team user needs; 'owner' = master key only.
-const TABS_ADMIN=[['aov','Overview',null],['abrands','Brands','brands'],['apatterns','Patterns','patterns'],['akits','Kit files','kitfiles'],['aassist','Pattern Assistant','assistant'],['converter','Converter','converter'],['acustomers','Customers','customers'],['abranding','Branding','branding'],['ausers','Users','owner'],['apush','Notifications','notifications'],['afeedback','Feedback','feedback']];
+const TABS_ADMIN=[['aov','Overview',null],['abrands','Brands','brands'],['apatterns','Patterns','patterns'],['aknit','Knitting & crochet','patterns'],['akits','Kit files','kitfiles'],['aassist','Pattern Assistant','assistant'],['converter','Converter','converter'],['acustomers','Customers','customers'],['abranding','Branding','branding'],['ausers','Users','owner'],['apush','Notifications','notifications'],['afeedback','Feedback','feedback']];
 const ALL_SCOPES=['patterns','kitfiles','assistant','converter','customers','brands','branding','notifications','feedback'];
 function hasScope(s){
   if(!SESSION||!SESSION.admin) return false;
@@ -3672,10 +3739,11 @@ const SD_ICONS={
   brush:'<path d="M14.5 4.5l5 5L11 18l-5-5z"/><path d="M6 13c-2 .3-3 2-3 4.5V20h2.5C8 20 9.7 19 10 17"/>',
   bell:'<path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 004 0"/>',
   chat:'<path d="M4 5.5h16v10H9l-4.5 3.5v-3.5H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
-  user:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.8 3.7-6 7-6s6.1 2.2 7 6"/>'
+  user:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.8 3.7-6 7-6s6.1 2.2 7 6"/>',
+  yarn:'<circle cx="12" cy="12" r="8.5"/><path d="M5.2 8.5c3.6.2 9 3.4 11.6 9.4M8.3 4.4c3.2 2 6.6 7.4 7.3 13.9M12.5 3.6c1.8 2.6 2.6 6.6 2 10.6M3.7 13.2c3.3-.6 8 1.2 11 5.8"/>'
 };
-const SD_ICON_OF={aov:'grid',overview:'grid',apatterns:'chart',patterns:'chart',akits:'box',aassist:'wand',converter:'swap',abrands:'store',acustomers:'people',customers:'people',ausers:'shield',abranding:'brush',apush:'bell',afeedback:'chat',account:'user'};
-const SD_GROUPS_ADMIN=[['',['aov']],['Content',['apatterns','akits','aassist','converter']],['People',['abrands','acustomers','ausers']],['Engage',['apush','afeedback']],['Settings',['abranding']]];
+const SD_ICON_OF={aov:'grid',overview:'grid',apatterns:'chart',patterns:'chart',akits:'box',aknit:'yarn',aassist:'wand',converter:'swap',abrands:'store',acustomers:'people',customers:'people',ausers:'shield',abranding:'brush',apush:'bell',afeedback:'chat',account:'user'};
+const SD_GROUPS_ADMIN=[['',['aov']],['Content',['apatterns','aknit','akits','aassist','converter']],['People',['abrands','acustomers','ausers']],['Engage',['apush','afeedback']],['Settings',['abranding']]];
 const SD_GROUPS_PARTNER=[['',['overview']],['Patterns',['patterns','converter']],['People',['customers']],['Settings',['account']]];
 const sdSvg=(k,cls)=>'<svg viewBox="0 0 24 24"'+(cls?' class="'+cls+'"':'')+' aria-hidden="true">'+(SD_ICONS[k]||'')+'</svg>';
 let SD_GROUP_OF={}, SD_NAME_OF={};
@@ -4907,6 +4975,181 @@ function ksSetPic(file){
 }
 function ksMsg(m,cls){ $('ks-msg').innerHTML=m?'<span class="'+(cls||'note')+'">'+m+'</span>':''; }
 // ── list, open, save ─────────────────────────────────────────────────────────
+// ── v90: Knitting & crochet patterns (admin/knit, middleware v139) ─────────────
+// The app itself runs in a frame (#kn-frame): its reader turns the PDF into pattern text
+// (pkcReadFile), counts the steps (pkcCount) and shows the real preview (pkcPreview), so
+// Studio and the app can never disagree about how a pattern is split into rows.
+let KN_ITEMS=[], KN_CUR=null, KN_PIC=null, KN_BOUND=false, KN_APP=null, KN_T=null;
+const KN_YARNS=['Luca-S Soft Kid-Silk','Luca-S Celestial','Luca-S Meraki','Luca-S Eclipse','Luca-S WoolenWalk','Luca-S Palermo','Luca-S Premium Merino','Luca-S Alpakita','Luca-S Super-Soft Merino','Luca-S Alpaca Dream','Luca-S Cloud','Luca-S Brushed Alpaca','Luca-S Alpino','HobbyJobby Cottelle','HobbyJobby Baby Cotton','HobbyJobby Highland Alpaca','HobbyJobby Wooland','HobbyJobby Merinique'];
+const KN_ACCESS={buy:'Buyers only',plus:'Buyers + Plus',free:'Free'};
+function knMsg(m,cls){ $('kn-msg').innerHTML=m?'<span class="'+(cls||'note')+'">'+m+'</span>':''; }
+function knApp(){
+  if(KN_APP) return KN_APP;
+  KN_APP=new Promise((res,rej)=>{
+    const f=$('kn-frame'); f.src=location.pathname.replace(/\/brands[^/]*\/?$/,'')+'/?appui=1&kcstudio=1';
+    let n=0; const t=setInterval(()=>{
+      let w=null; try{ w=f.contentWindow; }catch(e){}
+      if(w && w.pkcReadFile && w.pkcPreview && w.pkcCount){ clearInterval(t); res(w); }
+      else if(++n>200){ clearInterval(t); KN_APP=null; rej(new Error('The app did not load.')); }
+    },200);
+  });
+  return KN_APP;
+}
+function knBind(){
+  if(KN_BOUND) return; KN_BOUND=true;
+  $('kn-yarns').innerHTML=KN_YARNS.map(y=>'<option value="'+ksEsc(y)+'">').join('');
+  $('kn-prev').classList.add('kn-off'); $('kn-prev').style.display='';
+  $('kn-refresh').onclick=knLoad; $('kn-new').onclick=()=>knOpen(null);
+  $('kn-back').onclick=e=>{ e.preventDefault(); knShowList(); };
+  $('kn-pdf').onchange=e=>{ knReadFile(e.target.files[0]); e.target.value=''; };
+  $('kn-pic').onchange=e=>{ knSetPic(e.target.files[0]); e.target.value=''; };
+  [['kn-pdf-drop',f=>knReadFile(f)],['kn-pic-drop',f=>knSetPic(f)]].forEach(([id,fn])=>{
+    const z=$(id);
+    z.addEventListener('dragover',e=>{ e.preventDefault(); z.classList.add('over'); });
+    z.addEventListener('dragleave',()=>z.classList.remove('over'));
+    z.addEventListener('drop',e=>{ e.preventDefault(); z.classList.remove('over'); const f=(e.dataTransfer.files||[])[0]; if(f) fn(f); });
+  });
+  $('kn-text').oninput=()=>{ clearTimeout(KN_T); KN_T=setTimeout(knFacts,400); };
+  $('kn-craft').onchange=knSync; $('kn-access').onchange=knSync;
+  $('kn-preview').onclick=knPreview; $('kn-prev-x').onclick=knPreviewOff;
+  $('kn-prev').addEventListener('click',e=>{ if(e.target===$('kn-prev')) knPreviewOff(); });
+  window.addEventListener('message',e=>{ if(e.origin===location.origin && e.data && e.data.pkc==='preview-closed') knPreviewOff(); });
+  $('kn-save').onclick=knSave;
+  $('kn-del').onclick=()=>{ const b=$('kn-del'); if(b.dataset.armed) knDelete(); else { b.dataset.armed='1'; b.textContent='Really delete?'; setTimeout(()=>{ delete b.dataset.armed; b.textContent='Delete pattern'; },3000); } };
+}
+function knSync(){
+  $('kn-terms-wrap').style.display=$('kn-craft').value==='c'?'':'none';
+  const free=$('kn-access').value==='free';
+  $('kn-shoprow').style.display=free?'none':''; $('kn-skunote').style.display=free?'none':'';
+}
+async function knLoad(){
+  $('kn-box').innerHTML='<div class="note">Loading…</div>';
+  try{ const r=await fetch(API+'admin/knit',{headers:adminHeaders()}); const d=await r.json();
+    if(!d.ok){ $('kn-box').innerHTML='<div class="note">'+ksEsc(d.error||'Could not load')+'</div>'; return; }
+    KN_ITEMS=d.items||[]; $('kn-shops').textContent=d.shops>1?('Orders are checked in '+d.shops+' shops.'):'Orders are checked on luca-s.com for now.';
+    knRenderList();
+  }catch(e){ $('kn-box').innerHTML='<div class="note">Could not load the patterns.</div>'; }
+}
+function knRenderList(){
+  if(!KN_ITEMS.length){ $('kn-box').innerHTML='<div class="note">No patterns yet. Press “+ New pattern” to add the first one.</div>'; return; }
+  $('kn-box').innerHTML='<div class="ks-kits">'+KN_ITEMS.map(x=>{
+    const d=new Date(x.updated||0);
+    const bits=[x.craft==='c'?'Crochet':'Knitting', (x.steps|0)+' steps', KN_ACCESS[x.access]||x.access, (x.skus||[]).join(', '), 'updated '+d.toLocaleDateString(undefined,{day:'numeric',month:'short'})].filter(Boolean);
+    return '<div class="ks-kit" data-id="'+ksEsc(x.id)+'">'+(x.pic?'<img class="ks-th" data-knthumb="'+ksEsc(x.id)+'" alt="">':'<span class="ks-th"></span>')+'<span class="ks-km"><b>'+ksEsc(x.name||'')+'<span class="kn-tag'+(x.live?' live':'')+'">'+(x.live?'In the app':'Hidden')+'</span></b><span>'+ksEsc(bits.join(' · '))+'</span></span><span style="color:var(--muted)">›</span></div>';
+  }).join('')+'</div>';
+  $('kn-box').querySelectorAll('.ks-kit').forEach(el=>{ el.onclick=()=>knOpenId(el.dataset.id); });
+  $('kn-box').querySelectorAll('img[data-knthumb]').forEach(async img=>{ const u=await knPicUrl(img.dataset.knthumb); if(u) img.src=u; });
+}
+async function knPicUrl(id){
+  try{ const r=await fetch(API+'admin/knit/pic?id='+encodeURIComponent(id),{headers:adminHeaders()}); if(r.ok) return URL.createObjectURL(await r.blob()); }catch(e){}
+  return null;
+}
+function knShowList(){ $('kn-edit').style.display='none'; $('kn-list-card').style.display=''; knRenderList(); }
+async function knOpenId(id){
+  try{ const r=await fetch(API+'admin/knit/get?id='+encodeURIComponent(id),{headers:adminHeaders()}); const d=await r.json();
+    if(!d.ok){ alertMsg(d.error||'Could not open the pattern.'); return; }
+    knOpen(d.item);
+  }catch(e){ alertMsg('Could not open the pattern.'); }
+}
+function alertMsg(m){ $('kn-box').insertAdjacentHTML('afterbegin','<div class="err" style="margin-bottom:.5rem">'+ksEsc(m)+'</div>'); }
+function knOpen(it){
+  KN_CUR=it||null; KN_PIC=null;
+  $('kn-list-card').style.display='none'; $('kn-edit').style.display='';
+  $('kn-title').textContent=it?it.name:'New pattern';
+  $('kn-name').value=it?it.name||'':''; $('kn-craft').value=it&&it.craft==='c'?'c':'k'; $('kn-terms').value=it&&it.terms==='uk'?'uk':'us';
+  $('kn-text').value=it?it.text||'':''; $('kn-access').value=it?it.access||'buy':'buy'; $('kn-yarn').value=it?it.yarn||'':'';
+  $('kn-skus').value=it?(it.skus||[]).join(', '):''; $('kn-buy').value=it?it.buy||'':''; $('kn-note').value=it?it.note||'':'';
+  $('kn-live').checked=!!(it&&it.live);
+  $('kn-pdf-msg').textContent=''; $('kn-pic-prev').innerHTML=''; $('kn-facts').innerHTML=''; knMsg('');
+  $('kn-del').style.display=it?'':'none'; $('kn-save').textContent=it?'Save changes':'Save pattern';
+  knSync();
+  if(it&&it.pic) knPicUrl(it.id).then(u=>{ if(u && KN_CUR===it && !KN_PIC) $('kn-pic-prev').innerHTML='<img src="'+u+'" alt="">'; });
+  knApp().then(()=>knFacts()).catch(()=>{});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function knReadFile(file){
+  if(!file) return;
+  if(file.size>25*1024*1024){ $('kn-pdf-msg').innerHTML='<span class="err">The file is over 25 MB.</span>'; return; }
+  $('kn-pdf-msg').textContent='Reading “'+file.name+'”…';
+  try{
+    const app=await knApp(); const text=await app.pkcReadFile(file);
+    if(!text){ $('kn-pdf-msg').innerHTML='<span class="err">We found no text in this file. If it is a scanned picture, paste the text instead.</span>'; return; }
+    $('kn-text').value=text;
+    const c=app.pkcCount(text);
+    if(c.craft) $('kn-craft').value=c.craft; $('kn-terms').value=c.terms==='uk'?'uk':'us';
+    if(!$('kn-name').value.trim()) $('kn-name').value=c.title||file.name.replace(/\.[a-z0-9]+$/i,'').replace(/[_-]+/g,' ');
+    $('kn-pdf-msg').textContent='Read “'+file.name+'”. Check the text and the preview.';
+    knSync(); knFacts();
+  }catch(e){ $('kn-pdf-msg').innerHTML='<span class="err">Could not read this file. Paste the text instead.</span>'; }
+}
+async function knFacts(){
+  const text=$('kn-text').value.trim(); if(!text){ $('kn-facts').innerHTML=''; return null; }
+  try{ const app=await knApp(); const c=app.pkcCount(text);
+    $('kn-facts').innerHTML='<span><b>'+c.steps+'</b> steps to tick</span>'+(c.sizes?'<span><b>'+c.sizes+'</b> sizes</span>':'')+(c.steps?'':'<span style="color:#b3261e">No rows found yet</span>');
+    return c;
+  }catch(e){ return null; }
+}
+async function knPreview(){
+  const text=$('kn-text').value.trim(); if(!text){ knMsg('Add the pattern text first.','err'); return; }
+  try{ const app=await knApp();
+    app.pkcPreview({name:$('kn-name').value.trim()||'Preview',craft:$('kn-craft').value,terms:$('kn-terms').value,text});
+    $('kn-prev').classList.remove('kn-off');
+  }catch(e){ knMsg('The preview could not load. Try again in a moment.','err'); }
+}
+function knPreviewOff(){ $('kn-prev').classList.add('kn-off'); }
+function knSetPic(file){
+  if(!file) return;
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)){ knMsg('The picture must be a JPG, PNG or WebP.','err'); return; }
+  const img=new Image(), url=URL.createObjectURL(file);
+  img.onload=()=>{
+    const max=1200, k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas'); c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k);
+    const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+    c.toBlob(b=>{ URL.revokeObjectURL(url); if(!b){ knMsg('Could not read this picture.','err'); return; } KN_PIC=b; $('kn-pic-prev').innerHTML='<img src="'+URL.createObjectURL(b)+'" alt="">'; knMsg(''); },'image/jpeg',0.86);
+  };
+  img.onerror=()=>{ URL.revokeObjectURL(url); knMsg('Could not read this picture.','err'); };
+  img.src=url;
+}
+async function knSave(){
+  const name=$('kn-name').value.trim(), text=$('kn-text').value.trim();
+  if(!name){ knMsg('Type the pattern name.','err'); $('kn-name').focus(); return; }
+  if(!text){ knMsg('Add the pattern text: drop the PDF or paste it.','err'); return; }
+  const c=await knFacts();
+  if(c && !c.steps){ knMsg('We could not find any rows in this text, so there is nothing to tick in the app. Check the text.','err'); return; }
+  if($('kn-live').checked && !KN_PIC && !(KN_CUR&&KN_CUR.pic)){ knMsg('Add a picture before showing the pattern in the app.','err'); return; }
+  const btn=$('kn-save'); btn.disabled=true; knMsg('Saving…');
+  try{
+    const body={id:KN_CUR?KN_CUR.id:'',name,craft:$('kn-craft').value,terms:$('kn-terms').value,text,access:$('kn-access').value,skus:$('kn-skus').value,buy:$('kn-buy').value.trim(),yarn:$('kn-yarn').value.trim(),note:$('kn-note').value.trim(),live:$('kn-live').checked,steps:c?c.steps:0};
+    // a new pattern goes live only after its picture is stored
+    const wantLive=body.live; if(!KN_CUR && KN_PIC) body.live=false;
+    let r=await fetch(API+'admin/knit/save',{method:'POST',headers:adminHeaders(true),body:JSON.stringify(body)}); let d=await r.json();
+    if(!d.ok){ knMsg(ksEsc(d.error||'Could not save.'),'err'); return; }
+    let item=d.item;
+    if(KN_PIC){
+      r=await fetch(API+'admin/knit/picture?id='+encodeURIComponent(item.id),{method:'POST',headers:{'x-admin-key':SESSION.key,'content-type':'image/jpeg'},body:KN_PIC}); d=await r.json();
+      if(!d.ok){ KN_CUR=item; knMsg('The pattern is saved, but the picture is not: '+ksEsc(d.error||'try again.'),'err'); return; }
+      item=d.item; KN_PIC=null;
+      if(wantLive && !item.live){
+        body.id=item.id; body.live=true;
+        r=await fetch(API+'admin/knit/save',{method:'POST',headers:adminHeaders(true),body:JSON.stringify(body)}); d=await r.json();
+        if(!d.ok){ KN_CUR=item; knMsg('Saved, but it is still hidden: '+ksEsc(d.error||'try again.'),'err'); return; }
+        item=d.item;
+      }
+    }
+    KN_CUR=item; $('kn-title').textContent=item.name; $('kn-del').style.display=''; btn.textContent='Save changes';
+    knMsg(item.live?'Saved. It is in the app now.':'Saved. It is hidden until you switch on “Show in the app”.');
+    const i=KN_ITEMS.findIndex(x=>x.id===item.id); const sum=Object.assign({},item); delete sum.text;
+    if(i>=0) KN_ITEMS[i]=sum; else KN_ITEMS.unshift(sum);
+  }catch(e){ knMsg('Could not save. Check your connection.','err'); }
+  finally{ btn.disabled=false; }
+}
+async function knDelete(){
+  if(!KN_CUR) return;
+  try{ const r=await fetch(API+'admin/knit/delete',{method:'POST',headers:adminHeaders(true),body:JSON.stringify({id:KN_CUR.id})}); const d=await r.json();
+    if(!d.ok){ knMsg(ksEsc(d.error||'Could not delete.'),'err'); return; }
+    KN_ITEMS=KN_ITEMS.filter(x=>x.id!==KN_CUR.id); KN_CUR=null; knShowList();
+  }catch(e){ knMsg('Could not delete. Check your connection.','err'); }
+}
 function ksBind(){
   if(KS_BOUND) return; KS_BOUND=true;
   $('ks-refresh').onclick=ksLoad; $('ks-new').onclick=()=>ksOpen(null); $('ks-q').oninput=ksRenderList;
