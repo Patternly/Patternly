@@ -4,7 +4,7 @@
   Proprietary software: no part of this code may be copied, modified, reused or
   redistributed without written permission from UK Luca-S LTD.
   Third-party parts keep their own licences (noted where they appear).
-  Studio v90
+  Studio v91
 -->
 <html lang="en">
 <head>
@@ -517,6 +517,9 @@
 .kn-l{background:transparent;border:1px solid var(--line,#e6e3e6)}
 .kn-s{color:var(--muted,#8a8590);font-size:.76rem}
 .kn-a{font-size:.78rem;color:var(--red);text-decoration:none}
+.kn-acc,.kn-defl{display:flex;flex-direction:column;gap:.25rem;font-size:.72rem;font-weight:600;color:var(--muted)}
+.kn-defl{max-width:320px}
+.kn-sel{font:inherit;font-size:.82rem;font-weight:500;color:var(--ink);background:var(--surface2,#f6f4f5);border:1px solid var(--line,#e7e3e6);border-radius:10px;padding:.42rem .6rem;width:100%;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .6rem center;padding-right:1.8rem}
 </style>
 </head>
 <body>
@@ -1119,7 +1122,8 @@
       <div class="card">
         <h2>Knit &amp; crochet
           <button class="primary" id="kn-sync" style="float:right;padding:.3rem .8rem;font-size:.76rem">Check the hub now</button></h2>
-        <div class="note" style="margin:0 0 .8rem">Pattern PDFs come from the Luca-S Hub by themselves: every PDF in the hub's Apps &rsaquo; Downloads (unless switched off there) is copied here within the hour, and removed here when it goes from the hub. In the app they sit under Tracker &rsaquo; Knit &amp; crochet. People who bought a pattern on any shop open it with the same email, Plus members open them all, everyone else sees the cover and a link to the shop.</div>
+        <div class="note" style="margin:0 0 .8rem">Pattern PDFs come from the Luca-S Hub by themselves: every PDF in the hub's Apps &rsaquo; Downloads (unless switched off there) is copied here within the hour, and removed here when it goes from the hub. In the app they sit under Tracker &rsaquo; Knit &amp; crochet. Choose below who opens each pattern; new patterns follow the default.</div>
+        <div id="kn-def" style="margin:0 0 .9rem"></div>
         <div id="kn-status" class="note" style="margin:0 0 .8rem"></div>
         <div id="kn-list"></div>
       </div>
@@ -4577,10 +4581,16 @@ window.addEventListener('message',e=>{
 });
 // ── v90: Knit & crochet (patterns copied from the Luca-S Hub) ───────────
 const KN_CRAFT={crochet:'Crochet',knitting:'Knitting','cross-stitch':'Cross stitch',other:'Other'};
+const KN_MODES=[['plus-buyers','Plus members + buyers'],['buyers','Only people who bought it'],['plus','Only Plus members'],['free','Free for everyone'],['hidden','Hidden from the app']];   // v91
+function knSel(cur,def,id){ return '<select class="kn-sel" data-g="'+knEsc(id||'')+'">'+(id?'<option value="">Default ('+knEsc((KN_MODES.find(m=>m[0]===def)||[,''])[1])+')</option>':'')+KN_MODES.map(m=>'<option value="'+m[0]+'"'+(cur===m[0]?' selected':'')+'>'+m[1]+'</option>').join('')+'</select>'; }
+async function knSetAccess(body){ const r=await fetch(API+'admin/knit',{method:'POST',headers:adminHeaders(true),body:JSON.stringify(body)}); const d=await r.json().catch(()=>({})); if(!r.ok||!d.ok) throw new Error(d.error||r.statusText); return d; }
 function knEsc(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function knWhen(ms){ if(!ms) return 'never'; try{ return new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
 function knRender(d){
   const m=d.manifest||{}, G=d.groups||[], waiting=(m.files||[]).filter(f=>!f.key).length;
+  const acc=d.access||{default:'plus-buyers',groups:{}};
+  $('kn-def').innerHTML='<label class="kn-defl"><span>Who opens new patterns</span>'+knSel(acc.default,acc.default,'')+'</label><div class="kn-s" style="margin-top:.3rem">Buyers = the email they sign in to Patternly with bought it in any of our shops (paid, not refunded). Free = anyone, even without signing in.</div>';
+  const ds=$('kn-def').querySelector('select'); ds.onchange=async()=>{ try{ await knSetAccess({default:ds.value}); knLoad(); }catch(e){ alert(e.message); } };
   $('kn-status').innerHTML=(!d.keySet?'<b>Not linked yet.</b> In the hub open Apps &rsaquo; Downloads &rsaquo; Settings &rsaquo; Patternly app, press Make a key, and save it in Cloudflare Pages (project patternly) as the secret <code>HUB_PATTERNS_KEY</code>.':
     'Last check of the hub: '+knEsc(knWhen(m.checked))+' &middot; '+G.length+' pattern'+(G.length===1?'':'s')+', '+(m.files||[]).filter(f=>f.key).length+' file'+((m.files||[]).filter(f=>f.key).length===1?'':'s')+(waiting?' &middot; '+waiting+' still copying (next check)':''))+
     (m.error?'<div style="color:var(--danger);margin-top:.4rem">'+knEsc(m.error)+'</div>':'');
@@ -4588,7 +4598,8 @@ function knRender(d){
   $('kn-list').innerHTML='<div class="kn-grid">'+G.map(g=>'<div class="kn-card">'+(g.image?'<img src="'+knEsc(g.image)+(g.image.indexOf('?')<0?'?':'&')+'width=240" alt="" loading="lazy">':'<div class="kn-ph">PDF</div>')+
     '<div class="kn-b"><b>'+knEsc(g.title)+'</b><div class="kn-m"><span class="kn-chip">'+knEsc(KN_CRAFT[g.craft]||g.craft)+'</span>'+g.files.map(f=>'<span class="kn-chip kn-l">'+knEsc(f.lang||'All')+'</span>').join('')+'</div>'+
     '<div class="kn-s">'+(g.product?knEsc(g.product):'Not linked to a product in the hub')+(g.skus&&g.skus.length?' &middot; '+knEsc(g.skus.join(', ')):'')+'</div>'+
-    (g.buy?'<a class="kn-a" href="'+knEsc(g.buy)+'" target="_blank" rel="noopener">'+knEsc(g.shop||'Shop')+' page</a>':'<div class="kn-s" style="color:var(--danger)">On no shop yet: only Plus members can open it</div>')+'</div></div>').join('')+'</div>';
+    (g.buy?'<a class="kn-a" href="'+knEsc(g.buy)+'" target="_blank" rel="noopener">'+knEsc(g.shop||'Shop')+' page</a>':'<div class="kn-s">On no shop yet, so nobody can buy it</div>')+'<label class="kn-acc"><span>Who opens it</span>'+knSel(acc.groups[g.g]||'',acc.default,g.g)+'</label></div></div>').join('')+'</div>';
+  $('kn-list').querySelectorAll('.kn-acc select').forEach(sel=>sel.onchange=async()=>{ sel.disabled=true; try{ await knSetAccess({g:sel.dataset.g,mode:sel.value||null}); }catch(e){ alert(e.message); } sel.disabled=false; });
 }
 async function knLoad(){
   $('kn-list').innerHTML='<div class="note">Loading&hellip;</div>';

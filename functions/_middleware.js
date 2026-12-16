@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v139";
+const MW_VERSION = "v140";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -869,6 +869,18 @@ async function knitOwned(env, auth) {
   try { if (env.ENTITLEMENTS) await env.ENTITLEMENTS.put(ck, JSON.stringify({ ts: Date.now(), ids }), { expirationTtl: 3600 }); } catch (e) {}
   return ids;
 }
+
+// v140: who opens each Knit & crochet pattern, set by the team in Studio (Cristian 16 Dec: "I will set in patternly who should open it").
+//   knit/access.json {default: mode, groups: {<group>: mode}}
+//   modes: "plus-buyers" (Plus members + people who bought it, the default), "buyers" (only people who bought it),
+//          "plus" (only Plus members), "free" (everyone, no sign-in), "hidden" (not shown in the app)
+const KNIT_MODES = ["plus-buyers", "buyers", "plus", "free", "hidden"];
+const KNIT_ACC = "knit/access.json";
+async function knitAccess(env) {
+  try { const o = env.PATTERNS && await env.PATTERNS.get(KNIT_ACC); const a = o ? JSON.parse(await o.text()) : {}; return { default: KNIT_MODES.includes(a.default) ? a.default : "plus-buyers", groups: (a.groups && typeof a.groups === "object") ? a.groups : {} }; }
+  catch (e) { return { default: "plus-buyers", groups: {} }; }
+}
+const knitModeOf = (acc, g) => KNIT_MODES.includes(acc.groups[g]) ? acc.groups[g] : acc.default;
 
 function scopeDenied(adm, scope) {
   if (adm.master || (adm.scopes && adm.scopes.includes(scope))) return null;
@@ -2238,7 +2250,16 @@ async function handlePartnerApi(request, url, env) {
     if (!adminOk) return partnerJson(401, { ok:false, error:"admin key required" });
     { const d = scopeDenied(ADM, "patterns"); if (d) return d; }
     if (sub === "admin/knit/sync" && request.method === "POST") { const r = await knitSync(env, 25000); return partnerJson(r.ok ? 200 : 502, { ...r, manifest: await knitManifest(env) }); }
-    if (request.method === "GET") { const man = await knitManifest(env); return partnerJson(200, { ok:true, keySet: !!env.HUB_PATTERNS_KEY, hub: knitHubBase(env).replace(/\/api\/.*$/, ""), manifest: man, groups: knitGroups(man) }); }
+    if (sub === "admin/knit" && request.method === "POST") {   // v140 {default?: mode} and/or {g, mode} (mode null = follow the default)
+      let b; try { b = await request.json(); } catch (e) { return partnerJson(400, { ok:false, error:"bad json" }); }
+      const acc = await knitAccess(env);
+      if (b.default !== undefined) { if (!KNIT_MODES.includes(b.default)) return partnerJson(400, { ok:false, error:"bad mode" }); acc.default = b.default; }
+      if (b.g !== undefined) { const g = String(b.g).slice(0, 120); if (!g) return partnerJson(400, { ok:false, error:"bad pattern" }); if (b.mode == null) delete acc.groups[g]; else if (KNIT_MODES.includes(b.mode)) acc.groups[g] = b.mode; else return partnerJson(400, { ok:false, error:"bad mode" }); }
+      acc.updated = Date.now(); acc.by = ADM.name || (ADM.master ? "Owner" : "Team");
+      await env.PATTERNS.put(KNIT_ACC, JSON.stringify(acc), { httpMetadata: { contentType: "application/json" } });
+      return partnerJson(200, { ok:true, access: acc });
+    }
+    if (request.method === "GET") { const man = await knitManifest(env); return partnerJson(200, { ok:true, keySet: !!env.HUB_PATTERNS_KEY, hub: knitHubBase(env).replace(/\/api\/.*$/, ""), manifest: man, groups: knitGroups(man), access: await knitAccess(env), modes: KNIT_MODES }); }
     return partnerJson(405, { ok:false, error:"method not allowed" });
   }
   if (sub === "admin/kitsrc" || sub.startsWith("admin/kitsrc/")) {
@@ -5495,25 +5516,28 @@ async function handleRequest(context) {
   //   PUT /stash  <- {data:{h,c,m,u}}
   // ── v139: /knit/list + /knit/file : the Knit & crochet library ───────────
   //   GET /knit/list            -> {signedIn, plus, patterns:[{g,title,craft,image,buy,shop,files:[{id,lang}],open}]}
-  //   GET /knit/file?id=<hub id> -> the PDF, for Plus members and for people who bought it on any shop
+  //   GET /knit/file?id=<hub id> -> the PDF, by the pattern's access mode (v140, set in Studio): Plus members and/or people who bought it on any shop, or everyone
   // Buying one language opens the pattern in all its languages.
   if (url.pathname.endsWith("/knit/list") || url.pathname.endsWith("/knit/file")) {
     const json = (obj, code) => new Response(JSON.stringify(obj), { status: code || 200, headers: { "content-type": "application/json", "cache-control": "no-store" } });
     if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
-    const groups = knitGroups(await knitManifest(env));
+    const acc = await knitAccess(env);   // v140: per-pattern access set in Studio
+    const groups = knitGroups(await knitManifest(env)).map(g => ({ ...g, access: knitModeOf(acc, g.g) })).filter(g => g.access !== "hidden");
     const signedIn = !!(auth.loggedIn && auth.customerId);
+    const isList = url.pathname.endsWith("/knit/list");
+    const id = isList ? 0 : (Number(url.searchParams.get("id")) | 0);
+    const want = isList ? groups : groups.filter(x => x.files.some(f => f.id === id));
     let plus = false, owned = [];
     if (signedIn) {
-      try { plus = !!(await plusState(auth, env)).plus; } catch (e) {}
-      if (!plus) owned = await knitOwned(env, auth);
+      if (want.some(g => g.access === "plus" || g.access === "plus-buyers")) { try { plus = !!(await plusState(auth, env)).plus; } catch (e) {} }
+      if (want.some(g => g.access === "buyers" || (g.access === "plus-buyers" && !plus))) owned = await knitOwned(env, auth);
     }
-    const opens = g => plus || g.files.some(f => owned.includes(f.id));
-    if (url.pathname.endsWith("/knit/list")) return json({ signedIn, plus, patterns: groups.map(g => ({ ...g, open: signedIn && opens(g) })) });
-    const id = Number(url.searchParams.get("id")) | 0;
-    const g = groups.find(x => x.files.some(f => f.id === id));
+    const bought = g => g.files.some(f => owned.includes(f.id));
+    const opens = g => g.access === "free" || (signedIn && (g.access === "plus" ? plus : g.access === "buyers" ? bought(g) : (plus || bought(g))));
+    if (isList) return json({ signedIn, plus, patterns: groups.map(g => ({ ...g, open: opens(g) })) });
+    const g = want[0];
     if (!g) return json({ error: "not found" }, 404);
-    if (!signedIn) return json({ error: "signin" }, 401);
-    if (!opens(g)) return json({ error: "locked", buy: g.buy, shop: g.shop }, 402);
+    if (!opens(g)) return json(signedIn ? { error: "locked", access: g.access, buy: g.buy, shop: g.shop } : { error: "signin" }, signedIn ? 402 : 401);
     const f = ((await knitManifest(env)).files || []).find(x => x.id === id);
     const o = f && f.key && await env.PATTERNS.get(f.key);
     if (!o) return json({ error: "not found" }, 404);
