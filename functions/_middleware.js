@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v140";
+const MW_VERSION = "v141";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -5546,8 +5546,10 @@ async function handleRequest(context) {
 
   // ── v137: /pattern-unlock : claim a bought pattern ─────────────────────────
   //   GET  -> {keys:[...], waiting:[band,...]}
-  //   POST <- {key:"k:SKU"|"u:<hash>", band:1..9}
+  //   POST <- {key:"k:SKU"|"u:<hash>", band:1..9, code}   (v141: kits need their code)
   //        -> {ok:true, keys} | {ok:false, pending:true} (store has not told us yet)
+  //           | 403 {ok:false, error:"code"} (kit without its valid code)
+  //   POST <- {key:"k:SKU", code, check:true} -> {codeOk}   (test the code before paying)
   // A waiting purchase of the same or a higher band is used, smallest first.
   if (url.pathname === "/pattern-unlock" || url.pathname.endsWith("/pattern-unlock")) {
     const json = (obj, code) => new Response(JSON.stringify(obj), {
@@ -5567,6 +5569,21 @@ async function handleRequest(context) {
     if (!PPP_KEY_RE.test(key)) return json({ error: "bad key" }, 400);
     const keys = await pppKeys(env, cid);
     if (keys.indexOf(key) !== -1) return json({ ok: true, keys });
+    // v141 (Cristian, 16 Dec 2026): a Luca-S kit pattern can only be bought by
+    // someone who holds that kit's code (QR scan or typed code). Otherwise anyone
+    // could buy any pattern from the catalogue. {check:true} only tests the code,
+    // before the store payment starts; a claim with a wrong or missing code is
+    // refused and the purchase stays waiting on the account for later use.
+    if (key.startsWith("k:")) {
+      const sku = key.slice(2);
+      const want = await codeFor(sku + "/pattern", env);
+      const gotU = String(body && body.code || "").trim().toUpperCase().slice(0, 60);
+      const gotS = gotU.replace(/^[A-Z0-9]{1,8}-/, "");
+      const wantU = String(want || "").toUpperCase();
+      const codeOk = !!want && !!gotU && (timingSafeEqual(gotU, wantU) || (gotS !== gotU && timingSafeEqual(gotS, wantU)));
+      if (body && body.check) return json({ codeOk });
+      if (!codeOk) return json({ ok: false, error: "code" }, 403);
+    } else if (body && body.check) return json({ codeOk: true });
     const buys = await pppBuys(env, cid);
     const free = buys.filter(x => !x.used && !x.rf && x.b >= band).sort((a, b) => a.b - b.b || a.ts - b.ts);
     if (!free.length) return json({ ok: false, pending: true });

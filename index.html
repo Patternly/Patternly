@@ -6047,7 +6047,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v799';
+window.PATTERNLY_BUILD='v800';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -21891,6 +21891,8 @@ async function trkOpenFromLink(sku, code){
     if(!plus) plus=await trkStorePlusCheck();   // v763
   }
   if(!plus && trkKitFreeFor(sku)) plus=true;   // v737: the kit itself opens free here
+  let ppp=false;
+  if(!plus && typeof trkPppKitOffer==='function' && await trkPppKitOffer(sku)) plus=ppp=true;   // v800: QR / code may buy just this kit's pattern
   if(!plus){
     // Tracker is Plus-only. Show the gate; after they subscribe and return,
     // trkResumePendingLink() picks this up again.
@@ -21898,7 +21900,7 @@ async function trkOpenFromLink(sku, code){
     return;
   }
 
-  if(typeof openTracker==='function') await openTracker({kit:true, sku});
+  if(typeof openTracker==='function') await openTracker({kit:true, sku, ppp});
   if(!document.body.classList.contains('tracker-mode')) return;
   await trkKitsLoad(true);
   let kit = (trkKitList||[]).find(k=>String(k.sku).toUpperCase()===sku);
@@ -23118,6 +23120,7 @@ async function openTracker(opts){
     if(!ok && trkFreeKitMode() && ((opts && opts.kit) || trkHasKits())) ok=true;
     if(!ok && trkKeptKitMode()) ok=true;   // kits kept from a free period; others stay gated
     if(!ok && opts && opts.kit && opts.sku && trkIsWelcomeKit(opts.sku)) ok=true;   // v771: opening a welcome kit
+    if(!ok && opts && opts.kit && opts.ppp) ok=true;   // v800: a kit's QR / code, on its way to "Just this pattern"
     if(!ok){ trkPlusGate(); return; }
   }
   document.body.classList.remove('subs-mode','pricing-mode','app-mode','guide-mode','trackerguide-mode','projects-mode','calc-mode','tracker-mode','threads-mode','convert-mode','account-mode');
@@ -45663,6 +45666,14 @@ body.dark #ppp-buy{background:#c2415a}
   function paid(key){ return !!key && keys().has(key); }
   window.trkPppPaid=paid;
   function kitKey(sku){ return 'k:'+String(sku||'').toUpperCase(); }
+  // v800 (Cristian, 16 Dec 2026): a Luca-S kit pattern can be bought one by one
+  // only by someone who has the kit's code (QR scan or typed code), never just
+  // from the catalogue. Only this kit's own saved code counts, not the old shared one.
+  function kitCodeOf(sku){
+    var s=String(sku||'').trim(); if(!s) return '';
+    try{ return (localStorage.getItem('patternly_kit_code:'+s)||localStorage.getItem('patternly_kit_code:'+s.toUpperCase())||'').trim(); }catch(e){ return ''; }
+  }
+  window.trkPppKitCode=kitCodeOf;
 
   // Stitches and key of the chart that is loaded now.
   function chartStitches(){
@@ -45696,41 +45707,67 @@ body.dark #ppp-buy{background:#c2415a}
 
   // ── claim a purchase for a pattern on the account ──
   function base(){ return TRK_KITS_BASE.replace(/\/patterns$/,'')+'/pattern-unlock'+plSessQS(); }
-  async function claimOnce(key, b){
+  function codeFor(key, c){ return c || (/^k:/.test(key) ? kitCodeOf(key.slice(2)) : ''); }
+  async function claimOnce(key, b, c){
     try{
-      var r=await fetch(base(),{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify({key:key, band:b})});
+      var r=await fetch(base(),{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify({key:key, band:b, code:codeFor(key, c)})});
       var j=await r.json();
       if(j && j.ok){ addKeys(j.keys||[key]); return 'ok'; }
+      if(j && j.error==='code') return 'code';   // v800: kit without its valid code
       return (j && j.pending) ? 'pending' : 'error';
     }catch(e){ return 'pending'; }
   }
-  function saveClaim(key, b){
-    try{ var l=JSON.parse(localStorage.getItem(LS_CLAIMS)||'[]')||[]; if(!l.some(function(x){ return x.k===key; })) l.push({k:key,b:b,t:Date.now()}); localStorage.setItem(LS_CLAIMS, JSON.stringify(l.slice(-50))); }catch(e){}
+  function saveClaim(key, b, c){
+    try{ var l=JSON.parse(localStorage.getItem(LS_CLAIMS)||'[]')||[]; if(!l.some(function(x){ return x.k===key; })) l.push({k:key,b:b,c:codeFor(key, c),t:Date.now()}); localStorage.setItem(LS_CLAIMS, JSON.stringify(l.slice(-50))); }catch(e){}
   }
   async function retryClaims(){
     var l=[]; try{ l=JSON.parse(localStorage.getItem(LS_CLAIMS)||'[]')||[]; }catch(e){}
     if(!l.length) return;
     var keep=[];
-    for(var i=0;i<l.length;i++){ var x=l[i]; var r=await claimOnce(x.k, x.b); if(r!=='ok' && Date.now()-x.t<30*86400000) keep.push(x); }
+    for(var i=0;i<l.length;i++){ var x=l[i]; var r=await claimOnce(x.k, x.b, x.c); if(r!=='ok' && r!=='code' && Date.now()-x.t<30*86400000) keep.push(x); }
     try{ localStorage.setItem(LS_CLAIMS, JSON.stringify(keep)); }catch(e){}
   }
-  async function claim(key, b){
+  async function claim(key, b, c){
     for(var i=0;i<20;i++){
-      var r=await claimOnce(key, b);
+      var r=await claimOnce(key, b, c);
       if(r==='ok') return true;
+      if(r==='code') return 'code';
       await new Promise(function(res){ setTimeout(res, i<5?2000:4000); });
     }
-    saveClaim(key, b);
+    saveClaim(key, b, c);
     return false;
+  }
+  // v800: ask the server whether this kit's code is right before any payment.
+  async function codeOk(key, c){
+    try{
+      var r=await fetch(base(),{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify({key:key, code:c, check:true})});
+      var j=await r.json();
+      return !(j && j.codeOk===false);
+    }catch(e){ return true; }   // offline: the claim checks it again
+  }
+  function badCode(p){
+    try{ ov().remove(); }catch(e){}
+    try{ trkKitCodeSet(p.sku, ''); trkKitCodeSet(String(p.sku).toUpperCase(), ''); }catch(e){}
+    if(p.kit && typeof trkKitsAskCode==='function') trkKitsAskCode('That code doesn\u2019t open '+(p.title||p.sku)+'. Try again.', p.kit);
   }
 
   // ── the offer on the Plus screen ──
   // pending = {key, stitches, title, kind:'kit'|'upload', img, after()}
   var pending=null;
   function signedIn(){ try{ var a=lucasAuth(); return !!(a && a.loggedIn); }catch(e){ return false; } }
-  function inject(){
+  async function inject(){
     var ov=document.getElementById('trk-plus-gate'); if(!ov || !pending || !pending.stitches || document.getElementById('ppp-box')) return;
     var b=band(pending.stitches), pr=prices[b]; if(!pr) return;
+    if(pending.kind==='kit'){
+      var pk=pending;
+      if(!pending.code) return;                       // no QR / code: Plus only
+      if(signedIn()){
+        if(pk.codeOk===undefined) pk.codeOk=await codeOk(pk.key, pk.code);
+        if(pending!==pk || !document.getElementById('trk-plus-gate') || document.getElementById('ppp-box')) return;
+        if(!pk.codeOk){ badCode(pk); return; }
+      }
+      ov=document.getElementById('trk-plus-gate');
+    }
     var card=ov.querySelector('.tpg-card'); var at=card && card.querySelector('ul'); if(!card||!at) return;
     ov.style.zIndex='99990';   // over the upload notices, which follow once it is unlocked
     var box=document.createElement('div'); box.id='ppp-box';
@@ -45759,7 +45796,8 @@ body.dark #ppp-buy{background:#c2415a}
       if(!cancelled && typeof toast==='function') toast(tx('pp.fail'));
       return;
     }
-    var ok=await claim(p.key, b);
+    var ok=await claim(p.key, b, p.code);
+    if(ok==='code'){ badCode(p); if(typeof toast==='function') toast(tx('pp.slow')); return; }   // v800: paid, kept on the account for the right code
     p.unlocked=true;
     try{ ov().remove(); }catch(e){}
     if(ok){ if(typeof toast==='function') toast('✓ '+tx('pp.done')); }
@@ -45797,7 +45835,8 @@ body.dark #ppp-buy{background:#c2415a}
     var self=this, args=arguments;
     if(kit && kit.sku && !paid(kitKey(kit.sku))){
       var st=kitStitches(kit);
-      pending=st ? {key:kitKey(kit.sku), stitches:st, title:kit.title||kit.sku, kind:'kit', img:kit.image||'', after:function(){ trkOpenKit(kit); }} : null;
+      var code=kitCodeOf(kit.sku);   // v800: only with the kit's QR / code
+      pending=(st && code) ? {key:kitKey(kit.sku), sku:kit.sku, code:code, kit:kit, stitches:st, title:kit.title||kit.sku, kind:'kit', img:kit.image||'', after:function(){ trkOpenKit(kit); }} : null;
     } else pending=null;
     window.__pppPreview=false;
     var r=f.apply(self, args);
@@ -45859,6 +45898,12 @@ body.dark #ppp-buy{background:#c2415a}
     Promise.resolve(r).then(function(){ if(window.__pppPreview && !ov()) checkPreview(); });
     return r;
   }; });
+  // v800: a scanned QR / typed code may go on to the kit's own offer when the store has the products.
+  window.trkPppKitOffer=async function(sku){
+    if(!kitCodeOf(sku) || !app()) return false;
+    try{ await loadProducts(); }catch(e){}
+    return ready();
+  };
   // Start: prices from the store, and finish any unlock that was paid but not yet claimed.
   setTimeout(function(){ if(app()){ loadProducts(); retryClaims(); } }, 4000);
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible' && app()) retryClaims(); });
