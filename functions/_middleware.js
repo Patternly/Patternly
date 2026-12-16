@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v137";
+const MW_VERSION = "v139";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -784,6 +784,92 @@ function assistantBlocked(url) {
   if (!/\/assistant(\.html)?\/?$/i.test(url.pathname)) return false;
   return !/^[a-z0-9-]+\.patternly\.pages\.dev$/i.test(url.hostname);
 }
+// ── v139: Knit & crochet library, copied from the Luca-S Hub ────────────────
+// Cristian 16 Dec 2026: the hub's pattern PDFs (crochet, knitting) become
+// available in Patternly by themselves. The hub (app.luca-s.work, Apps →
+// Downloads) is the source; Patternly PULLS with the secret HUB_PATTERNS_KEY:
+//   hub GET /api/downloads/patternly/list         pattern PDFs + products/shops
+//   hub GET /api/downloads/patternly/file/<id>    the PDF (copied here once)
+//   hub GET /api/downloads/patternly/owned?email= file ids this email bought
+// Stored in PATTERNS (private, never served by /patterns/):
+//   knit/manifest.json   {at, hubAt, error, files:[{id,name,title,lang,size,craft,group,products,key}]}
+//   knit/<hub id>/<file name>
+// Runs from the hourly cron (push-auto.yml) and the Studio button.
+const KNIT_MAN = "knit/manifest.json";
+const knitHubBase = env => String(env.HUB_URL || "https://app.luca-s.work").replace(/\/+$/, "") + "/api/downloads/patternly/";
+async function knitHub(env, path) {
+  const r = await fetch(knitHubBase(env) + path, { headers: { authorization: "Bearer " + env.HUB_PATTERNS_KEY, "user-agent": "Patternly/" + MW_VERSION } });
+  if (!r.ok) { let m = ""; try { m = (await r.json()).error || ""; } catch (e) {} throw new Error("hub " + r.status + (m ? ": " + m : "")); }
+  return r;
+}
+async function knitManifest(env) {
+  try { const o = env.PATTERNS && await env.PATTERNS.get(KNIT_MAN); return o ? JSON.parse(await o.text()) : { files: [] }; } catch (e) { return { files: [] }; }
+}
+async function knitSync(env, budgetMs) {
+  const t0 = Date.now();
+  if (!env.PATTERNS) return { ok: false, error: "pattern store not configured" };
+  const man = await knitManifest(env);
+  if (!env.HUB_PATTERNS_KEY) { man.error = "HUB_PATTERNS_KEY is not set in Cloudflare Pages"; man.checked = Date.now(); await env.PATTERNS.put(KNIT_MAN, JSON.stringify(man), { httpMetadata: { contentType: "application/json" } }); return { ok: false, error: man.error }; }
+  let list;
+  try { list = (await (await knitHub(env, "list")).json()).files || []; }
+  catch (e) { man.error = String(e.message || e).slice(0, 200); man.checked = Date.now(); await env.PATTERNS.put(KNIT_MAN, JSON.stringify(man), { httpMetadata: { contentType: "application/json" } }); return { ok: false, error: man.error }; }
+  const had = new Map((man.files || []).map(f => [f.id, f]));
+  const out = { ok: true, added: 0, removed: 0, waiting: 0, total: list.length };
+  const files = [];
+  for (const f of list.slice(0, 2000)) {
+    const id = Number(f.id) | 0; if (!id) continue;
+    const name = String(f.name || "pattern.pdf").replace(/[^\w.\- ()]+/g, "_").slice(0, 120);
+    const rec = { id, name, title: String(f.title || name).slice(0, 200), lang: f.lang ? String(f.lang).toUpperCase().slice(0, 2) : null, size: f.size | 0,
+      craft: ["crochet", "knitting", "cross-stitch"].includes(f.craft) ? f.craft : "other", group: String(f.group || ("f" + id)).slice(0, 120),
+      products: (Array.isArray(f.products) ? f.products : []).slice(0, 10).map(p => ({ title: String(p.title || "").slice(0, 200), image: /^https:\/\//.test(p.image || "") ? p.image : null, skus: (p.skus || []).slice(0, 20).map(String),
+        shops: (p.shops || []).slice(0, 8).filter(x => x && /^https:\/\//.test(x.url || "")).map(x => ({ name: String(x.name || "").slice(0, 60), url: x.url })) })), key: null };
+    const old = had.get(id);
+    if (old && old.key) { rec.key = old.key; rec.added = old.added; had.delete(id); files.push(rec); continue; }
+    had.delete(id);
+    if (Date.now() - t0 > (budgetMs || 20000)) { out.waiting++; files.push(rec); continue; }
+    try {
+      const r = await knitHub(env, "file/" + id);
+      const key = "knit/" + id + "/" + name;
+      await env.PATTERNS.put(key, r.body, { httpMetadata: { contentType: "application/pdf" } });
+      rec.key = key; rec.added = Date.now(); out.added++;
+    } catch (e) { out.waiting++; rec.err = String(e.message || e).slice(0, 120); }
+    files.push(rec);
+  }
+  for (const gone of had.values()) { if (gone.key) { try { await env.PATTERNS.delete(gone.key); } catch (e) {} } out.removed++; }
+  const next = { at: Date.now(), checked: Date.now(), hubAt: null, error: null, files };
+  await env.PATTERNS.put(KNIT_MAN, JSON.stringify(next), { httpMetadata: { contentType: "application/json" } });
+  return out;
+}
+// One card per pattern: its languages are the files of the same group.
+function knitGroups(man) {
+  const by = new Map();
+  for (const f of (man.files || [])) { if (!f.key) continue; if (!by.has(f.group)) by.set(f.group, []); by.get(f.group).push(f); }
+  const out = [];
+  for (const [g, fs] of by) {
+    fs.sort((a, b) => (a.lang === "EN" ? -1 : b.lang === "EN" ? 1 : String(a.lang || "").localeCompare(String(b.lang || ""))));
+    const f0 = fs[0], p0 = (f0.products || [])[0] || {};
+    const shop = (fs.flatMap(f => (f.products || []).flatMap(p => p.shops || [])))[0] || null;
+    out.push({ g, title: String(f0.title || f0.name).replace(/\.pdf$/i, "").replace(/[\s_-]+[A-Z]{2}$/, "").replace(/[-_]+/g, " ").trim(), craft: f0.craft, image: p0.image || null,
+      product: p0.title || null, skus: [...new Set(fs.flatMap(f => (f.products || []).flatMap(p => p.skus || [])))].slice(0, 10), buy: shop ? shop.url : null, shop: shop ? shop.name : null,
+      files: fs.map(f => ({ id: f.id, lang: f.lang, size: f.size })), added: Math.max(...fs.map(f => f.added || 0)) });
+  }
+  out.sort((a, b) => b.added - a.added || a.title.localeCompare(b.title));
+  return out;
+}
+// File ids this customer bought on any shop (hub), cached 10 minutes per account.
+async function knitOwned(env, auth) {
+  if (!auth || !auth.customerId || !env.HUB_PATTERNS_KEY) return [];
+  const ck = "knitown:" + auth.customerId;
+  try { const c = env.ENTITLEMENTS && JSON.parse((await env.ENTITLEMENTS.get(ck)) || "null"); if (c && c.ts > Date.now() - 600000) return c.ids || []; } catch (e) {}
+  let email = auth.email || null;
+  if (!email) { try { const who = await adminQuery(env, CUSTOMER_EMAIL_QUERY, { id: "gid://shopify/Customer/" + auth.customerId }); email = who && who.customer && who.customer.email; } catch (e) {} }
+  if (!email) return [];
+  let ids = [];
+  try { ids = ((await (await knitHub(env, "owned?email=" + encodeURIComponent(email))).json()).file_ids || []).map(Number); } catch (e) { return []; }
+  try { if (env.ENTITLEMENTS) await env.ENTITLEMENTS.put(ck, JSON.stringify({ ts: Date.now(), ids }), { expirationTtl: 3600 }); } catch (e) {}
+  return ids;
+}
+
 function scopeDenied(adm, scope) {
   if (adm.master || (adm.scopes && adm.scopes.includes(scope))) return null;
   return partnerJson(403, { ok:false, error:"Your account doesn\u2019t have access to " + scope + "." });
@@ -2108,7 +2194,9 @@ async function handlePartnerApi(request, url, env) {
     const ck = (request.headers.get("x-cron-key") || url.searchParams.get("k") || "").trim();
     if (!env.PUSH_CRON_KEY || !ck || !timingSafeEqual(ck, env.PUSH_CRON_KEY)) return partnerJson(401, { ok:false, error:"cron key required" });
     if (!env.ENTITLEMENTS) return partnerJson(500, { ok:false, error:"storage not configured" });
-    return partnerJson(200, { ok:true, ...(await pushAutoRun(env)) });
+    const pa = await pushAutoRun(env);
+    let knit = null; try { knit = await knitSync(env, 15000); } catch (e) { knit = { ok:false, error: String(e.message || e).slice(0, 200) }; }   // v139
+    return partnerJson(200, { ok:true, ...pa, knit });
   }
   // ── v114: Kit files (Luca-S team only) ─────────────────────────────────────
   // The design picture and the XSPro exports for a Luca-S kit, kept together
@@ -2145,6 +2233,14 @@ async function handlePartnerApi(request, url, env) {
     return new Response(await page.text(), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
   }
 
+  // ── v139: Knit & crochet (patterns from the Luca-S Hub) ──────────────────
+  if (sub === "admin/knit" || sub === "admin/knit/sync") {
+    if (!adminOk) return partnerJson(401, { ok:false, error:"admin key required" });
+    { const d = scopeDenied(ADM, "patterns"); if (d) return d; }
+    if (sub === "admin/knit/sync" && request.method === "POST") { const r = await knitSync(env, 25000); return partnerJson(r.ok ? 200 : 502, { ...r, manifest: await knitManifest(env) }); }
+    if (request.method === "GET") { const man = await knitManifest(env); return partnerJson(200, { ok:true, keySet: !!env.HUB_PATTERNS_KEY, hub: knitHubBase(env).replace(/\/api\/.*$/, ""), manifest: man, groups: knitGroups(man) }); }
+    return partnerJson(405, { ok:false, error:"method not allowed" });
+  }
   if (sub === "admin/kitsrc" || sub.startsWith("admin/kitsrc/")) {
     if (!adminOk) return partnerJson(401, { ok:false, error:"admin key required" });
     { const d = scopeDenied(ADM, "kitfiles"); if (d) return d; }
@@ -4241,7 +4337,7 @@ async function servePattern(key, auth, request, url, env) {
   // v121: the bucket also holds private things that are not kit files: help chat
   // attachments (fbf/), the team's Kit files (kitsrc/) and the partner manifest.
   // They have their own signed-in routes; this public route never serves them.
-  if (/^(fbf|kitsrc)\//i.test(key) || /^partner-kits\.json$/i.test(key)) {
+  if (/^(fbf|kitsrc|knit)\//i.test(key) || /^partner-kits\.json$/i.test(key)) {   // v139: knit/ = Knit & crochet PDFs (own signed-in route)
     return new Response("not found", { status: 404 });
   }
 
@@ -5397,6 +5493,33 @@ async function handleRequest(context) {
   // so removing a thread on one device removes it everywhere.
   //   GET /stash  -> {data:{h,c,m,u}|null, ts}
   //   PUT /stash  <- {data:{h,c,m,u}}
+  // ── v139: /knit/list + /knit/file : the Knit & crochet library ───────────
+  //   GET /knit/list            -> {signedIn, plus, patterns:[{g,title,craft,image,buy,shop,files:[{id,lang}],open}]}
+  //   GET /knit/file?id=<hub id> -> the PDF, for Plus members and for people who bought it on any shop
+  // Buying one language opens the pattern in all its languages.
+  if (url.pathname.endsWith("/knit/list") || url.pathname.endsWith("/knit/file")) {
+    const json = (obj, code) => new Response(JSON.stringify(obj), { status: code || 200, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+    if (request.method !== "GET") return json({ error: "method not allowed" }, 405);
+    const groups = knitGroups(await knitManifest(env));
+    const signedIn = !!(auth.loggedIn && auth.customerId);
+    let plus = false, owned = [];
+    if (signedIn) {
+      try { plus = !!(await plusState(auth, env)).plus; } catch (e) {}
+      if (!plus) owned = await knitOwned(env, auth);
+    }
+    const opens = g => plus || g.files.some(f => owned.includes(f.id));
+    if (url.pathname.endsWith("/knit/list")) return json({ signedIn, plus, patterns: groups.map(g => ({ ...g, open: signedIn && opens(g) })) });
+    const id = Number(url.searchParams.get("id")) | 0;
+    const g = groups.find(x => x.files.some(f => f.id === id));
+    if (!g) return json({ error: "not found" }, 404);
+    if (!signedIn) return json({ error: "signin" }, 401);
+    if (!opens(g)) return json({ error: "locked", buy: g.buy, shop: g.shop }, 402);
+    const f = ((await knitManifest(env)).files || []).find(x => x.id === id);
+    const o = f && f.key && await env.PATTERNS.get(f.key);
+    if (!o) return json({ error: "not found" }, 404);
+    return new Response(o.body, { headers: { "content-type": "application/pdf", "content-length": String(o.size), "cache-control": "private, no-store", "x-content-type-options": "nosniff" } });
+  }
+
   // ── v137: /pattern-unlock : claim a bought pattern ─────────────────────────
   //   GET  -> {keys:[...], waiting:[band,...]}
   //   POST <- {key:"k:SKU"|"u:<hash>", band:1..9}

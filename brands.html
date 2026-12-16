@@ -4,7 +4,7 @@
   Proprietary software: no part of this code may be copied, modified, reused or
   redistributed without written permission from UK Luca-S LTD.
   Third-party parts keep their own licences (noted where they appear).
-  Studio v89
+  Studio v90
 -->
 <html lang="en">
 <head>
@@ -506,6 +506,17 @@
   html.sd-pwa body{-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom)}
   html.sd-pwa .sd-side{padding-bottom:calc(.8rem + env(safe-area-inset-bottom))}
   @media (pointer:coarse){ html.sd-pwa :is(input,select,textarea){font-size:16px!important} }
+/* v90 Knit & crochet */
+.kn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.8rem}
+.kn-card{border:1px solid var(--line,#e6e3e6);border-radius:12px;overflow:hidden;background:var(--surface,#fff);display:flex;flex-direction:column}
+.kn-card img,.kn-ph{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--surface2,#f6f4f5)}
+.kn-ph{display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--muted,#8a8590);letter-spacing:.08em}
+.kn-b{padding:.7rem .8rem;display:flex;flex-direction:column;gap:.35rem;font-size:.84rem}
+.kn-m{display:flex;flex-wrap:wrap;gap:.3rem}
+.kn-chip{font-size:.7rem;padding:.12rem .5rem;border-radius:999px;background:var(--surface2,#f6f4f5);color:var(--ink,#1d1a1f)}
+.kn-l{background:transparent;border:1px solid var(--line,#e6e3e6)}
+.kn-s{color:var(--muted,#8a8590);font-size:.76rem}
+.kn-a{font-size:.78rem;color:var(--red);text-decoration:none}
 </style>
 </head>
 <body>
@@ -1102,6 +1113,17 @@
         <iframe id="as-frame" title="Pattern Assistant" style="display:none;width:100%;height:640px;border:0;background:transparent"></iframe>
       </div>
     </div><!-- /tab-aassist -->
+
+    <div id="tab-aknit" style="display:none">
+      <!-- v90: Knit & crochet patterns copied from the Luca-S Hub (Apps > Downloads) -->
+      <div class="card">
+        <h2>Knit &amp; crochet
+          <button class="primary" id="kn-sync" style="float:right;padding:.3rem .8rem;font-size:.76rem">Check the hub now</button></h2>
+        <div class="note" style="margin:0 0 .8rem">Pattern PDFs come from the Luca-S Hub by themselves: every PDF in the hub's Apps &rsaquo; Downloads (unless switched off there) is copied here within the hour, and removed here when it goes from the hub. In the app they sit under Tracker &rsaquo; Knit &amp; crochet. People who bought a pattern on any shop open it with the same email, Plus members open them all, everyone else sees the cover and a link to the shop.</div>
+        <div id="kn-status" class="note" style="margin:0 0 .8rem"></div>
+        <div id="kn-list"></div>
+      </div>
+    </div><!-- /tab-aknit -->
 
     <div id="tab-akits" style="display:none">
       <!-- v56: Kit files (Luca-S team only): design picture + XSPro exports per SKU, kept for legends and covers -->
@@ -3518,7 +3540,7 @@ function convUrl(){
 // ── tabs (v7) ────────────────────────────────────────────────────
 let CUST_LOADED=false;
 function showTab(name){
-  ['overview','patterns','converter','customers','account','aov','abrands','apatterns','acustomers','abranding','ausers','apush','afeedback','akits','aassist'].forEach(t=>{
+  ['overview','patterns','converter','customers','account','aov','abrands','apatterns','acustomers','abranding','ausers','apush','afeedback','akits','aassist','aknit'].forEach(t=>{
     const el=$('tab-'+t); if(el) el.style.display = (t===name)?'':'none';
   });
   document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
@@ -3543,6 +3565,7 @@ function showTab(name){
   if(name==='afeedback'){ fbBind(); fbLoad(); }
   if(name==='akits'){ ksBind(); ksFont(); ksShowList(); ksLoad(); }   // v56
   if(name==='aassist') asLoad();   // v76
+  if(name==='aknit') knLoad();   // v90
 }
 document.querySelectorAll('#tabbar button').forEach(b=>{ b.onclick=()=>showTab(b.dataset.tab); });
 function showPublish(on){
@@ -3640,7 +3663,7 @@ $('ov-refresh').onclick=loadOverview;
 
 // v43: every tab has its own URL (#overview, #users, #notifications …) so a
 // reload lands on the same page. Internal tab ids stay as they are.
-const TAB_SLUGS={aov:'overview',abrands:'brands',apatterns:'patterns',converter:'converter',acustomers:'customers',abranding:'branding',ausers:'users',apush:'notifications',afeedback:'feedback',akits:'kit-files',aassist:'pattern-assistant',overview:'overview',patterns:'patterns',customers:'customers',account:'account'};
+const TAB_SLUGS={aov:'overview',abrands:'brands',apatterns:'patterns',converter:'converter',acustomers:'customers',abranding:'branding',ausers:'users',apush:'notifications',afeedback:'feedback',akits:'kit-files',aknit:'knit-crochet',aassist:'pattern-assistant',overview:'overview',patterns:'patterns',customers:'customers',account:'account'};
 function tabFromHash(){
   const h=(location.hash||'').replace(/^#\/?/,'').toLowerCase(); if(!h) return null;
   const admin=!!(SESSION&&SESSION.admin);
@@ -3650,7 +3673,7 @@ function tabFromHash(){
 window.addEventListener('hashchange',()=>{ if(SESSION){ const t=tabFromHash(); if(t) showTab(t); } });
 const TABS_PARTNER=[['overview','Overview'],['patterns','My Patterns'],['converter','Converter'],['customers','My Customers'],['account','My Account']];
 // v37: third element = scope a team user needs; 'owner' = master key only.
-const TABS_ADMIN=[['aov','Overview',null],['abrands','Brands','brands'],['apatterns','Patterns','patterns'],['akits','Kit files','kitfiles'],['aassist','Pattern Assistant','assistant'],['converter','Converter','converter'],['acustomers','Customers','customers'],['abranding','Branding','branding'],['ausers','Users','owner'],['apush','Notifications','notifications'],['afeedback','Feedback','feedback']];
+const TABS_ADMIN=[['aov','Overview',null],['abrands','Brands','brands'],['apatterns','Patterns','patterns'],['akits','Kit files','kitfiles'],['aknit','Knit & crochet','patterns'],['aassist','Pattern Assistant','assistant'],['converter','Converter','converter'],['acustomers','Customers','customers'],['abranding','Branding','branding'],['ausers','Users','owner'],['apush','Notifications','notifications'],['afeedback','Feedback','feedback']];
 const ALL_SCOPES=['patterns','kitfiles','assistant','converter','customers','brands','branding','notifications','feedback'];
 function hasScope(s){
   if(!SESSION||!SESSION.admin) return false;
@@ -3672,10 +3695,11 @@ const SD_ICONS={
   brush:'<path d="M14.5 4.5l5 5L11 18l-5-5z"/><path d="M6 13c-2 .3-3 2-3 4.5V20h2.5C8 20 9.7 19 10 17"/>',
   bell:'<path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 004 0"/>',
   chat:'<path d="M4 5.5h16v10H9l-4.5 3.5v-3.5H4z"/><path d="M8 9.5h8M8 12.5h5"/>',
-  user:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.8 3.7-6 7-6s6.1 2.2 7 6"/>'
+  user:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.9-3.8 3.7-6 7-6s6.1 2.2 7 6"/>',
+  yarn:'<circle cx="12" cy="12" r="7.5"/><path d="M6.2 7.4c3.6.4 7.4 3.6 8.6 11.3M9.5 4.9c3.5 1.6 6.6 5.6 6.9 12.9M5 12.6c3 .3 5.3 2.4 6.3 6.8M18.8 9.2c-4.5.3-9.4-1.5-12.4-4.2"/>'
 };
-const SD_ICON_OF={aov:'grid',overview:'grid',apatterns:'chart',patterns:'chart',akits:'box',aassist:'wand',converter:'swap',abrands:'store',acustomers:'people',customers:'people',ausers:'shield',abranding:'brush',apush:'bell',afeedback:'chat',account:'user'};
-const SD_GROUPS_ADMIN=[['',['aov']],['Content',['apatterns','akits','aassist','converter']],['People',['abrands','acustomers','ausers']],['Engage',['apush','afeedback']],['Settings',['abranding']]];
+const SD_ICON_OF={aov:'grid',overview:'grid',apatterns:'chart',patterns:'chart',akits:'box',aknit:'yarn',aassist:'wand',converter:'swap',abrands:'store',acustomers:'people',customers:'people',ausers:'shield',abranding:'brush',apush:'bell',afeedback:'chat',account:'user'};
+const SD_GROUPS_ADMIN=[['',['aov']],['Content',['apatterns','aknit','akits','aassist','converter']],['People',['abrands','acustomers','ausers']],['Engage',['apush','afeedback']],['Settings',['abranding']]];
 const SD_GROUPS_PARTNER=[['',['overview']],['Patterns',['patterns','converter']],['People',['customers']],['Settings',['account']]];
 const sdSvg=(k,cls)=>'<svg viewBox="0 0 24 24"'+(cls?' class="'+cls+'"':'')+' aria-hidden="true">'+(SD_ICONS[k]||'')+'</svg>';
 let SD_GROUP_OF={}, SD_NAME_OF={};
@@ -4551,6 +4575,29 @@ window.addEventListener('message',e=>{
   const fr=$('as-frame'); if(!fr || e.source!==fr.contentWindow || !e.data || e.data.pa!=='height') return;
   const h=Math.max(400,Math.min(20000,+e.data.h||0)); fr.style.height=h+'px';
 });
+// ── v90: Knit & crochet (patterns copied from the Luca-S Hub) ───────────
+const KN_CRAFT={crochet:'Crochet',knitting:'Knitting','cross-stitch':'Cross stitch',other:'Other'};
+function knEsc(v){ return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function knWhen(ms){ if(!ms) return 'never'; try{ return new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+function knRender(d){
+  const m=d.manifest||{}, G=d.groups||[], waiting=(m.files||[]).filter(f=>!f.key).length;
+  $('kn-status').innerHTML=(!d.keySet?'<b>Not linked yet.</b> In the hub open Apps &rsaquo; Downloads &rsaquo; Settings &rsaquo; Patternly app, press Make a key, and save it in Cloudflare Pages (project patternly) as the secret <code>HUB_PATTERNS_KEY</code>.':
+    'Last check of the hub: '+knEsc(knWhen(m.checked))+' &middot; '+G.length+' pattern'+(G.length===1?'':'s')+', '+(m.files||[]).filter(f=>f.key).length+' file'+((m.files||[]).filter(f=>f.key).length===1?'':'s')+(waiting?' &middot; '+waiting+' still copying (next check)':''))+
+    (m.error?'<div style="color:var(--danger);margin-top:.4rem">'+knEsc(m.error)+'</div>':'');
+  if(!G.length){ $('kn-list').innerHTML='<div class="note">No patterns yet. Upload the PDFs in the hub (Apps &rsaquo; Downloads), they appear here at the next check.</div>'; return; }
+  $('kn-list').innerHTML='<div class="kn-grid">'+G.map(g=>'<div class="kn-card">'+(g.image?'<img src="'+knEsc(g.image)+(g.image.indexOf('?')<0?'?':'&')+'width=240" alt="" loading="lazy">':'<div class="kn-ph">PDF</div>')+
+    '<div class="kn-b"><b>'+knEsc(g.title)+'</b><div class="kn-m"><span class="kn-chip">'+knEsc(KN_CRAFT[g.craft]||g.craft)+'</span>'+g.files.map(f=>'<span class="kn-chip kn-l">'+knEsc(f.lang||'All')+'</span>').join('')+'</div>'+
+    '<div class="kn-s">'+(g.product?knEsc(g.product):'Not linked to a product in the hub')+(g.skus&&g.skus.length?' &middot; '+knEsc(g.skus.join(', ')):'')+'</div>'+
+    (g.buy?'<a class="kn-a" href="'+knEsc(g.buy)+'" target="_blank" rel="noopener">'+knEsc(g.shop||'Shop')+' page</a>':'<div class="kn-s" style="color:var(--danger)">On no shop yet: only Plus members can open it</div>')+'</div></div>').join('')+'</div>';
+}
+async function knLoad(){
+  $('kn-list').innerHTML='<div class="note">Loading&hellip;</div>';
+  try{ const r=await fetch(API+'admin/knit',{headers:adminHeaders()}); const d=await r.json(); if(!r.ok||!d.ok) throw new Error(d.error||r.statusText); knRender(d); }
+  catch(e){ $('kn-list').innerHTML='<div class="note" style="color:var(--danger)">'+knEsc(e.message)+'</div>'; }
+  const b=$('kn-sync'); if(b && !b._kn){ b._kn=1; b.onclick=async()=>{ b.disabled=true; b.textContent='Checking…';
+    try{ const r=await fetch(API+'admin/knit/sync',{method:'POST',headers:adminHeaders()}); const d=await r.json().catch(()=>({})); b._msg=d.ok?((d.added||0)+' new, '+(d.removed||0)+' removed'+(d.waiting?', '+d.waiting+' still copying':'')+'.'):(d.error||'The check failed.'); }catch(e){ b._msg=e.message; }
+    b.disabled=false; b.textContent='Check the hub now'; await knLoad(); if(b._msg) $('kn-status').insertAdjacentHTML('afterbegin','<b>'+knEsc(b._msg)+'</b> '); }; }
+}
 function adminHeaders(json){ const h={'x-admin-key':SESSION.key}; if(json) h['content-type']='application/json'; return h; }
 const escA=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 /* v52: links typed by the public (partner applications) only become clickable when they are plain http/https,
