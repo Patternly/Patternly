@@ -6047,7 +6047,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v797';
+window.PATTERNLY_BUILD='v798';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -45862,6 +45862,222 @@ body.dark #ppp-buy{background:#c2415a}
   // Start: prices from the store, and finish any unlock that was paid but not yet claimed.
   setTimeout(function(){ if(app()){ loadProducts(); retryClaims(); } }, 4000);
   document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible' && app()) retryClaims(); });
+})();
+</script>
+<style id="knc-style">
+/* v798 Knit & crochet library (middleware v139): crochet / knitting PDFs from the Luca-S Hub, read in the app with a round counter.
+   Own full-screen layer #knc; entries: a row in the app Tracker "Add" sheet (#pltl-sheet) and a card in the website source chooser (#trk-source). */
+#knc{position:fixed;inset:0;z-index:99995;display:none;flex-direction:column;background:var(--pap-bg,#faf7f5);color:var(--pap-ink,#2b2226);font-family:'DM Sans',system-ui,sans-serif}
+body.knc-on #knc{display:flex}
+body.knc-on{overflow:hidden}
+#knc .kn-top{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sa-top,env(safe-area-inset-top,0px))) 14px 10px;border-bottom:1px solid var(--pap-line,#ece5e8);background:var(--pap-card,#fff)}
+#knc .kn-bk{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--pap-line,#ece5e8);background:var(--pap-card,#fff);color:inherit;display:grid;place-items:center;cursor:pointer;padding:0}
+#knc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#knc h1{flex:1;min-width:0;margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:1.35rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#knc .kn-lang{flex:none;font:inherit;font-size:.82rem;font-weight:700;border:1px solid var(--pap-line,#ece5e8);background:var(--pap-card,#fff);color:inherit;border-radius:999px;padding:6px 10px}
+#knc .kn-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 14px calc(110px + var(--sa-bottom,env(safe-area-inset-bottom,0px)))}
+#knc .kn-intro{max-width:900px;margin:0 auto 12px;font-size:.86rem;line-height:1.45;color:var(--pap-mute,#6a626f)}
+#knc .kn-chips{max-width:900px;margin:0 auto 14px;display:flex;gap:8px;flex-wrap:wrap}
+#knc .kn-chips button{font:inherit;font-size:.82rem;font-weight:700;border:1px solid var(--pap-line,#ece5e8);background:var(--pap-card,#fff);color:inherit;border-radius:999px;padding:7px 14px;cursor:pointer}
+#knc .kn-chips button[aria-pressed=true]{background:var(--lp-red,#8B1A2B);border-color:var(--lp-red,#8B1A2B);color:#fff}
+#knc .kn-grid{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+#knc .kn-card{border:1px solid var(--pap-line,#ece5e8);background:var(--pap-card,#fff);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-align:left;font:inherit;color:inherit;padding:0;cursor:pointer}
+#knc .kn-card .im{aspect-ratio:1/1;background:var(--pap-soft,#f3eef0) center/cover no-repeat;display:grid;place-items:center;color:var(--pap-mute,#6a626f)}
+#knc .kn-card .im svg{width:40px;height:40px;stroke-width:1.4}
+#knc .kn-card .tx{padding:10px 12px 12px;display:flex;flex-direction:column;gap:5px}
+#knc .kn-card b{font-size:.92rem;line-height:1.3}
+#knc .kn-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:.72rem;color:var(--pap-mute,#6a626f)}
+#knc .kn-pill{border-radius:999px;padding:2px 8px;background:var(--pap-soft,#f3eef0);font-weight:700}
+#knc .kn-pill.lock{background:transparent;border:1px solid var(--pap-line,#ece5e8)}
+#knc .kn-pill.open{background:#e8f4ec;color:#1f6b3f}
+#knc .kn-empty{max-width:520px;margin:40px auto;text-align:center;color:var(--pap-mute,#6a626f);font-size:.9rem;line-height:1.5}
+#knc .kn-pages{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+#knc .kn-page{background:#fff;border-radius:6px;box-shadow:0 1px 6px rgba(0,0,0,.12);width:100%;overflow:hidden}
+#knc .kn-page canvas{display:block;width:100%;height:auto}
+#knc.zoom .kn-pages{width:200%;max-width:none}
+#knc .kn-hint{max-width:900px;margin:0 auto 10px;font-size:.76rem;text-align:center;color:var(--pap-mute,#6a626f)}
+#knc .kn-ctr{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--sa-bottom,env(safe-area-inset-bottom,0px)));display:none;align-items:center;gap:6px;background:var(--pap-card,#fff);border:1px solid var(--pap-line,#ece5e8);border-radius:999px;padding:6px;box-shadow:0 8px 26px rgba(0,0,0,.18)}
+#knc.reading .kn-ctr{display:flex}
+#knc .kn-ctr button{width:46px;height:46px;border-radius:50%;border:0;background:var(--pap-soft,#f3eef0);color:inherit;display:grid;place-items:center;cursor:pointer;padding:0}
+#knc .kn-ctr button.plus{background:var(--lp-red,#8B1A2B);color:#fff}
+#knc .kn-ctr .n{min-width:84px;text-align:center;line-height:1.1;cursor:pointer}
+#knc .kn-ctr .n small{display:block;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--pap-mute,#6a626f)}
+#knc .kn-ctr .n b{font-size:1.35rem}
+#knc .kn-sheet{position:absolute;inset:0;background:rgba(20,14,18,.45);display:none;align-items:flex-end;justify-content:center}
+#knc .kn-sheet.on{display:flex}
+#knc .kn-sheet .in{background:var(--pap-card,#fff);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + var(--sa-bottom,env(safe-area-inset-bottom,0px)));display:flex;flex-direction:column;gap:10px}
+#knc .kn-sheet h2{margin:0;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:1.3rem}
+#knc .kn-sheet p{margin:0;font-size:.86rem;line-height:1.5;color:var(--pap-mute,#6a626f)}
+#knc .kn-btn{display:block;width:100%;text-align:center;font:inherit;font-weight:700;font-size:.92rem;border-radius:12px;padding:12px;border:1px solid var(--pap-line,#ece5e8);background:var(--pap-card,#fff);color:inherit;cursor:pointer;text-decoration:none;box-sizing:border-box}
+#knc .kn-btn.pri{background:var(--lp-red,#8B1A2B);border-color:var(--lp-red,#8B1A2B);color:#fff}
+#knc .kn-load{max-width:900px;margin:30px auto;text-align:center;color:var(--pap-mute,#6a626f);font-size:.88rem}
+body.dark #knc{background:#15111a;color:#efe9f3}
+body.dark #knc .kn-top,body.dark #knc .kn-card,body.dark #knc .kn-chips button:not([aria-pressed=true]),body.dark #knc .kn-bk,body.dark #knc .kn-lang,body.dark #knc .kn-ctr,body.dark #knc .kn-sheet .in,body.dark #knc .kn-btn:not(.pri){background:#211a2b;border-color:#3a3045;color:#efe9f3}
+body.dark #knc .kn-card .im,body.dark #knc .kn-pill,body.dark #knc .kn-ctr button:not(.plus){background:#2b2338}
+body.dark #knc .kn-pill.open{background:#1d3326;color:#8fd4a8}
+body.dark #knc .kn-pill.lock{background:transparent}
+body.dark #knc .kn-intro,body.dark #knc .kn-meta,body.dark #knc .kn-empty,body.dark #knc .kn-sheet p,body.dark #knc .kn-ctr .n small,body.dark #knc .kn-load{color:#b9adc4}
+#trk-src-knit .trk-card-icon svg{width:1.6rem;height:1.6rem;fill:none;stroke:var(--lp-red,#8B1A2B);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<script id="knc-src">
+(function(){
+  var S={
+    en:{zoom:"Double-tap a page to zoom in or out.",t:"Knit & crochet",intro:"Crochet and knitting patterns from Luca-S and HobbyJobby. Open one and keep count of your rounds as you go.",all:"All",crochet:"Crochet",knitting:"Knitting",other:"Other",open:"Open",locked:"Plus or buy",row:"Round",empty:"No patterns here yet. New ones arrive here by themselves.",fail:"Could not load the patterns. Check your connection and try again.",retry:"Try again",
+        sub:"Crochet and knitting PDFs, with a round counter",lockT:"Open this pattern",lockD:"Bought this pattern in one of our shops? Sign in with the same email and it opens. Plus members open every pattern.",signin:"Sign in",plus:"See Patternly Plus",buy:"Buy it on {shop}",close:"Not now",reset:"Start the count again?",loading:"Loading…",signT:"Sign in to open patterns"},
+    fr:{zoom:"Touchez deux fois une page pour zoomer.",t:"Tricot et crochet",intro:"Modèles de crochet et de tricot Luca-S et HobbyJobby. Ouvrez-en un et comptez vos rangs au fur et à mesure.",all:"Tous",crochet:"Crochet",knitting:"Tricot",other:"Autre",open:"Ouvrir",locked:"Plus ou achat",row:"Rang",empty:"Pas encore de modèles. Les nouveaux arrivent ici automatiquement.",fail:"Impossible de charger les modèles. Vérifiez la connexion et réessayez.",retry:"Réessayer",
+        sub:"PDF de crochet et de tricot, avec compteur de rangs",lockT:"Ouvrir ce modèle",lockD:"Vous avez acheté ce modèle dans l’une de nos boutiques ? Connectez-vous avec le même e-mail pour l’ouvrir. Les membres Plus ouvrent tous les modèles.",signin:"Se connecter",plus:"Voir Patternly Plus",buy:"L’acheter sur {shop}",close:"Plus tard",reset:"Recommencer le comptage ?",loading:"Chargement…",signT:"Connectez-vous pour ouvrir les modèles"},
+    de:{zoom:"Tippe doppelt auf eine Seite zum Zoomen.",t:"Stricken & Häkeln",intro:"Häkel- und Strickanleitungen von Luca-S und HobbyJobby. Öffne eine und zähle dabei deine Runden.",all:"Alle",crochet:"Häkeln",knitting:"Stricken",other:"Andere",open:"Öffnen",locked:"Plus oder kaufen",row:"Runde",empty:"Noch keine Anleitungen. Neue erscheinen hier von selbst.",fail:"Die Anleitungen konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut.",retry:"Erneut versuchen",
+        sub:"Häkel- und Strick-PDFs mit Rundenzähler",lockT:"Diese Anleitung öffnen",lockD:"Du hast diese Anleitung in einem unserer Shops gekauft? Melde dich mit derselben E-Mail an, dann öffnet sie sich. Plus-Mitglieder öffnen alle Anleitungen.",signin:"Anmelden",plus:"Patternly Plus ansehen",buy:"Bei {shop} kaufen",close:"Jetzt nicht",reset:"Zählung neu beginnen?",loading:"Wird geladen…",signT:"Melde dich an, um Anleitungen zu öffnen"},
+    nl:{zoom:"Dubbeltik op een pagina om in of uit te zoomen.",t:"Breien & haken",intro:"Haak- en breipatronen van Luca-S en HobbyJobby. Open er een en tel je toeren terwijl je werkt.",all:"Alle",crochet:"Haken",knitting:"Breien",other:"Overig",open:"Openen",locked:"Plus of kopen",row:"Toer",empty:"Nog geen patronen. Nieuwe verschijnen hier vanzelf.",fail:"De patronen konden niet worden geladen. Controleer je verbinding en probeer opnieuw.",retry:"Opnieuw",
+        sub:"Haak- en brei-pdf’s, met toerenteller",lockT:"Dit patroon openen",lockD:"Dit patroon gekocht in een van onze winkels? Log in met hetzelfde e-mailadres en het opent. Plus-leden openen alle patronen.",signin:"Inloggen",plus:"Bekijk Patternly Plus",buy:"Koop het bij {shop}",close:"Niet nu",reset:"Opnieuw beginnen met tellen?",loading:"Laden…",signT:"Log in om patronen te openen"},
+    ru:{zoom:"Дважды коснитесь страницы, чтобы увеличить или уменьшить.",t:"Вязание и крючок",intro:"Схемы для вязания крючком и спицами от Luca-S и HobbyJobby. Откройте схему и считайте ряды по ходу работы.",all:"Все",crochet:"Крючок",knitting:"Спицы",other:"Другое",open:"Открыть",locked:"Plus или покупка",row:"Ряд",empty:"Схем пока нет. Новые появятся здесь сами.",fail:"Не удалось загрузить схемы. Проверьте подключение и попробуйте ещё раз.",retry:"Повторить",
+        sub:"PDF-схемы для крючка и спиц со счётчиком рядов",lockT:"Открыть эту схему",lockD:"Купили эту схему в одном из наших магазинов? Войдите с той же почтой, и она откроется. Участники Plus открывают все схемы.",signin:"Войти",plus:"Подробнее о Patternly Plus",buy:"Купить в {shop}",close:"Не сейчас",reset:"Начать счёт заново?",loading:"Загрузка…",signT:"Войдите, чтобы открывать схемы"},
+    uk:{zoom:"Двічі торкніться сторінки, щоб збільшити або зменшити.",t:"В’язання і гачок",intro:"Схеми для в’язання гачком і спицями від Luca-S і HobbyJobby. Відкрийте схему й рахуйте ряди під час роботи.",all:"Усі",crochet:"Гачок",knitting:"Спиці",other:"Інше",open:"Відкрити",locked:"Plus або покупка",row:"Ряд",empty:"Схем поки немає. Нові з’являться тут самі.",fail:"Не вдалося завантажити схеми. Перевірте з’єднання і спробуйте ще раз.",retry:"Спробувати ще",
+        sub:"PDF-схеми для гачка і спиць з лічильником рядів",lockT:"Відкрити цю схему",lockD:"Купили цю схему в одному з наших магазинів? Увійдіть з тією ж поштою, і вона відкриється. Учасники Plus відкривають усі схеми.",signin:"Увійти",plus:"Детальніше про Patternly Plus",buy:"Купити в {shop}",close:"Не зараз",reset:"Почати лік заново?",loading:"Завантаження…",signT:"Увійдіть, щоб відкривати схеми"},
+    es:{zoom:"Toca dos veces una página para acercar o alejar.",t:"Punto y ganchillo",intro:"Patrones de ganchillo y de punto de Luca-S y HobbyJobby. Abre uno y cuenta tus vueltas mientras tejes.",all:"Todos",crochet:"Ganchillo",knitting:"Punto",other:"Otros",open:"Abrir",locked:"Plus o compra",row:"Vuelta",empty:"Aún no hay patrones. Los nuevos aparecen aquí solos.",fail:"No se pudieron cargar los patrones. Revisa la conexión e inténtalo de nuevo.",retry:"Reintentar",
+        sub:"PDF de ganchillo y punto, con contador de vueltas",lockT:"Abrir este patrón",lockD:"¿Compraste este patrón en una de nuestras tiendas? Inicia sesión con el mismo correo y se abrirá. Los miembros Plus abren todos los patrones.",signin:"Iniciar sesión",plus:"Ver Patternly Plus",buy:"Comprarlo en {shop}",close:"Ahora no",reset:"¿Empezar la cuenta de nuevo?",loading:"Cargando…",signT:"Inicia sesión para abrir patrones"},
+    it:{zoom:"Tocca due volte una pagina per ingrandire o ridurre.",t:"Maglia e uncinetto",intro:"Schemi di uncinetto e maglia di Luca-S e HobbyJobby. Aprine uno e conta i giri mentre lavori.",all:"Tutti",crochet:"Uncinetto",knitting:"Maglia",other:"Altro",open:"Apri",locked:"Plus o acquisto",row:"Giro",empty:"Ancora nessuno schema. I nuovi arrivano qui da soli.",fail:"Impossibile caricare gli schemi. Controlla la connessione e riprova.",retry:"Riprova",
+        sub:"PDF di uncinetto e maglia, con contagiri",lockT:"Apri questo schema",lockD:"Hai comprato questo schema in uno dei nostri negozi? Accedi con la stessa email e si apre. I membri Plus aprono tutti gli schemi.",signin:"Accedi",plus:"Scopri Patternly Plus",buy:"Compralo su {shop}",close:"Non ora",reset:"Ricominciare il conteggio?",loading:"Caricamento…",signT:"Accedi per aprire gli schemi"}
+  };
+  function lang(){ try{ var l=localStorage.getItem('pl_lang')||window.PL_LANG||document.documentElement.lang||'en'; l=String(l).slice(0,2).toLowerCase(); return S[l]?l:'en'; }catch(e){ return 'en'; } }
+  function tx(k,v){ var s=(S[lang()]||S.en)[k]||S.en[k]||k; if(v) for(var n in v) s=s.split('{'+n+'}').join(v[n]); return s; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function base(){ try{ if(typeof TRK_KITS_BASE==='string') return TRK_KITS_BASE.replace(/\/patterns$/,''); }catch(e){} return 'https://luca-s.com/apps/patternly'; }
+  function url(p,q){ var s=''; try{ s=(typeof plSessQS==='function'?plSessQS():'').replace(/^\?/,''); }catch(e){} var qs=[q,s].filter(Boolean).join('&'); return base()+p+(qs?'?'+qs:''); }
+  function native(){ try{ return typeof plIsApp==='function' && plIsApp(); }catch(e){ return false; } }
+  var IC={
+    back:'<path d="M15 18l-6-6 6-6"/>',
+    yarn:'<circle cx="12" cy="12" r="8"/><path d="M5.6 7.6c3.8.4 7.8 3.8 9 11.6M9.2 4.6c3.7 1.7 6.9 5.8 7.2 13.4M4.4 13c3.1.3 5.5 2.5 6.6 7M19.6 9c-4.7.3-9.9-1.5-13-4.4"/>',
+    minus:'<path d="M5 12h14"/>',plus:'<path d="M12 5v14M5 12h14"/>'
+  };
+  function svg(k){ return '<svg viewBox="0 0 24 24">'+IC[k]+'</svg>'; }
+  var root, body, data=null, filter='all', cur=null, doc=null, ctr={}, CK='knc_state';
+  try{ ctr=JSON.parse(localStorage.getItem(CK)||'{}')||{}; }catch(e){ ctr={}; }
+  function saveCtr(){ try{ localStorage.setItem(CK, JSON.stringify(ctr)); }catch(e){} }
+
+  function build(){
+    if(root) return;
+    root=document.createElement('div'); root.id='knc'; root.setAttribute('role','dialog'); root.setAttribute('aria-modal','true');
+    root.innerHTML='<div class="kn-top"><button type="button" class="kn-bk" aria-label="Back">'+svg('back')+'</button><h1></h1><select class="kn-lang" hidden></select></div>'
+      +'<div class="kn-body"></div>'
+      +'<div class="kn-ctr"><button type="button" class="minus" aria-label="-1">'+svg('minus')+'</button><div class="n" role="button" tabindex="0"><small></small><b>1</b></div><button type="button" class="plus" aria-label="+1">'+svg('plus')+'</button></div>'
+      +'<div class="kn-sheet"><div class="in"></div></div>';
+    document.body.appendChild(root);
+    body=root.querySelector('.kn-body');
+    root.querySelector('.kn-bk').onclick=function(){ if(cur) list(); else close(); };
+    root.querySelector('.kn-ctr .minus').onclick=function(){ bump(-1); };
+    root.querySelector('.kn-ctr .plus').onclick=function(){ bump(1); };
+    root.querySelector('.kn-ctr .n').onclick=function(){ if(cur && confirm(tx('reset'))){ st(cur.g).n=1; saveCtr(); showN(); } };
+    root.querySelector('.kn-lang').onchange=function(e){ if(cur){ st(cur.g).lang=e.target.value; saveCtr(); read(cur); } };
+    root.querySelector('.kn-sheet').onclick=function(e){ if(e.target===this) sheet(null); };
+    body.addEventListener('dblclick',function(e){ if(!cur||!e.target.closest('.kn-page')) return; var r=body.getBoundingClientRect(), fx=(body.scrollLeft+e.clientX-r.left)/body.scrollWidth, fy=(body.scrollTop+e.clientY-r.top)/body.scrollHeight; root.classList.toggle('zoom'); body.scrollLeft=fx*body.scrollWidth-(e.clientX-r.left); body.scrollTop=fy*body.scrollHeight-(e.clientY-r.top); });
+    body.addEventListener('scroll',function(){ if(cur){ var s=st(cur.g); s.y=body.scrollTop/Math.max(1,body.scrollHeight); clearTimeout(body._t); body._t=setTimeout(saveCtr,400); } },{passive:true});
+  }
+  function st(g){ return ctr[g]||(ctr[g]={n:1}); }
+  function showN(){ if(!cur) return; root.querySelector('.kn-ctr .n small').textContent=tx('row'); root.querySelector('.kn-ctr .n b').textContent=st(cur.g).n; }
+  function bump(d){ if(!cur) return; var s=st(cur.g); s.n=Math.max(1,(s.n||1)+d); s.at=Date.now(); saveCtr(); showN(); try{ navigator.vibrate&&navigator.vibrate(8); }catch(e){} }
+  function open(){ build(); document.body.classList.add('knc-on'); cur=null; list(); load(); }
+  function close(){ document.body.classList.remove('knc-on'); cur=null; doc=null; if(root){ root.classList.remove('reading'); body.innerHTML=''; } }
+  window.kncOpen=open;
+
+  function load(){
+    body.innerHTML='<div class="kn-load">'+esc(tx('loading'))+'</div>';
+    fetch(url('/knit/list'),{credentials:'include'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(d){ data=d; if(!cur) list(); })
+      .catch(function(){ if(cur) return; body.innerHTML='<div class="kn-empty">'+esc(tx('fail'))+'<br><br><button type="button" class="kn-btn" style="max-width:220px;margin:0 auto">'+esc(tx('retry'))+'</button></div>'; body.querySelector('button').onclick=load; });
+  }
+  function list(){
+    cur=null; doc=null; root.classList.remove('reading');
+    root.querySelector('h1').textContent=tx('t'); var ls=root.querySelector('.kn-lang'); ls.hidden=true;
+    if(!data){ return; }
+    var P=data.patterns||[], crafts=['all'].concat(['crochet','knitting','other'].filter(function(c){ return P.some(function(p){ return (p.craft==='cross-stitch'?'other':p.craft)===c; }); }));
+    if(crafts.indexOf(filter)<0) filter='all';
+    var shown=P.filter(function(p){ return filter==='all' || (p.craft==='cross-stitch'?'other':p.craft)===filter; });
+    body.innerHTML='<p class="kn-intro">'+esc(tx('intro'))+'</p>'
+      +(crafts.length>2?'<div class="kn-chips" role="group">'+crafts.map(function(c){ return '<button type="button" data-c="'+c+'" aria-pressed="'+(c===filter)+'">'+esc(tx(c))+'</button>'; }).join('')+'</div>':'')
+      +(shown.length?'<div class="kn-grid">'+shown.map(function(p,i){
+        var langs=(p.files||[]).map(function(f){ return f.lang||''; }).filter(Boolean);
+        return '<button type="button" class="kn-card" data-i="'+P.indexOf(p)+'"><span class="im"'+(p.image?' style="background-image:url(\''+esc(p.image+(p.image.indexOf('?')<0?'?':'&')+'width=400')+'\')"':'')+'>'+(p.image?'':svg('yarn'))+'</span>'
+          +'<span class="tx"><b>'+esc(p.title)+'</b><span class="kn-meta"><span class="kn-pill">'+esc(tx(p.craft==='cross-stitch'?'other':(p.craft||'other')))+'</span>'+(langs.length>1?'<span>'+esc(langs.join(' · '))+'</span>':'')
+          +'<span class="kn-pill '+(p.open?'open':'lock')+'">'+esc(p.open?tx('open'):tx('locked'))+'</span></span></span></button>';
+      }).join('')+'</div>':'<div class="kn-empty">'+esc(tx('empty'))+'</div>');
+    body.querySelectorAll('.kn-chips button').forEach(function(b){ b.onclick=function(){ filter=b.dataset.c; list(); }; });
+    body.querySelectorAll('.kn-card').forEach(function(b){ b.onclick=function(){ var p=P[+b.dataset.i]; if(p.open) read(p); else locked(p); }; });
+    body.scrollTop=0;
+  }
+  function sheet(html){ var sh=root.querySelector('.kn-sheet'); if(!html){ sh.classList.remove('on'); return; } sh.querySelector('.in').innerHTML=html; sh.classList.add('on'); }
+  function locked(p){
+    var a=(typeof lucasAuth==='function')?lucasAuth():{}, signed=!!(data&&data.signedIn) || !!a.loggedIn;
+    sheet('<h2>'+esc(signed?tx('lockT'):tx('signT'))+'</h2><p>'+esc(p.title)+'</p><p>'+esc(tx('lockD'))+'</p>'
+      +(signed?'':'<button type="button" class="kn-btn pri" data-a="in">'+esc(tx('signin'))+'</button>')
+      +'<button type="button" class="kn-btn'+(signed?' pri':'')+'" data-a="plus">'+esc(tx('plus'))+'</button>'
+      +(p.buy && !native()?'<a class="kn-btn" href="'+esc(p.buy)+'" target="_blank" rel="noopener">'+esc(tx('buy',{shop:p.shop||'Luca-S'}))+'</a>':'')
+      +'<button type="button" class="kn-btn" data-a="x">'+esc(tx('close'))+'</button>');
+    var sh=root.querySelector('.kn-sheet');
+    sh.querySelectorAll('[data-a]').forEach(function(b){ b.onclick=function(){ var k=b.dataset.a; sheet(null);
+      if(k==='in'){ close(); try{ plLoginChoice(); }catch(e){} }
+      else if(k==='plus'){ close(); try{ trkPlusGate(); }catch(e){} } }; });
+  }
+  async function read(p){
+    cur=p; sheet(null); root.classList.add('reading'); showN();
+    root.querySelector('h1').textContent=p.title;
+    var s=st(p.g), files=p.files||[], ls=root.querySelector('.kn-lang');
+    var want=s.lang || (files.find(function(f){ return f.lang===lang().toUpperCase(); })||{}).lang || (files.find(function(f){ return f.lang==='EN'; })||{}).lang || (files[0]||{}).lang;
+    var f=files.find(function(x){ return x.lang===want; })||files[0];
+    if(files.length>1){ ls.innerHTML=files.map(function(x){ return '<option value="'+esc(x.lang||'')+'"'+(x===f?' selected':'')+'>'+esc(x.lang||'—')+'</option>'; }).join(''); ls.hidden=false; } else ls.hidden=true;
+    body.innerHTML='<div class="kn-load">'+esc(tx('loading'))+'</div>';
+    var mine={}; doc=mine;
+    try{
+      var r=await fetch(url('/knit/file','id='+f.id),{credentials:'include'});
+      if(r.status===401||r.status===402){ if(doc===mine){ list(); locked(p); } return; }
+      if(!r.ok) throw new Error(r.status);
+      var buf=await r.arrayBuffer();
+      await window.PL_VENDOR.need('pdfjs'); var lib=window.pdfjsLib;
+      var pdf=await lib.getDocument({data:new Uint8Array(buf)}).promise;
+      if(doc!==mine) return;
+      root.classList.remove('zoom'); body.innerHTML='<p class="kn-hint">'+esc(tx('zoom'))+'</p><div class="kn-pages"></div>'; var box=body.querySelector('.kn-pages');
+      var w=Math.min(box.clientWidth||body.clientWidth,900), dpr=Math.min(3,(window.devicePixelRatio||1)*1.5);
+      var holders=[];
+      for(var i=1;i<=pdf.numPages;i++){ var d=document.createElement('div'); d.className='kn-page'; d.style.aspectRatio='210/297'; d.dataset.n=i; box.appendChild(d); holders.push(d); }
+      var drawn={};
+      var draw=async function(n){ if(drawn[n]||doc!==mine) return; drawn[n]=1;
+        var pg=await pdf.getPage(n), v1=pg.getViewport({scale:1}), sc=(w*dpr)/v1.width, vp=pg.getViewport({scale:sc});
+        var c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+        await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+        var h=holders[n-1]; h.style.aspectRatio=v1.width+'/'+v1.height; h.appendChild(c); };
+      var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var n=+e.target.dataset.n; draw(n); if(n<pdf.numPages) draw(n+1); } }); },{root:body,rootMargin:'600px 0px'}):null;
+      holders.forEach(function(h){ if(io) io.observe(h); });
+      if(!io) for(var k=1;k<=pdf.numPages;k++) await draw(k);
+      await draw(1);
+      if(s.y) setTimeout(function(){ if(doc===mine) body.scrollTop=s.y*body.scrollHeight; },60);
+    }catch(e){ try{ console.warn('knc read',e); }catch(_){} if(doc===mine){ body.innerHTML='<div class="kn-empty">'+esc(tx('fail'))+'</div>'; } }
+  }
+
+  // ── entry points ──
+  function rowHtml(){ return '<button type="button" class="r" id="knc-row"><span class="ic p"><svg viewBox="0 0 24 24">'+IC.yarn+'</svg></span><span><b>'+esc(tx('t'))+'</b><small>'+esc(tx('sub'))+'</small></span></button>'; }
+  function addRow(){
+    var sh=document.getElementById('pltl-sheet'); if(!sh || sh.querySelector('#knc-row')) return;
+    var after=sh.querySelector('[data-go="lucas"]'); if(!after) return;
+    after.insertAdjacentHTML('afterend', rowHtml());
+    sh.querySelector('#knc-row').addEventListener('click', function(e){ e.stopPropagation(); document.body.classList.remove('pltl-sheet'); open(); });
+  }
+  function addCard(){
+    var src=document.getElementById('trk-source'); if(!src || document.getElementById('trk-src-knit')) return;
+    var l=document.getElementById('trk-src-lucas'); if(!l) return;
+    var c=document.createElement('div'); c.className='trk-card'; c.id='trk-src-knit'; c.setAttribute('role','button'); c.tabIndex=0;
+    c.innerHTML='<div class="trk-card-icon"><svg viewBox="0 0 24 24">'+IC.yarn+'</svg></div><h3>'+esc(tx('t'))+'</h3><p style="color:#6a626f;font-size:.86rem;line-height:1.5;margin:.35rem 0 0">'+esc(tx('sub'))+'</p>';
+    c.onclick=open; c.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } };
+    l.insertAdjacentElement('afterend', c);
+  }
+  var tries=0;
+  function init(){
+    addCard();
+    var sh=document.getElementById('pltl-sheet');
+    if(sh){ addRow(); new MutationObserver(function(){ if(!sh.querySelector('#knc-row')) addRow(); }).observe(sh,{childList:true}); }
+    else if(++tries<20) setTimeout(init, 1500);
+  }
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && document.body.classList.contains('knc-on')){ if(root.querySelector('.kn-sheet.on')) sheet(null); else if(cur) list(); else close(); } });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
 </body>
