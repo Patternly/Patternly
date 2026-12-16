@@ -6047,7 +6047,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v802';
+window.PATTERNLY_BUILD='v803';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -46024,7 +46024,11 @@ body.dark #pkc .sheet .r.red{color:#ff9c94}
 #pkc .mk-facts b{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:1.35rem;line-height:1.1}
 #pkc .mk-facts span{font-weight:700;font-size:.95rem}
 #pkc .mk-facts small{color:var(--k-mute);font-size:.8rem}
-#pkc .mk-items{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#pkc .mk-items{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#pkc .mk-items .mk-item{font-size:.76rem;min-width:0}
+#pkc .mk-items .mk-item span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pkc .mk-nums.three{grid-template-columns:repeat(3,1fr)}
+#pkc .mk-nums.three label span{min-height:2.3em;display:flex;align-items:flex-end}
 #pkc .mk-item{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--k-line);background:var(--k-card);border-radius:16px;padding:12px 4px 10px;font-size:.82rem;font-weight:700;color:var(--k-mute)}
 #pkc .mk-item svg{width:26px;height:26px}
 #pkc .mk-item[aria-pressed=true]{border:2px solid var(--k-acc);color:var(--k-acc);background:var(--k-cur);padding:11px 3px 9px}
@@ -46841,7 +46845,7 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
     if((el=e.target.closest('[data-sheet] [data-v]'))){ setOpt(el.parentNode.getAttribute('data-sheet'), el.getAttribute('data-v')); return; }
     if((el=e.target.closest('[data-sample]'))){ addSample(el.getAttribute('data-sample')); return; }
     if((el=e.target.closest('[data-shop]'))){ shopOpen(el.getAttribute('data-shop'), !!el.getAttribute('data-force')); return; }
-    if((el=e.target.closest('[data-mk],[data-mkp],[data-mks],[data-mkb],[data-mkt],[data-mky],[data-mkc]'))){ mkClick(el); return; }
+    if((el=e.target.closest('[data-sw],[data-mk],[data-mkp],[data-mks],[data-mkb],[data-mkt],[data-mky],[data-mkc]'))){ mkClick(el); return; }
     if(!a) return;
     var act=a.getAttribute('data-a2')||a.getAttribute('data-a');
     switch(act){
@@ -46933,14 +46937,14 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
     cowl:[['snug',55,25],['long',130,20]],
     blanket:[['baby',75,90],['lap',100,130],['throw',130,160]]
   };
-  var STITCHES={k:{hat:['stocking'],scarf:['garter','seed','rib'],cowl:['rib','seed','garter'],blanket:['garter','seed','border']},
+  var STITCHES={k:{sweater:['stocking'],hat:['stocking'],scarf:['garter','seed','rib'],cowl:['rib','seed','garter'],blanket:['garter','seed','border']},
                 c:{hat:['sc','hdc','dc'],scarf:['sc','hdc','dc'],cowl:['sc','hdc','dc'],blanket:['sc','hdc','dc']}};
   var MK_KEY='patternly_knit_maker';
   var mkS=null;
   function mkLoad(){
-    var d={craft:'k',item:'hat',preset:{hat:4,scarf:1,cowl:0,blanket:0},custom:{},stitch:{},brim:'r2',pompom:true,slouch:false,fringe:true,yarn:'alpaca',own:{st:22,rw:30,m:200,mm:4},col:'#c94f5d'};
+    var d={craft:'k',item:'hat',preset:{hat:4,scarf:1,cowl:0,blanket:0},custom:{},stitch:{},brim:'r2',pompom:true,slouch:false,fringe:true,yarn:'alpaca',own:{st:22,rw:30,m:200,mm:4},col:'#c94f5d',sw:null};
     try{ var s=JSON.parse(localStorage.getItem(MK_KEY)||'null'); if(s && typeof s==='object') for(var k in s) if(k in d) d[k]=s[k]; }catch(e){}
-    if(!PRESETS[d.item]) d.item='hat'; if(d.craft!=='c') d.craft='k';
+    if(!PRESETS[d.item] && d.item!=='sweater') d.item='hat'; if(d.craft!=='c') d.craft='k'; if(d.item==='sweater') d.craft='k'; d.sw=swFix(d.sw);
     if(!d.custom || typeof d.custom!=='object' || 'a' in d.custom) d.custom={};
     return d;
   }
@@ -46976,6 +46980,7 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
   function nx(n,w){ return n===1?'the next st':'each of the next '+n+' sts'; }
   var CHS={sc:1,hdc:2,dc:2};
   function mkBuild(){
+    if(mkS.item==='sweater') return swBuild();
     var y=mkYarn(), d=mkDims(), st=mkStitch(), k=mkS.craft, it=mkS.item, g=gauge(st,y), L=[], used=0, rowsN=0, wide=0, inRnd=false;
     function useSt(n,gg){ used+=n*(10/gg.s)*gg.f/100; }
     var mm=y.mm, hook=y.mm, ystr=y.own?'Your own yarn':y.n+' ('+y.fib+', '+y.m+' m per ball)';
@@ -47081,11 +47086,214 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
     return {title:title+' · '+size.replace(' x ',' × '), text:hdr.concat(body).join('\n').replace(/\n{3,}/g,'\n\n'), m:m, balls:balls, y:y, wide:wide, rows:rowsN, rnd:inRnd, st:st, d:d};
   }
 
+  /* ── v803 Sweater maker: a pullover knitted in one piece from the neck down with raglan shoulders.
+     Own rules, written for Patternly: body measurements per size (women, men, children) + ease for the fit give
+     the chest, upper arm and yoke depth; the neck is cast on, the four raglan lines add stitches until the back,
+     front and sleeves have what they need (when the body needs more than the sleeves, or the other way round, the
+     extra increases are worked on those parts only; big sizes get a second body increase round), then body and
+     sleeves are worked down to the ribbing. The text uses the reader's own format. ── */
+  var SWS={
+    en:{'mk.sweater':'Sweater','mk.sw.w':'Women','mk.sw.m':'Men','mk.sw.c':'Children','mk.sw.yrs':'{n} years','mk.fit':'Fit','mk.fit.fitted':'Fitted','mk.fit.classic':'Classic','mk.fit.relaxed':'Relaxed','mk.fit.oversized':'Oversized','mk.blen':'Body length','mk.len.crop':'Cropped','mk.len.reg':'Regular','mk.len.long':'Long','mk.slv':'Sleeves','mk.slv.long':'Long','mk.slv.tq':'Three-quarter','mk.slv.short':'Short','mk.neck':'Neckline','mk.neck.crew':'Crew neck','mk.neck.high':'High neck','mk.neck.turtle':'Turtleneck','mk.ribs':'Ribbing','mk.rib.tw':'Twisted rib','mk.ribl':'Rib length','mk.ribl.s':'Short','mk.ribl.m':'Medium','mk.ribl.l':'Long','mk.edge':'Edge','mk.edge.reg':'Regular','mk.edge.roll':'Rolled edge','mk.sr':'Higher back neck','mk.chest':'Chest (cm)','mk.bodycm':'Body from underarm (cm)','mk.slvcm':'Sleeve from underarm (cm)','mk.swchest':'{n} cm chest','mk.swfin':'Finished chest {n} cm','mk.addsub':'Sweater, hat, scarf, cowl or blanket in Luca-S yarn'},
+    fr:{'mk.sweater':'Pull','mk.sw.w':'Femme','mk.sw.m':'Homme','mk.sw.c':'Enfant','mk.sw.yrs':'{n} ans','mk.fit':'Coupe','mk.fit.fitted':'Ajustée','mk.fit.classic':'Classique','mk.fit.relaxed':'Décontractée','mk.fit.oversized':'Oversize','mk.blen':'Longueur du corps','mk.len.crop':'Court','mk.len.reg':'Normal','mk.len.long':'Long','mk.slv':'Manches','mk.slv.long':'Longues','mk.slv.tq':'Trois-quarts','mk.slv.short':'Courtes','mk.neck':'Encolure','mk.neck.crew':'Col rond','mk.neck.high':'Col montant','mk.neck.turtle':'Col roulé','mk.ribs':'Côtes','mk.rib.tw':'Côtes torses','mk.ribl':'Hauteur des côtes','mk.ribl.s':'Courtes','mk.ribl.m':'Moyennes','mk.ribl.l':'Longues','mk.edge':'Bord','mk.edge.reg':'Classique','mk.edge.roll':'Bord roulotté','mk.sr':'Dos plus haut à l’encolure','mk.chest':'Tour de poitrine (cm)','mk.bodycm':'Corps depuis l’aisselle (cm)','mk.slvcm':'Manche depuis l’aisselle (cm)','mk.swchest':'poitrine {n} cm','mk.swfin':'Poitrine finie {n} cm','mk.addsub':'Pull, bonnet, écharpe, snood ou couverture en fil Luca-S'},
+    de:{'mk.sweater':'Pullover','mk.sw.w':'Damen','mk.sw.m':'Herren','mk.sw.c':'Kinder','mk.sw.yrs':'{n} Jahre','mk.fit':'Passform','mk.fit.fitted':'Körpernah','mk.fit.classic':'Klassisch','mk.fit.relaxed':'Lässig','mk.fit.oversized':'Oversize','mk.blen':'Körperlänge','mk.len.crop':'Kurz','mk.len.reg':'Normal','mk.len.long':'Lang','mk.slv':'Ärmel','mk.slv.long':'Lang','mk.slv.tq':'Dreiviertel','mk.slv.short':'Kurz','mk.neck':'Ausschnitt','mk.neck.crew':'Rundhals','mk.neck.high':'Stehkragen','mk.neck.turtle':'Rollkragen','mk.ribs':'Bündchen','mk.rib.tw':'Verschränkte Rippen','mk.ribl':'Bündchenhöhe','mk.ribl.s':'Kurz','mk.ribl.m':'Mittel','mk.ribl.l':'Lang','mk.edge':'Kante','mk.edge.reg':'Normal','mk.edge.roll':'Rollkante','mk.sr':'Höherer Nacken','mk.chest':'Brustumfang (cm)','mk.bodycm':'Körper ab Achsel (cm)','mk.slvcm':'Ärmel ab Achsel (cm)','mk.swchest':'Brust {n} cm','mk.swfin':'Fertige Brustweite {n} cm','mk.addsub':'Pullover, Mütze, Schal, Loop oder Decke aus Luca-S-Garn'},
+    nl:{'mk.sweater':'Trui','mk.sw.w':'Dames','mk.sw.m':'Heren','mk.sw.c':'Kinderen','mk.sw.yrs':'{n} jaar','mk.fit':'Pasvorm','mk.fit.fitted':'Aansluitend','mk.fit.classic':'Klassiek','mk.fit.relaxed':'Ruim','mk.fit.oversized':'Oversized','mk.blen':'Lengte lijf','mk.len.crop':'Kort','mk.len.reg':'Normaal','mk.len.long':'Lang','mk.slv':'Mouwen','mk.slv.long':'Lang','mk.slv.tq':'Driekwart','mk.slv.short':'Kort','mk.neck':'Hals','mk.neck.crew':'Ronde hals','mk.neck.high':'Hoge hals','mk.neck.turtle':'Col','mk.ribs':'Boord','mk.rib.tw':'Gedraaide boord','mk.ribl':'Boordhoogte','mk.ribl.s':'Kort','mk.ribl.m':'Middel','mk.ribl.l':'Lang','mk.edge':'Rand','mk.edge.reg':'Gewoon','mk.edge.roll':'Rolrand','mk.sr':'Hogere nek achter','mk.chest':'Borstomvang (cm)','mk.bodycm':'Lijf vanaf oksel (cm)','mk.slvcm':'Mouw vanaf oksel (cm)','mk.swchest':'borst {n} cm','mk.swfin':'Borstwijdte klaar {n} cm','mk.addsub':'Trui, muts, sjaal, col of deken in Luca-S-garen'},
+    ru:{'mk.sweater':'Свитер','mk.sw.w':'Женский','mk.sw.m':'Мужской','mk.sw.c':'Детский','mk.sw.yrs':'{n} лет','mk.fit':'Посадка','mk.fit.fitted':'Облегающая','mk.fit.classic':'Классическая','mk.fit.relaxed':'Свободная','mk.fit.oversized':'Оверсайз','mk.blen':'Длина','mk.len.crop':'Укороченный','mk.len.reg':'Обычный','mk.len.long':'Длинный','mk.slv':'Рукава','mk.slv.long':'Длинные','mk.slv.tq':'Три четверти','mk.slv.short':'Короткие','mk.neck':'Горловина','mk.neck.crew':'Круглая','mk.neck.high':'Высокая','mk.neck.turtle':'Водолазка','mk.ribs':'Резинка','mk.rib.tw':'Скрещённая резинка','mk.ribl':'Высота резинки','mk.ribl.s':'Короткая','mk.ribl.m':'Средняя','mk.ribl.l':'Длинная','mk.edge':'Край','mk.edge.reg':'Обычный','mk.edge.roll':'Скрученный край','mk.sr':'Росток (выше спинка)','mk.chest':'Обхват груди (см)','mk.bodycm':'Длина от подмышки (см)','mk.slvcm':'Рукав от подмышки (см)','mk.swchest':'грудь {n} см','mk.swfin':'Готовая ширина по груди {n} см','mk.addsub':'Свитер, шапка, шарф, снуд или плед из пряжи Luca-S'},
+    uk:{'mk.sweater':'Светр','mk.sw.w':'Жіночий','mk.sw.m':'Чоловічий','mk.sw.c':'Дитячий','mk.sw.yrs':'{n} років','mk.fit':'Посадка','mk.fit.fitted':'Облягаюча','mk.fit.classic':'Класична','mk.fit.relaxed':'Вільна','mk.fit.oversized':'Оверсайз','mk.blen':'Довжина','mk.len.crop':'Укорочений','mk.len.reg':'Звичайний','mk.len.long':'Довгий','mk.slv':'Рукави','mk.slv.long':'Довгі','mk.slv.tq':'Три чверті','mk.slv.short':'Короткі','mk.neck':'Горловина','mk.neck.crew':'Кругла','mk.neck.high':'Висока','mk.neck.turtle':'Гольф','mk.ribs':'Резинка','mk.rib.tw':'Схрещена резинка','mk.ribl':'Висота резинки','mk.ribl.s':'Коротка','mk.ribl.m':'Середня','mk.ribl.l':'Довга','mk.edge':'Край','mk.edge.reg':'Звичайний','mk.edge.roll':'Скручений край','mk.sr':'Росток (вища спинка)','mk.chest':'Обхват грудей (см)','mk.bodycm':'Довжина від пахви (см)','mk.slvcm':'Рукав від пахви (см)','mk.swchest':'груди {n} см','mk.swfin':'Готова ширина по грудях {n} см','mk.addsub':'Светр, шапка, шарф, снуд або плед із пряжі Luca-S'},
+    es:{'mk.sweater':'Jersey','mk.sw.w':'Mujer','mk.sw.m':'Hombre','mk.sw.c':'Niños','mk.sw.yrs':'{n} años','mk.fit':'Ajuste','mk.fit.fitted':'Ceñido','mk.fit.classic':'Clásico','mk.fit.relaxed':'Holgado','mk.fit.oversized':'Oversize','mk.blen':'Largo del cuerpo','mk.len.crop':'Corto','mk.len.reg':'Normal','mk.len.long':'Largo','mk.slv':'Mangas','mk.slv.long':'Largas','mk.slv.tq':'Tres cuartos','mk.slv.short':'Cortas','mk.neck':'Cuello','mk.neck.crew':'Cuello redondo','mk.neck.high':'Cuello alto','mk.neck.turtle':'Cuello vuelto','mk.ribs':'Elástico','mk.rib.tw':'Elástico retorcido','mk.ribl':'Alto del elástico','mk.ribl.s':'Corto','mk.ribl.m':'Medio','mk.ribl.l':'Largo','mk.edge':'Borde','mk.edge.reg':'Normal','mk.edge.roll':'Borde enrollado','mk.sr':'Espalda más alta','mk.chest':'Contorno de pecho (cm)','mk.bodycm':'Cuerpo desde la axila (cm)','mk.slvcm':'Manga desde la axila (cm)','mk.swchest':'pecho {n} cm','mk.swfin':'Pecho terminado {n} cm','mk.addsub':'Jersey, gorro, bufanda, cuello o manta en hilo Luca-S'},
+    it:{'mk.sweater':'Maglione','mk.sw.w':'Donna','mk.sw.m':'Uomo','mk.sw.c':'Bambini','mk.sw.yrs':'{n} anni','mk.fit':'Vestibilità','mk.fit.fitted':'Aderente','mk.fit.classic':'Classica','mk.fit.relaxed':'Comoda','mk.fit.oversized':'Oversize','mk.blen':'Lunghezza del corpo','mk.len.crop':'Corto','mk.len.reg':'Normale','mk.len.long':'Lungo','mk.slv':'Maniche','mk.slv.long':'Lunghe','mk.slv.tq':'Tre quarti','mk.slv.short':'Corte','mk.neck':'Scollo','mk.neck.crew':'Girocollo','mk.neck.high':'Collo alto','mk.neck.turtle':'Dolcevita','mk.ribs':'Coste','mk.rib.tw':'Coste ritorte','mk.ribl':'Altezza delle coste','mk.ribl.s':'Corte','mk.ribl.m':'Medie','mk.ribl.l':'Lunghe','mk.edge':'Bordo','mk.edge.reg':'Normale','mk.edge.roll':'Bordo arrotolato','mk.sr':'Dietro più alto','mk.chest':'Circonferenza petto (cm)','mk.bodycm':'Corpo dall’ascella (cm)','mk.slvcm':'Manica dall’ascella (cm)','mk.swchest':'petto {n} cm','mk.swfin':'Petto finito {n} cm','mk.addsub':'Maglione, berretto, sciarpa, scaldacollo o coperta in filato Luca-S'}
+  };
+  for(var swl in SWS){ if(S[swl]) for(var swk in SWS[swl]) S[swl][swk]=SWS[swl][swk]; }
+  IC.sweater='<path d="M9 4c.6 1.4 1.7 2 3 2s2.4-.6 3-2l3.2 1.2L21 12l-3 1v7H6v-7l-3-1 2.800-6.800z"/><path d="M6 17h12"/>';
+  /* body measurements in cm: label, chest, upper arm, wrist, yoke depth, sleeve from underarm, body from underarm, neck */
+  var SW_A=[['XS',81,25,15,19,43,34,42],['S',89,27,15.5,20,43.5,35,43],['M',97,29,16,21,44,36,44],['L',107,31,16.5,22.5,44.5,37,46],['XL',117,34,17,24,45,38,47],['2XL',127,37,17.5,25,45.5,39,48],['3XL',137,40,18,26,46,40,50],['4XL',147,43,18.5,27,46,41,51],['5XL',157,45,19,28,46,42,52]];
+  var SW_M=[['S',91,31,17,22,48,39,45],['M',99,33,17.5,23,49,40,46],['L',107,35,18,24,50,41,47],['XL',117,37.5,18.5,25.5,50.5,42,49],['2XL',127,40,19,26.5,51,43,50],['3XL',137,43,19.5,27.5,51,44,52]];
+  var SW_C=[['2',53,16.5,12.5,12,21.5,17,34],['4',58,18,13,13.5,27,20,35],['6',63.5,19.5,13.5,15,30.5,23,36],['8',67,21,14,16,33,26,38],['10',71,22,14.5,17,36,29,39],['12',76,23,15,18,39,32,40]];
+  var SW_FIT={fitted:[3,3,0],classic:[8,5,.5],relaxed:[15,8,1.5],oversized:[25,11,2.5]};   // ease: chest, upper arm, yoke depth
+  var SW_OPT={fit:['fitted','classic','relaxed','oversized'],len:['crop','reg','long'],slv:['long','tq','short'],neck:['crew','high','turtle'],rib:['r1','r2','tw'],ribl:['s','m','l'],edge:['reg','roll']};
+  function swDef(){ return {grp:'w',size:{w:2,m:1,c:2},custom:{},fit:'classic',len:'reg',slv:'long',neck:'crew',rib:'r1',ribl:'m',edge:'reg',sr:true}; }
+  function swFix(o){
+    var d=swDef(); if(!o || typeof o!=='object') return d;
+    if(/^[wmc]$/.test(o.grp)) d.grp=o.grp;
+    if(o.size && typeof o.size==='object') for(var g in d.size){ var v=o.size[g]; if(v==='c' || (typeof v==='number' && swTable(g)[v])) d.size[g]=v; }
+    if(o.custom && typeof o.custom==='object') d.custom=o.custom;
+    for(var k in SW_OPT) if(SW_OPT[k].indexOf(o[k])>=0) d[k]=o[k];
+    d.sr=o.sr!==false;
+    return d;
+  }
+  function swTable(g){ return g==='c'?SW_C:(g==='m'?SW_M:SW_A); }
+  function swLabel(g,row){ return g==='c'?tx('mk.sw.yrs',{n:row[0]}):row[0]; }
+  function swBody(){
+    var o=mkS.sw, T=swTable(o.grp), i=o.size[o.grp], r, lab, en;
+    if(i==='c'){
+      var cu=o.custom||{}, ch=parseFloat(String(cu.chest).replace(',','.')); if(!isFinite(ch)||ch<45||ch>170) ch=97;
+      var all=SW_C.concat(SW_A), a=ch<all[0][1]?all[0]:all[all.length-1], b=a;
+      for(var j=0;j<all.length-1;j++){ if(ch>=all[j][1] && ch<=all[j+1][1]){ a=all[j]; b=all[j+1]; break; } }
+      var t=b[1]===a[1]?0:(ch-a[1])/(b[1]-a[1]); r=['',ch]; for(var q=2;q<8;q++) r[q]=a[q]+(b[q]-a[q])*t;
+      var bl=parseFloat(String(cu.body).replace(',','.')), sl=parseFloat(String(cu.slv).replace(',','.'));
+      if(isFinite(bl)&&bl>=8&&bl<=80) r[6]=bl; if(isFinite(sl)&&sl>=8&&sl<=70) r[5]=sl;
+      lab=tx('mk.swchest',{n:r1(ch)}); en='chest '+r1(ch)+' cm';
+    } else { r=T[i]||T[0]; lab=tx('mk.sw.'+o.grp)+' '+swLabel(o.grp,r); en=(o.grp==='c'?'Child '+r[0]+' years':(o.grp==='m'?'Men ':'Women ')+r[0]); }
+    return {lab:lab,en:en,chest:r[1],arm:r[2],wrist:r[3],yoke:r[4],slv:r[5],body:r[6],neck:r[7],kid:r[1]<80};
+  }
+  function swBuild(){
+    var y=mkYarn(), o=mkS.sw, M=swBody(), F=SW_FIT[o.fit]||SW_FIT.classic, kid=M.kid, ek=kid?0.7:1;
+    var G=y.st, R=y.rw, mm=y.mm, sm=Math.max(2,mm-0.5), m4=o.rib==='r2'?4:2, roll=o.edge==='roll', RR=5;
+    function rm(v,mul){ return Math.max(mul,Math.round(v/mul)*mul); }
+    function cmr(cm){ return Math.max(1,Math.round(cm*R/10)); }
+    function tms(n){ return n===1?'once more':n+' more times'; }
+    function nxt(n,what){ return (n===1?'Next rnd: ':'Next '+n+' rnds: ')+what; }
+    var Cf=M.chest+F[0]*ek, Af=M.arm+F[1]*ek, Yd=M.yoke+F[2]*ek;
+    var B=rm(Cf*G/10,4), Sl=rm(Af*G/10,2), CO=rm(M.neck*G/10,4);
+    var U=rm(Math.min(11,Math.max(2.5,Cf*0.075))*G/10,2);
+    while(CO>24 && B/2-U<CO/2-Math.max(4,rm(CO*0.14,2))+2) CO-=4;
+    var s0=Math.max(4,rm(CO*0.14,2)), b0=CO/2-s0;
+    if(Sl-U<s0+2) Sl=s0+2+U;
+    var bf=B/2-U, sf=Sl-U, nb=(bf-b0)/2, ns=(sf-s0)/2, Yr=cmr(Yd), T=Math.floor(Yr/2);
+    /* yoke plan: Q = all four parts every 2nd round, W = the same every 4th round, P = all parts then body only
+       (two increase rounds), Rb / Rs = body only / sleeves only every 2nd round, then plain rounds */
+    var P=0,Q=0,Rb=0,Rs=0,W=0;
+    if(nb>=ns){ if(nb<=T){ Q=ns; Rb=nb-ns; } else { P=Math.min(nb-T,ns); Q=ns-P; Rb=nb-2*P-Q; } }
+    else { Q=nb; Rs=ns-nb; }
+    var spare=Yr-2*(P+Q+Rb+Rs);
+    if(spare>=2 && Q>0){ W=Math.min(Q,Math.floor(spare/2)); Q-=W; spare-=2*W; }
+    var plain=Math.max(0,spare), yokeR=2*(P+Q+Rb+Rs)+4*W+plain;
+    var rib={r1:'*k1, p1; rep from * to end.',r2:'*k2, p2; rep from * to end.',tw:'*k1 through the back loop, p1; rep from * to end.'}[o.rib];
+    var ribName={r1:'1x1 rib',r2:'2x2 rib',tw:'twisted rib'}[o.rib], lf={s:.6,m:1,l:1.5}[o.ribl];
+    var hemCm=(kid?3.5:5.5)*lf, cuffCm=o.slv==='short'?(kid?1.5:2.5)*lf:(kid?3.5:5.5)*lf;
+    var neckCm=o.neck==='turtle'?(kid?11:18):(o.neck==='high'?(kid?5:8):(kid?2:2.5)*lf);
+    var bodyLen=Math.max(hemCm+4,M.body+({crop:-10,reg:0,long:10}[o.len])*(kid?0.6:1));
+    var slLong=M.slv-Math.max(0,F[0]*ek-8)/4, slvLen=o.slv==='long'?slLong:(o.slv==='tq'?slLong*0.68:(kid?6:10));
+    var nr=cmr(neckCm), br=cmr(bodyLen-hemCm), hr=cmr(hemCm), Ar=Math.max(3,cmr(slvLen-cuffCm)), cr=cmr(cuffCm);
+    var cl=M.wrist+(kid?3.5:4.5), ct=o.slv==='long'?cl:(o.slv==='tq'?cl+(Af-cl)*0.45:Af*0.93);
+    var Cs=rm(ct*G/10,m4); if(Cs>Sl) Cs=Math.floor(Sl/m4)*m4;
+    var nd=(Sl-Cs)/2, r0=cmr(kid?1.5:2.5), iv=nd>0?Math.floor((Ar-r0-1)/nd):0, even=o.slv==='short'||iv<2, rest=even?0:Ar-r0-nd*iv;
+    var used=0, gk={s:G,r:R,f:4.0}, gr={s:G,r:R,f:4.3};
+    function useSt(n,gg){ used+=n*(10/gg.s)*gg.f/100; }
+    var FULL='*K1, M1L, knit to 1 st before the next marker, M1R, k1, slip the marker; rep from * 3 more times. (8 sts increased)';
+    var BINC='*K1, M1L, knit to 1 st before the next marker, M1R, k1, slip the marker, knit to the next marker, slip the marker; rep from * once more. (4 sts increased, on the back and front only)';
+    var SINC='*Knit to the next marker, slip the marker, k1, M1L, knit to 1 st before the next marker, M1R, k1, slip the marker; rep from * once more. (4 sts increased, on the sleeves only)';
+    var L=[], tot=CO;
+    L.push('NECKBAND','With the '+sm+' mm circular needle, cast on '+CO+' sts. Place a marker for the start of the round and join to work in the round, taking care not to twist.');
+    if(roll){ L.push('Rnds 1-'+RR+': Knit. This edge will roll.','Rnds '+(RR+1)+'-'+(RR+nr)+': '+rib); useSt(CO*RR,gk); }
+    else L.push('Rnds 1-'+nr+': '+rib);
+    useSt(CO*nr,gr);
+    L.push('','YOKE','Change to the '+mm+' mm circular needle.');
+    L.push('Set-up rnd: K'+b0+' (back), place marker, k'+s0+' (sleeve), place marker, k'+b0+' (front), place marker, k'+s0+' (sleeve). You are back at the start-of-round marker. ('+CO+' sts)');
+    useSt(CO,gk);
+    if(o.sr && b0>=14){
+      L.push('Short row 1 (right side): Knit across the back and the first sleeve, slipping the marker between them. Slip the next marker, k3, turn.',
+        'Short row 2 (wrong side): Make a double stitch. Purl back across the first sleeve, the back and the second sleeve, slipping the markers. Slip the next marker, p3, turn.',
+        'Short row 3 (right side): Make a double stitch. Knit to the double stitch from the first short row, knit it as one stitch, k3, turn.',
+        'Short row 4 (wrong side): Make a double stitch. Purl to the double stitch from the second short row, purl it as one stitch, p3, turn.',
+        'Next row (right side): Make a double stitch. Knit to the start-of-round marker. From here you work in the round again. When you come to a double stitch on the next round, knit it as one stitch.');
+      useSt(4*(b0+2*s0),gk);
+    }
+    function block(n,lines,addPer,rounds){
+      if(n<=0) return;
+      var sum=0; for(var i=0;i<n;i++){ for(var j=0;j<addPer.length;j++){ tot+=addPer[j]; sum+=tot; } sum+=tot*(rounds-addPer.length); }
+      useSt(sum,gk);
+      lines.forEach(function(x){ L.push(x); });
+      if(n>1) L.push('Repeat the last '+rounds+' rnds '+tms(n-1)+'. ('+tot+' sts)'); else L[L.length-1]+=' ('+tot+' sts)';
+    }
+    block(Q,['Next rnd (increase): '+FULL,'Next rnd: Knit.'],[8],2);
+    block(W,['Next rnd (increase): '+FULL,'Next 3 rnds: Knit.'],[8],4);
+    block(P,['Next rnd (increase): '+FULL,'Next rnd (body increase): '+BINC],[8,4],2);
+    block(Rb,['Next rnd (body increase): '+BINC,'Next rnd: Knit.'],[4],2);
+    block(Rs,['Next rnd (sleeve increase): '+SINC,'Next rnd: Knit.'],[4],2);
+    if(plain){ L.push(nxt(plain,'Knit.')); useSt(tot*plain,gk); }
+    L.push('','DIVIDE FOR THE BODY AND SLEEVES','You now have '+bf+' sts each for the back and the front and '+sf+' sts for each sleeve.');
+    L.push('Next rnd: Remove the markers as you come to them. Knit '+bf+' (back), slip the next '+sf+' sts onto waste yarn (sleeve), cast on '+U+' sts under the arm, knit '+bf+' (front), slip the next '+sf+' sts onto waste yarn (sleeve), cast on '+U+' sts under the arm. Place the start-of-round marker. ('+B+' sts)');
+    L.push('','BODY','Rnds 1-'+br+': Knit.','','HEM','Change to the '+sm+' mm circular needle.','Rnds 1-'+hr+': '+rib);
+    if(roll) L.push('Rnds '+(hr+1)+'-'+(hr+RR)+': Knit. This edge will roll.');
+    L.push('Bind off loosely'+(roll?'.':' in rib.'));
+    useSt(B*(br+1+(roll?RR:0)),gk); useSt(B*hr,gr);
+    L.push('','SLEEVES','Work 2 the same, one from each set of held stitches.');
+    L.push('Join the yarn at the middle of the underarm cast-on. With the '+mm+' mm double-pointed needles or a short circular needle, pick up and knit '+(U/2)+' sts along the cast-on edge towards the held stitches, knit the '+sf+' held sleeve sts, then pick up and knit '+(U/2)+' sts along the rest of the cast-on edge. Place a marker and join to work in the round. ('+Sl+' sts)');
+    var ss=Sl;
+    if(even){
+      if(Ar>1) L.push('Rnds 1-'+(Ar-1)+': Knit.');
+      L.push(nd>0?'Next rnd: Knit, working k2tog '+(2*nd)+' times evenly spaced around. ('+Cs+' sts)':'Next rnd: Knit.');
+      ss=Sl*Ar;
+    } else {
+      L.push('Rnds 1-'+r0+': Knit.','Next rnd (decrease): K1, k2tog, knit to the last 3 sts, ssk, k1. (2 sts decreased)');
+      L.push(nxt(iv-1,'Knit.'));
+      if(nd>1) L.push('Repeat the last '+iv+' rnds '+tms(nd-1)+'. ('+Cs+' sts)'); else L[L.length-1]+=' ('+Cs+' sts)';
+      if(rest>0) L.push(nxt(rest,'Knit.'));
+      ss=Sl*r0+(Sl+Cs)/2*nd*iv+Cs*rest;
+    }
+    L.push('Change to the '+sm+' mm needles.',nxt(cr,rib));
+    if(roll) L.push(nxt(RR,'Knit. This edge will roll.'));
+    L.push('Bind off loosely'+(roll?'.':' in rib.'));
+    useSt(2*(ss+Cs*(roll?RR:0)),gk); useSt(2*Cs*cr,gr);
+    L.push('','FINISHING','Sew the small gaps under the arms closed.');
+    if(o.neck==='turtle') L.push('Fold the collar over to the outside.');
+    L.push('Weave in the ends.','Wash the sweater gently and lay it flat to dry in shape.');
+    var m=Math.ceil((used*1.1+5)/10)*10, balls=Math.max(1,Math.ceil(m/y.m));
+    var fc=Math.round(B/G*10), yd=Math.round(yokeR/R*10), tl=Math.round(yokeR/R*10+bodyLen), sl2=Math.round((Ar+cr)/R*10), ua=Math.round(Sl/G*10);
+    var fitN={fitted:'Fitted',classic:'Classic',relaxed:'Relaxed',oversized:'Oversized'}[o.fit], neckN={crew:'crew neck',high:'high neck',turtle:'turtleneck'}[o.neck];
+    var title=fitN+' '+neckN+' sweater'+(o.slv==='short'?', short sleeves':(o.slv==='tq'?', three-quarter sleeves':''));
+    var hdr=[title,'','About this pattern: made with the Patternly pattern maker for '+(y.own?'your own yarn':y.n)+'. Check your tension before you start.','Size: '+M.en+', to fit a '+r1(M.chest)+' cm chest',
+      'Finished size: chest '+fc+' cm, which gives about '+Math.round(fc-M.chest)+' cm of room. Length about '+tl+' cm from the neckband to the hem, sleeve about '+sl2+' cm from the underarm, upper arm '+ua+' cm.',
+      'About the construction: knitted in one piece from the neck down, in the round, with raglan shoulders. There are no seams, and you can try it on as you go.',
+      'Needles: '+sm+' mm and '+mm+' mm circular needles, 40 cm and 80 cm long, and double-pointed needles or a short circular needle in both sizes for the sleeves. 4 stitch markers, one in a different colour for the start of the round. Waste yarn.',
+      'Yarn: '+(y.own?'Your own yarn':y.n+' ('+y.fib+', '+y.m+' m per ball)')+', '+(y.own?'about '+m+' m':balls+' '+(balls===1?'ball':'balls')+', about '+m+' m')+'.',
+      'Tension: '+y.st+' sts and '+y.rw+' rnds = 10 cm in stocking stitch on '+mm+' mm needles. Use a bigger needle if you have more stitches, a smaller one if you have fewer.',
+      'Abbreviations: k = knit, p = purl, M1L = make 1 left, M1R = make 1 right, k2tog = knit 2 together, ssk = slip, slip, knit, st(s) = stitch(es), rnd(s) = round(s), rep = repeat.'];
+    if(o.sr && b0>=14) hdr.push('Special stitch, the double stitch: after turning the work, bring the yarn to the front, slip the first stitch purlwise, then pull the yarn up and over the needle to the back so the stitch shows two legs. The short rows make the back of the neck a little higher, so the sweater sits better.');
+    hdr.push('');
+    return {title:title+' · '+M.en, text:hdr.concat(L).join('\n').replace(/\n{3,}/g,'\n\n'), m:m, balls:balls, y:y, wide:B, rows:nr+yokeR+1+br+hr, rnd:true, st:'stocking', d:{},
+      sw:{M:M,fc:fc,tl:tl,sl:sl2,ua:ua,yd:yd,B:B,Sl:Sl,CO:CO,U:U,b0:b0,s0:s0,bf:bf,sf:sf,nb:nb,ns:ns,Yr:Yr,yokeR:yokeR,P:P,Q:Q,W:W,Rb:Rb,Rs:Rs,plain:plain,Cs:Cs,nd:nd,iv:iv,even:even,rest:rest,Ar:Ar,cr:cr,br:br,hr:hr,nr:nr,r0:r0,tot:tot,roll:roll,sr:o.sr&&b0>=14,Cf:Cf,Af:Af,Yd:Yd,bodyLen:bodyLen,slvLen:slvLen}};
+  }
+  function swSvg(res){
+    var o=mkS.sw, c=mkS.col, dk=shade(c,-.26), dk2=shade(c,-.42), id='pks'+(++mkSvg.n);
+    var hw={fitted:33,classic:37,relaxed:42,oversized:47}[o.fit], uy=66+{fitted:0,classic:1,relaxed:4,oversized:7}[o.fit], hem={crop:108,reg:126,long:144}[o.len];
+    var nw=15, ny=30, hb={s:5,m:8,l:12}[o.ribl], roll=o.edge==='roll';
+    var wt={fitted:19,classic:22,relaxed:26,oversized:30}[o.fit];
+    var C=o.slv==='long'?[hw+29,136,12]:(o.slv==='tq'?[hw+22,110,15]:[hw+11,uy+13,wt-3]);
+    var cb=o.slv==='short'?Math.max(3,hb*.6):hb;
+    var defs='<defs><pattern id="'+id+'" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M1 1.5L4 6.5 7 1.5" fill="none" stroke="'+dk+'" stroke-width="1" opacity=".4"/></pattern><pattern id="'+id+'r" width="'+(o.rib==='r2'?7:4.5)+'" height="8" patternUnits="userSpaceOnUse"><path d="M1.5 0v8" stroke="'+dk2+'" stroke-width="'+(o.rib==='r2'?2.6:1.4)+'" opacity=".5"'+(o.rib==='tw'?' stroke-dasharray="3 1"':'')+'/></pattern></defs>';
+    function fill(p,rb){ return '<path d="'+p+'" fill="'+(rb?dk:c)+'"/><path d="'+p+'" fill="url(#'+id+(rb?'r':'')+')"/>'; }
+    function sleeve(){
+      var ax=hw+3, ay=(ny+uy)/2+2, cx=C[0], cy=C[1], dx=cx-ax, dy=cy-ay, ln=Math.sqrt(dx*dx+dy*dy), px=dy/ln, py=-dx/ln, w=C[2]/2;
+      var ox=cx+px*w, oy=cy+py*w, ix=cx-px*w, iy=cy-py*w, ux=dx/ln, uyy=dy/ln;
+      var s=fill('M'+nw+' '+ny+' Q'+(hw+10)+' '+(ny+4)+' '+r1(ox)+' '+r1(oy)+' L'+r1(ix)+' '+r1(iy)+' L'+hw+' '+uy+' Z');
+      var c1x=ox-ux*cb, c1y=oy-uyy*cb, c2x=ix-ux*cb, c2y=iy-uyy*cb;
+      s+=fill('M'+r1(c1x)+' '+r1(c1y)+' L'+r1(ox)+' '+r1(oy)+' L'+r1(ix)+' '+r1(iy)+' L'+r1(c2x)+' '+r1(c2y)+' Z',1);
+      if(roll) s+='<path d="M'+r1(ox)+' '+r1(oy)+' L'+r1(ix)+' '+r1(iy)+'" stroke="'+dk2+'" stroke-width="3" stroke-linecap="round"/>';
+      return s;
+    }
+    var s='<g transform="translate(100 0)">'+sleeve()+'</g><g transform="translate(100 0) scale(-1 1)">'+sleeve()+'</g><g transform="translate(100 0)">';
+    s+=fill('M'+(-nw)+' '+ny+' Q0 '+(ny+9)+' '+nw+' '+ny+' L'+hw+' '+uy+' L'+hw+' '+hem+' L'+(-hw)+' '+hem+' L'+(-hw)+' '+uy+' Z');
+    s+=fill('M'+(-hw)+' '+(hem-hb)+' h'+(2*hw)+' v'+hb+' h'+(-2*hw)+' z',1);
+    if(roll) s+='<path d="M'+(-hw)+' '+hem+' h'+(2*hw)+'" stroke="'+dk2+'" stroke-width="3" stroke-linecap="round"/>';
+    s+='<path d="M'+nw+' '+ny+' L'+hw+' '+uy+' M'+(-nw)+' '+ny+' L'+(-hw)+' '+uy+'" stroke="'+dk2+'" stroke-width="1.2" opacity=".55" fill="none"/>';
+    if(o.neck==='crew'){ s+='<path d="M'+(-nw)+' '+ny+' Q0 '+(ny+9)+' '+nw+' '+ny+' Q0 '+(ny-5)+' '+(-nw)+' '+ny+'Z" fill="'+dk2+'"/><path d="M'+(-nw-1)+' '+(ny+1)+' Q0 '+(ny+12)+' '+(nw+1)+' '+(ny+1)+'" fill="none" stroke="'+dk+'" stroke-width="'+(roll?3:4.5)+'" stroke-linecap="round"/>'; }
+    else { var nh=o.neck==='turtle'?20:11, ex=o.neck==='turtle'?2:0, np='M'+(-nw-ex)+' '+(ny-nh)+' Q0 '+(ny-nh-3)+' '+(nw+ex)+' '+(ny-nh)+' L'+(nw+1)+' '+(ny+1)+' Q0 '+(ny+10)+' '+(-nw-1)+' '+(ny+1)+' Z';
+      s+=fill(np,1); if(o.neck==='turtle') s+='<path d="M'+(-nw-2)+' '+(ny-9)+' Q0 '+(ny-1)+' '+(nw+2)+' '+(ny-9)+'" fill="none" stroke="'+dk2+'" stroke-width="1.2" opacity=".6"/>'; }
+    s+='</g>';
+    return '<svg viewBox="0 0 200 160" class="mk-pic" aria-hidden="true">'+defs+s+'</svg>';
+  }
+  function swForm(){
+    var o=mkS.sw, T=swTable(o.grp), si=o.size[o.grp], h='';
+    h+='<label class="f">'+esc(tx('mk.size'))+'</label><div class="seg mk-grp">'+['w','m','c'].map(function(g){ return '<button type="button" data-sw="grp" data-v="'+g+'" aria-pressed="'+(o.grp===g)+'">'+esc(tx('mk.sw.'+g))+'</button>'; }).join('')+'</div>';
+    h+='<div class="mk-chips" style="margin-top:10px">'+T.map(function(r,i){ return chip('data-sw="size" data-v',i,swLabel(o.grp,r)+' · '+r[1],si===i); }).join('')+chip('data-sw="size" data-v','c',tx('mk.custom'),si==='c')+'</div>';
+    if(si==='c'){ var cu=o.custom||{}, M=swBody();
+      h+='<div class="mk-nums three">'+[['chest','mk.chest',r1(M.chest)],['body','mk.bodycm',r1(M.body)],['slv','mk.slvcm',r1(M.slv)]].map(function(f){ return '<label><span>'+esc(tx(f[1]))+'</span><input class="t" type="number" inputmode="decimal" data-swn="'+f[0]+'" placeholder="'+esc(f[2])+'" value="'+esc(cu[f[0]]!=null?cu[f[0]]:'')+'"></label>'; }).join('')+'</div>'; }
+    [['fit','mk.fit','mk.fit.'],['len','mk.blen','mk.len.'],['slv','mk.slv','mk.slv.'],['neck','mk.neck','mk.neck.']].forEach(function(f){
+      h+='<label class="f">'+esc(tx(f[1]))+'</label><div class="mk-chips">'+SW_OPT[f[0]].map(function(v){ return chip('data-sw="'+f[0]+'" data-v',v,tx(f[2]+v),o[f[0]]===v); }).join('')+'</div>'; });
+    if(o.neck==='crew') h+='<div class="mk-chips" style="margin-top:8px">'+chip('data-sw="sr" data-v','t',tx('mk.sr'),o.sr)+'</div>';
+    h+='<label class="f">'+esc(tx('mk.ribs'))+'</label><div class="mk-chips">'+SW_OPT.rib.map(function(v){ return chip('data-sw="rib" data-v',v,v==='tw'?tx('mk.rib.tw'):tx('mk.br.'+v),o.rib===v); }).join('')+'</div>';
+    h+='<label class="f">'+esc(tx('mk.ribl'))+'</label><div class="mk-chips">'+SW_OPT.ribl.map(function(v){ return chip('data-sw="ribl" data-v',v,tx('mk.ribl.'+v),o.ribl===v); }).join('')+'</div>';
+    h+='<label class="f">'+esc(tx('mk.edge'))+'</label><div class="mk-chips">'+SW_OPT.edge.map(function(v){ return chip('data-sw="edge" data-v',v,tx('mk.edge.'+v),o.edge===v); }).join('')+'</div>';
+    return h;
+  }
+
   /* drawing: a flat picture of the item in the chosen colour, with a stitch texture */
   function shade(hex,f){ var n=parseInt(hex.slice(1),16), r=n>>16, g=(n>>8)&255, b=n&255;
     function c(v){ v=f<0?v*(1+f):v+(255-v)*f; return Math.max(0,Math.min(255,Math.round(v))); }
     return '#'+((1<<24)+(c(r)<<16)+(c(g)<<8)+c(b)).toString(16).slice(1); }
   function mkSvg(res){
+    if(mkS.item==='sweater') return swSvg(res);
     var c=mkS.col, dk=shade(c,-.28), lt=shade(c,.35), st=res.st, it=mkS.item, d=res.d, id='pkm'+(++mkSvg.n);
     var tex={stocking:'<path d="M1 1.5L4 6.5 7 1.5" fill="none" stroke="'+dk+'" stroke-width="1" opacity=".45"/>',border:'<path d="M1 1.5L4 6.5 7 1.5" fill="none" stroke="'+dk+'" stroke-width="1" opacity=".45"/>',
       garter:'<path d="M0 4q2-2 4 0t4 0" fill="none" stroke="'+dk+'" stroke-width="1.1" opacity=".45"/>',seed:'<circle cx="2" cy="2" r=".9" fill="'+dk+'" opacity=".5"/><circle cx="6" cy="6" r=".9" fill="'+dk+'" opacity=".5"/>',
@@ -47138,7 +47346,8 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
     var it=mkS.item, k=mkS.craft, P=PRESETS[it], pi=mkS.preset[it], h='';
     h+='<div class="mk-prev"><div class="mk-art"></div><div class="mk-facts"></div></div>';
     h+='<label class="f">'+esc(tx('kc.craft'))+'</label><div class="seg mk-craft">'+['k','c'].map(function(c){ return '<button type="button" data-mk="craft" data-v="'+c+'" aria-pressed="'+(k===c)+'">'+esc(tx(c==='k'?'kc.knit':'kc.crochet'))+'</button>'; }).join('')+'</div>';
-    h+='<label class="f">'+esc(tx('mk.what'))+'</label><div class="mk-items">'+['hat','scarf','cowl','blanket'].map(function(x){ return '<button type="button" class="mk-item" data-mk="item" data-v="'+x+'" aria-pressed="'+(it===x)+'">'+ic(x)+'<span>'+esc(tx('mk.'+x))+'</span></button>'; }).join('')+'</div>';
+    h+='<label class="f">'+esc(tx('mk.what'))+'</label><div class="mk-items">'+['sweater','hat','scarf','cowl','blanket'].map(function(x){ return '<button type="button" class="mk-item" data-mk="item" data-v="'+x+'" aria-pressed="'+(it===x)+'">'+ic(x)+'<span>'+esc(tx('mk.'+x))+'</span></button>'; }).join('')+'</div>';
+    if(it==='sweater') h+=swForm(); else {
     h+='<label class="f">'+esc(tx('mk.size'))+'</label><div class="mk-chips">'+P.map(function(p,i){ return chip('data-mkp',i,presetName(it,p)+' · '+(it==='hat'?p[p.length-1]+' cm':p[p.length-2]+'×'+p[p.length-1]),pi===i); }).join('')+chip('data-mkp','c',tx('mk.custom'),pi==='c')+'</div>';
     if(pi==='c'){ var dd=mkDims(), c=mkS.custom[it]||{};
       if(it==='hat') h+='<div class="mk-nums"><label><span>'+esc(tx('mk.head'))+'</span><input class="t" type="number" inputmode="decimal" data-mkn="a" value="'+esc(c.a!=null?c.a:dd.a)+'"></label></div>';
@@ -47151,6 +47360,7 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
       if(it==='hat') h+=chip('data-mkt','pompom',tx('mk.pompom'),mkS.pompom)+chip('data-mkt','slouch',tx('mk.slouch'),mkS.slouch);
       else h+=chip('data-mkt','fringe',tx('mk.fringe'),mkS.fringe);
       h+='</div>'; }
+    }
     h+='<label class="f">'+esc(tx('mk.yarn'))+'</label>';
     WTS.forEach(function(w){ h+='<p class="mk-wt">'+esc(w)+'</p><div class="mk-yarns">'+YARNS.filter(function(y){ return y.wt===w; }).map(function(y){
       return '<button type="button" class="mk-yarn" data-mky="'+y.id+'" aria-pressed="'+(mkS.yarn===y.id)+'"><i style="background:'+y.col+'"></i><span><em>'+esc(y.b)+'</em><b>'+esc(y.n.replace(/^(?:HobbyJobby|Luca-S) /,''))+'</b><small>'+esc(y.g+' g · '+y.m+' m · '+y.mm+' mm')+'</small></span></button>'; }).join('')+'</div>'; });
@@ -47168,6 +47378,7 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
     var v=$('.v-make'); mkS._res=res;
     v.querySelector('.mk-art').innerHTML=mkSvg(res);
     var d=res.d, it=mkS.item;
+    if(it==='sweater'){ var w=res.sw; v.querySelector('.mk-facts').innerHTML='<b>'+esc(tx('mk.sweater'))+'</b><span>'+esc(w.M.lab)+'</span><small>'+esc(tx('mk.swfin',{n:w.fc}))+'</small><small>'+esc(tx('mk.fit.'+mkS.sw.fit)+' · '+tx('mk.neck.'+mkS.sw.neck))+'</small>'; } else
     v.querySelector('.mk-facts').innerHTML='<b>'+esc(tx('mk.'+it))+'</b><span>'+esc(it==='hat'?d.a+' cm':d.a+' × '+d.b+' cm')+'</span><small>'+esc(tx('mk.dims',{a:res.wide,b:res.rows,c:tx(res.rnd?'mk.rnds':'mk.rows')}))+'</small><small>'+esc(tx('mk.st.'+res.st))+'</small>';
     v.querySelector('.mk-sum b').textContent=res.y.own?tx('mk.need',{m:res.m}):(res.balls===1?tx('mk.ball1'):tx('mk.balls',{n:res.balls}))+' · '+res.y.n.replace(/^(?:HobbyJobby|Luca-S) /,'');
     v.querySelector('.mk-sum small').textContent=res.y.own?tx('mk.own'):tx('mk.need',{m:res.m});
@@ -47175,13 +47386,15 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
   function mkInput(e){
     var t=e.target, f;
     if((f=t.getAttribute('data-mkn'))){ var cu=mkS.custom[mkS.item]=mkS.custom[mkS.item]||{}; cu[f]=t.value; }
+    else if((f=t.getAttribute('data-swn'))){ mkS.sw.custom=mkS.sw.custom||{}; mkS.sw.custom[f]=t.value; }
     else if((f=t.getAttribute('data-mko'))){ mkS.own=mkS.own||{}; mkS.own[f]=t.value; }
     else return;
     mkSave(); mkLive();
   }
   function mkClick(el){
     var a;
-    if((a=el.getAttribute('data-mk'))){ mkS[a]=el.getAttribute('data-v'); }
+    if((a=el.getAttribute('data-sw'))){ var sv=el.getAttribute('data-v'), so=mkS.sw; if(a==='size') so.size[so.grp]=sv==='c'?'c':+sv; else if(a==='sr') so.sr=!so.sr; else so[a]=sv; }
+    else if((a=el.getAttribute('data-mk'))){ mkS[a]=el.getAttribute('data-v'); if(a==='item' && mkS.item==='sweater') mkS.craft='k'; if(a==='craft' && mkS.craft==='c' && mkS.item==='sweater') mkS.item='hat'; }
     else if((a=el.getAttribute('data-mkp'))!=null){ if(a==='c'){ if(mkS.preset[mkS.item]!=='c'){ var dd=mkDims(); mkS.custom[mkS.item]={a:dd.a,b:dd.b}; } mkS.preset[mkS.item]='c'; } else mkS.preset[mkS.item]=+a; }
     else if((a=el.getAttribute('data-mks'))){ mkS.stitch[mkS.craft+mkS.item]=a; }
     else if((a=el.getAttribute('data-mkb'))){ mkS.brim=a; }
@@ -47197,7 +47410,7 @@ body.ptly-appui #pkc-strip button{border:1px solid var(--pap-line,#eee2e5);backg
     upd(p); open(p.id);
   }
   window.pkcMake=function(){ try{ maker(); }catch(e){ try{ console.error('[pkc maker]',e); }catch(_){} } };
-  window.pkcMakeText=function(state){ var keep=mkS; mkS=mkLoad(); if(state) for(var k in state) mkS[k]=state[k]; var r=mkBuild(); mkS=keep; return r; };  // for tests
+  window.pkcMakeText=function(state){ var keep=mkS; mkS=mkLoad(); if(state) for(var k in state) mkS[k]=state[k]; mkS.sw=swFix(mkS.sw); var r=mkBuild(); mkS=keep; return r; };  // for tests
 
   /* ── v802 Patterns from Luca-S: written patterns the team uploads in Studio (middleware v139, GET /knit).
      Shown under the customer's own patterns. A pattern opens when it is free, when the account bought it in a
