@@ -5830,6 +5830,8 @@ html.pws body.dark:not(.ptly-appui):not(.plsx-on) .calc-title::before,html.pws b
   padding:0!important;display:none;flex-direction:column;overflow:hidden;transition:transform .28s cubic-bezier(.22,1,.36,1)}
 body.dark #lp-mobile-menu.pmm{--m-bg:#171219;--m-surface:#201a24;--m-soft:#251e29;--m-hover:#2b2330;--m-line:#322a3a;--m-ink:#f3ecef;--m-ink2:#d9ced6;--m-muted:#aa9daa;--m-accent:#a8243a;--m-accent-soft:#3a1d27;--m-accent-text:#f0b3c0}
 #lp-mobile-menu.pmm.open{display:flex}
+/* Cristian 17 Dec: on a phone the menu covers the whole screen, not part of it */
+@media (max-width:600px){#lp-mobile-menu.pmm{width:100vw;width:100dvw;max-width:none;right:0;border-radius:0;box-shadow:none}#lp-mobile-menu.pmm .pmm-card{padding:16px 16px 15px}}
 #lp-mobile-menu.pmm #lp-mm-close{position:static;flex:none;display:flex;align-items:center;justify-content:space-between;background:none;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 10px 20px}
 #lp-mobile-menu.pmm #lp-mm-close + *{margin-top:0}
 #lp-mobile-menu.pmm .pmm-logo{display:block;padding:0!important;border-radius:0!important;background:none!important;line-height:0}
