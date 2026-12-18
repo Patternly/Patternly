@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v145";
+const MW_VERSION = "v147";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -1014,7 +1014,7 @@ function partnerProgSummary(sku, rec, titles) {
 const LUCA_PRODUCT_BY_SKU_QUERY = `
 query ProductBySku($q: String!) {
   productVariants(first: 5, query: $q) {
-    nodes { sku product { id title } }
+    nodes { sku product { id title handle status featuredImage { url } canvas: metafield(namespace: "patternly", key: "canvas_size") { value } } }
   }
 }`;
 const LUCA_SET_METAFIELD_MUTATION = `
@@ -1033,19 +1033,32 @@ mutation SetPatternMetafield($metafields: [MetafieldsSetInput!]!) {
 async function lucaSetPatternMeta(env, sku) {
   try {
     const d = await adminQuery(env, LUCA_PRODUCT_BY_SKU_QUERY, { q: "sku:" + sku });
-    if (!d) return { linked: false, note: "Shopify Admin API is not configured — set the patternly.pattern metafield on the product by hand." };
+    if (!d) return { linked: false, note: "Shopify Admin API is not configured." };
     const nodes = (d.productVariants && d.productVariants.nodes) || [];
     const hit = nodes.find(n => n && n.sku && String(n.sku).trim().toUpperCase() === sku && n.product && n.product.id);
-    if (!hit) return { linked: false, note: "No Shopify product with SKU " + sku + " yet — it links by itself once a product variant carries this exact SKU." };
-    const m = await adminQuery(env, LUCA_SET_METAFIELD_MUTATION, { metafields: [{
-      ownerId: hit.product.id, namespace: "patternly", key: "pattern",
-      type: "single_line_text_field", value: sku
-    }]});
-    const errs = m && m.metafieldsSet && m.metafieldsSet.userErrors;
-    if (errs && errs.length) return { linked: false, note: "Shopify refused the metafield: " + errs.map(e => e.message).join("; ") };
-    return { linked: true, title: hit.product.title || sku };
+    if (!hit) return { linked: false, note: "No Shopify product with SKU " + sku + " yet. It links by itself once a product variant carries this exact SKU." };
+    // v147 (Cristian 18 Dec): a product with this SKU is all a link needs. The
+    // patternly.pattern metafield is still written so the product also joins the
+    // Storefront catalogue, but a failure there no longer leaves the kit unlinked.
+    const p = hit.product;
+    let metaNote = "";
+    try {
+      const m = await adminQuery(env, LUCA_SET_METAFIELD_MUTATION, { metafields: [{
+        ownerId: p.id, namespace: "patternly", key: "pattern",
+        type: "single_line_text_field", value: sku
+      }]});
+      const errs = m && m.metafieldsSet && m.metafieldsSet.userErrors;
+      if (errs && errs.length) metaNote = " (metafield not set: " + errs.map(e => e.message).join("; ") + ")";
+    } catch (e) { metaNote = " (metafield not set: " + e.message + ")"; }
+    const cs = p.canvas && p.canvas.value && String(p.canvas.value).trim();
+    return {
+      linked: true, title: p.title || sku, metaNote,
+      buy: (p.handle && p.status === "ACTIVE") ? "https://luca-s.com/products/" + p.handle : "",
+      image: (p.featuredImage && p.featuredImage.url) || "",
+      canvasSize: (cs && /^\d{1,4}x\d{1,4}$/i.test(cs)) ? cs.toLowerCase() : ""
+    };
   } catch (e) {
-    return { linked: false, note: "Could not link (" + e.message + ") — it is retried by itself, or press Link Shopify." };
+    return { linked: false, note: "Could not link (" + e.message + "). It is retried by itself, or press Link Shopify." };
   }
 }
 // Applies link results to the partner manifest in ONE write, re-reading it
@@ -1064,7 +1077,16 @@ async function lucaApplyLinks(env, results, inCat) {
     changed = true;
     if (r.linked && inCat && inCat.has(e.sku.toUpperCase())) { list.splice(i, 1); continue; }
     e.linkTs = now;
-    if (r.linked) { e.shopify = true; e.linkNote = "Linked; the app keeps the Studio copy until the product is in the Needlecraft Kits collection and on the Headless channel."; }
+    if (r.linked) {
+      // v147: linked by SKU. The Studio entry keeps serving the app (no
+      // collection or Headless channel needed) and takes the product's shop
+      // link, its photo when the kit has none, and its canvas size.
+      e.shopify = true;
+      e.linkNote = "Linked to Shopify product \u201c" + (r.title || e.sku) + "\u201d" + (r.metaNote || "") + ".";
+      if (r.buy) e.buy = r.buy;
+      if (r.image && !e.image) e.image = r.image;
+      if (r.canvasSize) e.canvasSize = r.canvasSize;
+    }
     else { delete e.shopify; e.linkNote = r.note || ""; }
   }
   if (changed) await partnerManifestWrite(env, list);
@@ -1082,15 +1104,15 @@ async function lucaLinkSku(env, sku) {
   if (r.linked) inCat = await lucaCatalogueSet(env);
   try { await lucaApplyLinks(env, new Map([[sku, r]]), inCat); } catch (e) {}
   if (!r.linked) return r;
-  if (inCat && inCat.has(sku)) return { linked: true, note: "Linked to “" + r.title + "”." };
-  return { linked: true, note: "Linked to “" + r.title + "”. The app keeps showing the Studio copy until the product is in the Needlecraft Kits collection." };
+  return { linked: true, note: "Linked to \u201c" + r.title + "\u201d." + (r.metaNote || "") };
 }
 // v143: staged kits link themselves. Kits are made before their Shopify
 // product exists, so the link tried at upload usually finds nothing and the
 // kit stayed "not linked" for good (nobody pressed Link Shopify). Each time the
-// Studio pattern list loads, staged kits not tried in the last 6 hours are
-// tried again in the background (at most 40 per run).
-const LUCA_AUTOLINK_EVERY_MS = 6 * 3600 * 1000;
+// Studio pattern list loads and (v147) on the hourly cron, staged kits are
+// tried again (at most 40 per run): unlinked ones hourly, linked ones daily.
+const LUCA_AUTOLINK_EVERY_MS = 3600 * 1000;            // v147: not linked yet: retry hourly
+const LUCA_AUTOLINK_RECHECK_MS = 24 * 3600 * 1000;     // linked: refresh shop link / photo daily
 async function lucaAutoLink(env) {
   const list = await partnerManifestRaw(env);
   const now = Date.now();
@@ -1099,17 +1121,19 @@ async function lucaAutoLink(env) {
     if (!e || typeof e.sku !== "string" || e.sku.indexOf("-") >= 0) continue;
     const sku = e.sku.trim().toUpperCase();
     if (!/^[A-Z0-9]{2,24}$/.test(sku)) continue;
-    if (e.linkTs && now - e.linkTs < LUCA_AUTOLINK_EVERY_MS) continue;
+    if (e.linkTs && now - e.linkTs < (e.shopify ? LUCA_AUTOLINK_RECHECK_MS : LUCA_AUTOLINK_EVERY_MS)) continue;
     due.push(sku);
     if (due.length >= 40) break;
   }
-  if (!due.length) return;
+  if (!due.length) return { tried: 0, linked: 0 };
   const results = new Map();
   for (const sku of due) results.set(sku, await lucaSetPatternMeta(env, sku));
   let inCat = null;
   for (const r of results.values()) if (r.linked) { inCat = await lucaCatalogueSet(env); break; }
   await lucaApplyLinks(env, results, inCat);
-  console.log("autolink: " + due.length + " tried, " + [...results.values()].filter(r => r.linked).length + " linked");
+  const linked = [...results.values()].filter(r => r.linked).length;
+  console.log("autolink: " + due.length + " tried, " + linked + " linked");
+  return { tried: due.length, linked };
 }
 // v74: the Luca-S catalogue for admin views — read-only. Built from Shopify
 // exactly like kits.json (buildCatalogue), falling back to the stored
@@ -2274,7 +2298,9 @@ async function handlePartnerApi(request, url, env, context) {
     if (!env.ENTITLEMENTS) return partnerJson(500, { ok:false, error:"storage not configured" });
     const pa = await pushAutoRun(env);
     let knit = null; try { knit = await knitSync(env, 15000); } catch (e) { knit = { ok:false, error: String(e.message || e).slice(0, 200) }; }   // v139
-    return partnerJson(200, { ok:true, ...pa, knit });
+    // v147: hourly, staged Studio kits link to a Shopify product that now has their SKU.
+    let autolink = null; try { autolink = await lucaAutoLink(env); } catch (e) { autolink = { error: String(e.message || e).slice(0, 200) }; }
+    return partnerJson(200, { ok:true, ...pa, knit, autolink });
   }
   // ── v114: Kit files (Luca-S team only) ─────────────────────────────────────
   // The design picture and the XSPro exports for a Luca-S kit, kept together
