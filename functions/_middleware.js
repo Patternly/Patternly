@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v144";
+const MW_VERSION = "v145";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -3733,6 +3733,64 @@ async function adminQuery(env, query, variables) {
   return json.data;
 }
 
+// ── v145: kits bought on the other Luca-S Shopify stores ────────────────────
+// Cristian 18 Dec 2026: buyers on luca-s.md and luca-s.ro must open their kit
+// patterns like luca-s.com buyers. They sign in to Patternly as usual (the
+// luca-s.com customer account, made from their email on first sign-in); their
+// orders on the other stores are matched by that same email.
+// Env EXTRA_SHOPS = short names, default "MD,RO" ("none" = off). Per name X:
+//   SHOP_X_STORE          e.g. something.myshopify.com (shop is skipped until set)
+//   SHOP_X_CLIENT_ID + SHOP_X_CLIENT_SECRET   Dev Dashboard app, read_orders
+//   (or SHOP_X_ADMIN_TOKEN, an older custom-app token)
+function extraShops(env) {
+  const raw = String(env.EXTRA_SHOPS == null ? "MD,RO" : env.EXTRA_SHOPS).trim();
+  if (!raw || raw.toLowerCase() === "none") return [];
+  const out = [];
+  for (const n of raw.split(",").map(s => s.trim().toUpperCase()).filter(s => /^[A-Z0-9_]{1,12}$/.test(s))) {
+    const store = String(env["SHOP_" + n + "_STORE"] || "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    if (!/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/i.test(store)) continue;
+    out.push({ name: n, store, token: env["SHOP_" + n + "_ADMIN_TOKEN"] || "",
+      id: env["SHOP_" + n + "_CLIENT_ID"] || "", secret: env["SHOP_" + n + "_CLIENT_SECRET"] || "" });
+  }
+  return out;
+}
+async function extraShopToken(sh) {
+  if (sh.token) return sh.token;
+  if (!sh.id || !sh.secret) return null;
+  const ck = "admin_token:" + sh.store;
+  const cached = cacheGet(ck);
+  if (cached) return cached;
+  const resp = await fetch(`https://${sh.store}/admin/oauth/access_token`, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded", "accept": "application/json" },
+    body: new URLSearchParams({ grant_type: "client_credentials", client_id: sh.id, client_secret: sh.secret }).toString()
+  });
+  if (!resp.ok) {
+    let detail = "";
+    try { detail = (await resp.text()).slice(0, 200); } catch (e) {}
+    throw new Error(sh.name + " admin token " + resp.status + (detail ? " — " + detail : ""));
+  }
+  const json = await resp.json();
+  if (!json.access_token) throw new Error(sh.name + " admin token missing from response");
+  const ttl = Math.min(((json.expires_in || 3600) - 120) * 1000, 45 * 60 * 1000);
+  cacheSet(ck, json.access_token, Math.max(ttl, 60000));
+  return json.access_token;
+}
+async function extraShopQuery(env, sh, query, variables) {
+  const token = await extraShopToken(sh);
+  if (!token) return null;
+  const version = env.SHOPIFY_API_VERSION || "2026-07";
+  const resp = await fetch(`https://${sh.store}/admin/api/${version}/graphql.json`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "X-Shopify-Access-Token": token },
+    body: JSON.stringify({ query, variables })
+  });
+  if (!resp.ok) throw new Error(sh.name + " admin API " + resp.status);
+  const json = await resp.json();
+  if (json.errors && json.errors.length) throw new Error(sh.name + " admin API: " + json.errors.map(e => e.message).join("; "));
+  return json.data;
+}
+
 // Tags are fetched alongside the email because every caller already makes this
 // round trip, so the subscription tag costs us nothing extra.
 const CUSTOMER_EMAIL_QUERY = `
@@ -3867,11 +3925,24 @@ async function ownedSkus(customerId, env) {
 
   const skus = new Set();     // kits genuinely paid for
   const voided = new Set();   // kits from cancelled or refunded lines
+  // v145: luca-s.com first (its errors still throw, as before), then every
+  // other Luca-S Shopify (luca-s.md, luca-s.ro …) by the same email. Another
+  // shop being down or not set up never blocks what luca-s.com grants.
+  const shops = [(q, v) => adminQuery(env, q, v)];
+  for (const sh of extraShops(env)) shops.push((q, v) => extraShopQuery(env, sh, q, v));
+  for (let si = 0; si < shops.length; si++) {
   let cursor = null;
   for (let page = 0; page < 10; page++) {       // up to 500 orders
-    const data = await adminQuery(env, ORDER_SKUS_QUERY, {
-      q: `email:${JSON.stringify(email)}`, cursor
-    });
+    let data;
+    try {
+      data = await shops[si](ORDER_SKUS_QUERY, {
+        q: `email:${JSON.stringify(email)}`, cursor
+      });
+    } catch (e) {
+      if (si === 0) throw e;
+      console.warn("extra shop lookup failed:", e.message);
+      break;
+    }
     const orders = data && data.orders;
     if (!orders) break;
     for (const o of orders.nodes) {
@@ -3890,6 +3961,7 @@ async function ownedSkus(customerId, env) {
     }
     if (!orders.pageInfo.hasNextPage) break;
     cursor = orders.pageInfo.endCursor;
+  }
   }
   // Cancelled or refunded revokes — including a kit latched earlier, so opening
   // a pattern and then refunding does not keep it forever. Buying the same kit
@@ -5303,6 +5375,13 @@ async function handleRequest(context) {
     // named, so a failure points at one layer instead of "it doesn't work".
     if (url.searchParams.get("debug") === "1") {
       const d = { step: "start" };
+      // v145: the other Luca-S stores (luca-s.md, luca-s.ro …): set up and reachable?
+      d.extraShops = [];
+      for (const sh of extraShops(env)) {
+        const r = { name: sh.name, store: sh.store };
+        try { r.tokenOk = !!(await extraShopToken(sh)); } catch (e) { r.tokenOk = false; r.error = String(e.message || e).slice(0, 160); }
+        d.extraShops.push(r);
+      }
       try {
         if (!env.SHOPIFY_ADMIN_TOKEN && !(env.SHOPIFY_CLIENT_ID && env.SHOPIFY_CLIENT_SECRET)) {
           d.step = "not-configured";
