@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v143";
+const MW_VERSION = "v144";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -811,7 +811,7 @@ async function knitSync(env, budgetMs) {
   const man = await knitManifest(env);
   if (!env.HUB_PATTERNS_KEY) { man.error = "HUB_PATTERNS_KEY is not set in Cloudflare Pages"; man.checked = Date.now(); await env.PATTERNS.put(KNIT_MAN, JSON.stringify(man), { httpMetadata: { contentType: "application/json" } }); return { ok: false, error: man.error }; }
   let list;
-  let missing = [];   // v143: hub pattern products with no PDF yet (hub v9.89), shown in Studio as "PDF needed"
+  let missing = [];   // v144: hub pattern products with no PDF yet (hub v9.89), shown in Studio as "PDF needed"
   try { const j = await (await knitHub(env, "list")).json(); list = j.files || []; missing = Array.isArray(j.missing) ? j.missing : []; }
   catch (e) { man.error = String(e.message || e).slice(0, 200); man.checked = Date.now(); await env.PATTERNS.put(KNIT_MAN, JSON.stringify(man), { httpMetadata: { contentType: "application/json" } }); return { ok: false, error: man.error }; }
   const had = new Map((man.files || []).map(f => [f.id, f]));
@@ -1024,31 +1024,92 @@ mutation SetPatternMetafield($metafields: [MetafieldsSetInput!]!) {
     userErrors { field message }
   }
 }`;
-async function lucaLinkSku(env, sku) {
+// v143: setting the metafield and dropping the staging entry are now separate
+// steps. Before, linking deleted the staging entry straight away even when the
+// product was not (yet) in the Storefront catalogue (wrong collection, not
+// published to the Headless channel), which would make a live kit vanish from
+// the app. Now the staging entry is only dropped once the SKU really is in the
+// catalogue; otherwise it is kept and marked shopify:true (metafield set).
+async function lucaSetPatternMeta(env, sku) {
   try {
     const d = await adminQuery(env, LUCA_PRODUCT_BY_SKU_QUERY, { q: "sku:" + sku });
     if (!d) return { linked: false, note: "Shopify Admin API is not configured — set the patternly.pattern metafield on the product by hand." };
     const nodes = (d.productVariants && d.productVariants.nodes) || [];
-    const hit = nodes.find(n => n && n.sku && String(n.sku).toUpperCase() === sku && n.product && n.product.id);
-    if (!hit) return { linked: false, note: "No Shopify product with SKU " + sku + " yet — press Link Shopify once the product is created." };
+    const hit = nodes.find(n => n && n.sku && String(n.sku).trim().toUpperCase() === sku && n.product && n.product.id);
+    if (!hit) return { linked: false, note: "No Shopify product with SKU " + sku + " yet — it links by itself once a product variant carries this exact SKU." };
     const m = await adminQuery(env, LUCA_SET_METAFIELD_MUTATION, { metafields: [{
       ownerId: hit.product.id, namespace: "patternly", key: "pattern",
       type: "single_line_text_field", value: sku
     }]});
     const errs = m && m.metafieldsSet && m.metafieldsSet.userErrors;
     if (errs && errs.length) return { linked: false, note: "Shopify refused the metafield: " + errs.map(e => e.message).join("; ") };
-    // v81: Shopify is the source of truth from here - delete the temporary
-    // staging entry (title/cover typed in the Studio) so the product's own
-    // title, photo and buy button take over everywhere without a shadow copy.
-    try {
-      const list = await partnerManifestRaw(env);
-      const idx = list.findIndex(e => e && typeof e.sku === "string" && e.sku.toUpperCase() === sku && e.sku.indexOf("-") < 0);
-      if (idx >= 0) { list.splice(idx, 1); await partnerManifestWrite(env, list); }
-    } catch (e) {}
-    return { linked: true, note: "Linked to “" + (hit.product.title || sku) + "”. It shows in the app once the product is in the Needlecraft Kits collection." };
+    return { linked: true, title: hit.product.title || sku };
   } catch (e) {
-    return { linked: false, note: "Could not link (" + e.message + ") — press Link Shopify to retry, or set the patternly.pattern metafield by hand." };
+    return { linked: false, note: "Could not link (" + e.message + ") — it is retried by itself, or press Link Shopify." };
   }
+}
+// Applies link results to the partner manifest in ONE write, re-reading it
+// first so a Studio save in between is not lost. results: Map UPPER sku ->
+// {linked, note}. inCat: Set of UPPER skus in the Storefront catalogue, or null
+// when it could not be read (then nothing is dropped).
+async function lucaApplyLinks(env, results, inCat) {
+  const list = await partnerManifestRaw(env);
+  const now = Date.now();
+  let changed = false;
+  for (let i = list.length - 1; i >= 0; i--) {
+    const e = list[i];
+    if (!e || typeof e.sku !== "string" || e.sku.indexOf("-") >= 0) continue;
+    const r = results.get(e.sku.toUpperCase());
+    if (!r) continue;
+    changed = true;
+    if (r.linked && inCat && inCat.has(e.sku.toUpperCase())) { list.splice(i, 1); continue; }
+    e.linkTs = now;
+    if (r.linked) { e.shopify = true; e.linkNote = "Linked; the app keeps the Studio copy until the product is in the Needlecraft Kits collection and on the Headless channel."; }
+    else { delete e.shopify; e.linkNote = r.note || ""; }
+  }
+  if (changed) await partnerManifestWrite(env, list);
+}
+async function lucaCatalogueSet(env) {
+  try {
+    const kits = await buildCatalogue(env);
+    if (!kits) return null;
+    return new Set(kits.map(k => String(k.sku).toUpperCase()));
+  } catch (e) { return null; }
+}
+async function lucaLinkSku(env, sku) {
+  const r = await lucaSetPatternMeta(env, sku);
+  let inCat = null;
+  if (r.linked) inCat = await lucaCatalogueSet(env);
+  try { await lucaApplyLinks(env, new Map([[sku, r]]), inCat); } catch (e) {}
+  if (!r.linked) return r;
+  if (inCat && inCat.has(sku)) return { linked: true, note: "Linked to “" + r.title + "”." };
+  return { linked: true, note: "Linked to “" + r.title + "”. The app keeps showing the Studio copy until the product is in the Needlecraft Kits collection." };
+}
+// v143: staged kits link themselves. Kits are made before their Shopify
+// product exists, so the link tried at upload usually finds nothing and the
+// kit stayed "not linked" for good (nobody pressed Link Shopify). Each time the
+// Studio pattern list loads, staged kits not tried in the last 6 hours are
+// tried again in the background (at most 40 per run).
+const LUCA_AUTOLINK_EVERY_MS = 6 * 3600 * 1000;
+async function lucaAutoLink(env) {
+  const list = await partnerManifestRaw(env);
+  const now = Date.now();
+  const due = [];
+  for (const e of list) {
+    if (!e || typeof e.sku !== "string" || e.sku.indexOf("-") >= 0) continue;
+    const sku = e.sku.trim().toUpperCase();
+    if (!/^[A-Z0-9]{2,24}$/.test(sku)) continue;
+    if (e.linkTs && now - e.linkTs < LUCA_AUTOLINK_EVERY_MS) continue;
+    due.push(sku);
+    if (due.length >= 40) break;
+  }
+  if (!due.length) return;
+  const results = new Map();
+  for (const sku of due) results.set(sku, await lucaSetPatternMeta(env, sku));
+  let inCat = null;
+  for (const r of results.values()) if (r.linked) { inCat = await lucaCatalogueSet(env); break; }
+  await lucaApplyLinks(env, results, inCat);
+  console.log("autolink: " + due.length + " tried, " + [...results.values()].filter(r => r.linked).length + " linked");
 }
 // v74: the Luca-S catalogue for admin views — read-only. Built from Shopify
 // exactly like kits.json (buildCatalogue), falling back to the stored
@@ -1655,7 +1716,7 @@ async function pushAutoRun(env) {
   return out;
 }
 
-async function handlePartnerApi(request, url, env) {
+async function handlePartnerApi(request, url, env, context) {
   const sub = url.pathname.slice(url.pathname.indexOf("/partner/") + "/partner/".length).replace(/\/+$/, "");
 
   // v79: partner application form (public — the /brands landing page posts
@@ -3245,6 +3306,8 @@ async function handlePartnerApi(request, url, env) {
   if (sub === "admin/patterns" && request.method === "GET") {
     if (!adminOk) return partnerJson(401, { ok:false, error:"admin key required" });
     { const d = scopeDenied(ADM, "patterns") && scopeDenied(ADM, "kitfiles"); if (d) return d; }   // v119: Kit files reads it for the legend QR
+    // v143: staged Luca-S kits link themselves to their Shopify product.
+    try { const job = lucaAutoLink(env).catch(e => console.warn("autolink failed:", e.message)); if (context && context.waitUntil) context.waitUntil(job); } catch (e) {}
     const list = await partnerManifestRaw(env);
     // v142: read the Shopify catalogue first. A Studio staging entry whose SKU
     // already has its Shopify product (patternly.pattern metafield set, e.g. by
@@ -3276,7 +3339,9 @@ async function handlePartnerApi(request, url, env) {
       }
       out.push({
         sku: e.sku, title: e.title || "", brand: e.brand || (staged ? "Luca-S" : ""),
-        luca: staged || undefined, unlinked: staged || undefined,
+        luca: staged || undefined, unlinked: (staged && e.shopify !== true) || undefined,
+        linkNote: staged ? (e.linkNote || "") : undefined,
+        staged: staged || undefined,
         listed: staged ? undefined : (e.listed === true),
         live: e.live !== false, image: e.image || "", buy: e.buy || "", uploadedAt: e.uploadedAt || "",
         code: code || "",
@@ -5120,7 +5185,7 @@ async function handleRequest(context) {
   }
 
   if (url.pathname.indexOf("/partner/") >= 0) {
-    return handlePartnerApi(request, url, env);
+    return handlePartnerApi(request, url, env, context);
   }
 
   // v85: clean kit URL for printed QR codes / Shopify redirects.
