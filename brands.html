@@ -529,6 +529,39 @@
 .kn-miss{opacity:.92}
 .kn-miss img{filter:grayscale(.35)}
 .kn-nd{background:color-mix(in srgb,var(--warn,#b25f10) 14%,transparent);color:var(--warn,#b25f10)}
+/* v96 Revenue: Plus vs pay-per-pattern, per customer (Cristian 18 Dec) */
+.rvc-bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:0 0 .8rem}
+.rvc-bar .seg{margin:0}
+.rvc-bar input[type=search]{flex:1 1 220px;max-width:340px;width:auto}
+.rvc-sum{font-size:.8rem;color:var(--muted);margin:0 0 .6rem}
+.rvc-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.rvc-row{display:grid;grid-template-columns:minmax(180px,1.4fr) 110px minmax(120px,1fr) minmax(160px,1.4fr) 90px;gap:.4rem .9rem;align-items:start;padding:.7rem .9rem;border-top:1px solid var(--line);font-size:.82rem;color:var(--ink)}
+.rvc-row:first-child{border-top:0}
+.rvc-head{background:var(--surface2);font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;padding:.5rem .9rem}
+.rvc-who b{display:block;font-weight:600;word-break:break-word}
+.rvc-who span{display:block;color:var(--muted);font-size:.76rem;word-break:break-all}
+.rvc-k{display:inline-block;border-radius:6px;padding:.12rem .5rem;font-size:.72rem;font-weight:600;white-space:nowrap}
+.rvc-k.plus{background:color-mix(in srgb,var(--rv-ios) 14%,transparent);color:var(--rv-ios)}
+.rvc-k.pattern{background:color-mix(in srgb,var(--rv-android) 16%,transparent);color:var(--rv-android)}
+.rvc-k.both{background:var(--accent-soft);color:var(--red)}
+.rvc-m{font-variant-numeric:tabular-nums}
+.rvc-m small,.rvc-pats small{display:block;color:var(--muted);font-size:.74rem}
+.rvc-now{display:inline-block;margin-top:.2rem;font-size:.7rem;font-weight:600;color:var(--ok)}
+.rvc-pats ul{list-style:none;margin:.2rem 0 0;padding:0}
+.rvc-pats li{font-size:.76rem;color:var(--ink);padding:.05rem 0}
+.rvc-pats li s{color:var(--muted)}
+.rvc-pats li em{font-style:normal;color:var(--muted)}
+.rvc-who .rvc-kin{display:none}
+.rvc-lab{display:none;font-size:.68rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.rvc-more{display:block;margin:.7rem auto 0}
+@media (max-width:760px){
+  .rvc-head{display:none}
+  .rvc-row{grid-template-columns:1fr 1fr}
+  .rvc-who{grid-column:1/-1;display:flex;justify-content:space-between;gap:.6rem}
+  .rvc-lab{display:block}
+  .rvc-ty{display:none}
+  .rvc-who .rvc-kin{display:inline-block;align-self:flex-start;flex:none}
+}
 .kn-sel{font:inherit;font-size:.82rem;font-weight:500;color:var(--ink);background:var(--surface2,#f6f4f5);border:1px solid var(--line,#e7e3e6);border-radius:10px;padding:.42rem .6rem;width:100%;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .6rem center;padding-right:1.8rem}
 </style>
 </head>
@@ -862,10 +895,11 @@
     <!-- ── Admin mode (Luca-S team, PA- key) ── -->
     <div id="tab-aov" style="display:none">
       <div class="card" id="rv-card" style="display:none">
-        <h2>Patternly Plus revenue <span class="pill owner" style="vertical-align:middle;margin-left:.3rem">Owner</span>
+        <h2>Patternly revenue <span class="pill owner" style="vertical-align:middle;margin-left:.3rem">Owner</span>
           <button class="ghost" id="rv-refresh" style="float:right;padding:.3rem .7rem;font-size:.76rem">Refresh</button></h2>
         <div class="rvbar">
           <div class="seg" id="rv-plat"><button type="button" data-v="all" class="on">All</button><button type="button" data-v="web">Web</button><button type="button" data-v="ios">iOS</button><button type="button" data-v="android">Android</button></div>
+          <div class="seg" id="rv-kind"><button type="button" data-v="all" class="on">Everything</button><button type="button" data-v="plus">Plus</button><button type="button" data-v="pattern">Patterns</button></div>
           <select id="rv-range" class="rvsel" aria-label="Date range"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="ytd">This year</option><option value="all">All time</option><option value="custom">Custom dates…</option></select>
           <div class="rvdates" id="rv-dates"><input type="date" id="rv-from"> <span>to</span> <input type="date" id="rv-to"> <button class="ghost" id="rv-apply" style="padding:.25rem .7rem;font-size:.74rem">Apply</button></div>
         </div>
@@ -877,6 +911,17 @@
         </div>
         <div class="rvsplit" id="rv-split"></div>
         <div class="note" id="rv-notes" style="margin:.7rem 0 0"></div>
+      </div>
+      <div class="card" id="rvc-card" style="display:none">
+        <h2>Customers: subscribed or bought <span class="pill owner" style="vertical-align:middle;margin-left:.3rem">Owner</span></h2>
+        <div class="note" style="margin:0 0 .7rem">Everyone who paid in the dates picked above, with Plus subscriptions and single pattern purchases kept apart. The platform buttons above filter this list too.</div>
+        <div class="rvc-bar">
+          <div class="seg" id="rvc-kind"><button type="button" data-v="all" class="on">All</button><button type="button" data-v="plus">Subscribed</button><button type="button" data-v="pattern">Bought patterns</button><button type="button" data-v="both">Both</button></div>
+          <input type="search" id="rvc-q" placeholder="Search name, email or kit" aria-label="Search customers">
+        </div>
+        <div class="rvc-sum" id="rvc-sum"></div>
+        <div id="rvc-box"><div class="note">Loading…</div></div>
+        <div class="note" id="rvc-notes" style="margin:.7rem 0 0"></div>
       </div>
       <div class="card">
         <h2>Program overview
@@ -3790,7 +3835,7 @@ function enterWorkspace(){
   buildTabbar();
   show('ws');
   if(SESSION.admin){
-    $('rv-card').style.display=SESSION.master?'':'none';
+    $('rv-card').style.display=SESSION.master?'':'none'; $('rvc-card').style.display=SESSION.master?'':'none';
     if(SESSION.master){ if(!RV_BOUND){ RV_BOUND=true; rvBind(); } RV.data=null; }
     showTab(tabFromHash()||'aov');
     if(hasScope('branding')){
@@ -6599,7 +6644,10 @@ async function pnSend(test){
 // ===== v40: Plus revenue (owner only) =====
 const RV_COL={web:'var(--rv-web)',ios:'var(--rv-ios)',android:'var(--rv-android)'}; // v87: colours follow light/dark
 const RV_LABEL={web:'Web (Shopify)',ios:'iOS (App Store)',android:'Android (Play Store)'};
-let RV={plat:'all',range:'30',from:'',to:'',data:null,loading:false};
+let RV={plat:'all',kind:'all',range:'30',from:'',to:'',data:null,loading:false};
+// v96: kind = all | plus | pattern. The server gives each store platform its total
+// and, inside it, the pay-per-pattern part (iosPat / androidPat); Plus = total - pattern.
+const rvV=(o,p,suf)=>{ suf=suf||''; const a=+o[p+suf]||0, pat=p==='web'?0:(+o[p+'Pat'+suf]||0); return RV.kind==='pattern'?pat:RV.kind==='plus'?a-pat:a; };
 const rvDay=d=>d.toISOString().slice(0,10);
 function rvRangeDates(){
   const now=new Date(); const to=rvDay(now);
@@ -6612,9 +6660,12 @@ function rvRangeDates(){
 }
 const rvGBP=v=>'\u00a3'+(Math.abs(v)>=1000?Math.round(v).toLocaleString('en-GB'):v.toFixed(2));
 function rvBind(){
-  $('rv-plat').querySelectorAll('button').forEach(b=>{ b.onclick=()=>{ RV.plat=b.dataset.v; $('rv-plat').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); rvRender(); }; });
+  $('rv-plat').querySelectorAll('button').forEach(b=>{ b.onclick=()=>{ RV.plat=b.dataset.v; $('rv-plat').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); rvRender(); rvcRender(); }; });
   // v86: the date range is one dropdown (Cristian) instead of six buttons.
   { const sel=$('rv-range'); sel.onchange=()=>{ RV.range=sel.value; $('rv-dates').classList.toggle('on',RV.range==='custom'); if(RV.range!=='custom') rvLoad(); else { const d=rvRangeDates(); if(!$('rv-from').value) $('rv-from').value=rvDay(new Date(Date.now()-29*86400000)); if(!$('rv-to').value) $('rv-to').value=d.to; } }; }
+  $('rv-kind').querySelectorAll('button').forEach(b=>{ b.onclick=()=>{ RV.kind=b.dataset.v; $('rv-kind').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); rvRender(); }; });
+  $('rvc-kind').querySelectorAll('button').forEach(b=>{ b.onclick=()=>{ RVC.kind=b.dataset.v; RVC.shown=100; $('rvc-kind').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); rvcRender(); }; });
+  { let t=0; $('rvc-q').oninput=()=>{ clearTimeout(t); t=setTimeout(()=>{ RVC.q=$('rvc-q').value.trim().toLowerCase(); RVC.shown=100; rvcRender(); },150); }; }
   $('rv-apply').onclick=()=>{ RV.from=$('rv-from').value; RV.to=$('rv-to').value; if(RV.from&&RV.to) rvLoad(); };
   $('rv-refresh').onclick=()=>rvLoad(true);
 }
@@ -6629,31 +6680,37 @@ async function rvLoad(force){
     RV.data=d; rvRender();
   }catch(e){ $('rv-tiles').innerHTML='<div class="err">Network error.</div>'; }
   finally{ RV.loading=false; }
+  rvcLoad(from,to,force);
 }
 function rvRender(){
   const d=RV.data; if(!d) return;
   const plats=RV.plat==='all'?['web','ios','android']:[RV.plat];
-  const sum=(k)=>plats.reduce((a,p)=>a+(+d.totals[p+k]||0),0);
-  const gross=plats.reduce((a,p)=>a+(+d.totals[p]||0),0), tx=sum('N');
-  const cnt={new:0,renewal:0,refund:0}; plats.forEach(p=>{ const c=d.counts[p]||{}; cnt.new+=c.new|0; cnt.renewal+=c.renewal|0; cnt.refund+=c.refund|0; });
-  const storeP=plats.filter(p=>p!=='web'); const netStore=storeP.reduce((a,p)=>a+(+d.net[p]||0),0); const netEst=storeP.some(p=>d.net[p+'Estimated']);
+  const K=RV.kind;
+  const gross=plats.reduce((a,p)=>a+rvV(d.totals,p),0), tx=plats.reduce((a,p)=>a+rvV(d.totals,p,'N'),0);
+  const cnt={new:0,renewal:0,refund:0,pattern:0,patternRefund:0}; plats.forEach(p=>{ const c=d.counts[p]||{}; for(const k in cnt) cnt[k]+=c[k]|0; });
+  const patGross=plats.reduce((a,p)=>a+(p==='web'?0:(+d.totals[p+'Pat']||0)),0);
+  const storeP=plats.filter(p=>p!=='web'); const netStore=storeP.reduce((a,p)=>a+rvV(d.net,p),0); const netEst=storeP.some(p=>d.net[p+'Estimated']);
   const act=plats.reduce((a,p)=>a+(p==='web'?(d.active.web|0):(d.active[p]|0)),0)+(RV.plat==='all'?(d.active.storeUnknown|0):0);
   const days=Math.round((Date.parse(d.to)-Date.parse(d.from))/86400000)+1;
   const tile=(num,lab,sub,hero)=>'<div class="ovtile rvtile'+(hero?' hero':'')+'"><div class="ovnum">'+num+'</div><div class="ovlab">'+lab+'</div>'+(sub?'<div class="rvsub">'+sub+'</div>':'')+'</div>';
   const oneDay=d.from===d.to, dayName=oneDay?(RV.range==='today'?'Today \u00b7 ':RV.range==='yesterday'?'Yesterday \u00b7 ':'')+rvRangeLabel({start:d.from,end:d.to}):'';
-  let h=tile(rvGBP(gross),'Gross revenue',oneDay?dayName:d.from+' \u2192 '+d.to+' \u00b7 '+days+' days',true)
-       +tile(String(tx),'Transactions',tx&&days>1?rvGBP(gross/days)+' per day':'')
-       +tile(String(cnt.new),'New subscriptions',(cnt.renewal?cnt.renewal+' renewal'+(cnt.renewal===1?'':'s'):'')+(cnt.refund?(cnt.renewal?' \u00b7 ':'')+cnt.refund+' refund'+(cnt.refund===1?'':'s'):''))
+  const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+  let h=tile(rvGBP(gross),K==='plus'?'Plus revenue':K==='pattern'?'Pattern sales':'Gross revenue',oneDay?dayName:d.from+' \u2192 '+d.to+' \u00b7 '+days+' days',true)
+       +tile(String(tx),'Transactions',tx&&days>1?rvGBP(gross/days)+' per day':'');
+  if(K!=='pattern') h+=tile(String(cnt.new),'New subscriptions',(cnt.renewal?plural(cnt.renewal,'renewal'):'')+(cnt.refund?(cnt.renewal?' \u00b7 ':'')+plural(cnt.refund,'refund'):''))
        +tile(d.active.web==null&&RV.plat==='web'?'\u2014':String(act),'Active subscribers',RV.plat==='all'?('web '+(d.active.web==null?'?':d.active.web)+' \u00b7 iOS '+d.active.ios+' \u00b7 Android '+d.active.android+(d.active.storeUnknown?' \u00b7 app '+d.active.storeUnknown:'')):'right now');
+  if(K!=='plus') h+=tile(String(cnt.pattern),'Patterns bought',(RV.plat==='web'?'only sold in the app':rvGBP(patGross)+(cnt.patternRefund?' \u00b7 '+plural(cnt.patternRefund,'refund'):'')));
   if(storeP.length) h+=tile(rvGBP(netStore),'Est. net from stores',(netEst?'after ~'+Math.round((1-d.net.storeTakeHomeAssumed)*100)+'% store fee (estimated)':'after store fees')+(RV.plat==='all'?' \u00b7 web not included':''));
   $('rv-tiles').innerHTML=h;
   rvChart(d,plats);
   // per-platform split table
   let t='<div class="ovtile"><table><thead><tr><th>Platform</th><th>Gross</th><th>Tx</th><th>Share</th></tr></thead><tbody>';
-  ['web','ios','android'].forEach(p=>{ const g=+d.totals[p]||0; t+='<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+RV_COL[p]+';margin-right:.4rem;vertical-align:-1px"></span>'+RV_LABEL[p]+'</td><td>'+rvGBP(g)+'</td><td>'+(d.totals[p+'N']|0)+'</td><td>'+(d.totals.all?Math.round(g/d.totals.all*100):0)+'%</td></tr>'; });
-  t+='<tr><td style="font-weight:700">Total</td><td style="font-weight:700">'+rvGBP(+d.totals.all||0)+'</td><td style="font-weight:700">'+(d.totals.allN|0)+'</td><td></td></tr></tbody></table></div>';
-  let c='<div class="ovtile"><table><thead><tr><th></th><th>New</th><th>Renewals</th><th>Refunds</th></tr></thead><tbody>';
-  ['web','ios','android'].forEach(p=>{ const x=d.counts[p]||{}; c+='<tr><td>'+RV_LABEL[p].split(' ')[0]+'</td><td>'+(x.new|0)+'</td><td>'+(x.renewal|0)+'</td><td>'+(x.refund|0)+'</td></tr>'; });
+  const allG=['web','ios','android'].reduce((a,p)=>a+rvV(d.totals,p),0), allN=['web','ios','android'].reduce((a,p)=>a+rvV(d.totals,p,'N'),0);
+  ['web','ios','android'].forEach(p=>{ const g=rvV(d.totals,p); t+='<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+RV_COL[p]+';margin-right:.4rem;vertical-align:-1px"></span>'+RV_LABEL[p]+'</td><td>'+rvGBP(g)+'</td><td>'+rvV(d.totals,p,'N')+'</td><td>'+(allG?Math.round(g/allG*100):0)+'%</td></tr>'; });
+  t+='<tr><td style="font-weight:700">Total</td><td style="font-weight:700">'+rvGBP(allG)+'</td><td style="font-weight:700">'+allN+'</td><td></td></tr></tbody></table></div>';
+  const showSub=K!=='pattern', showPat=K!=='plus';
+  let c='<div class="ovtile"><table><thead><tr><th></th>'+(showSub?'<th>New Plus</th><th>Renewals</th><th>Refunds</th>':'')+(showPat?'<th>Patterns</th>'+(showSub?'':'<th>Refunds</th>'):'')+'</tr></thead><tbody>';
+  ['web','ios','android'].forEach(p=>{ const x=d.counts[p]||{}; c+='<tr><td>'+RV_LABEL[p].split(' ')[0]+'</td>'+(showSub?'<td>'+(x.new|0)+'</td><td>'+(x.renewal|0)+'</td><td>'+(x.refund|0)+'</td>':'')+(showPat?'<td>'+(x.pattern|0)+'</td>'+(showSub?'':'<td>'+(x.patternRefund|0)+'</td>'):'')+'</tr>'; });
   c+='</tbody></table></div>';
   $('rv-split').innerHTML=t+c;
   const notes=(d.notes||[]).slice(); notes.push('Store amounts converted from USD at '+d.fxUsdGbp+' (set FX_USD_GBP in Cloudflare to change).');
@@ -6675,11 +6732,11 @@ function rvChart(d,plats){
     let end; if(mode==='day') end=new Date(cur.getTime()); else if(mode==='week') end=new Date(cur.getTime()+6*86400000); else end=new Date(Date.UTC(cur.getUTCFullYear(),cur.getUTCMonth()+1,0));
     if(end.getTime()>to) end=new Date(to);
     const b={start:rvDay(cur),end:rvDay(end),web:0,ios:0,android:0};
-    for(let t=cur.getTime();t<=end.getTime();t+=86400000){ const s=byDay.get(rvDay(new Date(t))); if(s){ b.web+=s.web; b.ios+=s.ios; b.android+=s.android; } }
+    for(let t=cur.getTime();t<=end.getTime();t+=86400000){ const s=byDay.get(rvDay(new Date(t))); if(s){ b.web+=rvV(s,'web'); b.ios+=rvV(s,'ios'); b.android+=rvV(s,'android'); } }
     buckets.push(b); cur=new Date(end.getTime()+86400000);
   }
-  const prevSel=RV_CH&&RV_CH.mode===mode&&RV_CH.from===d.from&&RV_CH.to===d.to?RV_CH.sel:-1;
-  RV_CH={d,plats,mode,buckets,from:d.from,to:d.to,sel:prevSel};
+  const prevSel=RV_CH&&RV_CH.mode===mode&&RV_CH.from===d.from&&RV_CH.to===d.to&&RV_CH.kind===RV.kind?RV_CH.sel:-1;
+  RV_CH={d,plats,mode,buckets,from:d.from,to:d.to,kind:RV.kind,sel:prevSel};
   const per=mode==='day'?'Daily':mode==='week'?'Weekly':'Monthly';
   $('rv-legend').innerHTML='<div class="rvlg-k">'+plats.map(p=>'<span style="--c:'+RV_COL[p]+'">'+RV_LABEL[p].split(' ')[0]+'</span>').join('')+'</div><div class="rvlg-m">'+per+' · GBP</div>';
   rvDraw();
@@ -6741,6 +6798,51 @@ function rvRangeLabel(b){
 }
 { let rvRT=0; window.addEventListener('resize',()=>{ clearTimeout(rvRT); rvRT=setTimeout(()=>{ if(RV_CH&&$('rv-chart')&&$('rv-chart').clientWidth) rvDraw(); },150); }); }
 let RV_BOUND=false;
+// ===== v96: revenue per customer: subscribed (Plus) vs bought patterns =====
+let RVC={kind:'all',q:'',data:null,shown:100,key:''};
+async function rvcLoad(from,to,force){
+  const key=from+'|'+to; if(!force&&RVC.data&&RVC.key===key) return rvcRender();
+  RVC.key=key; $('rvc-box').innerHTML='<div class="note">Loading\u2026</div>'; $('rvc-sum').textContent='';
+  try{
+    const r=await fetch(API+'admin/revenue/customers?from='+from+'&to='+to+(force?'&_='+Date.now():''),{headers:adminHeaders(),cache:'no-store'});
+    const d=await r.json().catch(()=>({}));
+    if(RVC.key!==key) return;
+    if(!r.ok||!d.ok){ $('rvc-box').innerHTML='<div class="err">'+escA(d.error||'Could not load customers.')+'</div>'; return; }
+    RVC.data=d; RVC.shown=100; rvcRender();
+  }catch(e){ if(RVC.key===key) $('rvc-box').innerHTML='<div class="err">Network error.</div>'; }
+}
+function rvcRender(){
+  const d=RVC.data; if(!d) return;
+  const P={web:'Web',ios:'iOS',android:'Android'};
+  const rows=d.customers.filter(c=>{
+    if(RVC.kind!=='all'&&c.kind!==RVC.kind) return false;
+    if(RV.plat!=='all'&&c.plats.indexOf(RV.plat)<0) return false;
+    if(RVC.q){ const hay=[c.name,c.email,c.cid].concat(c.pattern.items.map(i=>(i.sku||'')+' '+(i.title||''))).join(' ').toLowerCase(); if(hay.indexOf(RVC.q)<0) return false; }
+    return true; });
+  const n={plus:0,pattern:0,both:0}; d.customers.forEach(c=>{ n[c.kind]++; });
+  const tot=rows.reduce((a,c)=>a+c.plus.gbp+c.pattern.gbp,0);
+  $('rvc-sum').textContent=rows.length+' of '+d.customers.length+' customers \u00b7 '+rvGBP(tot)+' \u00b7 subscribed only '+n.plus+', bought patterns only '+n.pattern+', both '+n.both;
+  if(!rows.length){ $('rvc-box').innerHTML='<div class="note">'+(d.customers.length?'No customers match this filter.':'No payments in these dates.')+'</div>'; }
+  else {
+    const kindLab={plus:'Subscribed',pattern:'Bought',both:'Both'};
+    const when=ms=>ms?new Date(ms).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'}):'';
+    const money=(b,w)=>b.n||b.refund?rvGBP(b.gbp)+'<small>'+b.n+' '+w+(b.n===1?'':'s')+(b.refund?' \u00b7 '+b.refund+' refund'+(b.refund===1?'':'s'):'')+'</small>':'<small>\u2014</small>';
+    let h='<div class="rvc-list"><div class="rvc-row rvc-head"><div>Customer</div><div>Type</div><div>Plus</div><div>Patterns</div><div>Last paid</div></div>';
+    rows.slice(0,RVC.shown).forEach(c=>{
+      const items=c.pattern.items.map(i=>{ const nm=i.sku?escA(i.sku)+(i.title?' \u00b7 '+escA(i.title):''):i.upload?'Own chart (upload or scan)':'Paid, no pattern opened yet'; return '<li>'+(i.refunded?'<s>'+nm+'</s> <em>refunded</em>':nm)+'</li>'; }).join('');
+      h+='<div class="rvc-row"><div class="rvc-who"><div><b>'+escA(c.name||c.email||(/^\d+$/.test(c.cid)?'Customer '+c.cid:'App user, not signed in'))+'</b>'+(c.name&&c.email?'<span>'+escA(c.email)+'</span>':'')+'<span>'+c.plats.map(p=>P[p]||p).join(', ')+'</span></div><span class="rvc-k rvc-kin '+c.kind+'">'+kindLab[c.kind]+'</span></div>'
+        +'<div class="rvc-ty"><span class="rvc-k '+c.kind+'">'+kindLab[c.kind]+'</span></div>'
+        +'<div class="rvc-m"><span class="rvc-lab">Plus</span>'+money(c.plus,'payment')+(c.plusNow?'<span class="rvc-now">Plus active now</span>':'')+'</div>'
+        +'<div class="rvc-m rvc-pats"><span class="rvc-lab">Patterns</span>'+money(c.pattern,'pattern')+(items?'<ul>'+items+'</ul>':'')+'</div>'
+        +'<div class="rvc-m"><span class="rvc-lab">Last paid</span>'+when(c.last)+'</div></div>';
+    });
+    h+='</div>';
+    if(rows.length>RVC.shown) h+='<button class="ghost rvc-more" id="rvc-more">Show more ('+(rows.length-RVC.shown)+')</button>';
+    $('rvc-box').innerHTML=h;
+    const m=$('rvc-more'); if(m) m.onclick=()=>{ RVC.shown+=100; rvcRender(); };
+  }
+  $('rvc-notes').innerHTML=(d.notes||[]).map(escA).join('<br>');
+}
 // ── brands ──
 function brandFormShow(mode, rec){
   BRAND_EDIT_KEY = (mode==='edit' && rec) ? rec.key : null;

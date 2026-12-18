@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v144";
+const MW_VERSION = "v145";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -2625,9 +2625,12 @@ async function handlePartnerApi(request, url, env, context) {
     const fx = Number(env.FX_USD_GBP) > 0 ? Number(env.FX_USD_GBP) : REV_FX_USD_GBP;
     const r2 = v => Math.round(v * 100) / 100;
 
-    const days = new Map();   // d -> {web,ios,android, webN,iosN,androidN}
-    const day = d => { let x = days.get(d); if (!x) { x = { d, web:0, ios:0, android:0, webN:0, iosN:0, androidN:0 }; days.set(d, x); } return x; };
-    const counts = { web:{ new:0, renewal:0, refund:0 }, ios:{ new:0, renewal:0, refund:0, trial:0 }, android:{ new:0, renewal:0, refund:0, trial:0 } };
+    // v145: iosPat/androidPat = the part of ios/android that is pay-per-pattern
+    // (patternly_pattern_*), so Studio can show Plus and pattern sales apart.
+    const days = new Map();   // d -> {web,ios,android, webN,iosN,androidN, iosPat,androidPat, iosPatN,androidPatN}
+    const day = d => { let x = days.get(d); if (!x) { x = { d, web:0, ios:0, android:0, webN:0, iosN:0, androidN:0, iosPat:0, androidPat:0, iosPatN:0, androidPatN:0 }; days.set(d, x); } return x; };
+    const counts = { web:{ new:0, renewal:0, refund:0 }, ios:{ new:0, renewal:0, refund:0, trial:0, pattern:0, patternRefund:0 }, android:{ new:0, renewal:0, refund:0, trial:0, pattern:0, patternRefund:0 } };
+    const netPat = { ios:0, android:0 };
     const net = { ios:0, android:0, iosKnown:true, androidKnown:true };
     const notes = [];
 
@@ -2658,12 +2661,22 @@ async function handlePartnerApi(request, url, env, context) {
           const x = day(d);
           const gbp = (m.cur === "GBP" && m.amt != null) ? m.amt : (m.usd != null ? m.usd * fx : 0);
           const isRefund = m.t === "REFUND" || gbp < 0;
-          if (isRefund) { counts[plat].refund++; }
+          const isPat = PPP_PRODUCT_RE.test(String(m.p || ""));   // v145: one-time pattern unlock, not Plus
+          if (isPat) {
+            if (isRefund) counts[plat].patternRefund++;
+            else if (m.t === "INITIAL_PURCHASE" || m.t === "NON_RENEWING_PURCHASE") counts[plat].pattern++;
+            else continue;
+            x[plat + "Pat"] += gbp; x[plat + "PatN"] += isRefund ? -1 : 1;
+          }
+          else if (isRefund) { counts[plat].refund++; }
           else if (m.t === "INITIAL_PURCHASE" || m.t === "NON_RENEWING_PURCHASE") { counts[plat].new++; if (m.tc) counts[plat].trial++; }
           else if (m.t === "RENEWAL" || m.t === "PRODUCT_CHANGE") { counts[plat].renewal++; }
           else continue;                         // cancellations, billing issues etc. carry no money
           x[plat] += gbp; x[plat + "N"] += isRefund ? -1 : 1;
-          if (m.tk != null) net[plat] += gbp * m.tk; else { net[plat] += gbp * REV_HISTORY_TAKEHOME; net[plat + "Known"] = false; }
+          const share = m.tk != null ? m.tk : REV_HISTORY_TAKEHOME;
+          if (m.tk == null) net[plat + "Known"] = false;
+          net[plat] += gbp * share;
+          if (isPat) netPat[plat] += gbp * share;
         }
         if (!listed.list_complete) cursor = listed.cursor; else break;
       }
@@ -2762,15 +2775,141 @@ async function handlePartnerApi(request, url, env, context) {
       active.web = [...until.values()].filter(u => u > now).length;
     } catch (e) { active.web = null; }
 
-    const series = [...days.values()].sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d:x.d, web:r2(x.web), ios:r2(x.ios), android:r2(x.android), webN:x.webN, iosN:x.iosN, androidN:x.androidN }));
-    const totals = { web:0, ios:0, android:0, webN:0, iosN:0, androidN:0 };
-    for (const x of days.values()) { totals.web += x.web; totals.ios += x.ios; totals.android += x.android; totals.webN += x.webN; totals.iosN += x.iosN; totals.androidN += x.androidN; }
-    for (const k of ["web","ios","android"]) totals[k] = r2(totals[k]);
+    const series = [...days.values()].sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d:x.d, web:r2(x.web), ios:r2(x.ios), android:r2(x.android), webN:x.webN, iosN:x.iosN, androidN:x.androidN, iosPat:r2(x.iosPat), androidPat:r2(x.androidPat), iosPatN:x.iosPatN, androidPatN:x.androidPatN }));
+    const totals = { web:0, ios:0, android:0, webN:0, iosN:0, androidN:0, iosPat:0, androidPat:0, iosPatN:0, androidPatN:0 };
+    for (const x of days.values()) for (const k of Object.keys(totals)) totals[k] += x[k] || 0;
+    for (const k of ["web","ios","android","iosPat","androidPat"]) totals[k] = r2(totals[k]);
     totals.all = r2(totals.web + totals.ios + totals.android);
     totals.allN = totals.webN + totals.iosN + totals.androidN;
     return partnerJson(200, { ok:true, from, to, currency:"GBP", fxUsdGbp: fx, totals, series, counts,
-      net: { ios: r2(net.ios), android: r2(net.android), iosEstimated: !net.iosKnown || from <= REV_HISTORY_UNTIL, androidEstimated: !net.androidKnown || from <= REV_HISTORY_UNTIL, storeTakeHomeAssumed: REV_HISTORY_TAKEHOME },
+      net: { ios: r2(net.ios), android: r2(net.android), iosPat: r2(netPat.ios), androidPat: r2(netPat.android), iosEstimated: !net.iosKnown || from <= REV_HISTORY_UNTIL, androidEstimated: !net.androidKnown || from <= REV_HISTORY_UNTIL, storeTakeHomeAssumed: REV_HISTORY_TAKEHOME },
       active, notes });
+  }
+  // ── v145: revenue per customer (owner only) ───────────────────────────────
+  // GET admin/revenue/customers?from=YYYY-MM-DD&to=YYYY-MM-DD
+  // One row per customer who paid in the range: Plus (store + Shopify web) and
+  // pay-per-pattern purchases kept apart, the patterns each one bought, and
+  // whether Plus is running for them right now. Studio filters and searches it.
+  if (sub === "admin/revenue/customers" && request.method === "GET") {
+    if (!adminOk) return partnerJson(401, { ok:false, error:"admin key required" });
+    if (!ADM.master) return partnerJson(403, { ok:false, error:"Only the owner can see revenue." });
+    if (!env.ENTITLEMENTS) return partnerJson(503, { ok:false, error:"storage not configured" });
+    const dayOk = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + "T00:00:00Z"));
+    const today = new Date().toISOString().slice(0, 10);
+    let from = String(url.searchParams.get("from") || "").trim();
+    let to = String(url.searchParams.get("to") || "").trim();
+    if (!dayOk(to)) to = today;
+    if (!dayOk(from)) from = new Date(Date.parse(to + "T00:00:00Z") - 29 * 86400000).toISOString().slice(0, 10);
+    if (from > to) { const t = from; from = to; to = t; }
+    const fromMs = Date.parse(from + "T00:00:00Z"), toMs = Date.parse(to + "T23:59:59.999Z");
+    const fx = Number(env.FX_USD_GBP) > 0 ? Number(env.FX_USD_GBP) : REV_FX_USD_GBP;
+    const r2 = v => Math.round(v * 100) / 100;
+    const rows = new Map();   // cid (or "e:<email>" for a web order without an account) -> row
+    const row = id => { let r = rows.get(id); if (!r) { r = { cid: id.startsWith("e:") ? "" : id, email: id.startsWith("e:") ? id.slice(2) : "", name: "", last: 0, plats: [], plus: { gbp:0, n:0, refund:0 }, pattern: { gbp:0, n:0, refund:0, items: [] }, plusNow: null }; rows.set(id, r); } return r; };
+    const addPlat = (r, p) => { if (r.plats.indexOf(p) < 0) r.plats.push(p); };
+    const notes = [];
+
+    // 1. store purchases from the live ledger (rev:, v90)
+    const startKey = "rev:" + String(fromMs).padStart(13, "0");
+    const endKey = "rev:" + String(toMs).padStart(13, "0") + ":\uffff";
+    let cursor;
+    for (let page = 0; page < 20; page++) {
+      const listed = await env.ENTITLEMENTS.list({ prefix: "rev:", limit: 1000, cursor });
+      for (const k of listed.keys) {
+        if (k.name < startKey || k.name > endKey) continue;
+        const m = k.metadata || {};
+        if (m.e && m.e !== "PRODUCTION") continue;
+        const plat = m.s === "APP_STORE" || m.s === "MAC_APP_STORE" ? "ios" : m.s === "PLAY_STORE" || m.s === "AMAZON" ? "android" : null;
+        if (!plat || !m.u) continue;
+        const gbp = (m.cur === "GBP" && m.amt != null) ? m.amt : (m.usd != null ? m.usd * fx : 0);
+        const isRefund = m.t === "REFUND" || gbp < 0;
+        const isPat = PPP_PRODUCT_RE.test(String(m.p || ""));
+        if (!isRefund && !["INITIAL_PURCHASE", "NON_RENEWING_PURCHASE", "RENEWAL", "PRODUCT_CHANGE"].includes(m.t)) continue;
+        const r = row(String(m.u));
+        const b = isPat ? r.pattern : r.plus;
+        b.gbp += gbp; if (isRefund) b.refund++; else b.n++;
+        addPlat(r, plat);
+        r.last = Math.max(r.last, Number(k.name.slice(4, 17)) || 0);
+      }
+      if (!listed.list_complete) cursor = listed.cursor; else break;
+    }
+    if (from <= REV_HISTORY_UNTIL) notes.push("Store sales before " + REV_HISTORY_UNTIL + " came from a RevenueCat export without customers, so they are not listed here.");
+
+    // 2. Shopify web Plus orders
+    try {
+      const plans = plusPlans(env);
+      const q = "(" + [...plans.keys()].map(s => "sku:" + s).join(" OR ") + ") AND created_at:>=" + from + " AND created_at:<=" + to;
+      let oc = null;
+      for (let page = 0; page < 20; page++) {
+        const data = await adminQuery(env, REV_ORDERS_QUERY, { q, cursor: oc });
+        const orders = data && data.orders;
+        if (!orders) break;
+        for (const o of orders.nodes) {
+          const d = String(o.createdAt).slice(0, 10);
+          if (d < from || d > to) continue;
+          let amt = 0, hasPlus = false, voided = false;
+          for (const li of o.lineItems.nodes) {
+            if (!li.sku || !plans.has(String(li.sku).trim().toUpperCase())) continue;
+            hasPlus = true;
+            if (lineIsVoid(o, li)) { voided = true; continue; }
+            const unit = li.discountedUnitPriceSet && li.discountedUnitPriceSet.shopMoney ? Number(li.discountedUnitPriceSet.shopMoney.amount) : 0;
+            amt += unit * (li.quantity | 0);
+          }
+          if (!hasPlus) continue;
+          const em = String((o.customer && o.customer.email) || o.email || "").trim().toLowerCase();
+          const cid = o.customer && o.customer.id ? String(o.customer.id).replace(/^gid:\/\/shopify\/Customer\//, "") : "";
+          if (!cid && !em) continue;
+          const r = row(cid || "e:" + em);
+          if (!r.email && em) r.email = em;
+          if (voided && amt === 0) r.plus.refund++; else { r.plus.gbp += amt; r.plus.n++; }
+          addPlat(r, "web");
+          r.last = Math.max(r.last, Date.parse(o.createdAt) || 0);
+        }
+        if (!orders.pageInfo.hasNextPage) break;
+        oc = orders.pageInfo.endCursor;
+      }
+    } catch (e) { notes.push("Shopify web orders unavailable: " + (e.message || String(e))); }
+
+    // 3. per customer: patterns bought (ppbuy:), Plus in the app right now (plusiap:)
+    const list = [...rows.values()].sort((a, b) => b.last - a.last).slice(0, 1000);
+    if (rows.size > 1000) notes.push("Showing the 1,000 most recent customers of " + rows.size + ". Pick a shorter range to see the rest.");
+    for (const r of list) {
+      if (!r.cid) continue;
+      if (r.pattern.n || r.pattern.refund) {
+        for (const b of await pppBuys(env, r.cid)) {
+          if (!(b.ts >= fromMs - 3600000 && b.ts <= toMs + 3600000)) continue;
+          r.pattern.items.push({ key: b.used || "", band: b.b | 0, ts: b.ts || 0, refunded: !!b.rf });
+        }
+      }
+      try {
+        const ia = JSON.parse((await env.ENTITLEMENTS.get("plusiap:" + r.cid)) || "null");
+        if (ia && ia.active && ia.expiresMs > Date.now()) r.plusNow = { until: ia.expiresMs, plan: ia.plan || null };
+      } catch (e) {}
+    }
+    // kit titles for the patterns, emails and names from Shopify
+    const skus = new Set();
+    for (const r of list) for (const it of r.pattern.items) if (it.key.startsWith("k:")) skus.add(it.key.slice(2));
+    const titles = {};
+    for (const s of skus) { try { titles[s] = await kitTitleFor(env, s); } catch (e) {} }
+    for (const r of list) for (const it of r.pattern.items) { if (it.key.startsWith("k:")) { it.sku = it.key.slice(2); it.title = titles[it.sku] || ""; } else if (it.key) it.upload = true; }
+    const ids = list.filter(r => /^\d{1,20}$/.test(r.cid)).map(r => r.cid);   // RevenueCat anonymous ids are not Shopify customers
+    for (let i = 0; i < ids.length; i += 50) {
+      try {
+        const d = await adminQuery(env, REV_CUSTOMER_NODES_QUERY, { ids: ids.slice(i, i + 50).map(id => "gid://shopify/Customer/" + id) });
+        for (const n of (d && d.nodes) || []) {
+          if (!n || !n.id) continue;
+          const r = rows.get(String(n.id).replace(/^gid:\/\/shopify\/Customer\//, ""));
+          if (!r) continue;
+          if (n.email) r.email = String(n.email).toLowerCase();
+          r.name = [n.firstName, n.lastName].filter(Boolean).join(" ");
+        }
+      } catch (e) { notes.push("Some customer names could not be read from Shopify."); break; }
+    }
+    for (const r of list) {
+      r.plus.gbp = r2(r.plus.gbp); r.pattern.gbp = r2(r.pattern.gbp);
+      r.kind = (r.plus.n || r.plus.refund) && (r.pattern.n || r.pattern.refund) ? "both" : (r.pattern.n || r.pattern.refund) ? "pattern" : "plus";
+    }
+    return partnerJson(200, { ok:true, from, to, currency:"GBP", customers: list, total: rows.size, notes });
   }
   if (sub === "admin/users" && request.method === "GET") {
     if (!adminOk) return partnerJson(401, { ok:false, error:"admin key required" });
@@ -3977,6 +4116,9 @@ const REV_HISTORY = [
   ["2026-10-16", 26.26, 1, 7.92, 2],
   ["2026-10-18", 3.99, 1, 0.0, 0]
 ];
+// v145: names for Studio revenue per customer (owner only)
+const REV_CUSTOMER_NODES_QUERY =
+  `query($ids:[ID!]!){ nodes(ids:$ids){ ... on Customer { id email firstName lastName } } }`;
 const REV_ORDERS_QUERY = `
 query RevOrders($q: String!, $cursor: String) {
   orders(first: 50, query: $q, after: $cursor, sortKey: CREATED_AT) {
@@ -3986,7 +4128,7 @@ query RevOrders($q: String!, $cursor: String) {
       cancelledAt
       displayFinancialStatus
       email
-      customer { email numberOfOrders }
+      customer { id email numberOfOrders }
       lineItems(first: 50) {
         nodes { sku quantity refundableQuantity discountedUnitPriceSet { shopMoney { amount currencyCode } } }
       }
