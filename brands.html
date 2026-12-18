@@ -4,7 +4,7 @@
   Proprietary software: no part of this code may be copied, modified, reused or
   redistributed without written permission from UK Luca-S LTD.
   Third-party parts keep their own licences (noted where they appear).
-  Studio v94
+  Studio v95
 -->
 <html lang="en">
 <head>
@@ -4810,6 +4810,24 @@ function ksWmfPen(b){ // first CreatePenIndirect colour in a Windows metafile
       p+=sz*2; } }catch(e){}
   return null;
 }
+// v95: a French knot in the key is a small bitmap (DIB) inside the WMF, not a pen: its main colour
+// (not white, not black) is the chart's knot colour, e.g. light blue in BU5120
+function ksWmfDib(b){
+  try{ const dv=new DataView(b.buffer,b.byteOffset,b.byteLength); let p=dv.getUint16(2,true)*2;
+    while(p+6<=b.length){ const sz=dv.getUint32(p,true), fn=dv.getUint16(p+4,true); if(!sz) break;
+      if(fn===0x0B41||fn===0x0F43||fn===0x0940){ const end=Math.min(b.length,p+sz*2); let h=-1;
+        for(let q=p+6;q+40<=end;q+=2){ if(dv.getUint32(q,true)===40){ h=q; break; } }
+        if(h>=0){ const bpp=dv.getUint16(h+14,true), nc=dv.getUint32(h+32,true)||(bpp<=8?1<<bpp:0), pal=[];
+          for(let i=0;i<nc;i++){ const o=h+40+i*4; pal.push([b[o+2],b[o+1],b[o]]); }
+          const px=h+40+nc*4, cnt={}; const add=c=>{ if(!c) return; const lum=c[0]+c[1]+c[2]; if(lum>=750||lum<=15) return; const k=c.join(','); cnt[k]=(cnt[k]||0)+1; };
+          if(bpp===4) for(let q=px;q<end;q++){ add(pal[b[q]>>4]); add(pal[b[q]&15]); }
+          else if(bpp===8) for(let q=px;q<end;q++) add(pal[b[q]]);
+          else if(bpp===24||bpp===32){ const st=bpp/8; for(let q=px;q+st<=end;q+=st) add([b[q+2],b[q+1],b[q]]); }
+          const top=Object.entries(cnt).sort((x,y)=>y[1]-x[1])[0];
+          if(top) return '#'+top[0].split(',').map(v=>(+v).toString(16).padStart(2,'0')).join(''); } }
+      p+=sz*2; } }catch(e){}
+  return null;
+}
 async function ksPngColour(b){
   try{ const bmp=await createImageBitmap(new Blob([b],{type:'image/png'})); const c=document.createElement('canvas'); c.width=bmp.width; c.height=bmp.height;
     const x=c.getContext('2d'); x.drawImage(bmp,0,0); const d=x.getImageData(bmp.width>>1,bmp.height>>1,1,1).data;
@@ -4854,8 +4872,9 @@ async function ksReadAll(files){
     if(!P.back.length&&!P.knots.length){ for(const row of R.rows){ for(let k=0;k<row.length;k++){ const m2=/^(\d+)\s*strand/i.exec(row[k].t); if(m2){ P.back.push({thread:(row[k+2]&&row[k+2].t)||'',strands:+m2[1],name:(row[k+1]&&row[k+1].t)||''}); break; } } } }
     // v94: one WMF picture per backstitch row, then one per French knot row, at the end of the key. Keep the
     // pictures in place (a knot dot has no pen, so filtering out empty pens shifted every line by one: BU5120)
-    const wm=ksBlips(s,'wmetafile').map(ksWmfPen), w0=wm.length-P.back.length-P.knots.length;
-    if(w0>=0) P.back.forEach((b,i)=>{ if(wm[w0+i]) b.line=wm[w0+i]; });
+    const wb=ksBlips(s,'wmetafile'), wm=wb.map(ksWmfPen), w0=wm.length-P.back.length-P.knots.length;
+    if(w0>=0){ P.back.forEach((b,i)=>{ if(wm[w0+i]) b.line=wm[w0+i]; });
+      P.knots.forEach((k,i)=>{ const c=ksWmfDib(wb[w0+P.back.length+i])||wm[w0+P.back.length+i]; if(c) k.line=c; }); }   // v95: knot dot colour from the key
   }
   // Key with swatches (often the Russian one): thread colours, and symbols/sizes if there is no English key
   if(byKind.key){
@@ -5229,7 +5248,7 @@ async function ksLegendPdf(P,meta){
     const rh0=rh; rh=bh;
     KN.forEach((k,i)=>{ const ci=Math.floor(i/perK), ri=i%perK; const ix=P.colours.findIndex(c=>c.thread===k.thread);
       const rgb=(ix>=0&&P.colours[ix].rgb)||k.rgb||'#1d1a1f';   // v94: same thread = same swatch
-      row(M+ci*(colW+GAP),yy+ri*bh,{nr:ix>=0?ix+1:'',rgb,thread:k.thread,small:k.strands>1?'2 strands':'1 strand',knot:rgb,stitches:k.stitches,metres:k.metres}); });
+      row(M+ci*(colW+GAP),yy+ri*bh,{nr:ix>=0?ix+1:'',rgb,thread:k.thread,small:k.strands>1?'2 strands':'1 strand',knot:k.line||rgb,stitches:k.stitches,metres:k.metres}); });
     rh=rh0;
   }
   // bottom strip: the Icon strip from layout I (v67)
