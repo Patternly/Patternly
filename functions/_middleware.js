@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v145";
+const MW_VERSION = "v146";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -3733,7 +3733,7 @@ async function adminQuery(env, query, variables) {
   return json.data;
 }
 
-// ── v145: kits bought on the other Luca-S Shopify stores ────────────────────
+// ── v146: kits bought on the other Luca-S Shopify stores ────────────────────
 // Cristian 18 Dec 2026: buyers on luca-s.md and luca-s.ro must open their kit
 // patterns like luca-s.com buyers. They sign in to Patternly as usual (the
 // luca-s.com customer account, made from their email on first sign-in); their
@@ -3925,7 +3925,7 @@ async function ownedSkus(customerId, env) {
 
   const skus = new Set();     // kits genuinely paid for
   const voided = new Set();   // kits from cancelled or refunded lines
-  // v145: luca-s.com first (its errors still throw, as before), then every
+  // v146: luca-s.com first (its errors still throw, as before), then every
   // other Luca-S Shopify (luca-s.md, luca-s.ro …) by the same email. Another
   // shop being down or not set up never blocks what luca-s.com grants.
   const shops = [(q, v) => adminQuery(env, q, v)];
@@ -5375,7 +5375,7 @@ async function handleRequest(context) {
     // named, so a failure points at one layer instead of "it doesn't work".
     if (url.searchParams.get("debug") === "1") {
       const d = { step: "start" };
-      // v145: the other Luca-S stores (luca-s.md, luca-s.ro …): set up and reachable?
+      // v146: the other Luca-S stores (luca-s.md, luca-s.ro …): set up and reachable?
       d.extraShops = [];
       for (const sh of extraShops(env)) {
         const r = { name: sh.name, store: sh.store };
