@@ -4,7 +4,7 @@
   Proprietary software: no part of this code may be copied, modified, reused or
   redistributed without written permission from UK Luca-S LTD.
   Third-party parts keep their own licences (noted where they appear).
-  Studio v91
+  Studio v92
 -->
 <html lang="en">
 <head>
@@ -519,6 +519,12 @@
 .kn-a{font-size:.78rem;color:var(--red);text-decoration:none}
 .kn-acc,.kn-defl{display:flex;flex-direction:column;gap:.25rem;font-size:.72rem;font-weight:600;color:var(--muted)}
 .kn-defl{max-width:320px}
+/* v92 PDF needed */
+.kn-need{margin-top:1.4rem;padding-top:1rem;border-top:1px solid var(--line,#e6e3e6)}
+.kn-nh{font-weight:700;font-size:.9rem;margin-bottom:.3rem}
+.kn-miss{opacity:.92}
+.kn-miss img{filter:grayscale(.35)}
+.kn-nd{background:color-mix(in srgb,var(--warn,#b25f10) 14%,transparent);color:var(--warn,#b25f10)}
 .kn-sel{font:inherit;font-size:.82rem;font-weight:500;color:var(--ink);background:var(--surface2,#f6f4f5);border:1px solid var(--line,#e7e3e6);border-radius:10px;padding:.42rem .6rem;width:100%;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .6rem center;padding-right:1.8rem}
 </style>
 </head>
@@ -4592,13 +4598,18 @@ function knRender(d){
   $('kn-def').innerHTML='<label class="kn-defl"><span>Who opens new patterns</span>'+knSel(acc.default,acc.default,'')+'</label><div class="kn-s" style="margin-top:.3rem">Buyers = the email they sign in to Patternly with bought it in any of our shops (paid, not refunded). Free = anyone, even without signing in.</div>';
   const ds=$('kn-def').querySelector('select'); ds.onchange=async()=>{ try{ await knSetAccess({default:ds.value}); knLoad(); }catch(e){ alert(e.message); } };
   $('kn-status').innerHTML=(!d.keySet?'<b>Not linked yet.</b> In the hub open Apps &rsaquo; Downloads &rsaquo; Settings &rsaquo; Patternly app, press Make a key, and save it in Cloudflare Pages (project patternly) as the secret <code>HUB_PATTERNS_KEY</code>.':
-    'Last check of the hub: '+knEsc(knWhen(m.checked))+' &middot; '+G.length+' pattern'+(G.length===1?'':'s')+', '+(m.files||[]).filter(f=>f.key).length+' file'+((m.files||[]).filter(f=>f.key).length===1?'':'s')+(waiting?' &middot; '+waiting+' still copying (next check)':''))+
+    'Last check of the hub: '+knEsc(knWhen(m.checked))+' &middot; '+G.length+' pattern'+(G.length===1?'':'s')+', '+(m.files||[]).filter(f=>f.key).length+' file'+((m.files||[]).filter(f=>f.key).length===1?'':'s')+(waiting?' &middot; '+waiting+' still copying (next check)':'')+((m.missing||[]).length?' &middot; '+(m.missing||[]).length+' PDF needed':''))+
     (m.error?'<div style="color:var(--danger);margin-top:.4rem">'+knEsc(m.error)+'</div>':'');
-  if(!G.length){ $('kn-list').innerHTML='<div class="note">No patterns yet. Upload the PDFs in the hub (Apps &rsaquo; Downloads), they appear here at the next check.</div>'; return; }
+  const M=m.missing||[];   // v92: pattern products on the shops with no PDF in the hub yet (hub finds them by itself)
+  const needH=M.length?'<div class="kn-need"><div class="kn-nh">PDF needed &middot; '+M.length+'</div><div class="kn-s" style="margin-bottom:.5rem">Knitting and crochet patterns on the shops whose PDF the hub could not find. The hub looks on the shops every 12 hours; PDFs kept only in Shopify Digital Downloads need uploading once in the hub (Apps &rsaquo; Downloads), linked to the product. They appear above at the next check.</div><div class="kn-grid">'+
+    M.map(p=>'<div class="kn-card kn-miss">'+(p.image?'<img src="'+knEsc(p.image)+(p.image.indexOf('?')<0?'?':'&')+'width=240" alt="" loading="lazy">':'<div class="kn-ph">PDF</div>')+
+      '<div class="kn-b"><b>'+knEsc(p.title)+'</b><div class="kn-m"><span class="kn-chip">'+knEsc(KN_CRAFT[p.craft]||p.craft)+'</span><span class="kn-chip kn-nd">PDF needed</span></div>'+
+      '<div class="kn-s">'+(p.skus&&p.skus.length?knEsc(p.skus.join(', ')):'No SKU')+'</div>'+(p.shop?'<a class="kn-a" href="'+knEsc(p.shop.url)+'" target="_blank" rel="noopener">'+knEsc(p.shop.name||'Shop')+' page</a>':'')+'</div></div>').join('')+'</div></div>':'';
+  if(!G.length){ $('kn-list').innerHTML='<div class="note">No patterns yet. Upload the PDFs in the hub (Apps &rsaquo; Downloads), they appear here at the next check.</div>'+needH; return; }
   $('kn-list').innerHTML='<div class="kn-grid">'+G.map(g=>'<div class="kn-card">'+(g.image?'<img src="'+knEsc(g.image)+(g.image.indexOf('?')<0?'?':'&')+'width=240" alt="" loading="lazy">':'<div class="kn-ph">PDF</div>')+
     '<div class="kn-b"><b>'+knEsc(g.title)+'</b><div class="kn-m"><span class="kn-chip">'+knEsc(KN_CRAFT[g.craft]||g.craft)+'</span>'+g.files.map(f=>'<span class="kn-chip kn-l">'+knEsc(f.lang||'All')+'</span>').join('')+'</div>'+
     '<div class="kn-s">'+(g.product?knEsc(g.product):'Not linked to a product in the hub')+(g.skus&&g.skus.length?' &middot; '+knEsc(g.skus.join(', ')):'')+'</div>'+
-    (g.buy?'<a class="kn-a" href="'+knEsc(g.buy)+'" target="_blank" rel="noopener">'+knEsc(g.shop||'Shop')+' page</a>':'<div class="kn-s">On no shop yet, so nobody can buy it</div>')+'<label class="kn-acc"><span>Who opens it</span>'+knSel(acc.groups[g.g]||'',acc.default,g.g)+'</label></div></div>').join('')+'</div>';
+    (g.buy?'<a class="kn-a" href="'+knEsc(g.buy)+'" target="_blank" rel="noopener">'+knEsc(g.shop||'Shop')+' page</a>':'<div class="kn-s">On no shop yet, so nobody can buy it</div>')+'<label class="kn-acc"><span>Who opens it</span>'+knSel(acc.groups[g.g]||'',acc.default,g.g)+'</label></div></div>').join('')+'</div>'+needH;
   $('kn-list').querySelectorAll('.kn-acc select').forEach(sel=>sel.onchange=async()=>{ sel.disabled=true; try{ await knSetAccess({g:sel.dataset.g,mode:sel.value||null}); }catch(e){ alert(e.message); } sel.disabled=false; });
 }
 async function knLoad(){

@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v142";
+const MW_VERSION = "v143";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -811,7 +811,8 @@ async function knitSync(env, budgetMs) {
   const man = await knitManifest(env);
   if (!env.HUB_PATTERNS_KEY) { man.error = "HUB_PATTERNS_KEY is not set in Cloudflare Pages"; man.checked = Date.now(); await env.PATTERNS.put(KNIT_MAN, JSON.stringify(man), { httpMetadata: { contentType: "application/json" } }); return { ok: false, error: man.error }; }
   let list;
-  try { list = (await (await knitHub(env, "list")).json()).files || []; }
+  let missing = [];   // v143: hub pattern products with no PDF yet (hub v9.89), shown in Studio as "PDF needed"
+  try { const j = await (await knitHub(env, "list")).json(); list = j.files || []; missing = Array.isArray(j.missing) ? j.missing : []; }
   catch (e) { man.error = String(e.message || e).slice(0, 200); man.checked = Date.now(); await env.PATTERNS.put(KNIT_MAN, JSON.stringify(man), { httpMetadata: { contentType: "application/json" } }); return { ok: false, error: man.error }; }
   const had = new Map((man.files || []).map(f => [f.id, f]));
   const out = { ok: true, added: 0, removed: 0, waiting: 0, total: list.length };
@@ -836,7 +837,11 @@ async function knitSync(env, budgetMs) {
     files.push(rec);
   }
   for (const gone of had.values()) { if (gone.key) { try { await env.PATTERNS.delete(gone.key); } catch (e) {} } out.removed++; }
-  const next = { at: Date.now(), checked: Date.now(), hubAt: null, error: null, files };
+  const need = missing.slice(0, 1000).map(p => ({ id: Number(p.id) | 0, title: String(p.title || "").slice(0, 200), craft: ["crochet", "knitting"].includes(p.craft) ? p.craft : "other",
+    image: /^https:\/\//.test(p.image || "") ? p.image : null, skus: (p.skus || []).slice(0, 20).map(String), shop: ((p.shops || []).find(x => x && /^https:\/\//.test(x.url || "")) || null) })).filter(p => p.id)
+    .map(p => ({ ...p, shop: p.shop ? { name: String(p.shop.name || "").slice(0, 60), url: p.shop.url } : null }));
+  out.missing = need.length;
+  const next = { at: Date.now(), checked: Date.now(), hubAt: null, error: null, files, missing: need };
   await env.PATTERNS.put(KNIT_MAN, JSON.stringify(next), { httpMetadata: { contentType: "application/json" } });
   return out;
 }
