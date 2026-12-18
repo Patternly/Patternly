@@ -4,7 +4,7 @@
   Proprietary software: no part of this code may be copied, modified, reused or
   redistributed without written permission from UK Luca-S LTD.
   Third-party parts keep their own licences (noted where they appear).
-  Studio v91
+  Studio v92
 -->
 <html lang="en">
 <head>
@@ -7292,9 +7292,9 @@ function renderAdminPatterns(){
     for(const k of slice){
       h+='<tr><td>'+(k.image?'<img class="thumb" src="'+escA(k.image)+'" alt="">':'<span class="thumb" style="display:inline-block"></span>')+'</td>'
         +'<td class="skucell">'+escA(k.sku)+'</td><td style="font-size:.8rem">'+escA(k.brand||'')+'</td><td>'+(k.awaiting&&!k.title?'<span class="note">(title comes from Shopify)</span>':escA(k.title))+'</td>'
-        +'<td>'+(k.luca?(k.awaiting?'<span class="pill pending">Awaiting Shopify</span>':(k.unlinked?(k.live?'<span class="pill live">Live · not linked</span>':'<span class="pill pending">Hidden</span>'):'<span class="pill live">Live · Shopify</span>')):(k.live?(k.listed?'<span class="pill live">Live · Listed</span>':'<span class="pill live">Active · QR only</span>'):'<span class="pill pending">Hidden</span>'))
+        +'<td>'+(k.luca?(k.awaiting?'<span class="pill pending">Awaiting Shopify</span>':(k.unlinked?(k.live?'<span class="pill live" title="'+escA(k.linkNote||'Not linked to a Shopify product yet. Patternly tries again by itself every few hours.')+'">Live · not linked</span>':'<span class="pill pending">Hidden</span>'):'<span class="pill live">Live · Shopify</span>')):(k.live?(k.listed?'<span class="pill live">Live · Listed</span>':'<span class="pill live">Active · QR only</span>'):'<span class="pill pending">Hidden</span>'))
         +(k.free?' <span class="pill live" title="Opens free in the app for everyone (no Plus, no code)" style="background:#e7f6ec;color:#1c7a3d">Free</span>':'')
-        +(((k.awaiting||k.unlinked)&&k.hasFile===false)?' <span class="err" style="font-size:.72rem;font-weight:700" title="Reserved — save this SKU again with the .Ptly attached">no pattern file</span>':'')+'</td>'
+        +(((k.awaiting||k.unlinked||k.staged)&&k.hasFile===false)?' <span class="err" style="font-size:.72rem;font-weight:700" title="Reserved — save this SKU again with the .Ptly attached">no pattern file</span>':'')+'</td>'
         +'<td>'+(k.code?'<span class="skucell">'+escA(displayCode(k.sku,k.code))+'</span> <button class="ghost acopy" data-copy="'+escA(displayCode(k.sku,k.code))+'" style="padding:.15rem .5rem;font-size:.7rem">Copy</button>':'—')+'</td>'
         +'<td style="white-space:nowrap;text-align:right">'
         +((k.code&&k.live)?'<a href="'+escA(k.link)+'" target="_blank" rel="noopener" style="font-size:.75rem;font-weight:700">Test</a> ':'')
@@ -7318,7 +7318,7 @@ function renderAdminPatterns(){
       const k=ADMIN_PATS.find(x=>x.sku===b.dataset.sku); if(!k) return;
       $('aup-card').style.display='';
       $('aup-sku').value=k.sku;
-      $('aup-title').value=(k.unlinked&&k.title)?k.title:'';
+      $('aup-title').value=((k.unlinked||k.staged)&&k.title)?k.title:'';
       $('aup-msg').innerHTML='<div class="note">Updating <b>'+escA(k.sku)+'</b> — attach only what you want to replace, then press Save pattern.</div>';
       $('aup-card').scrollIntoView({behavior:'smooth',block:'start'});
       setTimeout(()=>$('aup-file').focus(),350);
@@ -7364,7 +7364,7 @@ function apatUpdate(sku){
   const k=ADMIN_PATS.find(x=>x.sku===sku); if(!k) return;
   $('aup-card').style.display='';
   $('aup-sku').value=k.sku;
-  $('aup-title').value=(k.unlinked&&k.title)?k.title:'';
+  $('aup-title').value=((k.unlinked||k.staged)&&k.title)?k.title:'';
   $('aup-free').checked=!!k.free;   // v89: free is set when creating or editing (Cristian)
   $('aup-msg').innerHTML='<div class="note">Updating <b>'+escA(k.sku)+'</b> — attach only what you want to replace, then press Save pattern.</div>';
   $('aup-card').scrollIntoView({behavior:'smooth',block:'start'});
@@ -7398,10 +7398,10 @@ function apatMenu(btn, sku){
     items.push({label:'Download QR', onClick:()=>apatQr(sku)});
     items.push({label:'Insert card', onClick:()=>apatCard(sku)});
   }
-  if(k.awaiting||k.unlinked) items.push({label:'Link Shopify', onClick:()=>apatLink(sku)});
+  if(k.awaiting||k.unlinked||k.staged) items.push({label:'Link Shopify', onClick:()=>apatLink(sku)});
   if(k.luca) items.push({label:'Edit (files, title, free)', onClick:()=>apatUpdate(sku)});
   if(!k.luca&&k.live) items.push({label:(k.listed?'Unlist from catalogue':'List in catalogue'), onClick:()=>apatList(sku, !!k.listed)});
-  const manage=(!k.luca)||k.unlinked;
+  const manage=(!k.luca)||k.unlinked||k.staged;
   if(manage){
     items.push({sep:true});
     items.push({label:(k.live?'Hide':'Show'), onClick:()=>apatToggle(sku, !!k.live)});
