@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v141";
+const MW_VERSION = "v142";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -3241,6 +3241,14 @@ async function handlePartnerApi(request, url, env) {
     if (!adminOk) return partnerJson(401, { ok:false, error:"admin key required" });
     { const d = scopeDenied(ADM, "patterns") && scopeDenied(ADM, "kitfiles"); if (d) return d; }   // v119: Kit files reads it for the legend QR
     const list = await partnerManifestRaw(env);
+    // v142: read the Shopify catalogue first. A Studio staging entry whose SKU
+    // already has its Shopify product (patternly.pattern metafield set, e.g. by
+    // hand or by the Hub rather than the Link button) is linked: the app uses
+    // the Shopify product, so the row must not say "not linked".
+    let lucaCat = [];
+    try { lucaCat = await lucaKitsRaw(env); } catch (e) { console.warn("luca catalogue read failed:", e.message); }
+    const lucaBy = new Map();
+    for (const k of lucaCat) if (k && k.sku && !lucaBy.has(k.sku.toUpperCase())) lucaBy.set(k.sku.toUpperCase(), k);
     const out = [];
     for (const e of list) {
       if (!e || !e.sku) continue;
@@ -3251,6 +3259,16 @@ async function handlePartnerApi(request, url, env) {
       // v81: a dashless manifest entry is a staged Luca-S kit - live in the
       // app on Studio data, not yet handed over to a Shopify product.
       const staged = String(e.sku).indexOf("-") < 0;
+      const shop = staged ? lucaBy.get(String(e.sku).toUpperCase()) : null;   // v142
+      if (shop) {
+        out.push({
+          sku: e.sku, title: shop.title || e.title || "", brand: shop.brand || "Luca-S", luca: true,
+          live: true, image: shop.image || e.image || "", buy: shop.url || "", uploadedAt: e.uploadedAt || "",
+          code: code || "",
+          link: code ? "https://luca-s.com/apps/patternly?sku=" + encodeURIComponent(e.sku) + "&code=" + encodeURIComponent(code) + "#tracker" : ""
+        });
+        continue;
+      }
       out.push({
         sku: e.sku, title: e.title || "", brand: e.brand || (staged ? "Luca-S" : ""),
         luca: staged || undefined, unlinked: staged || undefined,
@@ -3266,7 +3284,7 @@ async function handlePartnerApi(request, url, env) {
     // luca:true and the Studio hides those buttons.
     try {
       const seen = new Set(out.map(k => String(k.sku).toUpperCase()));
-      for (const k of await lucaKitsRaw(env)) {
+      for (const k of lucaCat) {   // v142: read once above
         if (seen.has(k.sku.toUpperCase())) continue;
         seen.add(k.sku.toUpperCase());
         let code = null;
