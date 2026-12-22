@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v150";
+const MW_VERSION = "v151";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -4395,6 +4395,15 @@ async function deliver(key, env) {
 
 // v111: free kits by QR in countries where Plus cannot be paid for.
 // env FREE_KIT_COUNTRIES = comma list (default "RU,UA,BY"; BY added v134), "none" = off.
+// v151: free plan (Cristian, 22 Dec 2026). Everything in the app is free; own
+// uploads are free up to FREE_UPLOADS at a time (then Plus or pay per pattern);
+// Luca-S kits (dashless SKUs) open free and unlimited with the code from the box.
+// Partner-brand kits (SKU with a dash) keep the Plus / pay-per-pattern rule.
+// env FREE_PLAN = "off" switches it all back to Plus-only.
+function freePlanOn(env) { return !/^\s*off\s*$/i.test(String(env.FREE_PLAN == null ? "on" : env.FREE_PLAN)); }
+function freeUploads(env) { const n = parseInt(env.FREE_UPLOADS, 10); return n >= 0 ? n : 3; }
+function isLucaSSku(sku) { return /^[A-Z0-9]{2,30}$/.test(String(sku || "").toUpperCase()); }
+
 function freeKitCountries(env) {
   return String(env.FREE_KIT_COUNTRIES == null ? "RU,UA,BY" : env.FREE_KIT_COUNTRIES)
     .toUpperCase().split(/[\s,]+/).filter(Boolean);
@@ -4555,6 +4564,9 @@ async function kitCodeGate(auth, request, env, sku) {
   const cc = visitorCountry(request);
   let allowed = !!cc && freeKitCountries(env).indexOf(cc) !== -1;
   let exempt = false;
+  // v151: free plan - Luca-S kits open free with their code, with no monthly cap
+  // for signed-in people (connections that are not signed in keep the daily cap).
+  if (freePlanOn(env) && isLucaSSku(S)) { allowed = true; if (signedIn) exempt = true; }
   if (!allowed && signedIn) {
     try {
       const kept = JSON.parse((env.ENTITLEMENTS && await env.ENTITLEMENTS.get("freekit:" + auth.customerId)) || "[]");
@@ -5477,6 +5489,7 @@ async function handleRequest(context) {
     try {
       body.freeKits = !!(body.country && freeKitCountries(env).indexOf(body.country) !== -1);
       body.welcomeKits = await freeKitList(env);   // v131/v133: free for everyone in the Tracker
+      if (freePlanOn(env)) { body.freePlan = true; body.freeUploads = freeUploads(env); }   // v151
       if (auth.loggedIn && auth.customerId && env.ENTITLEMENTS) {
         const kept = JSON.parse((await env.ENTITLEMENTS.get("freekit:" + auth.customerId)) || "[]");
         if (kept && kept.length) body.freeKitSkus = kept;
@@ -5691,7 +5704,7 @@ async function handleRequest(context) {
     }
 
     const limit = Number(env.FREE_EXPORTS_PER_MONTH) || FREE_EXPORTS_PER_MONTH;
-    const plus  = (await plusState(auth, env)).plus;
+    const plus  = (await plusState(auth, env)).plus || freePlanOn(env);   // v151: free plan = no export limit
 
     // Month boundaries in UTC. A stitcher in Auckland rolls over a few hours
     // early and one in Los Angeles a few late; that is not worth a timezone
@@ -6281,7 +6294,7 @@ async function handleRequest(context) {
       // Editor-pattern sync is a Plus feature — enforce it here too so the store
       // stays Plus-only even if a client is modified.
       const ent = await plusState(auth, env);
-      if (!ent || !ent.plus) return bad("plus", 402);
+      if (!ent || !(ent.plus || freePlanOn(env))) return bad("plus", 402);   // v151: free plan syncs designs too
       if (!env.ENTITLEMENTS) return bad("storage not configured", 500);
       if (!env.EDITOR_PATTERNS) return bad("editor pattern storage not configured", 500);
 
