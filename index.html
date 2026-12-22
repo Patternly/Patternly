@@ -6109,7 +6109,7 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v801';
+window.PATTERNLY_BUILD='v803';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -31331,7 +31331,17 @@ function thInit(){
 //   {proxied:true, loggedIn:true|false, customerId, shop}
 // Anywhere else (pages.dev, GitHub) the global is absent → signed-out UX.
 function lucasAuth(){
-  return window.__LUCAS_AUTH__ || {proxied:false, loggedIn:false, customerId:null};
+  const a = window.__LUCAS_AUTH__ || {proxied:false, loggedIn:false, customerId:null};
+  // v803: in the apps, Plus that the phone's store (RevenueCat) reports for THIS
+  // signed-in account counts everywhere, not only at the Tracker door (v763).
+  // The server learns store Plus only from the RevenueCat webhook; when that
+  // missed the account (e.g. a TRANSFER after Restore purchases), app 2.3 sent
+  // subscribers to "Subscribe" / pay-per-pattern. Kit files stay server-gated.
+  if(window.__PL_STORE_PLUS__ && a.loggedIn && !a.plus && a.customerId!=null
+     && window.__PL_STORE_PLUS_CID__===String(a.customerId)){
+    return Object.assign({}, a, {plus:true, source:a.source||'iap', via:'device'});
+  }
+  return a;
 }
 function acctGo(fn){
   acctCloseAll();
@@ -31750,7 +31760,7 @@ function acctSignOut(){
     if(!f){ f=document.createElement('iframe'); f.id='_acctLogoutFrame'; f.style.display='none'; document.body.appendChild(f); }
     f.src='/account/logout';
   }catch(e){}
-  window.__LUCAS_AUTH__={...lucasAuth(), loggedIn:false, customerId:null};
+  window.__LUCAS_AUTH__={...(window.__LUCAS_AUTH__||{}), loggedIn:false, customerId:null}; window.__PL_STORE_PLUS__=false;   // v803: raw record, no device Plus carried over
   try{ trkHomeSnapClear(); }catch(e){}   // v733: next account starts with no saved cards
   document.querySelectorAll('.acct-btn').forEach(b=>b.classList.remove('acct-in'));
   if(document.body.classList.contains('account-mode')) acctRenderPage();
@@ -31772,6 +31782,15 @@ async function acctRefresh(){
       const a=await r.json();
       window.__LUCAS_AUTH__=a;
       if(typeof rcSyncUser==='function'){ try{ rcSyncUser(); }catch(e){} }   // keep RevenueCat keyed to the account
+      // v803: signed in but the server sees no Plus: ask the phone's store too,
+      // then redraw what shows Plus (More page, Account page).
+      if(a.loggedIn && !a.plus && typeof plIsApp==='function' && plIsApp() && typeof trkStorePlusCheck==='function'){
+        trkStorePlusCheck().then(function(on){
+          if(!on) return;
+          try{ if(document.body.classList.contains('account-mode') && typeof acctRenderPage==='function') acctRenderPage(); }catch(e){}
+          try{ if(typeof prRenderCta==='function') prRenderCta(); }catch(e){}
+        });
+      } else if(!a.loggedIn) window.__PL_STORE_PLUS__=false;
       if(typeof plPushRenderRow==='function'){ try{ if(_plPushToken && !plPushOff()) plPushRegisterToken(_plPushToken); else plPushRenderRow(); }catch(e){} }   // v610: link the device to the account
       document.querySelectorAll('.acct-btn').forEach(b=>b.classList.toggle('acct-in', !!a.loggedIn));
       if(typeof prRenderCta==='function') prRenderCta();
@@ -32387,7 +32406,7 @@ async function acctOpenLogin(forceSwitch){
     // Switching accounts: drop our token so the auto-detect below can't short-
     // circuit, and let acctReopen force Shopify's login screen (prompt=login).
     try{ localStorage.removeItem('pl_session'); }catch(e){}
-    window.__LUCAS_AUTH__={...lucasAuth(), loggedIn:false, customerId:null};
+    window.__LUCAS_AUTH__={...(window.__LUCAS_AUTH__||{}), loggedIn:false, customerId:null}; window.__PL_STORE_PLUS__=false;   // v803: raw record, no device Plus carried over
     try{ trkHomeSnapClear(); }catch(e){}
     document.querySelectorAll('.acct-btn').forEach(function(b){ b.classList.remove('acct-in'); });
   } else {
@@ -33722,8 +33741,14 @@ async function trkStorePlusCheck(){
   try{
     if(typeof plIsApp!=='function' || !plIsApp() || typeof rcCustomerInfo!=='function') return false;
     if(typeof rcConfigure==='function') await rcConfigure();
+    // v803: ask RevenueCat as the signed-in account, and remember which account
+    // the answer is for, so lucasAuth() only applies it to that account.
+    if(typeof rcSyncUser==='function') await Promise.race([rcSyncUser(), new Promise(r=>setTimeout(r,3000))]);
+    const cid=(window.__LUCAS_AUTH__&&window.__LUCAS_AUTH__.customerId!=null)?String(window.__LUCAS_AUTH__.customerId):'';
     const info=await Promise.race([rcCustomerInfo(), new Promise(r=>setTimeout(()=>r(null),4000))]);
-    window.__PL_STORE_PLUS__ = !!(typeof rcInfoHasPlus==='function' && rcInfoHasPlus(info));
+    window.__PL_STORE_PLUS_CID__ = cid;
+    const same = (typeof _rcUser==='undefined') || String(_rcUser||'')===cid;   // RevenueCat really is on this account
+    window.__PL_STORE_PLUS__ = !!(cid && same && typeof rcInfoHasPlus==='function' && rcInfoHasPlus(info));
     return window.__PL_STORE_PLUS__;
   }catch(e){ return false; }
 }

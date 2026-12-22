@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v147";
+const MW_VERSION = "v149";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -5056,6 +5056,46 @@ async function handleRequest(context) {
         const rk = "rev:" + String(ts).padStart(13, "0") + ":" + String(ev.id).slice(0, 64);
         if ((await env.ENTITLEMENTS.get(rk)) === null) await env.ENTITLEMENTS.put(rk, "1", { metadata: meta });   // first write wins
       } catch (e) { console.warn("rev ledger put failed:", e.message); }
+    }
+    // v149: TRANSFER (RevenueCat moved a store subscription to another app user,
+    // e.g. "Restore purchases" while signed in to a different account). The event
+    // has no app_user_id, only transferred_from / transferred_to, so it used to be
+    // skipped: the new account never got Plus on the server and the old one kept
+    // it. Move the newest plusiap: record from the old ids to the new ones.
+    if (String(ev.type || "").toUpperCase() === "TRANSFER") {
+      const bare = x => String(x || "").replace(/^gid:\/\/shopify\/Customer\//, "").trim().slice(0, 80);
+      const from = (Array.isArray(ev.transferred_from) ? ev.transferred_from : []).map(bare).filter(Boolean);
+      const to = (Array.isArray(ev.transferred_to) ? ev.transferred_to : []).map(bare).filter(Boolean);
+      let best = null; const moved = [];
+      if (env.ENTITLEMENTS) {
+        for (const f of from.slice(0, 10)) {
+          try {
+            const rec = JSON.parse((await env.ENTITLEMENTS.get("plusiap:" + f)) || "null");
+            if (!rec) continue;
+            moved.push([f, rec]);
+            if (!best || (rec.expiresMs || 0) > (best.expiresMs || 0) || (rec.active && !best.active)) best = rec;
+          } catch (e) {}
+        }
+        if (best && to.length) {
+          for (const t of to.slice(0, 10)) {
+            try {
+              const cur = JSON.parse((await env.ENTITLEMENTS.get("plusiap:" + t)) || "null");
+              // never shorten a subscription the new account already has
+              if (cur && cur.active && (cur.expiresMs || 0) >= (best.expiresMs || 0)) continue;
+              const active = !!best.active && (!best.expiresMs || best.expiresMs > Date.now());
+              await env.ENTITLEMENTS.put("plusiap:" + t, JSON.stringify({ ...best, active, type: "TRANSFER", transferredFrom: from[0] || null, updatedMs: Date.now() }));
+            } catch (e) { console.warn("iap transfer put failed:", e.message); }
+          }
+          for (const [f, rec] of moved) {
+            if (to.includes(f)) continue;
+            try { await env.ENTITLEMENTS.put("plusiap:" + f, JSON.stringify({ ...rec, active: false, type: "TRANSFER_OUT", transferredTo: to[0] || null, updatedMs: Date.now() })); }
+            catch (e) { console.warn("iap transfer clear failed:", e.message); }
+          }
+        }
+      }
+      return new Response(JSON.stringify({ ok: true, transfer: true, from: from.length, to: to.length, moved: !!(best && to.length) }), {
+        headers: { "content-type": "application/json", "cache-control": "no-store" }
+      });
     }
     const rawUid = String(ev.app_user_id || ev.original_app_user_id || "");
     // Accept either a bare customer id or a Shopify gid; store the bare id.
