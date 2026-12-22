@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v151";
+const MW_VERSION = "v152";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -46,7 +46,7 @@ Stitch Tracker
 - Upload accepts a PDF chart (vector PDFs made by pattern software work best; the colour key/legend should be in the PDF), and pattern files .ptly, .oxs and .pat.
 - Kits bought on luca-s.com: sign in with the same email used for the order and the kit patterns appear automatically. Kits from a shop or a gift: scan the QR code on the insert card with the phone camera, or open Tracker, Kit Patterns, find the pattern and type the access code from the card once.
 - Some kits, mostly older packs, have no QR code and no access code inside. That is normal for those packs: the customer should email support@luca-s.com with the kit number (for example B711) and a photo of the kit, and the team sends what they need. Give that email address plainly; do not send them looking for a card that is not there.
-- The Stitch Tracker is part of Patternly Plus. If someone scans a kit QR code or opens a kit and sees "The Stitch Tracker is part of Plus", that is expected, not a fault: the kit's printed chart is in the box, and following the chart on screen needs Plus or its free trial. Say this plainly and kindly in your first answer instead of sending them through menus to look for the chart, and mention that the printed chart in the kit works as normal.
+- The Stitch Tracker is free. Luca-S kits open free in it with the QR code or access code from the box, as many kits as they like. People can also track up to 3 patterns of their own at a time (uploads, scans, their own designs) free. For a 4th they can remove one they have finished, get Patternly Plus, or in the phone app unlock just that pattern with one payment. "You've used your 3 free uploads" means that limit, not a fault. If a kit still shows "The Stitch Tracker is part of Plus", they have an older version of the app: ask them to update it.
 - Marking: modes Pan (move around), Mark (tap a stitch to mark it done), Erase (unmark) and Pick (choose a colour from the chart). Pinch or use + and - to zoom, tap the percentage to fit. Press and hold a colour to highlight it. Use the colour list to work one colour at a time; it shows stitches left and roughly how much thread you need.
 - Full view hides everything except the chart. Settings (in full view or the tracker tools) control the tint colour of finished stitches, grid lines, centre lines, backstitch, page mode and pattern info.
 - Progress saves on the device and, when signed in, to the account, so it continues on another device after signing in with the same account. You can also download a backup file from the tracker and restore it later with Restore Backup.
@@ -56,8 +56,8 @@ Tracker, New Pattern, Scan Your Pattern. First photograph the colour key and tap
 
 Account, Plus and prices
 - Sign in with a Luca-S account (email) or with Apple. Signing in keeps designs and tracker progress synced.
-- Free: full editor, photo to pattern, thread tools and calculators, PDF export with a monthly download limit, a limited number of saved designs.
-- Patternly Plus: adds the Stitch Tracker, unlimited downloads, more saved designs, progress synced across devices and priority support. The free trial lasts 14 days, then Plus is billed unless it is cancelled. Patternly itself (editor, photo to pattern, thread tools) stays free with no time limit: if someone asks whether the app only works for 14 days, say no, only the Plus trial is 14 days. Prices depend on country and store; the Pricing page in the app shows the current price.
+- Free: full editor, photo to pattern, thread tools and calculators, unlimited downloads and PDF export, the Stitch Tracker for Luca-S kits and for up to 3 of their own patterns at a time, progress synced across devices, a limited number of saved designs.
+- Patternly Plus: track as many of their own patterns as they like, and priority support. The free trial lasts 14 days, then Plus is billed unless it is cancelled. Patternly itself (editor, photo to pattern, thread tools) stays free with no time limit: if someone asks whether the app only works for 14 days, say no, only the Plus trial is 14 days. Prices depend on country and store; the Pricing page in the app shows the current price.
 - In the apps Plus is bought and managed through the App Store or Google Play (manage or cancel in the phone's subscription settings; "Restore purchases" is on the subscription page). On the website it is managed through the Luca-S account.
 - Patternly cannot see, change, cancel or refund App Store or Google Play subscriptions; only the customer can, in their phone. Give these steps:
   iPhone/iPad: Settings, tap your name, Subscriptions, Patternly: change plan (for example monthly to yearly) or cancel there. Refunds: reportaproblem.apple.com.
@@ -77,7 +77,7 @@ Where things are kept (v135, Cristian 13 Dec)
 - A PDF downloaded from the Editor is saved on the customer's own device, like any other download: the Downloads folder on a computer or Android, the Files app (Downloads) on iPhone or iPad. Patternly does not email PDFs and keeps no copy.
 - Saved designs are kept in the customer's account when they are signed in, and only in that browser or app when they are not. Always encourage signing in so their work is kept safe and appears on other devices. In the app saved designs are in the Editor tab under "My designs".
 - The colour key (which symbol is which thread colour) is not sent separately or by email. For a pattern being stitched it is part of the Stitch Tracker (the colour list). A PDF exported from the Editor already includes its symbol key.
-- Buying a kit does not include the Stitch Tracker. The kit comes with its printed paper chart, which is all that is needed to stitch it. The Stitch Tracker is an optional paid extra (Patternly Plus, with a free trial) that nobody has to buy. Say this plainly and kindly, without suggesting the kit should include it.`;
+- Every Luca-S kit comes with its printed paper chart, which is all that is needed to stitch it. Its chart also opens free in the Stitch Tracker with the QR code or access code from the box; no Plus is needed for that.`;
 
 
 // v108: help chat files + saved chats (see /help/upload and /help/chat).
@@ -5316,7 +5316,7 @@ async function handleRequest(context) {
     const system = HELP_SHEET + "\n\nThis user is on " + plat + ". The app language is " + LANGN[lang] +
       "; answer in the language the user writes in (default " + LANGN[lang] + ")." +
       " They picked the reason \"" + kind + "\"." + (where ? " They opened the chat from: " + where + "." : "") + attNote +
-      (helpFreeKits ? " In this user's country a Luca-S kit opened with its QR code or access code opens free in the Tracker without Plus; scanning, uploads and other Plus features still need Plus." : "");
+      (helpFreeKits ? " In this user's country a Luca-S kit opened with its QR code or access code opens free in the Tracker without Plus." : "");
     let r, j;
     try {
       const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), att ? 45000 : 25000);
