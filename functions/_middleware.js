@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v149";
+const MW_VERSION = "v150";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -65,11 +65,12 @@ Account, Plus and prices
   Changing plan in the store replaces the old plan automatically; they do not need to cancel the old one first.
   Plus bought on the website: managed in the Luca-S account on luca-s.com; for charges or refunds there, email support@luca-s.com.
 - Deleting an account: the app has it under More, Account, Delete my account (the website account page too). Cancelling Plus is separate and done in the store as above; deleting the account does not cancel a store subscription.
-- "I have Plus but the app shows the Plus screen": 1) sign in (More, Account) with the same account used before; 2) open the subscription page and tap "Restore purchases"; 3) check in the phone's subscription settings (steps above) that the subscription is still active: a free trial may have ended or a renewal payment may have failed; 4) update the app to the newest version and reopen it.
+- "I have Plus but the app shows the Plus screen": 1) sign in (More, Account) with the same account used before; 2) open More, Subscription and tap "Restore purchases" once, then close and reopen the app (if they have more than one Patternly account, Plus sits on the account they subscribed with, so sign in to that one); 3) check in the phone's subscription settings (steps above) that the subscription is still active: a free trial may have ended or a renewal payment may have failed; 4) update the app to the newest version and reopen it.
 
 Common fixes
 - Something looks stuck or out of date: close and reopen the app, or refresh the website; check the internet connection.
 - Progress or designs missing on a new device: make sure you are signed in with the same account as before.
+- In Upload, "No legend? Assign colours manually" and "Skip colours" are greyed out until a chart file has been read: tap the Chart file card first and pick the chart PDF, then those options become active. That is how it works, not a fault.
 - A PDF will not upload or looks wrong: photo-scanned PDFs are not read as charts by Upload; use Scan Your Pattern instead.
 
 Where things are kept (v135, Cristian 13 Dec)
