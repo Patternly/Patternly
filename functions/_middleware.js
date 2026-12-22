@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v152";
+const MW_VERSION = "v153";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -46,7 +46,7 @@ Stitch Tracker
 - Upload accepts a PDF chart (vector PDFs made by pattern software work best; the colour key/legend should be in the PDF), and pattern files .ptly, .oxs and .pat.
 - Kits bought on luca-s.com: sign in with the same email used for the order and the kit patterns appear automatically. Kits from a shop or a gift: scan the QR code on the insert card with the phone camera, or open Tracker, Kit Patterns, find the pattern and type the access code from the card once.
 - Some kits, mostly older packs, have no QR code and no access code inside. That is normal for those packs: the customer should email support@luca-s.com with the kit number (for example B711) and a photo of the kit, and the team sends what they need. Give that email address plainly; do not send them looking for a card that is not there.
-- The Stitch Tracker is free. Luca-S kits open free in it with the QR code or access code from the box, as many kits as they like. People can also track up to 3 patterns of their own at a time (uploads, scans, their own designs) free. For a 4th they can remove one they have finished, get Patternly Plus, or in the phone app unlock just that pattern with one payment. "You've used your 3 free uploads" means that limit, not a fault. If a kit still shows "The Stitch Tracker is part of Plus", they have an older version of the app: ask them to update it.
+- The Stitch Tracker is free. Luca-S kits and kits from partner brands open free in it with the QR code or access code from the box, as many kits as they like. People can also track up to 3 patterns of their own at a time (uploads, scans, their own designs) free. For a 4th they can remove one they have finished, get Patternly Plus, or in the phone app unlock just that pattern with one payment. "You've used your 3 free uploads" means that limit, not a fault. If a kit still shows "The Stitch Tracker is part of Plus", they have an older version of the app: ask them to update it.
 - Marking: modes Pan (move around), Mark (tap a stitch to mark it done), Erase (unmark) and Pick (choose a colour from the chart). Pinch or use + and - to zoom, tap the percentage to fit. Press and hold a colour to highlight it. Use the colour list to work one colour at a time; it shows stitches left and roughly how much thread you need.
 - Full view hides everything except the chart. Settings (in full view or the tracker tools) control the tint colour of finished stitches, grid lines, centre lines, backstitch, page mode and pattern info.
 - Progress saves on the device and, when signed in, to the account, so it continues on another device after signing in with the same account. You can also download a backup file from the tracker and restore it later with Restore Backup.
@@ -56,7 +56,7 @@ Tracker, New Pattern, Scan Your Pattern. First photograph the colour key and tap
 
 Account, Plus and prices
 - Sign in with a Luca-S account (email) or with Apple. Signing in keeps designs and tracker progress synced.
-- Free: full editor, photo to pattern, thread tools and calculators, unlimited downloads and PDF export, the Stitch Tracker for Luca-S kits and for up to 3 of their own patterns at a time, progress synced across devices, a limited number of saved designs.
+- Free: full editor, photo to pattern, thread tools and calculators, unlimited downloads and PDF export, the Stitch Tracker for kits and for up to 3 of their own patterns at a time, progress synced across devices, a limited number of saved designs.
 - Patternly Plus: track as many of their own patterns as they like, and priority support. The free trial lasts 14 days, then Plus is billed unless it is cancelled. Patternly itself (editor, photo to pattern, thread tools) stays free with no time limit: if someone asks whether the app only works for 14 days, say no, only the Plus trial is 14 days. Prices depend on country and store; the Pricing page in the app shows the current price.
 - In the apps Plus is bought and managed through the App Store or Google Play (manage or cancel in the phone's subscription settings; "Restore purchases" is on the subscription page). On the website it is managed through the Luca-S account.
 - Patternly cannot see, change, cancel or refund App Store or Google Play subscriptions; only the customer can, in their phone. Give these steps:
@@ -4398,10 +4398,12 @@ async function deliver(key, env) {
 // v151: free plan (Cristian, 22 Dec 2026). Everything in the app is free; own
 // uploads are free up to FREE_UPLOADS at a time (then Plus or pay per pattern);
 // Luca-S kits (dashless SKUs) open free and unlimited with the code from the box.
-// Partner-brand kits (SKU with a dash) keep the Plus / pay-per-pattern rule.
+// v153: partner-brand kits (SKU with a dash) are free for the brand's customers too; the
+// brand pays (later), never the stitcher. env PARTNER_KITS_FREE = "off" puts them back on Plus.
 // env FREE_PLAN = "off" switches it all back to Plus-only.
 function freePlanOn(env) { return !/^\s*off\s*$/i.test(String(env.FREE_PLAN == null ? "on" : env.FREE_PLAN)); }
 function freeUploads(env) { const n = parseInt(env.FREE_UPLOADS, 10); return n >= 0 ? n : 3; }
+function partnerKitsFree(env) { return freePlanOn(env) && !/^\s*off\s*$/i.test(String(env.PARTNER_KITS_FREE == null ? "on" : env.PARTNER_KITS_FREE)); }   // v153
 function isLucaSSku(sku) { return /^[A-Z0-9]{2,30}$/.test(String(sku || "").toUpperCase()); }
 
 function freeKitCountries(env) {
@@ -4566,7 +4568,7 @@ async function kitCodeGate(auth, request, env, sku) {
   let exempt = false;
   // v151: free plan - Luca-S kits open free with their code, with no monthly cap
   // for signed-in people (connections that are not signed in keep the daily cap).
-  if (freePlanOn(env) && isLucaSSku(S)) { allowed = true; if (signedIn) exempt = true; }
+  if (freePlanOn(env) && (isLucaSSku(S) || partnerKitsFree(env))) { allowed = true; if (signedIn) exempt = true; }
   if (!allowed && signedIn) {
     try {
       const kept = JSON.parse((env.ENTITLEMENTS && await env.ENTITLEMENTS.get("freekit:" + auth.customerId)) || "[]");
@@ -5487,7 +5489,7 @@ async function handleRequest(context) {
     // A signed-in customer also gets freeKitSkus: kits they opened while free,
     // which stay free for them if the list changes (see freeKitLatch).
     try {
-      body.freeKits = !!(body.country && freeKitCountries(env).indexOf(body.country) !== -1);
+      body.freeKits = partnerKitsFree(env) || !!(body.country && freeKitCountries(env).indexOf(body.country) !== -1);   // v153: every kit is free, also in app versions older than the free plan
       body.welcomeKits = await freeKitList(env);   // v131/v133: free for everyone in the Tracker
       if (freePlanOn(env)) { body.freePlan = true; body.freeUploads = freeUploads(env); }   // v151
       if (auth.loggedIn && auth.customerId && env.ENTITLEMENTS) {
