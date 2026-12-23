@@ -1,0 +1,7 @@
+# Patternly. The address Google should show is luca-s.com/apps/patternly (see the canonical tags).
+User-agent: *
+Allow: /
+Disallow: /brands
+Disallow: /assistant
+
+Sitemap: https://luca-s.com/apps/patternly/sitemap.xml

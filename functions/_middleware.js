@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v152";
+const MW_VERSION = "v153";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -6464,6 +6464,8 @@ function withPageSecurityHeaders(res, url) {
   const r = new Response(res.body, res);
   r.headers.set("X-Content-Type-Options", "nosniff");
   r.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  // v153: branch previews (<branch>.patternly.pages.dev) must never show up on Google next to the real site.
+  if (/\.pages\.dev$/i.test(url.hostname)) r.headers.set("X-Robots-Tag", "noindex, nofollow");
   if (/\/brands(\.html)?\/?$/i.test(url.pathname)) {
     r.headers.set("X-Frame-Options", "SAMEORIGIN");
     r.headers.set("Content-Security-Policy", "frame-ancestors 'self'");

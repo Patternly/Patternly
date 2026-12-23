@@ -76,7 +76,21 @@ try{
 }catch(e){}
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-<title>Patternly by Luca-S — Pattern Editor</title>
+<title>Patternly – Free Cross Stitch Pattern Maker & Photo Converter | Luca-S</title>
+<!-- v805: search (Google) basics. One address for Google: luca-s.com/apps/patternly (patternly.design and previews point there).
+     Landing page for "photo to cross stitch" searches: photo-to-cross-stitch.html. Sitemap: sitemap.xml. -->
+<meta name="description" content="Turn any photo into a cross stitch pattern, free in your browser. Design stitch by stitch, use real DMC, Anchor and Luca-S thread colours, download a PDF chart and track your stitching on your phone.">
+<link rel="canonical" href="https://luca-s.com/apps/patternly">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Patternly by Luca-S">
+<meta property="og:title" content="Patternly – free cross stitch pattern maker and photo converter">
+<meta property="og:description" content="Turn photos into cross stitch patterns, design your own, and track your stitching on your phone. Free, made by Luca-S.">
+<meta property="og:url" content="https://luca-s.com/apps/patternly">
+<meta property="og:image" content="https://patternly.design/seo/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Patternly","alternateName":"Patternly by Luca-S","url":"https://luca-s.com/apps/patternly","applicationCategory":"DesignApplication","operatingSystem":"Web, iOS, Android","description":"Free cross stitch pattern maker: convert photos into cross stitch patterns, design stitch by stitch with real thread colours, export PDF charts and track your stitching.","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"publisher":{"@type":"Organization","name":"Luca-S","url":"https://luca-s.com"}}</script>
 <!-- v796: Patternly app icon "one big stitch" (Cristian, 15 Dec 2026) as the browser tab and home-screen icon. Absolute links so they also work through the luca-s.com app proxy. -->
 <link rel="icon" type="image/png" sizes="32x32" href="https://patternly.design/patternly-favicon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="https://patternly.design/patternly-favicon-64.png">
@@ -6109,16 +6123,22 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v804';
+window.PATTERNLY_BUILD='v805';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
   location.href = p.replace(/\/+$/,'') + '/brands';
 }
+/* v805: open a search landing page (e.g. photo-to-cross-stitch) next to this page, on luca-s.com or patternly.design alike. */
+function plSeoPage(name){
+  if(!/^https?:$/.test(location.protocol)){ location.href='https://luca-s.com/apps/patternly/'+name; return; }
+  let p=location.pathname;
+  if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');
+  location.href = p.replace(/\/+$/,'') + '/' + name;
+}
 try{ console.log('%c[Patternly] editor build '+window.PATTERNLY_BUILD,'color:#2E7D32;font-weight:700'); }catch(e){}
-window.addEventListener('DOMContentLoaded',function(){
-  try{ document.title = document.title + ' · '+window.PATTERNLY_BUILD; }catch(e){}
-});
+/* v805: the build number is no longer added to the page title: Google showed it in search results.
+   It is still in the console line above and in the Account page footer. */
 </script>
 
 
@@ -6696,6 +6716,7 @@ document.addEventListener('DOMContentLoaded', function(){
           <div class="lp-footer-col-title" data-i18n="foot.product">Product</div>
           <a href="#features">Features</a>
           <a href="#" onclick="openApp();return false" data-i18n="foot.openeditor">Open Editor</a>
+          <a href="https://luca-s.com/apps/patternly/photo-to-cross-stitch" onclick="plSeoPage('photo-to-cross-stitch');return false">Photo to cross stitch</a>
           <a href="#" onclick="openTracker();return false">Stitch Tracker</a>
           <a href="#" onclick="openThreads();return false" data-i18n="acct.threads">Thread Colours</a>
           <a href="#" onclick="openFileConverter();return false" data-i18n="acct.converter">File Converter</a>
@@ -8011,6 +8032,7 @@ document.addEventListener('DOMContentLoaded', function(){
           <div class="lp-footer-col-title" data-i18n="foot.product">Product</div>
           <a href="#" onclick="ptlyGoSection('features');return false" data-i18n="foot.features">Features</a>
           <a href="#" onclick="openApp();return false" data-i18n="foot.openeditor">Open Editor</a>
+          <a href="https://luca-s.com/apps/patternly/photo-to-cross-stitch" onclick="plSeoPage('photo-to-cross-stitch');return false">Photo to cross stitch</a>
           <a href="#" onclick="openTracker();return false">Stitch Tracker</a>
           <a href="#" onclick="openThreads();return false" data-i18n="acct.threads">Thread Colours</a>
           <a href="#" onclick="openFileConverter();return false" data-i18n="acct.converter">File Converter</a>
@@ -8240,6 +8262,7 @@ document.addEventListener('DOMContentLoaded', function(){
           <div class="lp-footer-col-title" data-i18n="foot.product">Product</div>
           <a href="#" onclick="ptlyGoSection('features');return false" data-i18n="foot.features">Features</a>
           <a href="#" onclick="openApp();return false" data-i18n="foot.openeditor">Open Editor</a>
+          <a href="https://luca-s.com/apps/patternly/photo-to-cross-stitch" onclick="plSeoPage('photo-to-cross-stitch');return false">Photo to cross stitch</a>
           <a href="#" onclick="openTracker();return false">Stitch Tracker</a>
           <a href="#" onclick="openThreads();return false" data-i18n="acct.threads">Thread Colours</a>
           <a href="#" onclick="openFileConverter();return false" data-i18n="acct.converter">File Converter</a>
@@ -35295,7 +35318,19 @@ document.querySelectorAll('#lp-nav a[href^="#"]').forEach(a=>{
     convert:   () => (typeof openFileConverter === 'function') && openFileConverter(),
     account:   () => (typeof openAccountPage === 'function') && openAccountPage(),
     calc:      (arg) => (typeof openCalculators === 'function') && openCalculators(arg),
-    pricing:   () => (typeof openPricing === 'function') && openPricing()
+    pricing:   () => (typeof openPricing === 'function') && openPricing(),
+    // v805: #photo comes from the "photo to cross stitch" landing page. The photo chosen there
+    // waits in sessionStorage (pl_seo_photo) and opens straight in Photo to pattern.
+    photo:     () => {
+      let p=null;
+      try{ p=JSON.parse(sessionStorage.getItem('pl_seo_photo')||'null'); sessionStorage.removeItem('pl_seo_photo'); }catch(e){ p=null; }
+      try{ history.replaceState(history.state, '', location.pathname + location.search); }catch(e){}
+      if(!p || !p.data || typeof qcOpen !== 'function' || (Date.now() - (p.t||0)) > 600000){ (typeof goHome === 'function') && goHome(); return; }
+      fetch(p.data).then(r=>r.blob()).then(b=>{
+        const name=(String(p.name||'My photo').replace(/\.[^.]+$/,'')||'My photo')+'.jpg';
+        qcOpen(new File([b], name, {type:'image/jpeg'}));
+      }).catch(()=>{ (typeof goHome === 'function') && goHome(); });
+    }
   };
 
   let replaying = false;

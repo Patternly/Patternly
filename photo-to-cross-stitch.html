@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<!--
+  Patternly by Luca-S. Copyright (c) 2026 UK Luca-S LTD. All rights reserved.
+  Search landing page "photo to cross stitch" (editor v805, 23 Dec 2026).
+  Light on purpose: no app code, so Google and phones load it fast. The button hands the chosen
+  photo to the main page through sessionStorage (key pl_seo_photo) and opens it at #photo.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convert a Photo to a Cross Stitch Pattern, Free | Patternly by Luca-S</title>
+<meta name="description" content="Turn any photo into a cross stitch pattern in seconds, free and in your browser. Real DMC, Anchor and Luca-S thread colours, a PDF chart with symbols, and a stitch tracker for your phone.">
+<link rel="canonical" href="https://luca-s.com/apps/patternly/photo-to-cross-stitch">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fbf8f3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Patternly by Luca-S">
+<meta property="og:title" content="Convert a photo to a cross stitch pattern, free">
+<meta property="og:description" content="Upload a photo, pick the size and thread brand, and get a clean cross stitch chart with real thread colours. Free, no install.">
+<meta property="og:url" content="https://luca-s.com/apps/patternly/photo-to-cross-stitch">
+<meta property="og:image" content="https://patternly.design/seo/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="https://patternly.design/patternly-favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://patternly.design/patternly-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&display=swap">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebApplication","name":"Patternly","alternateName":"Patternly by Luca-S","url":"https://luca-s.com/apps/patternly/photo-to-cross-stitch","applicationCategory":"DesignApplication","operatingSystem":"Web, iOS, Android","description":"Free online tool that converts a photo into a cross stitch pattern with real thread colours, a PDF chart and a stitch tracker.","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"publisher":{"@type":"Organization","name":"Luca-S","url":"https://luca-s.com"}},
+ {"@type":"HowTo","name":"How to convert a photo to a cross stitch pattern","step":[
+  {"@type":"HowToStep","name":"Choose a photo","text":"Upload a photo or picture from your phone or computer and crop it to the part you want to stitch."},
+  {"@type":"HowToStep","name":"Pick size and threads","text":"Choose the width in stitches, the fabric count, the number of colours and your thread brand, such as DMC, Anchor or Luca-S."},
+  {"@type":"HowToStep","name":"Download and stitch","text":"Download the PDF chart with symbols and a colour key, or stitch straight from the Patternly app."}]},
+ {"@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":"Is it free to convert a photo to a cross stitch pattern?","acceptedAnswer":{"@type":"Answer","text":"Yes. Converting a photo, editing the pattern and downloading the chart are free in Patternly. You do not need to install anything."}},
+  {"@type":"Question","name":"What kind of photo works best?","acceptedAnswer":{"@type":"Answer","text":"A sharp, well lit photo with one clear subject and a simple background. Crop close to the subject. Pets, portraits, houses and flowers work well."}},
+  {"@type":"Question","name":"How big will my cross stitch be?","acceptedAnswer":{"@type":"Answer","text":"You choose the width in stitches and the fabric count. Patternly shows the finished size in centimetres and inches before you download. For example 140 stitches on 14 count Aida is about 25 cm (10 inches) wide."}},
+  {"@type":"Question","name":"Which thread brands can I use?","acceptedAnswer":{"@type":"Answer","text":"Luca-S, DMC, Anchor, Cosmo and Madeira. Every colour in the pattern is a real thread number, so you can buy exactly what you need."}},
+  {"@type":"Question","name":"Can I stitch from my phone instead of paper?","acceptedAnswer":{"@type":"Answer","text":"Yes. The free Patternly app for iPhone, iPad and Android has a stitch tracker that marks what you have stitched and keeps your place."}}]}
+]}
+</script>
+<style>
+:root{--bg:#fbf8f3;--bg2:#f5efe6;--surface:#fff;--ink:#241c20;--ink2:#4a3f44;--muted:#7c6f68;--line:#ebe3d8;--accent:#8B1A2B;--accent-h:#741422;--accent-soft:#f6e8e8;--accent-text:#8B1A2B;--r:20px}
+@media (prefers-color-scheme:dark){:root{--bg:#141015;--bg2:#1a151c;--surface:#1e1820;--ink:#f3ecef;--ink2:#d9ced6;--muted:#aa9daa;--line:#30283a;--accent:#a8243a;--accent-h:#bd2d45;--accent-soft:#3a1d27;--accent-text:#f0b3c0}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'DM Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent-text)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:block;height:34px}
+.logo img{height:34px;width:auto;display:block}
+.logo .dk{display:none}
+@media (prefers-color-scheme:dark){.logo .lt{display:none}.logo .dk{display:block}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:0;border-radius:999px;font:700 1rem/1 'DM Sans',system-ui,sans-serif;padding:.95rem 1.5rem;cursor:pointer;text-decoration:none;transition:background .15s,transform .15s}
+.btn-p{background:var(--accent);color:#fff}
+.btn-p:hover{background:var(--accent-h)}
+.btn-p:active{transform:scale(.98)}
+.btn-g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn-g:hover{background:var(--bg2)}
+.btn-s{padding:.65rem 1.1rem;font-size:.92rem}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1,h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(2.1rem,5.2vw,3.6rem);line-height:1.07}
+h1 em{font-style:normal;color:var(--accent-text)}
+h2{font-size:clamp(1.65rem,3.4vw,2.35rem);line-height:1.15;margin-bottom:.6rem}
+h3{font-size:1.08rem;margin:0 0 .3rem}
+.lead{font-size:1.12rem;color:var(--ink2);margin:1.1rem 0 1.6rem;max-width:34rem}
+.hero{padding:56px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+.cta-row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.small{font-size:.9rem;color:var(--muted);margin-top:1rem;display:flex;flex-wrap:wrap;gap:.35rem 1.1rem}
+.small span{display:inline-flex;align-items:center;gap:.35rem}
+.small svg{width:16px;height:16px;fill:none;stroke:var(--accent-text);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ba{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 18px 50px -24px rgba(60,30,40,.35)}
+.ba figure{margin:0}
+.ba img{width:100%;height:auto;aspect-ratio:400/510;object-fit:cover;object-position:top;display:block;border-radius:12px;background:#fff}
+.ba figcaption{text-align:center;font-size:.85rem;color:var(--muted);margin-top:.5rem;font-weight:500}
+.arrow{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center}
+.arrow svg{width:20px;height:20px;fill:none;stroke:var(--accent-text);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+section{padding:56px 0}
+.alt{background:var(--bg2)}
+.center{text-align:center}
+.sub{color:var(--ink2);max-width:40rem;margin:0 auto 2rem}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.card p{margin:0;color:var(--ink2);font-size:.97rem}
+.ic{width:44px;height:44px;border-radius:14px;background:var(--accent-soft);display:grid;place-items:center;margin-bottom:14px}
+.ic svg{width:22px;height:22px;fill:none;stroke:var(--accent-text);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.num{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tips{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.tips ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.tips li{display:flex;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink2)}
+.tips li svg{flex:none;width:20px;height:20px;margin-top:2px;fill:none;stroke:var(--accent-text);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tips li b{color:var(--ink)}
+.faq{max-width:780px;margin:0 auto;display:grid;gap:10px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:0 18px}
+summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:700;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-weight:400;font-size:1.4rem;line-height:1;color:var(--muted)}
+details[open] summary::after{content:'\2212'}
+details p{margin:0 0 16px;color:var(--ink2)}
+.band{background:var(--accent);color:#fff;border-radius:28px;padding:44px 28px;text-align:center}
+.band h2{color:#fff}
+.band p{opacity:.9;margin:.2rem 0 1.4rem}
+.band .btn-p{background:#fff;color:#8B1A2B}
+.band .btn-p:hover{background:#f6e8e8}
+.stores{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1rem}
+.stores a{color:#fff;font-weight:700;font-size:.92rem;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:.55rem 1rem;text-decoration:none}
+.stores a:hover{background:rgba(255,255,255,.12)}
+footer{padding:34px 0 48px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+footer a{color:var(--ink2);text-decoration:none}
+footer a:hover{text-decoration:underline}
+#busy{position:fixed;inset:0;background:rgba(20,16,21,.45);display:none;place-items:center;z-index:20}
+#busy div{background:var(--surface);color:var(--ink);border-radius:16px;padding:18px 22px;font-weight:700}
+@media (max-width:860px){
+ .hero{padding:32px 0 24px}
+ .hero .wrap{grid-template-columns:1fr;gap:28px}
+ .steps,.feats{grid-template-columns:1fr}
+ .tips{grid-template-columns:1fr;gap:20px}
+ section{padding:40px 0}
+ .cta-row .btn{flex:1 1 auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="Patternly home"><img class="lt" src="https://patternly.design/seo/patternly-logo-light.svg" alt="Patternly" width="100" height="34"><img class="dk" src="https://patternly.design/seo/patternly-logo-dark.svg" alt="" width="100" height="34"></a>
+    <a class="btn btn-g btn-s" href="./">Open Patternly</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Convert a photo into a <em>cross stitch pattern</em></h1>
+      <p class="lead">Upload any photo and get a clean, ready to stitch chart in seconds. Real thread colours, a PDF with symbols and a colour key, and an app that keeps your place while you stitch.</p>
+      <div class="cta-row">
+        <button class="btn btn-p" type="button" data-pick><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.8"/><path d="m21 16-5-5-8 8"/></svg>Choose your photo</button>
+        <a class="btn btn-g" href="#how">How it works</a>
+      </div>
+      <div class="small">
+        <span><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>Free to use</span>
+        <span><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>No install, no sign-up</span>
+        <span><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>Phone, tablet or computer</span>
+      </div>
+    </div>
+    <div class="ba">
+      <figure><img src="https://patternly.design/seo/photo-sample.webp" alt="Picture of a pink canal house before converting" width="400" height="510"><figcaption>Your picture</figcaption></figure>
+      <div class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <figure><img src="https://patternly.design/seo/pattern-sample.webp" alt="The same house as a cross stitch chart with a 10 stitch grid" width="441" height="561"><figcaption>Your cross stitch chart</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="alt">
+  <div class="wrap">
+    <div class="center">
+      <h2>How to turn a photo into cross stitch</h2>
+      <p class="sub">Three steps, about a minute. You see the pattern change live as you move the sliders.</p>
+    </div>
+    <div class="steps">
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.8"/><path d="m21 16-5-5-8 8"/></svg></div>
+        <div class="num">Step 1</div>
+        <h3>Choose a photo</h3>
+        <p>Pick a photo from your phone or computer and crop it to the part you want to stitch. Remove the background with one tap if you like.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></div>
+        <div class="num">Step 2</div>
+        <h3>Pick size and threads</h3>
+        <p>Choose the width in stitches, your fabric count, how many colours and your thread brand. Patternly shows the finished size as you go.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></div>
+        <div class="num">Step 3</div>
+        <h3>Download and stitch</h3>
+        <p>Get a PDF chart with symbols and a colour key, ready to print. Or open it in the Patternly app and stitch straight from your phone.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="center">
+      <h2>Made by people who stitch</h2>
+      <p class="sub">Patternly is made by Luca-S, who have designed cross stitch kits since 1992. It is built to give you a chart you will enjoy stitching, not just a pixelated picture.</p>
+    </div>
+    <div class="feats">
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M8 3c-2 3-2 6 0 9s2 6 0 9M16 3c2 3 2 6 0 9s-2 6 0 9"/><path d="M8 12h8"/></svg></div>
+        <h3>Real thread colours</h3>
+        <p>Every colour is a real thread number from Luca-S, DMC, Anchor, Cosmo or Madeira, so your shopping list is exact.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 12h16M12 4v16"/></svg></div>
+        <h3>Clean, easy charts</h3>
+        <p>Smart colour matching and confetti clean-up remove lonely single stitches, so you change thread less and count less.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M3 8V5h3M21 8V5h-3M3 16v3h3M21 16v3h-3"/><path d="M8 12h8"/></svg></div>
+        <h3>Any size you want</h3>
+        <p>Set the width in stitches and your fabric count, and see the finished size in centimetres and inches.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></div>
+        <h3>Printable PDF chart</h3>
+        <p>Clear symbols, a 10 stitch grid and the colour key on every page, ready to print at home.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg></div>
+        <h3>Edit stitch by stitch</h3>
+        <p>Fix any stitch, swap a colour everywhere, add backstitch or text in the full pattern editor.</p>
+      </div>
+      <div class="card">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
+        <h3>Stitch from your phone</h3>
+        <p>The Patternly app marks what you have stitched, counts what is left and keeps your place, on iPhone, iPad and Android.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap tips">
+    <div>
+      <h2>Which photos make the best cross stitch?</h2>
+      <p style="color:var(--ink2)">Any picture can be stitched, but a few simple choices give a much nicer chart. Pets, portraits, houses, flowers and favourite places all work well.</p>
+      <p style="margin-top:1.4rem"><button class="btn btn-p" type="button" data-pick>Try it with your photo</button></p>
+    </div>
+    <ul>
+      <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span><b>Sharp and well lit.</b> Daylight photos without blur keep details like eyes and edges.</span></li>
+      <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span><b>One clear subject.</b> Crop close and keep the background simple, or remove it.</span></li>
+      <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span><b>Enough stitches for faces.</b> Portraits and pets look best from about 120 to 200 stitches wide.</span></li>
+      <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg><span><b>Fewer colours for a first project.</b> 15 to 30 colours is easier to stitch than 60.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="center"><h2>Questions</h2><p class="sub">About turning photos into cross stitch patterns with Patternly.</p></div>
+    <div class="faq">
+      <details><summary>Is it free to convert a photo to a cross stitch pattern?</summary><p>Yes. Converting a photo, editing the pattern and downloading the chart are free in Patternly. You do not need to install anything.</p></details>
+      <details><summary>What kind of photo works best?</summary><p>A sharp, well lit photo with one clear subject and a simple background. Crop close to the subject. Pets, portraits, houses and flowers work well.</p></details>
+      <details><summary>How big will my cross stitch be?</summary><p>You choose the width in stitches and the fabric count. Patternly shows the finished size in centimetres and inches before you download. For example 140 stitches on 14 count Aida is about 25 cm (10 inches) wide.</p></details>
+      <details><summary>Which thread brands can I use?</summary><p>Luca-S, DMC, Anchor, Cosmo and Madeira. Every colour in the pattern is a real thread number, so you can buy exactly what you need.</p></details>
+      <details><summary>Can I stitch from my phone instead of paper?</summary><p>Yes. The free Patternly app for iPhone, iPad and Android has a stitch tracker that marks what you have stitched and keeps your place.</p></details>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="band">
+      <h2>Ready to stitch your photo?</h2>
+      <p>Choose a picture and see your pattern in seconds.</p>
+      <button class="btn btn-p" type="button" data-pick>Choose your photo</button>
+      <div class="stores">
+        <a href="https://apps.apple.com/app/id6795543177" rel="noopener">App Store</a>
+        <a href="https://play.google.com/store/apps/details?id=com.lucas.patternly" rel="noopener">Google Play</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Luca-S. Patternly is free to use.</span>
+    <nav>
+      <a href="./">Patternly home</a>
+      <a href="./#editor">Pattern editor</a>
+      <a href="./#tracker">Stitch Tracker</a>
+      <a href="https://luca-s.com">Luca-S cross stitch kits</a>
+    </nav>
+  </div>
+</footer>
+
+<input type="file" id="pick" accept="image/*" hidden>
+<div id="busy" role="status"><div>Opening your photo&hellip;</div></div>
+<script>
+(function(){
+  var input=document.getElementById('pick'), busy=document.getElementById('busy');
+  var buttons=document.querySelectorAll('[data-pick]');
+  for(var i=0;i<buttons.length;i++) buttons[i].addEventListener('click',function(){ input.click(); });
+  function go(){ location.href='./#photo'; }
+  input.addEventListener('change',function(){
+    var f=input.files&&input.files[0]; input.value='';
+    if(!f) return;
+    if(!/^image\//.test(f.type)){ alert('Please choose a picture file.'); return; }
+    busy.style.display='grid';
+    var url=URL.createObjectURL(f), img=new Image();
+    img.onload=function(){
+      try{
+        var max=1600, s=Math.min(1, max/Math.max(img.naturalWidth,img.naturalHeight));
+        var c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.naturalWidth*s)); c.height=Math.max(1,Math.round(img.naturalHeight*s));
+        var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+        var data=c.toDataURL('image/jpeg',.9);
+        if(data.length>4200000) data=c.toDataURL('image/jpeg',.75);
+        sessionStorage.setItem('pl_seo_photo', JSON.stringify({name:f.name, data:data, t:Date.now()}));
+      }catch(e){}
+      URL.revokeObjectURL(url); go();
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); busy.style.display='none'; alert('This picture could not be opened. Please try a JPG or PNG.'); };
+    img.src=url;
+  });
+})();
+</script>
+</body>
+</html>
