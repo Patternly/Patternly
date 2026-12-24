@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v154";
+const MW_VERSION = "v155";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -6679,6 +6679,9 @@ async function handleRequest(context) {
     if (key === "kits.json") return serveCatalogue(auth, request, url, env);
     return servePattern(key, auth, request, url, env);
   }
+
+  // v155: the "photo to cross stitch" page moved into the shop (Shopify page, theme section ls-photo-stitch).
+  if (/\/photo-to-cross-stitch(\.html)?\/?$/i.test(url.pathname)) return Response.redirect("https://luca-s.com/pages/photo-to-cross-stitch", 301);
 
   // v126: the Pattern Assistant page is for the Luca-S team only. Opening the file directly
   // answers 404 everywhere except on a branch preview (<branch>.patternly.pages.dev).
