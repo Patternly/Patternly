@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v155";
+const MW_VERSION = "v156";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -910,7 +910,7 @@ async function handleShopPattern(request, url, env, auth) {
   const h = { "content-type": "application/json", "cache-control": "no-store" };
   const out = (obj) => new Response(JSON.stringify(obj), { status: 200, headers: h });
   if (!env.ENTITLEMENTS || !env.PATTERNS) return out({ ok: false, error: "not available right now" });
-  const m = /\/shop-pattern(?:\/([A-Za-z0-9]+))?(?:\/(pdf|ptly|thumb))?\/?$/.exec(url.pathname);
+  const m = /\/shop-pattern(?:\/([A-Za-z0-9]+))?(?:\/(pdf|ptly|thumb|release))?\/?$/.exec(url.pathname);
   const seg = m && m[1] || "", file = m && m[2] || "";
 
   // v154: Shopify "Order creation" webhook from a shop whose orders this middleware cannot read
@@ -991,6 +991,31 @@ async function handleShopPattern(request, url, env, auth) {
   if (!SHOP_PATTERN_ID.test(seg)) return out({ ok: false, error: "not found" });
   const raw = await env.ENTITLEMENTS.get("sp:" + seg);
   const rec = raw ? JSON.parse(raw) : null;
+
+  // v156: POST /shop-pattern/<id>/release = the Luca-S Hub saw a paid HobbyJobby order with this pattern
+  // (line property _patternly) and emails the customer itself (Cristian 24 Dec: Hub sends it, no key).
+  // No key: the 24-letter id is only known to the shopper and to the order. Marks the pattern sent (the PDF
+  // and .ptly open from then on) and answers the links for the Hub's email. Repeat calls answer the same.
+  if (file === "release") {
+    if (request.method !== "POST") return out({ ok: false, error: "method not allowed" });
+    if (!rec) return out({ ok: false, error: "not found" });
+    const ip = String(request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+    const rk = "rlspr:" + new Date().toISOString().slice(0, 10) + ":" + (ip ? await sha256b64(ip) : "none");
+    let n = 0; try { n = +((await env.ENTITLEMENTS.get(rk)) || 0) || 0; } catch (e) {}
+    if (n >= 500) return out({ ok: false, error: "limit" });
+    try { await env.ENTITLEMENTS.put(rk, String(n + 1), { expirationTtl: 90000 }); } catch (e) {}
+    if (rec.status !== "sent") {
+      let b = {}; try { b = await request.json(); } catch (e) {}
+      rec.status = "sent"; rec.sentTs = Date.now(); rec.via = "hub";
+      rec.shop = String(b.shop || "hj").replace(/[^a-z0-9-]/gi, "").slice(0, 20);
+      if (b.order) rec.order = String(b.order).replace(/[^\w#-]/g, "").slice(0, 40);
+      await env.ENTITLEMENTS.put("sp:" + seg, JSON.stringify(rec), { expirationTtl: 400 * 86400 });
+      await env.ENTITLEMENTS.delete("spp:" + seg);
+    }
+    const base = shopPatternBase(env);
+    return out({ ok: true, id: seg, name: rec.name, W: rec.W, H: rec.H, colours: rec.colours, brand: rec.brand, size: rec.size, fabric: rec.fabric,
+      pdf: `${base}/shop-pattern/${seg}/pdf`, thumb: `${base}/shop-pattern/${seg}/thumb`, track: `${base}/?sp=${seg}#tracker` });
+  }
   // the picture of the chart is shown in the email and on the basket line, so it is served before the order too
   if (!rec || (rec.status !== "sent" && file !== "thumb")) return file ? new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } }) : out({ ok: false, error: "not ready" });
   if (!file) return out({ ok: true, id: rec.id, name: rec.name, W: rec.W, H: rec.H, colours: rec.colours, brand: rec.brand, size: rec.size });
