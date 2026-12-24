@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v153";
+const MW_VERSION = "v154";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -763,6 +763,246 @@ async function setupEmailSend(env, { to, name, link, kind, brand }) {
     return true;
   } catch (e) { return false; }
 }
+// ── v153: free photo-to-pattern service in the shop (editor v805 shop mode) ──
+// The luca-s.com product page shows the editor's photo converter in an iframe
+// (?shop=1). "Get my free pattern" POSTs the finished pattern here; the shop page
+// adds the free product to the basket with line property _patternly = <id>.
+// After checkout, shopPatternDeliver() finds the order and emails the pattern.
+//   R2 PATTERNS (private, never served by /patterns/):
+//     shoppat/<id>/pattern.pdf · pattern.ptly · thumb.jpg
+//   KV ENTITLEMENTS:
+//     sp:<id>   {id, ts, name, W, H, colours, stitches, brand, size, fabric, threads, status:"saved"|"sent"|"held", email?, order?, sentTs?}  (held = free-with-threads line ordered without threads)
+//     spp:<id>  pending marker (waiting for its order), 30 days
+//     spchk     time of the last order check (throttle)
+const SHOP_PATTERN_ID = /^[A-Za-z0-9]{24}$/;
+const SHOP_PATTERN_ORDERS_QUERY = `
+query ShopPatternOrders($q: String!, $cursor: String) {
+  orders(first: 50, after: $cursor, sortKey: CREATED_AT, reverse: true, query: $q) {
+    pageInfo { hasNextPage endCursor }
+    nodes { name email cancelledAt createdAt customer { firstName }
+      lineItems(first: 100) { nodes { sku customAttributes { key value } } } }
+  }
+}`;
+function shopPatternBase(env) { return (env.SHOP_PATTERN_PUBLIC_URL || "https://luca-s.com/apps/patternly").replace(/\/+$/, ""); }
+
+// v154: the shop the order came from sets the email's look (HobbyJobby or Luca-S).
+function shopPatternShop(env, shop) {
+  if (shop === "hj") return { hj: true, head: `<div style="font-family:Georgia,serif;font-size:24px;font-weight:800;color:#2B1D16;margin-bottom:18px">HobbyJobby</div>`,
+    accent: "#2B1D16", ring: "#e6d9b8", from: env.SHOP_HJ_MAIL_FROM || env.MAIL_FROM, help: env.SHOP_HJ_HELP_EMAIL || env.SHOP_PATTERN_HELP_EMAIL || "support@luca-s.com" };
+  return { hj: false, head: `<div style="font-size:22px;font-weight:800;color:#8B1A2B;margin-bottom:18px">Patternly <span style="color:#2B2226;font-weight:600">by Luca-S</span></div>`,
+    accent: "#8B1A2B", ring: "#e3cfd4", from: env.MAIL_FROM, help: env.SHOP_PATTERN_HELP_EMAIL || "support@luca-s.com" };
+}
+
+async function shopPatternEmail(env, rec, to, firstName, orderName, shop) {
+  const S = shopPatternShop(env, shop);
+  if (!env.RESEND_API_KEY || !S.from || !to) return false;
+  const base = shopPatternBase(env), id = rec.id;
+  const pdf = `${base}/shop-pattern/${id}/pdf`, thumb = `${base}/shop-pattern/${id}/thumb`, track = `${base}/?sp=${id}#tracker`;
+  const name = mailEsc(rec.name || "Your pattern"), hi = firstName ? "Hi " + mailEsc(firstName) + "," : "Hello,";
+  const facts = [rec.W && rec.H ? `${rec.W} × ${rec.H} stitches` : "", rec.size ? mailEsc(rec.size) : "", rec.colours ? rec.colours + " colours" : "", rec.brand ? mailEsc(rec.brand) + " threads" : "", rec.fabric ? mailEsc(rec.fabric) : ""].filter(Boolean).join(" · ");
+  const subject = "Your cross stitch pattern is ready: " + String(rec.name || "Your pattern").slice(0, 60);
+  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:540px;margin:0 auto;padding:28px 24px;color:#2B2226">
+    ${S.head}
+    <p style="font-size:16px;line-height:1.5">${hi}</p>
+    <p style="font-size:16px;line-height:1.5">Thank you for your order${orderName ? " " + mailEsc(orderName) : ""}. Your cross stitch pattern made from your photo is ready.</p>
+    <div style="text-align:center;margin:22px 0"><img src="${thumb}" alt="" width="260" style="max-width:260px;border-radius:12px;image-rendering:pixelated"></div>
+    <p style="font-size:17px;font-weight:700;margin:0 0 4px;text-align:center">${name}</p>
+    <p style="font-size:14px;color:#7a6a6e;margin:0 0 22px;text-align:center">${facts}</p>
+    <p style="margin:0 0 12px;text-align:center"><a href="${pdf}" style="background:${S.accent};color:#fff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:999px;display:inline-block">Download the PDF pattern</a></p>
+    <p style="margin:0 0 26px;text-align:center"><a href="${track}" style="color:${S.accent};font-weight:700;text-decoration:none;padding:12px 22px;border:1px solid ${S.ring};border-radius:999px;display:inline-block">Stitch it in the Patternly app</a></p>
+    <p style="font-size:13px;color:#7a6a6e;line-height:1.5">The Patternly Stitch Tracker shows your chart on your phone or tablet and keeps your place as you stitch. Keep this email: the links keep working.</p></div>`;
+  const text = `${hi}\n\nYour cross stitch pattern "${rec.name || "Your pattern"}" is ready${facts ? " (" + facts.replace(/ · /g, ", ") + ")" : ""}.\n\nDownload the PDF: ${pdf}\nStitch it in the Patternly app: ${track}\n`;
+  try {
+    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ from: S.from, to: [to], reply_to: S.help, subject, html, text }) });
+    if (!r.ok) { console.warn("shop pattern email failed", r.status); return false; }
+    return true;
+  } catch (e) { return false; }
+}
+
+// The free-with-threads pattern was ordered without any threads: tell the customer how to get it.
+async function shopPatternHeldEmail(env, rec, to, firstName, orderName, shop) {
+  const S = shopPatternShop(env, shop);
+  if (!env.RESEND_API_KEY || !S.from || !to) return false;
+  const hi = firstName ? "Hi " + mailEsc(firstName) + "," : "Hello,";
+  const name = mailEsc(rec.name || "your pattern");
+  const help = S.help;
+  const subject = "About your cross stitch pattern " + String(rec.name || "").slice(0, 60);
+  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:540px;margin:0 auto;padding:28px 24px;color:#2B2226">
+    ${S.head}
+    <p style="font-size:16px;line-height:1.5">${hi}</p>
+    <p style="font-size:16px;line-height:1.5">Thank you for your order${orderName ? " " + mailEsc(orderName) : ""}. The pattern <b>${name}</b> is free when it is ordered together with its threads, and this order has no threads, so we have not sent it yet.</p>
+    <p style="font-size:16px;line-height:1.5">To get it, choose "Pattern and legend only" on the product page, or reply to this email or write to ${mailEsc(help)} and we will help.</p></div>`;
+  const text = `${hi}\n\nThe pattern "${rec.name || ""}" is free when it is ordered together with its threads, and this order has no threads, so we have not sent it yet. Choose "Pattern and legend only" on the product page, or write to ${help}.\n`;
+  try {
+    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ from: S.from, to: [to], reply_to: help, subject, html, text }) });
+    return r.ok;
+  } catch (e) { return false; }
+}
+
+// One order line that carries a waiting pattern: email it (or the "held" note). o = {name, email, firstName}.
+// Returns "sent" | "held" | "failed" | "skip".
+async function shopPatternSettle(env, id, o, pp, hasThreads, shop) {
+  const raw = await env.ENTITLEMENTS.get("sp:" + id);
+  if (!raw) { await env.ENTITLEMENTS.delete("spp:" + id); return "skip"; }
+  const rec = JSON.parse(raw);
+  if (rec.status === "sent" || rec.status === "held") { await env.ENTITLEMENTS.delete("spp:" + id); return "skip"; }
+  // A pattern added "free with its threads" (_pp = threads, shops that also sell it on its own) only goes out
+  // when the same order holds threads; otherwise the customer gets a short note instead.
+  if (pp === "threads" && !hasThreads) {
+    await shopPatternHeldEmail(env, rec, o.email, o.firstName, o.name, shop);
+    rec.status = "held"; rec.email = String(o.email).slice(0, 200); rec.order = String(o.name || "").slice(0, 40); if (shop) rec.shop = shop;
+    await env.ENTITLEMENTS.put("sp:" + id, JSON.stringify(rec), { expirationTtl: 60 * 86400 });
+    await env.ENTITLEMENTS.delete("spp:" + id);
+    return "held";
+  }
+  const ok = await shopPatternEmail(env, rec, o.email, o.firstName, o.name, shop);
+  if (!ok) return "failed";      // stays pending, tried again next time
+  rec.status = "sent"; rec.email = String(o.email).slice(0, 200); rec.order = String(o.name || "").slice(0, 40); rec.sentTs = Date.now(); if (shop) rec.shop = shop;
+  await env.ENTITLEMENTS.put("sp:" + id, JSON.stringify(rec), { expirationTtl: 400 * 86400 });
+  await env.ENTITLEMENTS.delete("spp:" + id);
+  return "sent";
+}
+const SHOP_PATTERN_THREAD_SKU = /^(LUCA-S|DMC|ANCHOR)[-\s]/i;
+
+// Finds paid shop orders that carry a waiting pattern and emails it. Called by the
+// Shopify "Order creation" webhook (as a nudge: the order itself is always re-read
+// from the Admin API, so the webhook body is not trusted) and by the hourly cron.
+async function shopPatternDeliver(env, force) {
+  if (!env.ENTITLEMENTS) return { ok: false, error: "storage not configured" };
+  const now = Date.now();
+  if (!force) {
+    const last = +((await env.ENTITLEMENTS.get("spchk")) || 0) || 0;
+    if (now - last < 15000) return { ok: true, skipped: "throttled" };
+  }
+  await env.ENTITLEMENTS.put("spchk", String(now), { expirationTtl: 3600 });
+  const pend = await env.ENTITLEMENTS.list({ prefix: "spp:", limit: 1000 });
+  const waiting = new Map();
+  for (const k of pend.keys) waiting.set(k.name.slice(4), +((k.metadata && k.metadata.ts) || 0) || now);
+  if (!waiting.size) return { ok: true, pending: 0, sent: 0 };
+  const oldest = Math.min(...waiting.values()) - 3600 * 1000;
+  const q = "created_at:>=" + new Date(oldest).toISOString();
+  let sent = 0, held = 0, cursor = null; const errors = [];
+  for (let page = 0; page < 6 && waiting.size; page++) {
+    const data = await adminQuery(env, SHOP_PATTERN_ORDERS_QUERY, { q, cursor });
+    const orders = data && data.orders;
+    if (!orders) return { ok: false, error: "shop not configured" };
+    for (const o of orders.nodes) {
+      if (o.cancelledAt || !o.email) continue;
+      const hasThreads = o.lineItems.nodes.some(li => SHOP_PATTERN_THREAD_SKU.test(String(li.sku || "")));
+      for (const li of o.lineItems.nodes) {
+        const attr = k => { const a = (li.customAttributes || []).find(x => x.key === k); return a ? String(a.value || "").trim() : ""; };
+        const id = attr("_patternly");
+        if (!id || !waiting.has(id)) continue;
+        waiting.delete(id);
+        const r = await shopPatternSettle(env, id, { name: o.name, email: o.email, firstName: o.customer && o.customer.firstName }, attr("_pp"), hasThreads, "");
+        if (r === "sent") sent++; else if (r === "held") held++; else if (r === "failed") errors.push(id);
+      }
+    }
+    if (!orders.pageInfo.hasNextPage) break;
+    cursor = orders.pageInfo.endCursor;
+  }
+  return { ok: true, pending: pend.keys.length - sent - held, sent, held, failed: errors.length };
+}
+
+async function handleShopPattern(request, url, env, auth) {
+  const h = { "content-type": "application/json", "cache-control": "no-store" };
+  const out = (obj) => new Response(JSON.stringify(obj), { status: 200, headers: h });
+  if (!env.ENTITLEMENTS || !env.PATTERNS) return out({ ok: false, error: "not available right now" });
+  const m = /\/shop-pattern(?:\/([A-Za-z0-9]+))?(?:\/(pdf|ptly|thumb))?\/?$/.exec(url.pathname);
+  const seg = m && m[1] || "", file = m && m[2] || "";
+
+  // v154: Shopify "Order creation" webhook from a shop whose orders this middleware cannot read
+  // (HobbyJobby). The body is trusted only when its signature matches one of the webhook signing keys
+  // in SHOP_PATTERN_HOOK_SECRETS (comma-separated, set in Cloudflare). ?shop=hj sets the email's look.
+  if (seg === "hook") {
+    if (request.method !== "POST") return out({ ok: false, error: "method not allowed" });
+    const secrets = String(env.SHOP_PATTERN_HOOK_SECRETS || "").split(",").map(x => x.trim()).filter(Boolean);
+    if (!secrets.length) return new Response("not configured", { status: 503 });
+    const body = await request.text();
+    if (body.length > 2e6) return new Response("too large", { status: 413 });
+    const got = String(request.headers.get("x-shopify-hmac-sha256") || "");
+    let okSig = false;
+    for (const sec of secrets) {
+      const key = await crypto.subtle.importKey("raw", enc.encode(sec), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const mac = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(body)))));
+      if (timingSafeEqual(mac, got)) { okSig = true; break; }
+    }
+    if (!okSig) return new Response("bad signature", { status: 401 });
+    let o; try { o = JSON.parse(body); } catch (e) { return out({ ok: false, error: "bad body" }); }
+    const shop = String(url.searchParams.get("shop") || "").toLowerCase() === "hj" ? "hj" : "";
+    const email = String(o.email || o.contact_email || (o.customer && o.customer.email) || "").trim();
+    if (o.cancelled_at || !email || !Array.isArray(o.line_items)) return out({ ok: true, sent: 0 });
+    const hasThreads = o.line_items.some(li => SHOP_PATTERN_THREAD_SKU.test(String(li.sku || "")));
+    let sent = 0, held = 0, failed = 0;
+    for (const li of o.line_items) {
+      const prop = k => { const a = (Array.isArray(li.properties) ? li.properties : []).find(x => x && x.name === k); return a ? String(a.value || "").trim() : ""; };
+      const id = prop("_patternly");
+      if (!SHOP_PATTERN_ID.test(id) || !(await env.ENTITLEMENTS.get("spp:" + id))) continue;
+      const r = await shopPatternSettle(env, id, { name: o.name, email, firstName: (o.customer && o.customer.first_name) || (o.billing_address && o.billing_address.first_name) || "" }, prop("_pp"), hasThreads, shop);
+      if (r === "sent") sent++; else if (r === "held") held++; else if (r === "failed") failed++;
+    }
+    // a failed email answers 500 so Shopify sends the webhook again later
+    if (failed) return new Response(JSON.stringify({ ok: false, sent, held, failed }), { status: 500, headers: h });
+    return out({ ok: true, sent, held });
+  }
+
+  // webhook / manual nudge: look for new orders now
+  if (seg === "check") {
+    try { return out(await shopPatternDeliver(env, false)); }
+    catch (e) { return out({ ok: false, error: String(e.message || e).slice(0, 200) }); }
+  }
+
+  // save a finished pattern from the shop page
+  if (!seg) {
+    if (request.method !== "POST") return out({ ok: false, error: "method not allowed" });
+    const ip = auth.proxied
+      ? String(request.headers.get("x-forwarded-for") || "").split(",")[0].trim()
+      : String(request.headers.get("cf-connecting-ip") || "").trim();
+    const day = new Date().toISOString().slice(0, 10);
+    const rk = "rlsp:" + day + ":" + (ip ? await sha256b64(ip) : "none");
+    let n = 0; try { n = +((await env.ENTITLEMENTS.get(rk)) || 0) || 0; } catch (e) {}
+    if (n >= 30) return out({ ok: false, error: "limit" });
+    let fd; try { fd = await request.formData(); } catch (e) { return out({ ok: false, error: "bad form" }); }
+    let meta; try { meta = JSON.parse(String(fd.get("meta") || "{}")); } catch (e) { return out({ ok: false, error: "bad meta" }); }
+    const pdf = fd.get("pdf"), ptly = fd.get("ptly"), thumb = fd.get("thumb");
+    const isFile = (f, max) => f && typeof f === "object" && typeof f.arrayBuffer === "function" && f.size > 0 && f.size <= max;
+    if (!isFile(pdf, 25e6) || !isFile(ptly, 10e6) || !isFile(thumb, 1e6)) return out({ ok: false, error: "missing or too large" });
+    const pdfBuf = await pdf.arrayBuffer();
+    if (new TextDecoder().decode(new Uint8Array(pdfBuf.slice(0, 5))) !== "%PDF-") return out({ ok: false, error: "not a pdf" });
+    try { await env.ENTITLEMENTS.put(rk, String(n + 1), { expirationTtl: 90000 }); } catch (e) {}
+    const clean = (v, len) => String(v == null ? "" : v).replace(/[\u0000-\u001F\u007F<>]/g, "").replace(/\s+/g, " ").trim().slice(0, len);
+    const int = (v, max) => Math.max(0, Math.min(max, Math.round(+v || 0)));
+    const id = randAlpha(24);
+    const rec = { id, ts: Date.now(), status: "saved", name: clean(meta.name, 80) || "My Pattern", W: int(meta.W, 2000), H: int(meta.H, 2000),
+      colours: int(meta.colours, 500), stitches: int(meta.stitches, 4e6), brand: clean(meta.brand, 30), craft: clean(meta.craft, 20),
+      size: clean(meta.size, 60), fabric: clean(meta.fabric, 40),
+      threads: (Array.isArray(meta.threads) ? meta.threads : []).slice(0, 300).map(t => ({ sku: clean(t && t.sku, 40), label: clean(t && t.label, 60), skeins: int(t && t.skeins, 999) })) };
+    await env.PATTERNS.put("shoppat/" + id + "/pattern.pdf", pdfBuf, { httpMetadata: { contentType: "application/pdf" } });
+    await env.PATTERNS.put("shoppat/" + id + "/pattern.ptly", await ptly.arrayBuffer(), { httpMetadata: { contentType: "application/octet-stream" } });
+    await env.PATTERNS.put("shoppat/" + id + "/thumb.jpg", await thumb.arrayBuffer(), { httpMetadata: { contentType: "image/jpeg" } });
+    await env.ENTITLEMENTS.put("sp:" + id, JSON.stringify(rec), { expirationTtl: 60 * 86400 });
+    await env.ENTITLEMENTS.put("spp:" + id, "1", { expirationTtl: 30 * 86400, metadata: { ts: rec.ts } });
+    return out({ ok: true, id });
+  }
+
+  // read: only once its order has been placed (the email links)
+  if (!SHOP_PATTERN_ID.test(seg)) return out({ ok: false, error: "not found" });
+  const raw = await env.ENTITLEMENTS.get("sp:" + seg);
+  const rec = raw ? JSON.parse(raw) : null;
+  // the picture of the chart is shown in the email and on the basket line, so it is served before the order too
+  if (!rec || (rec.status !== "sent" && file !== "thumb")) return file ? new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } }) : out({ ok: false, error: "not ready" });
+  if (!file) return out({ ok: true, id: rec.id, name: rec.name, W: rec.W, H: rec.H, colours: rec.colours, brand: rec.brand, size: rec.size });
+  const key = "shoppat/" + seg + "/" + (file === "pdf" ? "pattern.pdf" : file === "ptly" ? "pattern.ptly" : "thumb.jpg");
+  const obj = await env.PATTERNS.get(key);
+  if (!obj) return new Response("Not found", { status: 404, headers: { "cache-control": "no-store" } });
+  const safe = String(rec.name || "Pattern").replace(/[^\w \-]/g, "").trim().slice(0, 60) || "Pattern";
+  const hd = { "content-type": file === "pdf" ? "application/pdf" : file === "ptly" ? "application/octet-stream" : "image/jpeg", "cache-control": file === "thumb" ? "public, max-age=86400" : "private, no-store" };
+  if (file === "pdf") hd["content-disposition"] = `attachment; filename="${safe}.pdf"`;
+  return new Response(obj.body, { headers: hd });
+}
+
 async function setupLinkMake(env, uid, url) {
   const tok = randToken(24);
   await env.PARTNERS.put("setup:" + await sha256b64(tok), JSON.stringify({ uid, exp: Date.now() + SETUP_TTL_S * 1000 }), { expirationTtl: SETUP_TTL_S });
@@ -2301,7 +2541,9 @@ async function handlePartnerApi(request, url, env, context) {
     let knit = null; try { knit = await knitSync(env, 15000); } catch (e) { knit = { ok:false, error: String(e.message || e).slice(0, 200) }; }   // v139
     // v147: hourly, staged Studio kits link to a Shopify product that now has their SKU.
     let autolink = null; try { autolink = await lucaAutoLink(env); } catch (e) { autolink = { error: String(e.message || e).slice(0, 200) }; }
-    return partnerJson(200, { ok:true, ...pa, knit, autolink });
+    // v153: shop photo patterns whose order the webhook missed
+    let shoppat = null; try { shoppat = await shopPatternDeliver(env, true); } catch (e) { shoppat = { error: String(e.message || e).slice(0, 200) }; }
+    return partnerJson(200, { ok:true, ...pa, knit, autolink, shoppat });
   }
   // ── v114: Kit files (Luca-S team only) ─────────────────────────────────────
   // The design picture and the XSPro exports for a Luca-S kit, kept together
@@ -4627,7 +4869,7 @@ async function servePattern(key, auth, request, url, env) {
   // v121: the bucket also holds private things that are not kit files: help chat
   // attachments (fbf/), the team's Kit files (kitsrc/) and the partner manifest.
   // They have their own signed-in routes; this public route never serves them.
-  if (/^(fbf|kitsrc|knit)\//i.test(key) || /^partner-kits\.json$/i.test(key)) {   // v139: knit/ = Knit & crochet PDFs (own signed-in route)
+  if (/^(fbf|kitsrc|knit|shoppat)\//i.test(key) || /^partner-kits\.json$/i.test(key)) {   // v139: knit/ = Knit & crochet PDFs (own signed-in route)
     return new Response("not found", { status: 404 });
   }
 
@@ -5404,6 +5646,9 @@ async function handleRequest(context) {
     const alive = act.length && (act[act.length - 1] === today || act[act.length - 1] === yday);
     return new Response(JSON.stringify({ streak: alive ? (u.streak | 0) : 0, best: u.best | 0, days: act.slice(-35), today }), { headers: h });
   }
+
+  // v153: free photo-to-pattern service in the shop (see handleShopPattern)
+  if (/\/shop-pattern(\/|$)/.test(url.pathname)) return handleShopPattern(request, url, env, auth);
 
   if (url.pathname.indexOf("/partner/") >= 0) {
     return handlePartnerApi(request, url, env, context);
