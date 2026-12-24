@@ -6103,13 +6103,87 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]{margi
 body.dark.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]{border-bottom-color:#302839!important}
 body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-child{border-bottom:0!important;margin-bottom:0!important}
 </style>
+<!-- v805: shop mode (?shop=1). The page is shown inside a shop product page (luca-s.com, HobbyJobby) as an iframe:
+     only the photo-to-pattern steps, no editor, no PDF step. "Get my free pattern" saves the pattern on the server and
+     hands it to the shop page, which puts it in the basket; the pattern is emailed after checkout. Logic in psp-src.
+     ?look=lucas / ?look=hj = that shop's colours and fonts (html.psp-lucas / html.psp-hj), default = Patternly. -->
+<script id="psp-boot">(function(){ try{ var q=location.search; if(!/[?&]shop=1(&|$)/.test(q)) return; var c=document.documentElement.classList; c.add('psp');
+  var m=/[?&]look=(lucas|hj)(&|$)/.exec(q); if(m){ c.add('psp-'+m[1]);
+    var l=document.createElement('link'); l.rel='stylesheet';
+    l.href=m[1]==='hj'?'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..800&family=Nunito+Sans:opsz,wght@6..12,400..800&display=swap':'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&display=swap';
+    document.head.appendChild(l); } }catch(e){} })();</script>
+<style id="psp-style">
+html.psp{--psp-bg:#fdf9f5;--psp-card:#fff;--psp-ink:#2b2226;--psp-mute:#7d6b72;--psp-line:#e3cfd4;--psp-acc:#8B1A2B;--psp-acc2:#a52338;--psp-on-acc:#fff;--psp-soft:#fdedf0;--psp-ok:#2d8653;--psp-no:#b3261e;--psp-font:inherit;--psp-head:inherit;--psp-btn-r:999px}
+html.psp-lucas{--psp-bg:#fbf8f3;--psp-ink:#0b0b0c;--psp-mute:#6b6b70;--psp-line:#e4ded3;--psp-acc:#0b0b0c;--psp-acc2:#2a2a2e;--psp-soft:#f3ede3;--psp-font:'DM Sans',Assistant,system-ui,sans-serif;--psp-head:'DM Sans',Assistant,system-ui,sans-serif}
+html.psp-hj{--psp-bg:#f9f8f5;--psp-ink:#2b1d16;--psp-mute:#7a6a5e;--psp-line:#e8dfd2;--psp-acc:#f2b705;--psp-acc2:#e0a800;--psp-on-acc:#2b1d16;--psp-soft:#fbf0cf;--psp-font:'Nunito Sans',system-ui,sans-serif;--psp-head:'Fraunces',Georgia,serif}
+html.psp,html.psp body{background:var(--psp-bg)!important}
+html.psp body>*:not(#qc):not(#psp-start):not(#psp-done):not(#toast):not(script):not(style){display:none!important}
+html.psp #qc-home,html.psp #qc-editor,html.psp #qc-steps button[data-s="3"],html.psp #qc-steps b:last-of-type,html.psp #qc-p1 .qc-card[data-kind="chart"]{display:none!important}
+html.psp .qc{padding-top:0;--qc-bg:var(--psp-bg);--qc-ink:var(--psp-ink);--qc-mute:var(--psp-mute);--qc-acc:var(--psp-acc);--qc-acc2:var(--psp-acc2);--qc-soft:var(--psp-soft);font-family:var(--psp-font)}
+html.psp-lucas .qc,html.psp-hj .qc{--qc-line:var(--psp-line);--qc-chip:var(--psp-soft)}
+html.psp-hj .qc-chip.on,html.psp-hj .qc-pri,html.psp-hj .qc-steps button.on i{color:var(--psp-on-acc)!important}
+html.psp-hj .qc-steps button.on{color:var(--psp-ink)}
+html.psp-lucas .qc-pri,html.psp-hj .qc-pri{border-radius:999px}
+#psp-start,#psp-done{display:none}
+html.psp #psp-start.on,html.psp #psp-done.on{position:fixed;inset:0;z-index:9100;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--psp-bg);color:var(--psp-ink);font-family:var(--psp-font);overflow:auto}
+html.psp #psp-done.on{align-items:flex-start}
+.psp-card{width:100%;max-width:520px;text-align:center}
+.psp-drop{border:2px dashed var(--psp-line);border-radius:20px;background:var(--psp-card);padding:36px 22px;cursor:pointer;transition:border-color .15s,background .15s}
+.psp-drop:hover,.psp-drop.over{border-color:var(--psp-ink);background:var(--psp-card)}
+.psp-ic{width:56px;height:56px;margin:0 auto 14px;border-radius:16px;background:var(--psp-soft);color:var(--psp-ink);display:flex;align-items:center;justify-content:center}
+html.psp:not(.psp-lucas):not(.psp-hj) .psp-ic{color:var(--psp-acc)}
+.psp-card h2,.psp-ok h2{margin:0 0 6px;font-family:var(--psp-head);font-size:1.4rem;line-height:1.25;font-weight:800;letter-spacing:-.01em;color:var(--psp-ink)}
+.psp-card p,.psp-ok p{margin:0 auto;max-width:420px;font-size:.92rem;line-height:1.5;color:var(--psp-mute)}
+.psp-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;margin-top:18px;background:var(--psp-acc);color:var(--psp-on-acc);border:0;border-radius:var(--psp-btn-r);padding:.85rem 1.6rem;font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
+.psp-btn:hover{background:var(--psp-acc2)}
+.psp-btn:disabled{opacity:.5;cursor:default}
+.psp-link{background:none;border:0;color:var(--psp-ink);font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:.6rem .4rem}
+.psp-small{margin:6px 0 0!important;font-size:.82rem!important;color:var(--psp-mute);line-height:1.45}
+.psp-steps{display:flex;justify-content:center;gap:18px;margin:20px 0 0;padding:0;list-style:none;font-size:.82rem;color:var(--psp-mute)}
+.psp-steps li{display:flex;align-items:center;gap:6px}
+.psp-steps i{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--psp-soft);color:var(--psp-ink);font-weight:700;font-size:.72rem;display:inline-flex;align-items:center;justify-content:center}
+.psp-wide{width:100%;max-width:760px;margin:0 auto;padding-bottom:12px}
+.psp-ok{display:flex;gap:20px;align-items:center;background:var(--psp-card);border:1px solid var(--psp-line);border-radius:20px;padding:18px}
+.psp-ok p{margin:0}
+.psp-ok-t{flex:1;min-width:0}
+.psp-ok-b{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.psp-ok-b .psp-btn{margin:0;padding:.7rem 1.3rem;font-size:.95rem}
+.psp-thumb{display:block;width:120px;height:120px;object-fit:contain;border-radius:12px;background:var(--psp-soft);image-rendering:pixelated;flex:0 0 auto}
+.psp-thr{margin-top:16px;background:var(--psp-card);border:1px solid var(--psp-line);border-radius:20px;padding:18px 18px 0;text-align:left}
+.psp-thr-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.psp-thr-h b{font-family:var(--psp-head);font-size:1.12rem;font-weight:800}
+.psp-thr-h span{font-size:.85rem;color:var(--psp-mute)}
+#psp-thr-list{margin:12px -18px 0;border-top:1px solid var(--psp-line)}
+.psp-thr-load{padding:16px 18px;font-size:.9rem;color:var(--psp-mute)}
+.psp-row{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--psp-line);cursor:pointer}
+.psp-row input{width:20px;height:20px;margin:0;accent-color:var(--psp-ink)!important;flex:0 0 auto}
+.psp-row.out{cursor:default;background:color-mix(in srgb,var(--psp-soft) 45%,transparent)}
+.psp-row.out::before{content:"";width:20px;flex:0 0 auto}
+.psp-row.alt{padding-left:50px;border-bottom-style:dashed}
+.psp-row.alt.none{cursor:default}
+.psp-row.added{opacity:.55}
+.psp-sw{width:26px;height:26px;border-radius:7px;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.psp-nm{flex:1;min-width:0;display:flex;flex-direction:column}
+.psp-nm b{font-size:.92rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psp-nm small{font-size:.78rem;color:var(--psp-mute)}
+.psp-st{font-size:.8rem;font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.psp-st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.psp-st.ok{color:var(--psp-ok)}
+.psp-st.no{color:var(--psp-no)}
+.psp-thr-bar{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -18px;padding:12px 18px;background:var(--psp-card);border-radius:0 0 20px 20px;box-shadow:0 -6px 16px rgba(0,0,0,.05)}
+.psp-thr-bar span{font-size:.9rem;font-weight:700}
+.psp-thr-bar .psp-btn{margin:0;padding:.7rem 1.3rem;font-size:.95rem}
+@media (max-width:560px){ .psp-steps{flex-direction:column;align-items:center;gap:8px} .psp-drop{padding:28px 16px}
+  html.psp #psp-start.on,html.psp #psp-done.on{padding:14px} .psp-ok{flex-direction:column;text-align:center} .psp-ok-b{justify-content:center} .psp-thumb{width:140px;height:140px}
+  .psp-row.alt{padding-left:30px} .psp-thr-bar{flex-direction:column;align-items:stretch;text-align:center} }
+</style>
 </head>
 <body>
 <script>
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v804';
+window.PATTERNLY_BUILD='v805';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -38698,8 +38772,246 @@ body.dark .qc-badge.good{background:#1d3a28;color:#8fe0a8}body.dark .qc-badge.ok
   let rsT=null; window.addEventListener('resize',()=>{ if(!document.body.classList.contains('qc-open')) return; clearTimeout(rsT); rsT=setTimeout(()=>{ if($('qc-crop').classList.contains('on')) cropDraw(); else draw(); },120); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('qc-crop').classList.contains('on')) cropClose(false); });
 
+  // v805: shop mode (psp block). Builds the same PDF + .Ptly the PDF step and the Tracker button
+  // make, plus a picture of the chart and the thread list (SKU, colour, skeins) for the shop's thread list.
+  async function shopExport(){
+    if(!res || !await handoff(false)) throw new Error('no pattern');
+    const r=res, name=(QC.name||'').trim()||'My Pattern';
+    const keep={pagesize:EXP.pagesize,style:EXP.style,layout:EXP.layout,filetype:EXP.filetype};
+    EXP.pagesize=QC.page; EXP.style=QC.chart; EXP.layout=QC.layout; EXP.filetype='pdf';
+    let pdf;
+    try{ await PL_VENDOR.need('jspdf'); const b=expBuildPdf(); await expEmbedInto(b.pdf); pdf=b.pdf.output('blob'); }
+    finally{ Object.assign(EXP,keep); }
+    const ptly=new Blob([ptnlyWrap(new TextEncoder().encode(expBuildOxs()).buffer, PTNLY_FMT_OXS)]);
+    // threads: same maths as the shopping list (metres per 100 stitches, skeins = metres / 8); a blend buys half of each thread
+    const pal=r.pal, mp100=({11:0.58,14:0.43,16:0.4,18:0.38,20:0.34,25:0.27})[Math.round(perInch())]||0.4;
+    const agg=new Map();
+    const add=(t,mt)=>{ if(t.blend){ t.blend.forEach(j=>add(pal[j],mt/2)); return; } const sku=String(t.sku||t.label||''); const e=agg.get(sku)||{sku,label:plShopThread(r.brand,t).label,r:t.r,g:t.g,b:t.b,m:0}; e.m+=mt; agg.set(sku,e); };
+    if(QC.craft!=='diamond'){
+      r.used.forEach(v=>add(pal[v], r.counts.get(v)*mp100/100*1.15*(QC.strands/2)));
+      lineMetres().forEach((mt,v)=>add(pal[v],mt));
+    }
+    const threads=[...agg.values()].map(e=>({sku:e.sku,label:e.label,r:e.r,g:e.g,b:e.b,skeins:Math.max(1,Math.ceil(e.m/8))}));
+    // picture of the chart, longest side 480 px
+    const k=Math.max(1,Math.floor(480/Math.max(r.W,r.H)));
+    const cv=document.createElement('canvas'); cv.width=r.W*k; cv.height=r.H*k;
+    const g=cv.getContext('2d'); g.fillStyle=QC.fabricHex||'#ffffff'; g.fillRect(0,0,cv.width,cv.height);
+    for(let y=0;y<r.H;y++) for(let x=0;x<r.W;x++){ const v=r.idx[y*r.W+x]; if(v<0) continue; const c=pal[v]; g.fillStyle=c.blend?rgbOf(pal[c.blend[0]]):rgbOf(c); g.fillRect(x*k,y*k,k,k); }
+    const thumb=cv.toDataURL('image/jpeg',0.85);
+    const cnt=CRAFTS[QC.craft].counts.find(c=>c.k===QC.countKey);
+    return {name, W:r.W, H:r.H, colours:r.used.length, stitches:r.filled, brand:PALETTES[r.brand].name, brandKey:r.brand, craft:QC.craft,
+      fabric:(cnt&&cnt.l)||'', size:finished(r.W,r.H), pdf, ptly, thumb, threads};
+  }
+  window.qcShopExport=shopExport;
   window.qcOpen=open;
   window.qcClose=close;
+})();
+</script>
+<!-- v805: shop mode screens (see psp-style in head). #psp-start = upload card before the photo is chosen,
+     #psp-done = "Added to your basket" + the pattern's thread list with stock from the shop and, for threads
+     that are out of stock or not sold there, the closest colours of the other brands.
+     Messages with the shop page (window.parent):
+       -> patternly:shop-pattern {id,name,stitches,size,colours,brand,fabric,thumb}   shop puts the free pattern in the basket
+       <- patternly:shop-added {ok}
+       -> patternly:stock {skus:[...]}            <- patternly:stock-result {items:{sku:{id,a,p,c}}}  (a = available, p = price, c = currency)
+       -> patternly:add-threads {items:[{id,qty}]} <- patternly:threads-added {ok,count}
+       -> patternly:go-cart · patternly:shop-state {state}   <- patternly:shop-reset
+     ?look=hj gives the HobbyJobby colours. Also ?sp=<id> (link in the pattern email) opens that pattern in the Tracker. -->
+<div id="psp-start" aria-label="Upload your photo">
+  <div class="psp-card">
+    <div class="psp-drop" id="psp-drop" role="button" tabindex="0">
+      <div class="psp-ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></div>
+      <h2>Upload your photo</h2>
+      <p>We turn it into a cross stitch pattern. Choose the size and colours and see the pattern straight away.</p>
+      <button class="psp-btn" type="button" tabindex="-1">Choose a photo</button>
+    </div>
+    <ul class="psp-steps"><li><i>1</i>Upload a photo</li><li><i>2</i>Adjust size and colours</li><li><i>3</i>Free pattern by email</li></ul>
+    <input type="file" id="psp-file" accept="image/*" hidden>
+  </div>
+</div>
+<div id="psp-done" aria-live="polite">
+  <div class="psp-wide">
+    <div class="psp-ok">
+      <img class="psp-thumb" id="psp-thumb" alt="">
+      <div class="psp-ok-t">
+        <h2 id="psp-done-h">Added to your basket</h2>
+        <p id="psp-done-p">Check out and we will email your pattern to you straight away. The pattern is free.</p>
+        <div class="psp-ok-b"><button class="psp-btn" type="button" id="psp-cart">Go to basket</button><button class="psp-link" type="button" id="psp-again">Make another pattern</button></div>
+      </div>
+    </div>
+    <div class="psp-thr" id="psp-thr" hidden>
+      <div class="psp-thr-h"><b>Threads for this pattern</b><span id="psp-thr-sum"></span></div>
+      <p class="psp-small" id="psp-thr-hint">Tick the threads you want to buy. When a thread is out of stock we show the closest colour from another brand.</p>
+      <div id="psp-thr-list"></div>
+      <div class="psp-thr-bar" id="psp-thr-bar"><span id="psp-thr-tot"></span><button class="psp-btn" type="button" id="psp-threads" disabled>Add selected threads</button></div>
+    </div>
+  </div>
+</div>
+<script id="psp-src">
+(function(){
+  const $=id=>document.getElementById(id);
+  // ?sp=<id>: "Stitch it in the Patternly app" link from the pattern email -> open it in the Tracker
+  (function(){
+    let id=''; try{ id=(new URLSearchParams(location.search).get('sp')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,40); }catch(e){}
+    if(!id || document.documentElement.classList.contains('psp')) return;
+    const run=async()=>{
+      try{
+        const base=plPushBase()+'/shop-pattern/'+id;
+        const m=await (await fetch(base,{credentials:'include'})).json();
+        if(!m || !m.ok) { toast('This pattern link has expired or is not ready yet.'); return; }
+        const buf=await (await fetch(base+'/ptly',{credentials:'include'})).arrayBuffer();
+        await openTracker();
+        await trkHandleChartPatternly(new File([buf], (m.name||'My pattern')+'.Ptly'));
+        try{ history.replaceState(null,'',location.pathname+'#tracker'); }catch(e){}
+      }catch(e){ console.error(e); toast('Sorry, the pattern could not be opened.'); }
+    };
+    if(document.readyState==='complete') setTimeout(run,600); else window.addEventListener('load',()=>setTimeout(run,600));
+  })();
+
+  if(!document.documentElement.classList.contains('psp')) return;
+  const inFrame=window.parent!==window;
+  const start=$('psp-start'), done=$('psp-done'), file=$('psp-file'), drop=$('psp-drop'), next=$('qc-next');
+  const LBL='Get my free pattern';
+  const BRANDS=['lucas','dmc','anchor'];
+  let busy=false, rows=[];
+  document.body.classList.remove('dark');                     // the shop pages are light
+  try{ const h=document.querySelector('#qc-p1 .qc-hint[data-i18n="qc.private"]'); if(h){ h.removeAttribute('data-i18n'); h.textContent='Your photo stays on your device. Only the finished pattern is saved, for your order.'; } }catch(e){}
+  const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function post(msg){ if(inFrame) try{ window.parent.postMessage(msg,'*'); }catch(e){} }
+  function ask(msg,type,ms){ return new Promise(ok=>{ const t=setTimeout(()=>{ waiters.delete(type); ok(null); },ms); waiters.set(type,d=>{ clearTimeout(t); waiters.delete(type); ok(d); }); post(msg); }); }
+  const waiters=new Map();
+  function showStart(){
+    done.classList.remove('on'); start.classList.add('on');
+    try{ qcClose(); }catch(e){}
+    post({type:'patternly:shop-state',state:'start'});
+  }
+  function pick(){ file.value=''; file.click(); }
+  function useFile(f){
+    if(!f || !/^image\//.test(f.type||'image/')) return;
+    start.classList.remove('on');
+    qcOpen(f);
+    post({type:'patternly:shop-state',state:'editing'});
+  }
+  drop.addEventListener('click',pick);
+  drop.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick(); } });
+  ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{ e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop',e=>{ const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; useFile(f); });
+  file.addEventListener('change',()=>useFile(file.files&&file.files[0]));
+
+  // step 2: the Continue button becomes "Get my free pattern" (no PDF step in the shop)
+  const onP2=()=>$('qc-p2').classList.contains('on');
+  function relabel(){ if(!busy && onP2() && next.textContent!==LBL) next.textContent=LBL; }
+  new MutationObserver(relabel).observe(next,{childList:true,characterData:true,subtree:true});
+  new MutationObserver(relabel).observe($('qc-p2'),{attributes:true,attributeFilter:['class']});
+  next.addEventListener('click',e=>{ if(!onP2()) return; e.preventDefault(); e.stopImmediatePropagation(); if(!busy) save(); },true);
+
+  async function save(){
+    busy=true; next.disabled=true; next.textContent='Saving your pattern…';
+    try{
+      const x=await qcShopExport();
+      const meta={name:x.name,W:x.W,H:x.H,colours:x.colours,stitches:x.stitches,brand:x.brand,craft:x.craft,fabric:x.fabric,size:x.size,
+        threads:x.threads.map(t=>({sku:t.sku,label:t.label,skeins:t.skeins}))};
+      const fd=new FormData();
+      fd.append('meta',JSON.stringify(meta));
+      fd.append('pdf',x.pdf,'pattern.pdf');
+      fd.append('ptly',x.ptly,'pattern.ptly');
+      fd.append('thumb',await (await fetch(x.thumb)).blob(),'thumb.jpg');
+      const r=await fetch(plPushBase()+'/shop-pattern',{method:'POST',body:fd,credentials:'include'});
+      const j=await r.json().catch(()=>({}));
+      if(!j.ok) throw new Error(j.error||('HTTP '+r.status));
+      $('psp-thumb').src=x.thumb;
+      $('psp-done-h').textContent='Added to your basket';
+      $('psp-done-p').textContent='Check out and we will email your pattern to you straight away. The pattern is free.';
+      $('psp-cart').style.display='';
+      if(inFrame){
+        const a=await ask({type:'patternly:shop-pattern',id:j.id,name:x.name,stitches:x.W+' × '+x.H+' stitches',size:x.size,colours:x.colours,brand:x.brand,fabric:x.fabric,thumb:x.thumb},'patternly:shop-added',8000);
+        if(a && a.ok===false){ $('psp-done-h').textContent='Your pattern is saved'; $('psp-done-p').textContent='We could not add it to the basket. Please try again.'; }
+      } else {
+        $('psp-done-h').textContent='Your pattern is saved';
+        $('psp-done-p').textContent='Open this page from the shop product page to add it to your basket.';
+        $('psp-cart').style.display='none';
+      }
+      try{ qcClose(); }catch(e){}
+      done.classList.add('on'); done.scrollTop=0;
+      threadList(x);
+    }catch(err){
+      console.error(err);
+      toast(/limit/.test(String(err&&err.message))?'You have made a lot of patterns today. Please try again tomorrow.':'Sorry, the pattern could not be saved. Please try again.');
+    }finally{ busy=false; next.disabled=false; relabel(); }
+  }
+
+  // ── thread list with the shop's stock ──
+  const dist=(a,b)=>{ const rm=(a.r+b.r)/2, dr=a.r-b.r, dg=a.g-b.g, db=a.b-b.b; return (2+rm/256)*dr*dr+4*dg*dg+(2+(255-rm)/256)*db*db; };
+  function nearest(bk,c,n){
+    const pal=(PALETTES[bk]&&PALETTES[bk].colours)||[], base=PALETTES[bk]&&PALETTES[bk].baseLen||pal.length, out=[];
+    for(let i=0;i<Math.min(base,pal.length);i++){ const t=pal[i]; if(!t||t.blend||!t.sku) continue; out.push([dist(c,t),t]); }
+    return out.sort((a,b)=>a[0]-b[0]).slice(0,n).map(([d,t])=>({sku:String(t.sku),label:plShopThread(bk,t).label,r:t.r,g:t.g,b:t.b,d}));
+  }
+  const money=(p,c)=>{ if(p==null||p==='') return ''; try{ return new Intl.NumberFormat(undefined,{style:'currency',currency:c||'GBP'}).format(+p); }catch(e){ return (+p).toFixed(2); } };
+  const sw=t=>`<i class="psp-sw" style="background:rgb(${t.r|0},${t.g|0},${t.b|0})"></i>`;
+  async function threadList(x){
+    const box=$('psp-thr'), list=$('psp-thr-list');
+    rows=[];
+    if(!inFrame || x.craft==='diamond' || !x.threads.length){ box.hidden=true; return; }
+    box.hidden=false;
+    const sk=x.threads.reduce((a,t)=>a+t.skeins,0);
+    $('psp-thr-sum').textContent=x.threads.length+' '+x.brand+' threads · '+sk+' skein'+(sk===1?'':'s');
+    list.innerHTML='<div class="psp-thr-load">Checking what is in stock…</div>';
+    $('psp-threads').disabled=true; $('psp-thr-tot').textContent='';
+    // closest colours in the other brands, 3 each, so one in stock can be offered
+    const others=BRANDS.filter(b=>b!==x.brandKey && PALETTES[b]);
+    const alts=x.threads.map(t=>others.map(b=>({brand:b,list:nearest(b,t,3)})));
+    const skus=new Set(x.threads.map(t=>t.sku)); alts.forEach(a=>a.forEach(o=>o.list.forEach(t=>skus.add(t.sku))));
+    const res=await ask({type:'patternly:stock',skus:[...skus]},'patternly:stock-result',20000);
+    const st=(res&&res.items)||null;
+    if(!st){ list.innerHTML='<div class="psp-thr-load">We could not check the stock right now. You can still find these threads in the shop.</div>'+x.threads.map(t=>`<div class="psp-row">${sw(t)}<span class="psp-nm"><b>${esc(t.label)}</b><small>${t.skeins} skein${t.skeins>1?'s':''}</small></span></div>`).join(''); return; }
+    let html='', n=0;
+    x.threads.forEach((t,i)=>{
+      const s=st[t.sku], ok=s&&s.a;
+      const unit=t.skeins+' skein'+(t.skeins>1?'s':'');
+      if(ok){
+        rows.push({id:s.id,qty:t.skeins,p:+s.p||0,c:s.c}); const k=rows.length-1; n++;
+        html+=`<label class="psp-row"><input type="checkbox" data-k="${k}" checked>${sw(t)}<span class="psp-nm"><b>${esc(t.label)}</b><small>${unit}</small></span><span class="psp-st ok">In stock${s.p?' · '+money(+s.p*t.skeins,s.c):''}</span></label>`;
+        return;
+      }
+      html+=`<div class="psp-row out">${sw(t)}<span class="psp-nm"><b>${esc(t.label)}</b><small>${unit}</small></span><span class="psp-st no">${s?'Out of stock':'Not sold here'}</span></div>`;
+      let shown=0;
+      alts[i].forEach(o=>{
+        const a=o.list.find(c=>st[c.sku]&&st[c.sku].a); if(!a) return;
+        const s2=st[a.sku]; rows.push({id:s2.id,qty:t.skeins,p:+s2.p||0,c:s2.c}); const k=rows.length-1; shown++;
+        html+=`<label class="psp-row alt"><input type="checkbox" data-k="${k}"${shown===1?' checked':''}>${sw(a)}<span class="psp-nm"><b>${esc(a.label)}</b><small>Closest colour · ${unit}</small></span><span class="psp-st ok">In stock${s2.p?' · '+money(+s2.p*t.skeins,s2.c):''}</span></label>`;
+        if(shown===1) n++;
+      });
+      if(!shown) html+=`<div class="psp-row alt none"><span class="psp-nm"><small>No close colour in stock right now</small></span></div>`;
+    });
+    list.innerHTML=html;
+    list.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',total));
+    total();
+  }
+  function picked(){ return [...$('psp-thr-list').querySelectorAll('input[type=checkbox]:checked')].map(cb=>rows[+cb.dataset.k]).filter(Boolean); }
+  function total(){
+    const p=picked(), sum=p.reduce((a,r)=>a+r.p*r.qty,0), c=(p[0]&&p[0].c)||'GBP';
+    $('psp-thr-tot').textContent=p.length?(p.length+' selected'+(sum?' · '+money(sum,c):'')):'Nothing selected';
+    const b=$('psp-threads'); b.disabled=!p.length; b.textContent=p.length?'Add '+p.length+' thread'+(p.length>1?'s':'')+' to basket':'Add selected threads';
+  }
+  $('psp-threads').addEventListener('click',async()=>{
+    const p=picked(); if(!p.length) return;
+    const b=$('psp-threads'); b.disabled=true; b.textContent='Adding…';
+    const r=await ask({type:'patternly:add-threads',items:p.map(x=>({id:x.id,qty:x.qty}))},'patternly:threads-added',15000);
+    if(r&&r.ok){ b.textContent='Added to your basket'; $('psp-thr-list').querySelectorAll('input[type=checkbox]:checked').forEach(cb=>{ cb.checked=false; cb.closest('.psp-row').classList.add('added'); }); setTimeout(total,2500); }
+    else { toast('Sorry, the threads could not be added. Please try again.'); total(); }
+  });
+
+  window.addEventListener('message',e=>{
+    if(inFrame && e.source!==window.parent) return;
+    const d=e.data; if(!d || typeof d!=='object' || typeof d.type!=='string') return;
+    const w=waiters.get(d.type); if(w) w(d);
+    if(d.type==='patternly:shop-reset') showStart();
+  });
+  $('psp-cart').addEventListener('click',()=>post({type:'patternly:go-cart'}));
+  $('psp-again').addEventListener('click',showStart);
+  showStart();
 })();
 </script>
 
