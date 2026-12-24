@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v156";
+const MW_VERSION = "v157";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -5044,6 +5044,30 @@ export async function onRequest(context) {
   return applyCors(res, allow);
 }
 
+// v157: Patternly's own pages, each with its own address, title and description for Google
+// (luca-s.com/apps/patternly/tracker ...). The address serves the normal site with its own head; a small script
+// then switches the address to /apps/patternly#tracker before anything else runs, so sync, sign-in and kit links
+// see exactly the address they always had. route = the page's # name in index.html (ROUTES).
+// Keep the list the same as sitemap.xml and the footer links in index.html.
+const HOME_TITLE = "Patternly – Free Cross Stitch Pattern Maker & Photo Converter | Luca-S";
+const SITE_PAGES = {
+  "tracker": { route: "tracker", title: "Cross Stitch Tracker – Mark Off Your Stitches | Patternly",
+    desc: "Track your cross stitch on your phone, tablet or computer. Open a Luca-S kit or upload a PDF, OXS or PAT chart, mark each stitch and see what is left in every colour." },
+  "editor": { route: "editor", title: "Cross Stitch Pattern Maker – Design Your Own, Free | Patternly",
+    desc: "Design your own cross stitch pattern online, free. Draw stitch by stitch or start from a photo, use DMC, Anchor and Luca-S thread colours and download a PDF chart." },
+  "calculators": { route: "calc", title: "Cross Stitch Calculator – Fabric, Thread & Time | Patternly",
+    desc: "Free cross stitch calculators: finished size and fabric to cut for Aida, evenweave and linen, how many skeins of thread to buy, and how long your project will take." },
+  "thread-colours": { route: "threads", title: "DMC, Anchor & Luca-S Thread Conversion Chart | Patternly",
+    desc: "Find the closest thread colour in Luca-S, DMC, Anchor, Cosmo and Madeira. Free conversion charts, and thread matching from a colour code or a photo." },
+  "file-converter": { route: "convert", title: "Cross Stitch File Converter – OXS, PAT, XSP | Patternly",
+    desc: "Open OXS, PCStitch PAT, XSP and Stitchmate cross stitch charts online, free. Edit them, print them as a PDF or stitch from them on your phone." }
+};
+const PAGE_TITLES = JSON.stringify(Object.fromEntries([["home", HOME_TITLE], ...Object.values(SITE_PAGES).map(p => [p.route, p.title])])).replace(/</g, "\\u003c");
+function sitePage(url) {
+  const m = /\/([a-z-]+)\/?$/.exec(url.pathname);
+  return m && Object.hasOwn(SITE_PAGES, m[1]) ? { slug: m[1], ...SITE_PAGES[m[1]] } : null;
+}
+
 async function handleRequest(context) {
   const { request, next, env } = context;
   const url = new URL(request.url);
@@ -6713,7 +6737,8 @@ async function handleRequest(context) {
   if (assistantBlocked(url)) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
 
   // ── everything else: serve the site, injecting auth into the HTML ──
-  const res = await next();
+  const page = request.method === "GET" ? sitePage(url) : null;
+  const res = page ? await next(new Request(new URL("/", url), request)) : await next();
   const ct = res.headers.get("content-type") || "";
   if (!ct.includes("text/html")) return res;
 
@@ -6722,11 +6747,22 @@ async function handleRequest(context) {
   // /apps/patternly, so any base computed here is wrong by the length of the
   // proxy prefix. The app works it out from its own location instead. Set the
   // variable here only to point at a different origin on purpose.
-  const inject = `<script>window.__LUCAS_AUTH__=${JSON.stringify(auth).replace(/</g, "\\u003c")};</script>`;   // v123: no value can close the script tag
+  const inject = `<script>window.__LUCAS_AUTH__=${JSON.stringify(auth).replace(/</g, "\\u003c")};window.__PL_TITLES=${PAGE_TITLES};` +   // v123: no value can close the script tag
+    (page ? `(function(){var b=location.pathname.replace(/\\/${page.slug}\\/?$/,"")||"/";history.replaceState(null,"",b+location.search+(location.hash||"#${page.route}"));})();` : "") + `</script>`;
 
-  const out = new HTMLRewriter()
-    .on("head", { element(el) { el.prepend(inject, { html: true }); } })
-    .transform(res);
+  const rw = new HTMLRewriter().on("head", { element(el) { el.prepend(inject, { html: true }); } });
+  if (page) {
+    const link = "https://luca-s.com/apps/patternly/" + page.slug;
+    const set = (sel, attr, v) => rw.on(sel, { element(el) { el.setAttribute(attr, v); } });
+    rw.on("head > title", { element(el) { el.setInnerContent(page.title); } });
+    set('meta[name="description"]', "content", page.desc);
+    set('link[rel="canonical"]', "href", link);
+    set('meta[property="og:title"]', "content", page.title);
+    set('meta[property="og:description"]', "content", page.desc);
+    set('meta[property="og:url"]', "content", link);
+    set("#landing-page", "data-nosnippet", "");   // Google's text snippet comes from this page, not from the home page
+  }
+  const out = rw.transform(res);
   return withPageSecurityHeaders(out, url);
 }
 
