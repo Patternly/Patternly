@@ -6124,11 +6124,11 @@ body.ptly-appui #trk-fspanel.pst #trk-grid-pop .tg-row + input[type=range]:last-
 <script id="psp-boot">(function(){ try{ var q=location.search; if(!/[?&]shop=1(&|$)/.test(q)) return; var c=document.documentElement.classList; c.add('psp');
   var m=/[?&]look=(lucas|hj)(&|$)/.exec(q); if(m){ c.add('psp-'+m[1]);
     var l=document.createElement('link'); l.rel='stylesheet';
-    l.href=m[1]==='hj'?'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..800&family=Nunito+Sans:opsz,wght@6..12,400..800&display=swap':'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&display=swap';
+    l.href=m[1]==='hj'?'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600..800&family=Nunito+Sans:opsz,wght@6..12,400..800&display=swap':'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..800&display=swap';
     document.head.appendChild(l); } }catch(e){} })();</script>
 <style id="psp-style">
 html.psp{--psp-bg:#fdf9f5;--psp-card:#fff;--psp-ink:#2b2226;--psp-mute:#7d6b72;--psp-line:#e3cfd4;--psp-acc:#8B1A2B;--psp-acc2:#a52338;--psp-on-acc:#fff;--psp-soft:#fdedf0;--psp-ok:#2d8653;--psp-no:#b3261e;--psp-font:inherit;--psp-head:inherit;--psp-btn-r:999px}
-html.psp-lucas{--psp-bg:#fbf8f3;--psp-ink:#0b0b0c;--psp-mute:#6b6b70;--psp-line:#e4ded3;--psp-acc:#0b0b0c;--psp-acc2:#2a2a2e;--psp-soft:#f3ede3;--psp-font:'DM Sans',Assistant,system-ui,sans-serif;--psp-head:'DM Sans',Assistant,system-ui,sans-serif}
+html.psp-lucas{--psp-bg:#fbf8f3;--psp-ink:#1c1a17;--psp-mute:#6d675e;--psp-line:#e9e1d3;--psp-acc:#c8243c;--psp-acc2:#a51b30;--psp-on-acc:#fff;--psp-soft:#f3ede3;--psp-ok:#2f7d4f;--psp-font:'Inter Tight',system-ui,sans-serif;--psp-head:'Inter Tight',system-ui,sans-serif}
 html.psp-hj{--psp-bg:#f9f8f5;--psp-ink:#2b1d16;--psp-mute:#7a6a5e;--psp-line:#e8dfd2;--psp-acc:#f2b705;--psp-acc2:#e0a800;--psp-on-acc:#2b1d16;--psp-soft:#fbf0cf;--psp-font:'Nunito Sans',system-ui,sans-serif;--psp-head:'Fraunces',Georgia,serif}
 html.psp,html.psp body{background:var(--psp-bg)!important}
 html.psp body>*:not(#qc):not(#psp-start):not(#psp-done):not(#toast):not(script):not(style){display:none!important}
