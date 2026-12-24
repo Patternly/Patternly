@@ -6133,6 +6133,7 @@ html.psp-hj{--psp-bg:#f9f8f5;--psp-ink:#2b1d16;--psp-mute:#7a6a5e;--psp-line:#e8
 html.psp,html.psp body{background:var(--psp-bg)!important}
 html.psp body>*:not(#qc):not(#psp-start):not(#psp-done):not(#toast):not(script):not(style){display:none!important}
 html.psp #qc-home,html.psp #qc-editor,html.psp #qc-steps button[data-s="3"],html.psp #qc-steps b:last-of-type,html.psp #qc-p1 .qc-card[data-kind="chart"]{display:none!important}
+html.psp .qc-top{grid-template-columns:1fr auto}
 html.psp .qc{padding-top:0;--qc-bg:var(--psp-bg);--qc-ink:var(--psp-ink);--qc-mute:var(--psp-mute);--qc-acc:var(--psp-acc);--qc-acc2:var(--psp-acc2);--qc-soft:var(--psp-soft);font-family:var(--psp-font)}
 html.psp-lucas .qc,html.psp-hj .qc{--qc-line:var(--psp-line);--qc-chip:var(--psp-soft)}
 html.psp-hj .qc-chip.on,html.psp-hj .qc-pri,html.psp-hj .qc-steps button.on i{color:var(--psp-on-acc)!important}
@@ -6140,7 +6141,7 @@ html.psp-hj .qc-steps button.on{color:var(--psp-ink)}
 html.psp-lucas .qc-pri,html.psp-hj .qc-pri{border-radius:999px}
 #psp-start,#psp-done{display:none}
 html.psp #psp-start.on,html.psp #psp-done.on{position:fixed;inset:0;z-index:9100;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--psp-bg);color:var(--psp-ink);font-family:var(--psp-font);overflow:auto}
-html.psp #psp-done.on{align-items:flex-start}
+html.psp #psp-done.on{align-items:flex-start;padding-bottom:0}
 .psp-card{width:100%;max-width:520px;text-align:center}
 .psp-drop{border:2px dashed var(--psp-line);border-radius:20px;background:var(--psp-card);padding:36px 22px;cursor:pointer;transition:border-color .15s,background .15s}
 .psp-drop:hover,.psp-drop.over{border-color:var(--psp-ink);background:var(--psp-card)}
@@ -6191,7 +6192,7 @@ html.psp #psp-done [hidden]{display:none!important}
 .psp-thr-bar span{font-size:.9rem;font-weight:700}
 .psp-thr-bar .psp-btn{margin:0;padding:.7rem 1.3rem;font-size:.95rem}
 @media (max-width:560px){ .psp-steps{flex-direction:column;align-items:center;gap:8px} .psp-drop{padding:28px 16px}
-  html.psp #psp-start.on,html.psp #psp-done.on{padding:14px} .psp-ok{flex-direction:column;text-align:center} .psp-ok-b{justify-content:center} .psp-thumb{width:140px;height:140px}
+  html.psp #psp-start.on,html.psp #psp-done.on{padding:14px 14px 0} .psp-ok{flex-direction:column;text-align:center} .psp-ok-b{justify-content:center} .psp-thumb{width:140px;height:140px}
   .psp-row.alt{padding-left:30px} .psp-thr-bar{flex-direction:column;align-items:stretch;text-align:center} }
 </style>
 </head>
@@ -38848,6 +38849,9 @@ body.dark .qc-badge.good{background:#1d3a28;color:#8fe0a8}body.dark .qc-badge.ok
        -> patternly:add-threads {items:[{id,qty}]} <- patternly:threads-added {ok,count}   threads + the pattern free
        -> patternly:add-pattern                   <- patternly:pattern-added {ok}          pattern only (paid when the shop has a paid variant)
        -> patternly:go-cart · patternly:shop-state {state}   <- patternly:shop-reset
+     v807: ?dl=1 (luca-s.com/pages/photo-to-cross-stitch) = no order: nothing is saved on the server, the finished PDF
+     downloads from the last screen and "Add threads" sends only:true (threads without a pattern line).
+       <- patternly:shop-photo {file}          the photo was already chosen on the shop page
      ?look=hj gives the HobbyJobby colours. Also ?sp=<id> (link in the pattern email) opens that pattern in the Tracker. -->
 <div id="psp-start" aria-label="Upload your photo">
   <div class="psp-card">
@@ -38868,7 +38872,7 @@ body.dark .qc-badge.good{background:#1d3a28;color:#8fe0a8}body.dark .qc-badge.ok
       <div class="psp-ok-t">
         <h2 id="psp-done-h">Your pattern is ready</h2>
         <p id="psp-done-p"></p>
-        <div class="psp-ok-b"><button class="psp-btn sec" type="button" id="psp-only"></button><button class="psp-btn" type="button" id="psp-cart" hidden>Go to basket</button><button class="psp-link" type="button" id="psp-again">Make another pattern</button></div>
+        <div class="psp-ok-b"><button class="psp-btn" type="button" id="psp-dl" hidden>Download PDF</button><button class="psp-btn sec" type="button" id="psp-only"></button><button class="psp-btn" type="button" id="psp-cart" hidden>Go to basket</button><button class="psp-link" type="button" id="psp-again">Make another pattern</button></div>
       </div>
     </div>
     <div class="psp-thr" id="psp-thr" hidden>
@@ -38904,10 +38908,12 @@ body.dark .qc-badge.good{background:#1d3a28;color:#8fe0a8}body.dark .qc-badge.ok
   const inFrame=window.parent!==window;
   const start=$('psp-start'), done=$('psp-done'), file=$('psp-file'), drop=$('psp-drop'), next=$('qc-next');
   const LBL='Get my free pattern';
+  const DL=/[?&]dl=1(&|$)/.test(location.search); let pdfFile=null;   // v807: download on the page, no order
   const BRANDS=['lucas','dmc','anchor'];
   let busy=false, rows=[], paid=null;
   document.body.classList.remove('dark');                     // the shop pages are light
-  try{ const h=document.querySelector('#qc-p1 .qc-hint[data-i18n="qc.private"]'); if(h){ h.removeAttribute('data-i18n'); h.textContent='Your photo stays on your device. Only the finished pattern is saved, for your order.'; } }catch(e){}
+  try{ const h=document.querySelector('#qc-p1 .qc-hint[data-i18n="qc.private"]'); if(h){ h.removeAttribute('data-i18n'); h.textContent=DL?'Your photo stays on your device.':'Your photo stays on your device. Only the finished pattern is saved, for your order.'; } }catch(e){}
+  if(DL){ try{ start.querySelector('.psp-steps li:last-child').lastChild.textContent='Download your free PDF'; if(/^en-(US|CA)$/i.test(navigator.language)) document.querySelector('#qc-page button[data-v="letter"]').click(); }catch(e){} }
   const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   function post(msg){ if(inFrame) try{ window.parent.postMessage(msg,'*'); }catch(e){} }
   function ask(msg,type,ms){ return new Promise(ok=>{ const t=setTimeout(()=>{ waiters.delete(type); ok(null); },ms); waiters.set(type,d=>{ clearTimeout(t); waiters.delete(type); ok(d); }); post(msg); }); }
@@ -38939,9 +38945,21 @@ body.dark .qc-badge.good{background:#1d3a28;color:#8fe0a8}body.dark .qc-badge.ok
   next.addEventListener('click',e=>{ if(!onP2()) return; e.preventDefault(); e.stopImmediatePropagation(); if(!busy) save(); },true);
 
   async function save(){
-    busy=true; next.disabled=true; next.textContent='Saving your pattern…';
+    busy=true; next.disabled=true; next.textContent=DL?'Making your pattern…':'Saving your pattern…';
     try{
       const x=await qcShopExport();
+      if(DL){
+        pdfFile={blob:x.pdf,name:x.name.replace(/[\\/:*?"<>|]+/g,' ').trim()+'.pdf'};
+        $('psp-thumb').src=x.thumb;
+        $('psp-done-h').textContent='Your pattern is ready';
+        $('psp-done-p').textContent=x.W+' × '+x.H+' stitches, '+x.colours+' colours, '+x.size+'. Download the PDF chart, free.';
+        $('psp-only').hidden=true; $('psp-cart').hidden=true; $('psp-dl').hidden=false;
+        try{ qcClose(); }catch(e){}
+        done.classList.add('on'); done.scrollTop=0;
+        post({type:'patternly:shop-state',state:'done'});
+        threadList(x);
+        return;
+      }
       const meta={name:x.name,W:x.W,H:x.H,colours:x.colours,stitches:x.stitches,brand:x.brand,craft:x.craft,fabric:x.fabric,size:x.size,
         threads:x.threads.map(t=>({sku:t.sku,label:t.label,skeins:t.skeins}))};
       const fd=new FormData();
@@ -39032,12 +39050,12 @@ body.dark .qc-badge.good{background:#1d3a28;color:#8fe0a8}body.dark .qc-badge.ok
   function total(){
     const p=picked(), sum=p.reduce((a,r)=>a+r.p*r.qty,0), c=(p[0]&&p[0].c)||'GBP';
     $('psp-thr-tot').textContent=p.length?(p.length+' selected'+(sum?' · '+money(sum,c):'')):'Nothing selected';
-    const b=$('psp-threads'); b.disabled=!p.length; b.textContent=p.length?'Add '+p.length+' thread'+(p.length>1?'s':'')+' + free pattern':'Tick the threads you want';
+    const b=$('psp-threads'); b.disabled=!p.length; b.textContent=p.length?'Add '+p.length+' thread'+(p.length>1?'s':'')+(DL?' to basket':' + free pattern'):'Tick the threads you want';
   }
   $('psp-threads').addEventListener('click',async()=>{
     const p=picked(); if(!p.length) return;
     const b=$('psp-threads'); b.disabled=true; b.textContent='Adding…';
-    const r=await ask({type:'patternly:add-threads',items:p.map(x=>({id:x.id,qty:x.qty}))},'patternly:threads-added',15000);
+    const r=await ask({type:'patternly:add-threads',only:DL,items:p.map(x=>({id:x.id,qty:x.qty}))},'patternly:threads-added',15000);
     if(r&&r.ok){ $('psp-thr-list').querySelectorAll('input[type=checkbox]:checked').forEach(cb=>{ cb.checked=false; cb.closest('.psp-row').classList.add('added'); }); added(); b.textContent='Added to your basket'; }
     else { toast('Sorry, the threads could not be added. Please try again.'); total(); }
   });
@@ -39047,7 +39065,7 @@ body.dark .qc-badge.good{background:#1d3a28;color:#8fe0a8}body.dark .qc-badge.ok
     if(r&&r.ok){ added(); } else { toast('Sorry, the pattern could not be added. Please try again.'); ob.disabled=false; ob.textContent=keep; }
   });
   function added(){
-
+    if(DL){ $('psp-done-h').textContent='Threads added to your basket'; $('psp-done-p').textContent='Do not forget to download your PDF chart.'; $('psp-cart').hidden=false; $('psp-cart').classList.add('sec'); $('psp-threads').disabled=true; $('psp-thr-list').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.disabled=true); return; }
     $('psp-done-h').textContent='Added to your basket';
     $('psp-done-p').textContent='Check out and we will email your pattern to you straight away.';
     $('psp-only').hidden=true; $('psp-cart').hidden=false;
@@ -39060,8 +39078,10 @@ body.dark .qc-badge.good{background:#1d3a28;color:#8fe0a8}body.dark .qc-badge.ok
     const d=e.data; if(!d || typeof d!=='object' || typeof d.type!=='string') return;
     const w=waiters.get(d.type); if(w) w(d);
     if(d.type==='patternly:shop-reset') showStart();
+    if(d.type==='patternly:shop-photo' && d.file && !busy){ done.classList.remove('on'); useFile(d.file); }
   });
   $('psp-cart').addEventListener('click',()=>post({type:'patternly:go-cart'}));
+  $('psp-dl').addEventListener('click',()=>{ if(pdfFile) rawDownload(pdfFile.blob,pdfFile.name); });
   $('psp-again').addEventListener('click',showStart);
   showStart();
 })();
