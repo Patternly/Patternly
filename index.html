@@ -6137,6 +6137,9 @@ html.psp:not(.psp-lucas):not(.psp-hj) .psp-ic{color:var(--psp-acc)}
 .psp-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;margin-top:18px;background:var(--psp-acc);color:var(--psp-on-acc);border:0;border-radius:var(--psp-btn-r);padding:.85rem 1.6rem;font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
 .psp-btn:hover{background:var(--psp-acc2)}
 .psp-btn:disabled{opacity:.5;cursor:default}
+.psp-btn.sec{background:var(--psp-card);color:var(--psp-ink);box-shadow:inset 0 0 0 1.5px var(--psp-line)}
+.psp-btn.sec:hover{background:var(--psp-soft)}
+html.psp #psp-done [hidden]{display:none!important}
 .psp-link{background:none;border:0;color:var(--psp-ink);font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:.6rem .4rem}
 .psp-small{margin:6px 0 0!important;font-size:.82rem!important;color:var(--psp-mute);line-height:1.45}
 .psp-steps{display:flex;justify-content:center;gap:18px;margin:20px 0 0;padding:0;list-style:none;font-size:.82rem;color:var(--psp-mute)}
@@ -38811,10 +38814,11 @@ body.dark .qc-badge.good{background:#1d3a28;color:#8fe0a8}body.dark .qc-badge.ok
      #psp-done = "Added to your basket" + the pattern's thread list with stock from the shop and, for threads
      that are out of stock or not sold there, the closest colours of the other brands.
      Messages with the shop page (window.parent):
-       -> patternly:shop-pattern {id,name,stitches,size,colours,brand,fabric,thumb}   shop puts the free pattern in the basket
-       <- patternly:shop-added {ok}
+       -> patternly:shop-pattern {id,name,stitches,size,colours,brand,fabric,thumb}   the saved pattern (not in the basket yet)
+       <- patternly:shop-ready {paid}             paid = price text of the "pattern only" variant (HobbyJobby £2.49), null = pattern always free
        -> patternly:stock {skus:[...]}            <- patternly:stock-result {items:{sku:{id,a,p,c}}}  (a = available, p = price, c = currency)
-       -> patternly:add-threads {items:[{id,qty}]} <- patternly:threads-added {ok,count}
+       -> patternly:add-threads {items:[{id,qty}]} <- patternly:threads-added {ok,count}   threads + the pattern free
+       -> patternly:add-pattern                   <- patternly:pattern-added {ok}          pattern only (paid when the shop has a paid variant)
        -> patternly:go-cart · patternly:shop-state {state}   <- patternly:shop-reset
      ?look=hj gives the HobbyJobby colours. Also ?sp=<id> (link in the pattern email) opens that pattern in the Tracker. -->
 <div id="psp-start" aria-label="Upload your photo">
@@ -38834,14 +38838,14 @@ body.dark .qc-badge.good{background:#1d3a28;color:#8fe0a8}body.dark .qc-badge.ok
     <div class="psp-ok">
       <img class="psp-thumb" id="psp-thumb" alt="">
       <div class="psp-ok-t">
-        <h2 id="psp-done-h">Added to your basket</h2>
-        <p id="psp-done-p">Check out and we will email your pattern to you straight away. The pattern is free.</p>
-        <div class="psp-ok-b"><button class="psp-btn" type="button" id="psp-cart">Go to basket</button><button class="psp-link" type="button" id="psp-again">Make another pattern</button></div>
+        <h2 id="psp-done-h">Your pattern is ready</h2>
+        <p id="psp-done-p"></p>
+        <div class="psp-ok-b"><button class="psp-btn sec" type="button" id="psp-only"></button><button class="psp-btn" type="button" id="psp-cart" hidden>Go to basket</button><button class="psp-link" type="button" id="psp-again">Make another pattern</button></div>
       </div>
     </div>
     <div class="psp-thr" id="psp-thr" hidden>
       <div class="psp-thr-h"><b>Threads for this pattern</b><span id="psp-thr-sum"></span></div>
-      <p class="psp-small" id="psp-thr-hint">Tick the threads you want to buy. When a thread is out of stock we show the closest colour from another brand.</p>
+      <p class="psp-small" id="psp-thr-hint">Tick the threads you want. When a thread is out of stock we show the closest colour from another brand.</p>
       <div id="psp-thr-list"></div>
       <div class="psp-thr-bar" id="psp-thr-bar"><span id="psp-thr-tot"></span><button class="psp-btn" type="button" id="psp-threads" disabled>Add selected threads</button></div>
     </div>
@@ -38873,7 +38877,7 @@ body.dark .qc-badge.good{background:#1d3a28;color:#8fe0a8}body.dark .qc-badge.ok
   const start=$('psp-start'), done=$('psp-done'), file=$('psp-file'), drop=$('psp-drop'), next=$('qc-next');
   const LBL='Get my free pattern';
   const BRANDS=['lucas','dmc','anchor'];
-  let busy=false, rows=[];
+  let busy=false, rows=[], paid=null;
   document.body.classList.remove('dark');                     // the shop pages are light
   try{ const h=document.querySelector('#qc-p1 .qc-hint[data-i18n="qc.private"]'); if(h){ h.removeAttribute('data-i18n'); h.textContent='Your photo stays on your device. Only the finished pattern is saved, for your order.'; } }catch(e){}
   const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -38921,16 +38925,23 @@ body.dark .qc-badge.good{background:#1d3a28;color:#8fe0a8}body.dark .qc-badge.ok
       const j=await r.json().catch(()=>({}));
       if(!j.ok) throw new Error(j.error||('HTTP '+r.status));
       $('psp-thumb').src=x.thumb;
-      $('psp-done-h').textContent='Added to your basket';
-      $('psp-done-p').textContent='Check out and we will email your pattern to you straight away. The pattern is free.';
-      $('psp-cart').style.display='';
+      paid=null;
+      $('psp-done-h').textContent='Your pattern is ready';
+      $('psp-cart').hidden=true;
       if(inFrame){
-        const a=await ask({type:'patternly:shop-pattern',id:j.id,name:x.name,stitches:x.W+' × '+x.H+' stitches',size:x.size,colours:x.colours,brand:x.brand,fabric:x.fabric,thumb:x.thumb},'patternly:shop-added',8000);
-        if(a && a.ok===false){ $('psp-done-h').textContent='Your pattern is saved'; $('psp-done-p').textContent='We could not add it to the basket. Please try again.'; }
+        const a=await ask({type:'patternly:shop-pattern',id:j.id,name:x.name,stitches:x.W+' × '+x.H+' stitches',size:x.size,colours:x.colours,brand:x.brand,fabric:x.fabric,thumb:x.thumb},'patternly:shop-ready',8000);
+        paid=(a&&a.paid)||null;
+        const noThreads=x.craft==='diamond'||!x.threads.length;
+        $('psp-done-p').textContent=paid
+          ? (noThreads?'Add it to your basket and we will email it to you after checkout.':'The pattern is free with its threads from our shop. Only want the pattern and legend, to buy the threads elsewhere? It costs '+paid+'.')
+          : 'The pattern is free. Add it to your basket with or without the threads below, and we will email it to you after checkout.';
+        const ob=$('psp-only'); ob.hidden=false; ob.disabled=false;
+        ob.textContent=paid?('Pattern and legend only · '+paid):(noThreads?'Add the free pattern to basket':'Just the pattern (free)');
+        ob.classList.toggle('sec',!noThreads);
       } else {
         $('psp-done-h').textContent='Your pattern is saved';
         $('psp-done-p').textContent='Open this page from the shop product page to add it to your basket.';
-        $('psp-cart').style.display='none';
+        $('psp-only').hidden=true;
       }
       try{ qcClose(); }catch(e){}
       done.classList.add('on'); done.scrollTop=0;
@@ -38993,15 +39004,28 @@ body.dark .qc-badge.good{background:#1d3a28;color:#8fe0a8}body.dark .qc-badge.ok
   function total(){
     const p=picked(), sum=p.reduce((a,r)=>a+r.p*r.qty,0), c=(p[0]&&p[0].c)||'GBP';
     $('psp-thr-tot').textContent=p.length?(p.length+' selected'+(sum?' · '+money(sum,c):'')):'Nothing selected';
-    const b=$('psp-threads'); b.disabled=!p.length; b.textContent=p.length?'Add '+p.length+' thread'+(p.length>1?'s':'')+' to basket':'Add selected threads';
+    const b=$('psp-threads'); b.disabled=!p.length; b.textContent=p.length?'Add '+p.length+' thread'+(p.length>1?'s':'')+' + free pattern':'Tick the threads you want';
   }
   $('psp-threads').addEventListener('click',async()=>{
     const p=picked(); if(!p.length) return;
     const b=$('psp-threads'); b.disabled=true; b.textContent='Adding…';
     const r=await ask({type:'patternly:add-threads',items:p.map(x=>({id:x.id,qty:x.qty}))},'patternly:threads-added',15000);
-    if(r&&r.ok){ b.textContent='Added to your basket'; $('psp-thr-list').querySelectorAll('input[type=checkbox]:checked').forEach(cb=>{ cb.checked=false; cb.closest('.psp-row').classList.add('added'); }); setTimeout(total,2500); }
+    if(r&&r.ok){ $('psp-thr-list').querySelectorAll('input[type=checkbox]:checked').forEach(cb=>{ cb.checked=false; cb.closest('.psp-row').classList.add('added'); }); added(); b.textContent='Added to your basket'; }
     else { toast('Sorry, the threads could not be added. Please try again.'); total(); }
   });
+  $('psp-only').addEventListener('click',async()=>{
+    const ob=$('psp-only'), keep=ob.textContent; ob.disabled=true; ob.textContent='Adding…';
+    const r=await ask({type:'patternly:add-pattern'},'patternly:pattern-added',15000);
+    if(r&&r.ok){ added(); } else { toast('Sorry, the pattern could not be added. Please try again.'); ob.disabled=false; ob.textContent=keep; }
+  });
+  function added(){
+
+    $('psp-done-h').textContent='Added to your basket';
+    $('psp-done-p').textContent='Check out and we will email your pattern to you straight away.';
+    $('psp-only').hidden=true; $('psp-cart').hidden=false;
+    $('psp-threads').disabled=true;
+    $('psp-thr-list').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.disabled=true);
+  }
 
   window.addEventListener('message',e=>{
     if(inFrame && e.source!==window.parent) return;

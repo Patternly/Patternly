@@ -771,7 +771,7 @@ async function setupEmailSend(env, { to, name, link, kind, brand }) {
 //   R2 PATTERNS (private, never served by /patterns/):
 //     shoppat/<id>/pattern.pdf · pattern.ptly · thumb.jpg
 //   KV ENTITLEMENTS:
-//     sp:<id>   {id, ts, name, W, H, colours, stitches, brand, size, fabric, threads, status:"saved"|"sent", email?, order?, sentTs?}
+//     sp:<id>   {id, ts, name, W, H, colours, stitches, brand, size, fabric, threads, status:"saved"|"sent"|"held", email?, order?, sentTs?}  (held = free-with-threads line ordered without threads)
 //     spp:<id>  pending marker (waiting for its order), 30 days
 //     spchk     time of the last order check (throttle)
 const SHOP_PATTERN_ID = /^[A-Za-z0-9]{24}$/;
@@ -780,7 +780,7 @@ query ShopPatternOrders($q: String!, $cursor: String) {
   orders(first: 50, after: $cursor, sortKey: CREATED_AT, reverse: true, query: $q) {
     pageInfo { hasNextPage endCursor }
     nodes { name email cancelledAt createdAt customer { firstName }
-      lineItems(first: 100) { nodes { customAttributes { key value } } } }
+      lineItems(first: 100) { nodes { sku customAttributes { key value } } } }
   }
 }`;
 function shopPatternBase(env) { return (env.SHOP_PATTERN_PUBLIC_URL || "https://luca-s.com/apps/patternly").replace(/\/+$/, ""); }
@@ -811,6 +811,25 @@ async function shopPatternEmail(env, rec, to, firstName, orderName) {
   } catch (e) { return false; }
 }
 
+// The free-with-threads pattern was ordered without any threads: tell the customer how to get it.
+async function shopPatternHeldEmail(env, rec, to, firstName, orderName) {
+  if (!env.RESEND_API_KEY || !env.MAIL_FROM || !to) return false;
+  const hi = firstName ? "Hi " + mailEsc(firstName) + "," : "Hello,";
+  const name = mailEsc(rec.name || "your pattern");
+  const help = env.SHOP_PATTERN_HELP_EMAIL || "support@luca-s.com";
+  const subject = "About your cross stitch pattern " + String(rec.name || "").slice(0, 60);
+  const html = `<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:540px;margin:0 auto;padding:28px 24px;color:#2B2226">
+    <p style="font-size:16px;line-height:1.5">${hi}</p>
+    <p style="font-size:16px;line-height:1.5">Thank you for your order${orderName ? " " + mailEsc(orderName) : ""}. The pattern <b>${name}</b> is free when it is ordered together with its threads, and this order has no threads, so we have not sent it yet.</p>
+    <p style="font-size:16px;line-height:1.5">To get it, choose "Pattern and legend only" on the product page, or reply to this email or write to ${mailEsc(help)} and we will help.</p></div>`;
+  const text = `${hi}\n\nThe pattern "${rec.name || ""}" is free when it is ordered together with its threads, and this order has no threads, so we have not sent it yet. Choose "Pattern and legend only" on the product page, or write to ${help}.\n`;
+  try {
+    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ from: env.MAIL_FROM, to: [to], reply_to: help, subject, html, text }) });
+    return r.ok;
+  } catch (e) { return false; }
+}
+
 // Finds paid shop orders that carry a waiting pattern and emails it. Called by the
 // Shopify "Order creation" webhook (as a nudge: the order itself is always re-read
 // from the Admin API, so the webhook body is not trusted) and by the hourly cron.
@@ -828,22 +847,33 @@ async function shopPatternDeliver(env, force) {
   if (!waiting.size) return { ok: true, pending: 0, sent: 0 };
   const oldest = Math.min(...waiting.values()) - 3600 * 1000;
   const q = "created_at:>=" + new Date(oldest).toISOString();
-  let sent = 0, cursor = null; const errors = [];
+  let sent = 0, held = 0, cursor = null; const errors = [];
   for (let page = 0; page < 6 && waiting.size; page++) {
     const data = await adminQuery(env, SHOP_PATTERN_ORDERS_QUERY, { q, cursor });
     const orders = data && data.orders;
     if (!orders) return { ok: false, error: "shop not configured" };
     for (const o of orders.nodes) {
       if (o.cancelledAt || !o.email) continue;
+      // A pattern added "free with its threads" (_pp = threads, shops that also sell it on its own) only goes out
+      // when the same order holds threads; otherwise the customer gets a short note instead.
+      const hasThreads = o.lineItems.nodes.some(li => /^(LUCA-S|DMC|ANCHOR)[-\s]/i.test(String(li.sku || "")));
       for (const li of o.lineItems.nodes) {
-        const at = (li.customAttributes || []).find(a => a.key === "_patternly");
-        const id = at && String(at.value || "").trim();
+        const attr = k => { const a = (li.customAttributes || []).find(x => x.key === k); return a ? String(a.value || "").trim() : ""; };
+        const id = attr("_patternly");
         if (!id || !waiting.has(id)) continue;
         waiting.delete(id);
         const raw = await env.ENTITLEMENTS.get("sp:" + id);
         if (!raw) { await env.ENTITLEMENTS.delete("spp:" + id); continue; }
         const rec = JSON.parse(raw);
-        if (rec.status === "sent") { await env.ENTITLEMENTS.delete("spp:" + id); continue; }
+        if (rec.status === "sent" || rec.status === "held") { await env.ENTITLEMENTS.delete("spp:" + id); continue; }
+        if (attr("_pp") === "threads" && !hasThreads) {
+          await shopPatternHeldEmail(env, rec, o.email, o.customer && o.customer.firstName, o.name);
+          rec.status = "held"; rec.email = String(o.email).slice(0, 200); rec.order = String(o.name || "").slice(0, 40);
+          await env.ENTITLEMENTS.put("sp:" + id, JSON.stringify(rec), { expirationTtl: 60 * 86400 });
+          await env.ENTITLEMENTS.delete("spp:" + id);
+          held++;
+          continue;
+        }
         const ok = await shopPatternEmail(env, rec, o.email, o.customer && o.customer.firstName, o.name);
         if (!ok) { errors.push(id); continue; }      // stays pending, tried again next time
         rec.status = "sent"; rec.email = String(o.email).slice(0, 200); rec.order = String(o.name || "").slice(0, 40); rec.sentTs = Date.now();
@@ -855,7 +885,7 @@ async function shopPatternDeliver(env, force) {
     if (!orders.pageInfo.hasNextPage) break;
     cursor = orders.pageInfo.endCursor;
   }
-  return { ok: true, pending: pend.keys.length - sent, sent, failed: errors.length };
+  return { ok: true, pending: pend.keys.length - sent - held, sent, held, failed: errors.length };
 }
 
 async function handleShopPattern(request, url, env, auth) {
