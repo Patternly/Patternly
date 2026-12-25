@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v157";
+const MW_VERSION = "v158";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -5049,12 +5049,12 @@ export async function onRequest(context) {
 // then switches the address to /apps/patternly#tracker before anything else runs, so sync, sign-in and kit links
 // see exactly the address they always had. route = the page's # name in index.html (ROUTES).
 // Keep the list the same as sitemap.xml and the footer links in index.html.
-const HOME_TITLE = "Patternly – Free Cross Stitch Pattern Maker & Photo Converter | Luca-S";
+const HOME_TITLE = "Free Cross Stitch Pattern Generator & Maker | Patternly";
 const SITE_PAGES = {
   "tracker": { route: "tracker", title: "Cross Stitch Tracker – Mark Off Your Stitches | Patternly",
     desc: "Track your cross stitch on your phone, tablet or computer. Open a Luca-S kit or upload a PDF, OXS or PAT chart, mark each stitch and see what is left in every colour." },
-  "editor": { route: "editor", title: "Cross Stitch Pattern Maker – Design Your Own, Free | Patternly",
-    desc: "Design your own cross stitch pattern online, free. Draw stitch by stitch or start from a photo, use DMC, Anchor and Luca-S thread colours and download a PDF chart." },
+  "editor": { route: "editor", title: "Design Your Own Cross Stitch Pattern, Free | Patternly",
+    desc: "Free online cross stitch pattern maker. Design your own pattern: draw stitch by stitch or start from a photo, use DMC, Anchor and Luca-S thread colours and download a PDF chart." },
   "calculators": { route: "calc", title: "Cross Stitch Calculator – Fabric, Thread & Time | Patternly",
     desc: "Free cross stitch calculators: finished size and fabric to cut for Aida, evenweave and linen, how many skeins of thread to buy, and how long your project will take." },
   "thread-colours": { route: "threads", title: "DMC, Anchor & Luca-S Thread Conversion Chart | Patternly",
