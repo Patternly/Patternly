@@ -6246,7 +6246,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v821';
+window.PATTERNLY_BUILD='v822';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -45214,6 +45214,17 @@ body.dark #pwn .pwn-ic{background:#2f2638;color:#f0b3c0}
    nothing to tell, and nobody sees anything. */
 (function(){
   var NOTES=[
+    {id:'v822', notes:[
+      {icon:'palette',
+       t:{"en": "New Tools and Colours menus", "fr": "Nouveaux menus Outils et Couleurs", "de": "Neue Menüs für Werkzeuge und Farben", "nl": "Nieuwe menu’s voor gereedschap en kleuren", "ru": "Новые меню инструментов и цветов", "uk": "Нові меню інструментів і кольорів", "es": "Nuevos menús de herramientas y colores", "it": "Nuovi menu strumenti e colori"},
+       d:{"en": "In the Pattern Editor, tools and colours open on the full page with bigger buttons and clear names. Swipe down to close.", "fr": "Dans l’éditeur de grilles, les outils et les couleurs s’ouvrent en pleine page, avec de plus grands boutons et des noms clairs. Glissez vers le bas pour fermer.", "de": "Im Vorlagen-Editor öffnen sich Werkzeuge und Farben auf der ganzen Seite, mit größeren Knöpfen und klaren Namen. Zum Schließen nach unten wischen.", "nl": "In de patrooneditor openen gereedschap en kleuren over de hele pagina, met grotere knoppen en duidelijke namen. Veeg omlaag om te sluiten.", "ru": "В редакторе схем инструменты и цвета открываются на всю страницу, с крупными кнопками и понятными названиями. Чтобы закрыть, смахните вниз.", "uk": "У редакторі схем інструменти й кольори відкриваються на всю сторінку, з більшими кнопками та зрозумілими назвами. Щоб закрити, проведіть униз.", "es": "En el editor de patrones, las herramientas y los colores se abren a página completa, con botones más grandes y nombres claros. Desliza hacia abajo para cerrar.", "it": "Nell’editor di schemi, strumenti e colori si aprono a tutta pagina, con pulsanti più grandi e nomi chiari. Scorri verso il basso per chiudere."}},
+      {icon:'check',
+       t:{"en": "Better in dark mode", "fr": "Mieux en mode sombre", "de": "Besser im Dunkelmodus", "nl": "Beter in de donkere modus", "ru": "Лучше в тёмной теме", "uk": "Краще в темній темі", "es": "Mejor en modo oscuro", "it": "Meglio in modalità scura"},
+       d:{"en": "The Colours menu works in dark mode again, and red text is easier to read.", "fr": "Le menu Couleurs fonctionne à nouveau en mode sombre, et le texte rouge est plus lisible.", "de": "Das Farbmenü funktioniert im Dunkelmodus wieder, und roter Text ist besser lesbar.", "nl": "Het kleurenmenu werkt weer in de donkere modus en rode tekst is beter leesbaar.", "ru": "Меню цветов снова работает в тёмной теме, а красный текст легче читать.", "uk": "Меню кольорів знову працює в темній темі, а червоний текст легше читати.", "es": "El menú de colores vuelve a funcionar en modo oscuro y el texto rojo se lee mejor.", "it": "Il menu dei colori funziona di nuovo in modalità scura e il testo rosso si legge meglio."}},
+      {icon:'track',
+       t:{"en": "Shorter kit names", "fr": "Des noms de kits plus courts", "de": "Kürzere Packungsnamen", "nl": "Kortere pakketnamen", "ru": "Короткие названия наборов", "uk": "Коротші назви наборів", "es": "Nombres de kits más cortos", "it": "Nomi dei kit più corti"},
+       d:{"en": "Kits now show their real name, so you find the one you want faster.", "fr": "Les kits affichent maintenant leur vrai nom : vous trouvez plus vite celui que vous cherchez.", "de": "Packungen zeigen jetzt ihren eigentlichen Namen, so findest du schneller die richtige.", "nl": "Pakketten tonen nu hun echte naam, zodat je sneller vindt wat je zoekt.", "ru": "У наборов теперь видно само название, и нужный находится быстрее.", "uk": "У наборів тепер видно саму назву, тож потрібний знаходиться швидше.", "es": "Los kits muestran ahora su nombre real, para que encuentres antes el que buscas.", "it": "I kit mostrano ora il loro vero nome, così trovi prima quello che cerchi."}}
+    ]},
     {id:'v804', notes:[
       {icon:'check',
        t:{"en": "Patternly is now free", "fr": "Patternly est désormais gratuit", "de": "Patternly ist jetzt kostenlos", "nl": "Patternly is nu gratis", "ru": "Patternly теперь бесплатный", "uk": "Patternly тепер безкоштовний", "es": "Patternly ahora es gratis", "it": "Patternly ora è gratuito"},
