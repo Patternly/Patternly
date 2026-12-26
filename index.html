@@ -6240,7 +6240,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v816';
+window.PATTERNLY_BUILD='v817';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -31722,7 +31722,15 @@ async function acctRenderPlus(){
   if(!box) return;
   const a=lucasAuth();
   if(!a.loggedIn){
-    box.innerHTML='<p style="font-size:.85rem;color:#7d6b72">Sign in with your Luca-S account to see your subscription.</p>';
+    // v817: a Sign in button, not only a sentence (the app turns this into its own card, pap-src subsCard).
+    const SI={en:['Sign in','Sign in with your Luca-S account to see your plan and invoices.'],fr:['Se connecter','Connectez-vous avec votre compte Luca-S pour voir votre formule et vos factures.'],
+      de:['Anmelden','Melde dich mit deinem Luca-S-Konto an, um Abo und Rechnungen zu sehen.'],nl:['Inloggen','Log in met je Luca-S-account om je abonnement en facturen te zien.'],
+      ru:['Войти','Войдите в аккаунт Luca-S, чтобы увидеть подписку и счета.'],uk:['Увійти','Увійдіть в акаунт Luca-S, щоб побачити підписку й рахунки.'],
+      es:['Iniciar sesión','Inicia sesión con tu cuenta Luca-S para ver tu plan y tus facturas.'],it:['Accedi','Accedi con il tuo account Luca-S per vedere il piano e le fatture.']};
+    const si=SI[(document.documentElement.getAttribute('lang')||'en').slice(0,2)]||SI.en;
+    const canIn=!!(a.proxied || plIsApp());
+    box.innerHTML='<p style="font-size:.85rem;color:#7d6b72">'+si[1]+'</p>'
+      +(canIn?'<a href="#" class="subs-signin" onclick="acctOpenLogin();return false" style="display:inline-block;margin-top:.7rem;padding:.6rem 1.15rem;border-radius:999px;background:var(--lp-red,#8B1A2B);color:#fff;font-size:.85rem;font-weight:700;text-decoration:none">'+si[0]+'</a>':'');
     return;
   }
   box.innerHTML='<div style="max-width:860px"><div id="acct-plus-body" style="font-size:.82rem;color:#7d6b72">Checking\u2026</div></div>';
@@ -45746,7 +45754,7 @@ body.ptly-appui #pstash .st-x{display:grid;place-items:center;color:var(--pap-mu
   function t(i){ var l=(document.documentElement.getAttribute('lang')||'en').slice(0,2); return (TX[l]||TX.en)[i]||TX.en[i]; }
   function subsCard(){
     var box=document.getElementById('acct-plus'); if(!box||!on()) return;
-    var p=box.children.length===1&&box.firstElementChild.tagName==='P'?box.firstElementChild:null;
+    var p=box.firstElementChild&&box.firstElementChild.tagName==='P'&&!box.querySelector('#acct-plus-body')?box.firstElementChild:null;   // v817: a Sign in link may follow the sentence
     if(!p||box.querySelector('.pap-subin')) return;
     box.innerHTML='<div class="pap-subin"><div class="av">'+svg('user','pap-ic')+'</div><p></p><button type="button"></button></div>';
     box.querySelector('p').textContent=t(1); var b=box.querySelector('button'); b.textContent=t(0);
