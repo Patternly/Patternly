@@ -6246,7 +6246,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v820';
+window.PATTERNLY_BUILD='v821';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -40943,7 +40943,7 @@ body.dark #ped-menu hr{border-color:#37303f}
       else if(a==='layers') sheet('layers');
       else if(a==='lib') sheet('library');
       else if(a==='check') sheet('check');
-      else if(a==='set'){ window._ppsWant='size'; railAction('sidebar'); setTimeout(function(){ var sb=$('sidebar'), h=sb&&sb.querySelector('.ptl-sec'); if(h && on()){ sb.classList.add('psh-full'); setTimeout(function(){ sb.scrollTop=h.offsetTop-64; },300); } },60); }
+      else if(a==='set'){ window._ppsWant='size'; railAction('sidebar'); setTimeout(function(){ var sb=$('sidebar'), h=sb&&sb.querySelector('.ptl-sec'); if(h && on()){ sb.scrollTop=h.offsetTop-64; } },60); }
       else if(a==='save') pjExplicitSave();
       else if(a==='clear') click('clear-btn');
     });
@@ -42573,12 +42573,9 @@ body.dark .ppg-chips button{color:#b3a8bd}
   body.ptly-appui.app-mode .psh-grab{display:block;position:absolute;top:0;left:0;right:0;height:24px;z-index:6;touch-action:none;cursor:grab}
   body.ptly-appui.app-mode .psh-grab::after{content:'';position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#d9cbd0}
   body.ptly-appui.app-mode #right-panel::before{display:none!important}
-  body.ptly-appui.app-mode #right-panel{padding-top:22px!important;transition:transform .25s ease,height .25s ease!important}
+  body.ptly-appui.app-mode #right-panel{padding-top:22px!important;transition:transform .26s cubic-bezier(.22,.8,.3,1)!important;height:calc(100vh - var(--psh-top,calc(var(--sa-top,0px) + 58px)))!important}
   body.ptly-appui.app-mode #right-panel.psh-full{height:calc(100vh - var(--psh-top,64px))!important;border-radius:16px 16px 0 0}
-  /* v812: at its normal height a sheet does not scroll by itself: the finger moves the sheet (up = full height). Once it
-     is pulled up, the content scrolls. Without this the iPhone started scrolling the content and the sheet stayed put. */
-  body.ptly-appui.app-mode .psh-sheet:not(.psh-full):not(.psh-held),body.ptly-appui.app-mode .psh-sheet:not(.psh-full):not(.psh-held) *:not(input){touch-action:pan-x}
-  body.ptly-appui.app-mode .psh-sheet{overscroll-behavior-y:none}
+  body.ptly-appui.app-mode .psh-sheet{overscroll-behavior-y:none;will-change:transform;backface-visibility:hidden}
   body.ptly-appui.app-mode .psh-held{max-height:none!important}
 }
 </style>
@@ -42600,71 +42597,69 @@ body.dark .ppg-chips button{color:#b3a8bd}
     return null;
   }
   function setImp(el,p,v){ if(v==null) el.style.removeProperty(p); else el.style.setProperty(p,v,'important'); }
-  // Make a bottom sheet draggable. opts: isOpen(), close(), canFull (grow to full height), zones (selectors that always drag).
+  // Make a bottom sheet draggable. opts: isOpen(), close(), canFull (may be left half way), zones (selectors that always drag).
+  // v821: a sheet opens at its full height. While the finger moves only `transform` changes, never the height, so the phone
+  // slides a ready picture instead of laying the page out again for every step. The height is set once, when the sheet rests.
   function attach(sheet,opts){
-    if(!sheet || sheet._psh) return; sheet._psh=1; if(opts.canFull) sheet.classList.add('psh-sheet');
+    if(!sheet || sheet._psh) return; sheet._psh=1; sheet.classList.add('psh-sheet');
     var grab=document.createElement('div'); grab.className='psh-grab'; sheet.insertBefore(grab,sheet.firstChild);
-    var y0=0,x0=0,startH=0,normH=0,fullH=0,mode=null,lastDy=0,scr=null,wasFull=false,onZone=false,isFull=false,vy=0,ly=0,lt=0;
+    var y0=0,x0=0,fullH=0,startH=0,h=0,mode=null,scr=null,held=false,onZone=false,vy=0,ly=0,lt=0,raf=0;
     function inZone(t){ if(grab.contains(t)) return true; var z=opts.zones||[]; for(var i=0;i<z.length;i++){ var e=t.closest&&t.closest(z[i]); if(e&&sheet.contains(e)) return true; } return false; }
+    function atTop(){ return !scr || scr.scrollTop<=0; }
+    function paint(){ raf=0; if(mode==='drag') setImp(sheet,'transform','translate3d(0,'+Math.round(fullH-h)+'px,0)'); }
+    function begin(){
+      startH=sheet.getBoundingClientRect().height;
+      var st=scr?scr.scrollTop:0;
+      setImp(sheet,'transition','none'); setImp(sheet,'height',null); sheet.classList.remove('psh-held'); sheet.classList.add('psh-drag');
+      fullH=sheet.offsetHeight*(startH&&!held?startH/sheet.offsetHeight:1); if(!fullH) fullH=startH;
+      if(scr) scr.scrollTop=st;
+      h=startH; mode='drag'; paint();
+    }
     sheet.addEventListener('touchstart',function(e){
+      if(mode==='drag') return;
       mode=null; if(!app()||!opts.isOpen()||e.touches.length!==1) return;
       var t=e.target; if(t.closest&&t.closest('input,select,textarea,canvas,[contenteditable]')&&!grab.contains(t)) { mode='skip'; return; }
-      y0=e.touches[0].clientY; x0=e.touches[0].clientX; lastDy=0;
-      wasFull=sheet.classList.contains('psh-full');
-      var held=sheet.classList.contains('psh-held');
-      startH=sheet.getBoundingClientRect().height;
-      fullH=window.innerHeight-topEdge();
-      if(wasFull||held) normH=sheet._pshNorm||Math.min(startH,Math.round(window.innerHeight*0.7)); else normH=sheet._pshNorm=startH;
-      wasFull=wasFull||held;   // v675: a sheet left at a chosen height can still be pulled up or down
-      isFull=sheet.classList.contains('psh-full'); vy=0; ly=y0; lt=e.timeStamp;
-      scr=scrollerOf(t,sheet); onZone=inZone(t);
+      y0=ly=e.touches[0].clientY; x0=e.touches[0].clientX; vy=0; lt=e.timeStamp;
+      held=sheet.classList.contains('psh-held'); scr=scrollerOf(t,sheet); onZone=inZone(t);
     },{passive:true});
     sheet.addEventListener('touchmove',function(e){
-      if(mode==='skip'||mode==='scroll'||!app()) return;
-      var dy=e.touches[0].clientY-y0, dx=e.touches[0].clientX-x0;
+      if(mode==='skip'||mode==='scroll'||!app()||!e.touches.length) return;
+      var y=e.touches[0].clientY, dy=y-y0, dx=e.touches[0].clientX-x0;
       if(mode===null){
-        if(Math.abs(dy)<4 && Math.abs(dx)<4){ if(dy>0 && Math.abs(dy)>Math.abs(dx) && (onZone||!scr||scr.scrollTop<=0) && e.cancelable) e.preventDefault(); return; }   // v812: keep the gesture ours, or iOS takes it for a scroll
+        if(Math.abs(dy)<4 && Math.abs(dx)<4){ if(dy>0 && dy>Math.abs(dx) && (onZone||atTop()) && e.cancelable) e.preventDefault(); return; }   // keep the gesture ours, or iOS takes it for a scroll
         if(Math.abs(dx)>Math.abs(dy) && !onZone){ mode='scroll'; return; }
-        if(onZone) mode='drag';
-        else if(dy<0 && opts.canFull && !wasFull) mode='drag';        // swipe up on the content grows the sheet first
-        else if(dy<0 && opts.canFull && !isFull && (!scr || scr.scrollTop+scr.clientHeight>=scr.scrollHeight-1)) mode='drag';   // v812: held half way and nothing left to scroll
-        else if(dy>0 && (!scr || scr.scrollTop<=0 || (opts.canFull && !wasFull))) mode='drag';     // pull down at the top of the list shrinks it
+        if(onZone || (dy>0 && atTop()) || (dy<0 && held && (!scr || scr.scrollTop+scr.clientHeight>=scr.scrollHeight-1))) begin();
         else { mode='scroll'; return; }
-        sheet.classList.add('psh-drag'); setImp(sheet,'transition','none');   // v812: inline, the #id rules won over the class and the sheet lagged behind the finger
       }
       if(e.cancelable) e.preventDefault();
-      lastDy=dy;
-      var y=e.touches[0].clientY, dt=e.timeStamp-lt; if(dt>0){ vy=vy*0.4+((y-ly)/dt)*0.6; ly=y; lt=e.timeStamp; }
-      var h=startH-dy, maxH=opts.canFull?fullH:normH;
-      if(h>=normH){ setImp(sheet,'height',Math.min(h,maxH)+'px'); setImp(sheet,'transform','translateY(0)'); }
-      else { setImp(sheet,'height',normH+'px'); setImp(sheet,'transform','translateY('+(normH-h)+'px)'); }
+      var dt=e.timeStamp-lt; if(dt>0){ vy=vy*0.4+((y-ly)/dt)*0.6; ly=y; lt=e.timeStamp; }
+      h=Math.max(0,Math.min(fullH,startH-dy));
+      if(!raf) raf=requestAnimationFrame(paint);
     },{passive:false});
     function settle(e){
       if(mode!=='drag'){ mode=null; return; }
-      mode=null; sheet.classList.remove('psh-drag');
-      var h=startH-lastDy;
-      void sheet.offsetHeight; setImp(sheet,'transition',null); setImp(sheet,'transform',null);
-      if(e && e.timeStamp-lt>90) vy=0;
-      // v812: a quick flick goes all the way: up = full height, down = back to normal, or closed
-      if(opts.canFull && vy<-0.55 && lastDy<-12) h=fullH;
-      else if(vy>0.55 && lastDy>12) h=(startH>normH+28 && h>normH*0.72)?normH:0;
-      if(h<normH*0.72){ setImp(sheet,'height',null); sheet.classList.remove('psh-full','psh-held'); try{ opts.close(); }catch(e){} return; }
-      // v675: the sheet stays where it is let go (Cristian: it jumped back to the middle). Close to the top → full,
-      // close to its normal height → normal, anywhere else → held at that height.
-      if(opts.canFull && h>=fullH-48){ setImp(sheet,'height',null); sheet.classList.remove('psh-held'); sheet.classList.add('psh-full'); }
-      else if(!opts.canFull || Math.abs(h-normH)<28 || h<normH){ setImp(sheet,'height',null); sheet.classList.remove('psh-full','psh-held'); }
-      else { sheet.classList.remove('psh-full'); sheet.classList.add('psh-held'); setImp(sheet,'height',Math.round(Math.min(h,fullH))+'px'); }
+      if(raf){ cancelAnimationFrame(raf); paint(); }
+      mode=null; if(e && e.timeStamp-lt>90) vy=0;
+      var to = vy<-0.45 ? 'full' : vy>0.45 ? 'close' : h>fullH-Math.max(48,fullH*0.12) ? 'full' : h<fullH*0.4 ? 'close' : (opts.canFull ? 'stay' : (h>fullH*0.7?'full':'close'));
+      void sheet.offsetHeight;
+      sheet.classList.remove('psh-drag');
+      if(to==='stay'){   // rests where it was let go: the height is set once, so the end of the list stays reachable
+        var st=scr?scr.scrollTop:0;
+        sheet.classList.add('psh-held'); setImp(sheet,'height',Math.round(h)+'px'); setImp(sheet,'transform',null); if(scr) scr.scrollTop=st;
+        requestAnimationFrame(function(){ setImp(sheet,'transition',null); });
+        return;
+      }
+      setImp(sheet,'transition',null); setImp(sheet,'transform',null);
+      if(to==='close'){ try{ opts.close(); }catch(x){} }
     }
-    // v812: tapping the handle switches between normal and full height
-    if(opts.canFull) sheet.addEventListener('click',function(e){
-      if(!app()||!opts.isOpen()) return;
+    sheet.addEventListener('click',function(e){   // tapping the handle brings a sheet that rests half way back to full height
+      if(!app()||!sheet.classList.contains('psh-held')) return;
       var t=e.target; if(t!==grab && t.id!=='psh-sbhead' && !(t.parentNode && t.parentNode.id==='psh-sbhead' && t.tagName!=='BUTTON')) return;
-      topEdge(); setImp(sheet,'height',null); sheet.classList.remove('psh-held'); sheet.classList.toggle('psh-full');
+      sheet.classList.remove('psh-held'); setImp(sheet,'height',null);
     });
     sheet.addEventListener('touchend',settle,{passive:true});
     sheet.addEventListener('touchcancel',settle,{passive:true});
-    // Leaving the sheet open at full height next time would be surprising: reset when it closes.
-    new MutationObserver(function(){ if(!opts.isOpen() && (sheet.classList.contains('psh-full')||sheet.classList.contains('psh-held'))){ sheet.classList.remove('psh-full','psh-held'); setImp(sheet,'height',null); } }).observe(sheet,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(function(){ if(!opts.isOpen() && sheet.classList.contains('psh-held')){ setTimeout(function(){ if(!opts.isOpen()){ sheet.classList.remove('psh-held'); setImp(sheet,'height',null); } },260); } }).observe(sheet,{attributes:true,attributeFilter:['class']});
   }
   window.pshAttach=attach;
   function init(){
@@ -42676,7 +42671,8 @@ body.dark .ppg-chips button{color:#b3a8bd}
     attach(rp,{canFull:true,zones:['.rp-tabs','.rp-tab'],
       isOpen:function(){ return rp.classList.contains('mobile-open'); },
       close:function(){ if(typeof closeRightPanelMobile==='function') closeRightPanelMobile(); }});
-    window.addEventListener('resize',topEdge);
+    window.addEventListener('resize',topEdge); topEdge();
+    new MutationObserver(function(){ if(document.body.classList.contains('app-mode')) topEdge(); }).observe(document.body,{attributes:true,attributeFilter:['class']});
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(init,0); });
   else setTimeout(init,0);
@@ -42690,14 +42686,16 @@ body.dark .ppg-chips button{color:#b3a8bd}
 @media (max-width:820px){
   body.ptly-appui.app-mode #tools-drawer,body.ptly-appui.app-mode #adjust-drawer,body.ptly-appui.app-mode #view-drawer{
     left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;max-width:none!important;height:auto!important;
-    max-height:min(72vh,620px)!important;border-right:0!important;border-radius:20px 20px 0 0;padding-top:22px;padding-bottom:var(--sa-bottom,0px);
-    transform:translateY(105%);transition:transform .25s ease,max-height .25s ease!important;z-index:640!important;box-shadow:0 -10px 34px rgba(0,0,0,.28)!important}
+    max-height:calc(100vh - var(--psh-top,calc(var(--sa-top,0px) + 58px)))!important;border-right:0!important;border-radius:20px 20px 0 0;padding-top:22px;padding-bottom:var(--sa-bottom,0px);
+    transform:translateY(105%);transition:transform .26s cubic-bezier(.22,.8,.3,1)!important;z-index:640!important;box-shadow:0 -10px 34px rgba(0,0,0,.28)!important}
   body.ptly-appui.app-mode #tools-drawer.open,body.ptly-appui.app-mode #adjust-drawer.open,body.ptly-appui.app-mode #view-drawer.open{transform:translateY(0)}
   body.ptly-appui.app-mode #tools-drawer.psh-full,body.ptly-appui.app-mode #adjust-drawer.psh-full,body.ptly-appui.app-mode #view-drawer.psh-full{max-height:calc(100vh - var(--psh-top,64px))!important}
   body.ptly-appui.app-mode #tools-drawer.psh-drag,body.ptly-appui.app-mode #adjust-drawer.psh-drag,body.ptly-appui.app-mode #view-drawer.psh-drag{max-height:none!important}
   body.ptly-appui.app-mode #sidebar{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;max-width:none!important;
-    height:min(72vh,620px)!important;max-height:none!important;border-right:0!important;border-radius:20px 20px 0 0;padding-top:0!important;padding-bottom:calc(var(--sa-bottom,0px) + 12px);
-    transform:translateY(105%);transition:transform .25s ease,height .25s ease!important;z-index:640!important;box-shadow:0 -10px 34px rgba(0,0,0,.28)!important}
+    height:calc(100vh - var(--psh-top,calc(var(--sa-top,0px) + 58px)))!important;max-height:none!important;border-right:0!important;border-radius:20px 20px 0 0;padding-top:0!important;padding-bottom:calc(var(--sa-bottom,0px) + 12px);
+    transform:translateY(105%);transition:transform .26s cubic-bezier(.22,.8,.3,1)!important;z-index:640!important;box-shadow:0 -10px 34px rgba(0,0,0,.28)!important}
+  /* these two change the picture live, so they leave it in view */
+  body.ptly-appui.app-mode #adjust-drawer,body.ptly-appui.app-mode #view-drawer{max-height:min(72vh,620px)!important}
   body.ptly-appui.app-mode #sidebar.open{transform:translateY(0)}
   body.ptly-appui.app-mode #sidebar.psh-full{height:calc(100vh - var(--psh-top,64px))!important}
   body.ptly-appui.app-mode #sidebar::before,body.ptly-appui.app-mode #sidebar>.psh-grab{display:none!important}
@@ -42769,7 +42767,7 @@ body.dark .ppg-chips button{color:#b3a8bd}
       mo.observe(el,{attributes:true,attributeFilter:['class']});
       if(id!=='sidebar' && el.firstElementChild) el.firstElementChild.classList.add('pdw-head');
       if(typeof window.pshAttach==='function'){
-        var o={canFull:true,isOpen:function(){ return el.classList.contains('open'); },close:function(){ el.classList.remove('open'); }};
+        var o={canFull:id!=='adjust-drawer'&&id!=='view-drawer',isOpen:function(){ return el.classList.contains('open'); },close:function(){ el.classList.remove('open'); }};
         if(id==='sidebar'){ o.zones=['#psh-sbhead']; o.close=function(){ if(typeof closeSidebar==='function') closeSidebar(); else el.classList.remove('open'); }; }
         else o.zones=['.pdw-head'];
         window.pshAttach(el,o);
@@ -43513,7 +43511,7 @@ body.dark.pps-on #right-panel :is(.ly-act,#ly-add,.wp-view-btn:not(.active),.wp-
   // An opened setting would start below the edge: pull the sheet up and bring the card to the top.
   function reveal(h){
     var sb=$('sidebar'); if(!on()||!sb) return;
-    sb.style.removeProperty('height'); sb.classList.remove('psh-held'); sb.classList.add('psh-full');
+    sb.style.removeProperty('height'); sb.classList.remove('psh-held');
     setTimeout(function(){ var c=h.parentNode.getBoundingClientRect(), b=sb.getBoundingClientRect(); if(c.bottom>window.innerHeight-10) sb.scrollBy({top:Math.min(c.top-b.top-70,c.bottom-window.innerHeight+24),behavior:'smooth'}); },280);
   }
   function build(){
@@ -43749,6 +43747,18 @@ body.dark.app-mode #tp-color-swatch{filter:invert(1) hue-rotate(180deg)}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(init,20); }); else setTimeout(init,20);
 })();
 </script>
+<style id="pdf-style">
+/* v821: dark mode in the app editor. One invert filter over the whole editor made the phone recolour the complete pattern
+   for every step of a moving menu. Here each part has its own filter and the pattern canvas has none (it used to be inverted twice). */
+@media (max-width:820px){
+body.dark.ptly-appui.app-mode #app-wrapper{filter:none!important}
+body.dark.ptly-appui.app-mode #app,body.dark.ptly-appui.app-mode #canvas-area{background:#1c1726!important}
+body.dark.ptly-appui.app-mode :is(#topbar,#sidebar,#right-panel,#tools-drawer,#adjust-drawer,#view-drawer),body.dark.ptly-appui.app-mode #canvas-area>:not(canvas):not(#ruler-wrap),body.dark.ptly-appui.app-mode #ruler-corner{filter:invert(1) hue-rotate(180deg)}
+body.dark.ptly-appui.app-mode #canvas-area>canvas,body.dark.ptly-appui.app-mode #ruler-wrap>canvas{filter:none!important}
+body.dark.ptly-appui.app-mode :is(#sidebar,#right-panel,#tools-drawer,#adjust-drawer,#view-drawer){box-shadow:0 -10px 34px rgba(255,255,255,.3)!important}
+body.dark.ptly-appui.app-mode #rp-backdrop,body.dark.ptly-appui.app-mode #sidebar-backdrop{background:rgba(9,6,14,.6)!important}
+}
+</style>
 <style id="ped2-style">
 /* v694: app editor bottom bar as a floating card (Cristian's picture): 5 buttons, Recent colours in their own card above, current colour as a square */
 @media (max-width:820px){
