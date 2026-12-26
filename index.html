@@ -5087,6 +5087,8 @@ body.dark .fabric-item.sel{background:rgba(255,255,255,.08);color:#f0b8c2}
   #right-panel-toggle-bar{display:none !important}
   #rp-backdrop{display:none;position:fixed;inset:0;background:rgba(20,14,24,.45);z-index:635}
   #rp-backdrop.show{display:block}
+  /* v812: both dim layers are drawn through the dark-mode invert filter, so they need the opposite colour to come out dark */
+  body.dark.app-mode #rp-backdrop,body.dark.app-mode #sidebar-backdrop{background:rgba(240,234,244,.55)!important}
 
   /* Editor topbar logo matches the home page size */
   .topbar-logo img{height:54px !important}
@@ -6235,7 +6237,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v811';
+window.PATTERNLY_BUILD='v812';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -8756,7 +8758,6 @@ document.addEventListener('DOMContentLoaded', function(){
 </div><!-- /account-page -->
 
 <!-- Shared confirmation modal (works over any page) -->
-<div id="rp-backdrop" onclick="closeRightPanelMobile()"></div>
 
 <!-- ═══ EXPORT PANEL (Canva-style) ═══ -->
 <div id="cv-modal">
@@ -9385,6 +9386,9 @@ body.dark .ifsize-note,body.dark .ifsize-ttl{color:#a596ab}
   </div><!-- /sidebar -->
 
   <div id="sidebar-backdrop"></div>
+  <!-- v812: dim layer behind #right-panel. It has to sit in the same parent as the panel: in dark mode the filter on
+       #app-wrapper makes that a stacking context of its own, so at body level this layer covered the panel and took every tap. -->
+  <div id="rp-backdrop" onclick="closeRightPanelMobile()"></div>
 
   <!-- ADJUST COLORS DRAWER -->
 <div id="adjust-drawer">
@@ -42547,7 +42551,10 @@ body.dark .ppg-chips button{color:#b3a8bd}
   body.ptly-appui.app-mode #right-panel::before{display:none!important}
   body.ptly-appui.app-mode #right-panel{padding-top:22px!important;transition:transform .25s ease,height .25s ease!important}
   body.ptly-appui.app-mode #right-panel.psh-full{height:calc(100vh - var(--psh-top,64px))!important;border-radius:16px 16px 0 0}
-  body.ptly-appui.app-mode .psh-drag{transition:none!important}
+  /* v812: at its normal height a sheet does not scroll by itself: the finger moves the sheet (up = full height). Once it
+     is pulled up, the content scrolls. Without this the iPhone started scrolling the content and the sheet stayed put. */
+  body.ptly-appui.app-mode .psh-sheet:not(.psh-full):not(.psh-held),body.ptly-appui.app-mode .psh-sheet:not(.psh-full):not(.psh-held) *:not(input){touch-action:pan-x}
+  body.ptly-appui.app-mode .psh-sheet{overscroll-behavior-y:none}
   body.ptly-appui.app-mode .psh-held{max-height:none!important}
 }
 </style>
@@ -42571,9 +42578,9 @@ body.dark .ppg-chips button{color:#b3a8bd}
   function setImp(el,p,v){ if(v==null) el.style.removeProperty(p); else el.style.setProperty(p,v,'important'); }
   // Make a bottom sheet draggable. opts: isOpen(), close(), canFull (grow to full height), zones (selectors that always drag).
   function attach(sheet,opts){
-    if(!sheet || sheet._psh) return; sheet._psh=1;
+    if(!sheet || sheet._psh) return; sheet._psh=1; if(opts.canFull) sheet.classList.add('psh-sheet');
     var grab=document.createElement('div'); grab.className='psh-grab'; sheet.insertBefore(grab,sheet.firstChild);
-    var y0=0,x0=0,startH=0,normH=0,fullH=0,mode=null,lastDy=0,scr=null,wasFull=false,onZone=false;
+    var y0=0,x0=0,startH=0,normH=0,fullH=0,mode=null,lastDy=0,scr=null,wasFull=false,onZone=false,isFull=false,vy=0,ly=0,lt=0;
     function inZone(t){ if(grab.contains(t)) return true; var z=opts.zones||[]; for(var i=0;i<z.length;i++){ var e=t.closest&&t.closest(z[i]); if(e&&sheet.contains(e)) return true; } return false; }
     sheet.addEventListener('touchstart',function(e){
       mode=null; if(!app()||!opts.isOpen()||e.touches.length!==1) return;
@@ -42585,31 +42592,38 @@ body.dark .ppg-chips button{color:#b3a8bd}
       fullH=window.innerHeight-topEdge();
       if(wasFull||held) normH=sheet._pshNorm||Math.min(startH,Math.round(window.innerHeight*0.7)); else normH=sheet._pshNorm=startH;
       wasFull=wasFull||held;   // v675: a sheet left at a chosen height can still be pulled up or down
+      isFull=sheet.classList.contains('psh-full'); vy=0; ly=y0; lt=e.timeStamp;
       scr=scrollerOf(t,sheet); onZone=inZone(t);
     },{passive:true});
     sheet.addEventListener('touchmove',function(e){
       if(mode==='skip'||mode==='scroll'||!app()) return;
       var dy=e.touches[0].clientY-y0, dx=e.touches[0].clientX-x0;
       if(mode===null){
-        if(Math.abs(dy)<4 && Math.abs(dx)<4) return;
+        if(Math.abs(dy)<4 && Math.abs(dx)<4){ if(dy>0 && Math.abs(dy)>Math.abs(dx) && (onZone||!scr||scr.scrollTop<=0) && e.cancelable) e.preventDefault(); return; }   // v812: keep the gesture ours, or iOS takes it for a scroll
         if(Math.abs(dx)>Math.abs(dy) && !onZone){ mode='scroll'; return; }
         if(onZone) mode='drag';
         else if(dy<0 && opts.canFull && !wasFull) mode='drag';        // swipe up on the content grows the sheet first
-        else if(dy>0 && (!scr || scr.scrollTop<=0)) mode='drag';     // pull down at the top of the list shrinks it
+        else if(dy<0 && opts.canFull && !isFull && (!scr || scr.scrollTop+scr.clientHeight>=scr.scrollHeight-1)) mode='drag';   // v812: held half way and nothing left to scroll
+        else if(dy>0 && (!scr || scr.scrollTop<=0 || (opts.canFull && !wasFull))) mode='drag';     // pull down at the top of the list shrinks it
         else { mode='scroll'; return; }
-        sheet.classList.add('psh-drag');
+        sheet.classList.add('psh-drag'); setImp(sheet,'transition','none');   // v812: inline, the #id rules won over the class and the sheet lagged behind the finger
       }
       if(e.cancelable) e.preventDefault();
       lastDy=dy;
+      var y=e.touches[0].clientY, dt=e.timeStamp-lt; if(dt>0){ vy=vy*0.4+((y-ly)/dt)*0.6; ly=y; lt=e.timeStamp; }
       var h=startH-dy, maxH=opts.canFull?fullH:normH;
       if(h>=normH){ setImp(sheet,'height',Math.min(h,maxH)+'px'); setImp(sheet,'transform','translateY(0)'); }
       else { setImp(sheet,'height',normH+'px'); setImp(sheet,'transform','translateY('+(normH-h)+'px)'); }
     },{passive:false});
-    function settle(){
+    function settle(e){
       if(mode!=='drag'){ mode=null; return; }
       mode=null; sheet.classList.remove('psh-drag');
       var h=startH-lastDy;
-      setImp(sheet,'transform',null);
+      void sheet.offsetHeight; setImp(sheet,'transition',null); setImp(sheet,'transform',null);
+      if(e && e.timeStamp-lt>90) vy=0;
+      // v812: a quick flick goes all the way: up = full height, down = back to normal, or closed
+      if(opts.canFull && vy<-0.55 && lastDy<-12) h=fullH;
+      else if(vy>0.55 && lastDy>12) h=(startH>normH+28 && h>normH*0.72)?normH:0;
       if(h<normH*0.72){ setImp(sheet,'height',null); sheet.classList.remove('psh-full','psh-held'); try{ opts.close(); }catch(e){} return; }
       // v675: the sheet stays where it is let go (Cristian: it jumped back to the middle). Close to the top → full,
       // close to its normal height → normal, anywhere else → held at that height.
@@ -42617,6 +42631,12 @@ body.dark .ppg-chips button{color:#b3a8bd}
       else if(!opts.canFull || Math.abs(h-normH)<28 || h<normH){ setImp(sheet,'height',null); sheet.classList.remove('psh-full','psh-held'); }
       else { sheet.classList.remove('psh-full'); sheet.classList.add('psh-held'); setImp(sheet,'height',Math.round(Math.min(h,fullH))+'px'); }
     }
+    // v812: tapping the handle switches between normal and full height
+    if(opts.canFull) sheet.addEventListener('click',function(e){
+      if(!app()||!opts.isOpen()) return;
+      var t=e.target; if(t!==grab && t.id!=='psh-sbhead' && !(t.parentNode && t.parentNode.id==='psh-sbhead' && t.tagName!=='BUTTON')) return;
+      topEdge(); setImp(sheet,'height',null); sheet.classList.remove('psh-held'); sheet.classList.toggle('psh-full');
+    });
     sheet.addEventListener('touchend',settle,{passive:true});
     sheet.addEventListener('touchcancel',settle,{passive:true});
     // Leaving the sheet open at full height next time would be surprising: reset when it closes.
@@ -42658,9 +42678,10 @@ body.dark .ppg-chips button{color:#b3a8bd}
   body.ptly-appui.app-mode #sidebar.psh-full{height:calc(100vh - var(--psh-top,64px))!important}
   body.ptly-appui.app-mode #sidebar::before,body.ptly-appui.app-mode #sidebar>.psh-grab{display:none!important}
   body.ptly-appui.app-mode #mobile-sidebar-close{display:none!important}
-  body.ptly-appui.app-mode #sidebar-backdrop{z-index:630!important;background:rgba(20,14,24,.45)!important}
+  body.ptly-appui.app-mode #sidebar-backdrop{z-index:630!important}
+  body.ptly-appui.app-mode:not(.dark) #sidebar-backdrop{background:rgba(20,14,24,.45)!important}
   body.ptly-appui.app-mode.pdw-open #sidebar-backdrop{display:block!important}
-  body.ptly-appui.app-mode.pdw-open #ped-dock,body.ptly-appui.app-mode.pdw-open #ped-recent{display:none!important}
+  body.ptly-appui.app-mode.pdw-open #ped-dock,body.ptly-appui.app-mode.pdw-open #ped-recent,body.ptly-appui.app-mode.pdw-rp #ped-dock,body.ptly-appui.app-mode.pdw-rp #ped-recent{display:none!important}
   /* Sheet header: title + round ✕ */
   body.ptly-appui.app-mode #psh-sbhead{display:flex;position:sticky;top:0;z-index:8;align-items:center;justify-content:space-between;padding:22px 14px 10px 18px;background:var(--white,#fff);border-bottom:1px solid #f3e6ea;touch-action:none}
   body.ptly-appui.app-mode #psh-sbhead::before{content:'';position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#d9cbd0}
@@ -42696,6 +42717,8 @@ body.dark .ppg-chips button{color:#b3a8bd}
     var on=plNarrow() && anyOpen();
     // Only write when it changes: many observers watch the body class.
     if(document.body.classList.contains('pdw-open')!==on) document.body.classList.toggle('pdw-open',on);
+    var rp=$('right-panel'), ro=plNarrow() && !!rp && rp.classList.contains('mobile-open');   // v812: colour sheet
+    if(document.body.classList.contains('pdw-rp')!==ro) document.body.classList.toggle('pdw-rp',ro);
   }
   function header(){
     var sb=$('sidebar'); if(!sb) return;
@@ -42716,6 +42739,7 @@ body.dark .ppg-chips button{color:#b3a8bd}
     }
     header();
     var mo=new MutationObserver(sync);
+    if($('right-panel')) mo.observe($('right-panel'),{attributes:true,attributeFilter:['class']});
     IDS.forEach(function(id){
       var el=$(id); if(!el) return;
       mo.observe(el,{attributes:true,attributeFilter:['class']});
