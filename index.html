@@ -3328,6 +3328,9 @@ body.trackerguide-mode #landing-page,body.trackerguide-mode #app-wrapper,body.tr
 #guide-page .card.center{text-align:center;}
 #guide-page .note{background:var(--g-red-wash); border:1.5px solid #EBD3D9; border-radius:12px; padding:.85rem 1.1rem; font-size:.88rem; color:#6E4A52; margin:1.2rem 0;}
 #guide-page .note b{color:var(--g-red);}
+/* v816: website dark mode - note text was the light-theme brown on a dark card */
+body.dark:not(.ptly-appui) #guide-page .note{color:#d9ccd1;}
+body.dark:not(.ptly-appui) #guide-page .note b{color:var(--lp-red-text,#e0a9b4);}
 #guide-page .tip{background:#F4F8F4; border:1.5px solid #CFE3D3; color:#375C41;}
 #guide-page .tip b{color:var(--g-green);}
 #guide-page .frow{display:flex; gap:1rem; padding:.9rem 0; border-bottom:1px dashed var(--g-grid);}
@@ -3390,6 +3393,8 @@ body.trackerguide-mode #landing-page,body.trackerguide-mode #app-wrapper,body.tr
 #trackerguide-page .path-card h3{font-family:var(--tg-serif); font-weight:400; font-size:1.3rem; margin:.1rem 0 .5rem;}
 #trackerguide-page .path-card p{font-size:.9rem; color:var(--tg-muted); margin:0 0 1rem;}
 #trackerguide-page .path-card a.jump{font-size:.85rem; font-weight:700; color:var(--tg-red); text-decoration:none;}
+/* v816: wine red is unreadable as text on the dark cards; use the light text red */
+body.dark #trackerguide-page .path-card a.jump, body.dark #trackerguide-page .step-body .code-ex{color:var(--lp-red-text,#e0a9b4);}
 #trackerguide-page .path-card a.jump:hover{text-decoration:underline;}
 #trackerguide-page section{padding:3rem 0 1rem;}
 #trackerguide-page .sec-head{display:flex; align-items:center; gap:.9rem; margin-bottom:1.5rem;}
@@ -6235,7 +6240,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v815';
+window.PATTERNLY_BUILD='v816';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -34535,6 +34540,7 @@ function goHomeGuarded(){ pjGuardedLeave(goHome); }
       + '#ptly-appheader-back{display:none;align-items:center;gap:3px;background:none;border:0;'
       + 'font-family:inherit;font-size:.98rem;font-weight:700;color:var(--lp-red,#8B1A2B);'
       + 'cursor:pointer;padding:2px 4px 2px 0;-webkit-tap-highlight-color:transparent}'
+      + 'body.dark #ptly-appheader-back{color:var(--lp-red-text,#e0a9b4)}'   /* v816: readable on dark */
       + '#ptly-appheader-back svg{width:20px;height:20px;stroke:currentColor;fill:none;'
       + 'stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}'
       // Splash: stitch-in heart reveal (reuses the g-pop keyframe from the guide).
