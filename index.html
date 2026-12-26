@@ -6235,7 +6235,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v814';
+window.PATTERNLY_BUILD='v815';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -21910,6 +21910,18 @@ const TRK_KITS_BASE = (function(){
   return p.replace(/\/+$/,'') + '/patterns';
 })();
 let trkKitList = null, trkKitsLoading = false;
+// v815: a kit's shop title ("Cross Stitch Kit Luca-S GOLD - The Squirrel's Gift, B1414") is cut
+// to its own name ("The Squirrel's Gift") wherever it is shown; the SKU has its own line. Display
+// only: saved names, catalogue matching and sync keep the full title.
+function plKitTitle(t, sku){
+  const full=String(t||'').trim(); if(!full) return full;
+  let s=full.replace(/^(?:cross[\s-]*stitch|petit[\s-]*point|needlepoint|embroidery|diamond[\s-]*painting)\s+kit\s+(?:luca-?s|hobby\s*jobby)(?:\s+gold)?\s*[-\u2013\u2014:]\s*/i,'');
+  const cut=s!==full;
+  if(sku){ const k=String(sku).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); s=s.replace(new RegExp('[\\s,;\u2013\u2014-]*\\(?'+k+'\\)?\\s*$','i'),''); }
+  else if(cut){ s=s.replace(/\s*,\s*[A-Z]{1,3}\d{2,5}[A-Z]?\s*$/,''); }
+  s=s.trim();
+  return s.length>=2 ? s : full;
+}
 
 function trkKitFileUrl(kit, which){
   const f = kit.files && kit.files[which];
@@ -22262,7 +22274,7 @@ function trkKitsRender(){
   // Sort by SKU (natural order so B702 < B710 < BU5102) or by name.
   const sortBy=trkCatSort();
   list.sort((a,b)=> sortBy==='name'
-    ? String(a.title||a.sku).localeCompare(String(b.title||b.sku))
+    ? String(plKitTitle(a.title,a.sku)||a.sku).localeCompare(String(plKitTitle(b.title,b.sku)||b.sku))
     : String(a.sku).localeCompare(String(b.sku), undefined, {numeric:true, sensitivity:'base'}));
   const cnt=document.getElementById('trk-kits-count');
   if(cnt) cnt.textContent = all.length ? list.length+' of '+all.length : '';
@@ -22283,7 +22295,7 @@ function trkKitsRender(){
       (kit.free?'<span class="cat-free-tag">FREE</span>':'')+
       (kit.image?`<img class="cat-thumb" src="${esc(trkKitImageUrl(kit))}" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;background:#f6f1f2">`
                 :`<div class="cat-thumb" style="width:100%;aspect-ratio:1;background:#f6f1f2"></div>`)+
-      `<div class="cat-body" style="padding:.7rem .75rem"><div style="font-weight:700;font-size:.92rem;line-height:1.35">${esc(kit.title||kit.sku)}</div>`+
+      `<div class="cat-body" style="padding:.7rem .75rem"><div style="font-weight:700;font-size:.92rem;line-height:1.35">${esc(plKitTitle(kit.title,kit.sku)||kit.sku)}</div>`+
       (kit.brand?`<div style="font-size:.7rem;font-weight:700;color:var(--lp-red,#8B1A2B);margin-top:.15rem">by ${esc(kit.brand)}</div>`:'')+
       `<div style="font-size:.76rem;color:#6a626f;margin-top:.25rem">${esc(kit.sku)}${meta?' \u00b7 '+meta:''}</div></div>`;
     card.onclick=()=>trkOpenKit(kit);
@@ -22328,7 +22340,7 @@ async function trkOpenKit(kit){
 async function trkOpenKitRun(kit){
   const st=document.getElementById('trk-kits-status');
   st.style.color=''; st.textContent='';
-  trkKitBusy(true, 'Opening '+(kit.title||kit.sku)+'\u2026');
+  trkKitBusy(true, 'Opening '+(plKitTitle(kit.title,kit.sku)||kit.sku)+'\u2026');
   const grab=async (which, name)=>{
     const r=await trkKitFetch(trkKitFileUrl(kit, which), kit.sku);
     if(r.status===401 || r.status===403){
@@ -22928,7 +22940,7 @@ function trkRenderProjectCards(grid, list, withAdd){
         <span title="Active stitching time">⏱ ${fmtT(p.timeMs)}</span>
       </div>
       <div class="row"><button class="open">Open · ${pct}%</button><button class="ren" title="Rename" aria-label="Rename"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18 10a2 2 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="del" title="Delete" aria-label="Delete"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/><path d="M6 7l1 12.2A1.8 1.8 0 0 0 8.8 21h6.4a1.8 1.8 0 0 0 1.8-1.8L18 7"/><path d="M10 11v6M14 11v6"/></svg></button></div></div>`;
-    card.querySelector('h4').textContent=p.name;
+    card.querySelector('h4').textContent=p.sku?plKitTitle(p.name,p.sku):p.name;
     card.querySelector('.open').onclick=()=>trkOpenProject(p.id);
     // A Luca-S kit takes its name from the product, so renaming it would only
     // make the card disagree with the shop. Uploaded patterns keep the option.
@@ -32138,7 +32150,7 @@ function plWidgetPush(){
       if(typeof trackerGrid!=='undefined' && trackerGrid && typeof trackerStitched!=='undefined' && trackerStitched && trackerActiveProjectKey===p.id){
         var d=0,t=0; for(var r=0;r<trackerGrid.rows;r++){ var row=trackerGrid.cells[r], srow=trackerStitched[r]; for(var c=0;c<trackerGrid.cols;c++){ if(row[c]===' ') continue; t++; if(srow&&srow[c]) d++; } } done=d; total=t;
       }
-      proj={id:p.id,name:p.name||'',pct:total?Math.min(100,Math.round(done*100/total)):0,done:done,total:total,left:Math.max(0,total-done),thumb:p.thumb||null,sku:p.sku||null};
+      proj={id:p.id,name:(p.sku?plKitTitle(p.name,p.sku):p.name)||'',pct:total?Math.min(100,Math.round(done*100/total)):0,done:done,total:total,left:Math.max(0,total-done),thumb:p.thumb||null,sku:p.sku||null};
     }
     var T=window.plT||function(k){return k;};
     var payload={v:1,updated:Date.now(),streak:st.streak,best:st.best,today:st.today,days:week,project:proj,t:{streak:T('st.days'),left:T('pg.togo'),none:T('wd.none'),best:T('st.best').replace('{b}',st.best)}};
@@ -40057,7 +40069,7 @@ body.ptly-appui:not(.pl-site) #pl-apphome{padding-bottom:calc(1.6rem + 84px)}
     var out=[];
     try{ (typeof trkIndex==='function'?trkIndex():[]).forEach(function(p){
       if(!p||!p.id) return;
-      out.push({kind:'trk',id:p.id,name:p.name||'Pattern',ts:p.ts||0,thumb:p.thumb||'',done:p.done|0,total:p.total|0,threads:p.threads|0,sku:p.sku||''});
+      out.push({kind:'trk',id:p.id,name:(p.sku?plKitTitle(p.name,p.sku):p.name)||'Pattern',ts:p.ts||0,thumb:p.thumb||'',done:p.done|0,total:p.total|0,threads:p.threads|0,sku:p.sku||''});
     }); }catch(e){}
     try{ (typeof pjLoadAll==='function'?pjLoadAll():[]).forEach(function(d){
       if(!d||!d.id) return;
@@ -40274,7 +40286,7 @@ body.dark #plsx-map{border-color:#211a2b}
     if(!top) return;
     var p=entry(), name=(typeof trackerProjectName!=='undefined'&&trackerProjectName)||(p&&p.name)||'';
     var done=p?p.done|0:0, total=p?p.total|0:0, pct=total?Math.min(100,Math.floor(done/total*100)):0;
-    document.getElementById('plsx-name').textContent=name;
+    document.getElementById('plsx-name').textContent=(p&&p.sku)?plKitTitle(name,p.sku):name;
     // v764: the ring already shows the %, so the line under the name shows done / total stitches (help chat 20 Nov).
     var sub=total?tx('sx.count',{d:done.toLocaleString(),t:total.toLocaleString()}):tx('sx.done',{p:pct}), n=today(p); if(n>0) sub+=' · '+tx('sx.today',{n:n.toLocaleString()});
     document.getElementById('plsx-sub').textContent=sub;
