@@ -6246,7 +6246,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v823';
+window.PATTERNLY_BUILD='v824';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -41460,7 +41460,7 @@ body.ptly-appui #plfb-fab{bottom:calc(84px + var(--sa-bottom,0px))}
   }
   // v702: border-box textarea, so add the borders to scrollHeight (without them the box was 3px short and showed a scrollbar)
   function grow(){ var i=$('fb-in'); i.style.height='auto'; var bd=i.offsetHeight-i.clientHeight, h=i.scrollHeight+bd; i.style.height=Math.min(120,h)+'px'; i.style.overflowY=h>120?'auto':'hidden'; $('fb-go').disabled=!i.value.trim(); }
-  function useAi(){ return aiOn && S && S.mode!=='team' && S.reason!=='idea'; }
+  function useAi(){ return aiOn && S && S.mode!=='team'; }   // v824: ideas get an answer too (Cristian 28 Dec: Aburel replies to every message in the chat)
   function setStatus(){ var e=document.querySelector('#plfb .fb-hd em'); if(e) e.textContent=tx(aiOn?'fb.statusAi':'fb.status'); var p=$('fb-ainote'); if(p) p.style.display=aiOn?'':'none'; }
   function reasonChips(){ chips(REASONS.map(function(r){ return [tx('fb.r.'+r), function(){ pick(r); }]; })); }
   function askReason(first){
