@@ -6246,7 +6246,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v826';
+window.PATTERNLY_BUILD='v827';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -44483,6 +44483,7 @@ body.dark .ppk-ring{box-shadow:0 0 0 3px #1f1a2b,0 0 0 6px #f0b3c0}
     overlayPos(p, r.left+r.width/2, Math.max(r.top+8,y));
   }
   window.plParkPlace=place;
+  window.plTrkJump=jump;   // v827: used by tfn-src
 
   function hook(){
     if(typeof window.renderTracker!=='function'||window.renderTracker._ppk) return false;
@@ -44523,6 +44524,133 @@ body.dark .ppk-ring{box-shadow:0 0 0 3px #1f1a2b,0 0 0 6px #f0b3c0}
   }
   function init(){ settingsRows(); if(!hook()) setTimeout(init,300); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(init,0); }); else setTimeout(init,0);
+})();
+</script>
+<style id="tfn-style">
+/* v827: colour finished -> nearest next colour; last stitch -> celebration */
+#tfn-card,#tfn-fin{--c-bg:#fff;--c-ink:#2b2226;--c-mute:#6a626f;--c-line:#eee2e5;--c-acc:#8B1A2B;--c-acct:#fff;font-family:'DM Sans',system-ui,sans-serif}
+body.dark #tfn-card,body.dark #tfn-fin{--c-bg:#212121;--c-ink:#f1f0ef;--c-mute:#bdbab8;--c-line:#3a3a3a;--c-acc:#b3293f}
+#tfn-card{position:fixed;left:50%;z-index:100000;transform:translate(-50%,16px);opacity:0;width:min(420px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 14px;border-radius:18px;background:var(--c-bg);color:var(--c-ink);border:1px solid var(--c-line);box-shadow:0 12px 34px rgba(0,0,0,.26);transition:opacity .22s,transform .22s}
+#tfn-card.on{opacity:1;transform:translate(-50%,0)}
+#tfn-card .sw{flex:none;width:34px;height:34px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 0 0 2px var(--c-bg),0 0 0 3px var(--c-line)}
+#tfn-card .tx{flex:1;min-width:0;font-size:.86rem;line-height:1.35}
+#tfn-card .tx b,#tfn-card .tx span{display:block;overflow:hidden;text-overflow:ellipsis}
+#tfn-card .tx span{color:var(--c-mute);font-size:.8rem}
+#tfn-card button{font:inherit;cursor:pointer;border:0;min-height:44px}
+#tfn-card .go{flex:none;background:var(--c-acc);color:var(--c-acct);font-size:.84rem;font-weight:700;border-radius:999px;padding:0 16px}
+#tfn-card .x{flex:none;width:36px;background:none;color:var(--c-mute);padding:0;display:grid;place-items:center}
+#tfn-card .x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#tfn-fin{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;padding:20px;background:rgba(24,16,20,.62);overflow:hidden;animation:tfnIn .25s}
+#tfn-fin .bx{position:relative;z-index:1;width:min(380px,100%);max-height:calc(100vh - 40px);overflow:auto;box-sizing:border-box;text-align:center;background:var(--c-bg);color:var(--c-ink);border-radius:26px;padding:28px 22px 20px;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+#tfn-fin .hoop{width:150px;height:150px;margin:0 auto 18px;border-radius:50%;border:9px solid #c99a62;box-shadow:0 0 0 2px #a87a45,inset 0 0 0 2px #a87a45;background:#f7f0e6 center/cover no-repeat;display:grid;place-items:center;color:#8B1A2B}
+#tfn-fin .hoop svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tfn-fin h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:1.7rem;line-height:1.15;margin:0 0 6px;color:inherit}
+#tfn-fin p{margin:0;font-size:.92rem;line-height:1.45;color:var(--c-mute);overflow-wrap:anywhere}
+#tfn-fin .st{display:flex;justify-content:center;gap:10px;margin:18px 0 20px}
+#tfn-fin .st div{flex:1;border:1px solid var(--c-line);border-radius:14px;padding:10px 6px;font-size:.74rem;color:var(--c-mute)}
+#tfn-fin .st b{display:block;font-size:1.12rem;color:var(--c-ink)}
+#tfn-fin .ok{font:inherit;font-weight:700;width:100%;min-height:48px;border:0;border-radius:999px;background:var(--c-acc);color:var(--c-acct);cursor:pointer}
+#tfn-fin i{position:absolute;top:-30px;width:18px;height:18px;pointer-events:none;animation:tfnFall linear forwards}
+#tfn-fin i::before,#tfn-fin i::after{content:"";position:absolute;left:7px;top:-2px;width:5px;height:22px;border-radius:3px;background:currentColor;transform:rotate(45deg)}
+#tfn-fin i::after{transform:rotate(-45deg);filter:brightness(1.15)}
+@keyframes tfnIn{from{opacity:0}}
+@keyframes tfnFall{to{transform:translateY(calc(100vh + 60px)) rotate(200deg)}}
+@media (prefers-reduced-motion:reduce){#tfn-fin,#tfn-fin i{animation:none}#tfn-fin i{display:none}#tfn-card{transition:none}}
+</style>
+<script id="tfn-src">
+/* v827 (Cristian, 28 Dec 2026). Watches the stitches the person marks (trkStrokeEnd), never
+   progress that arrives by sync or by opening a pattern.
+   - last stitch of a colour: a card offers the unfinished colour nearest to that stitch
+   - last stitch of the chart: a celebration, once per pattern on this device (patternly_trk_fin)
+   Reads progress only; nothing here changes marks or sync. */
+(function(){
+  var S={
+    en:{"tfn.done":"{c} is finished","tfn.near":"Nearest: {c}, {n} left","tfn.go":"Go","tfn.close":"Close","tfn.title":"You finished it!","tfn.sub":"Every cross in {p} is stitched.","tfn.bs":"Only the backstitch is left now.","tfn.st":"stitches","tfn.days":"days stitching","tfn.col":"colours","tfn.ok":"Lovely"},
+    fr:{"tfn.done":"{c} : terminé","tfn.near":"Le plus proche : {c}, reste {n}","tfn.go":"Y aller","tfn.close":"Fermer","tfn.title":"C’est terminé !","tfn.sub":"Toutes les croix de {p} sont brodées.","tfn.bs":"Il ne reste que le point arrière.","tfn.st":"points","tfn.days":"jours de broderie","tfn.col":"couleurs","tfn.ok":"Super"},
+    de:{"tfn.done":"{c} ist fertig","tfn.near":"Am nächsten: {c}, noch {n}","tfn.go":"Los","tfn.close":"Schließen","tfn.title":"Geschafft!","tfn.sub":"Alle Kreuze in {p} sind gestickt.","tfn.bs":"Jetzt fehlt nur noch der Rückstich.","tfn.st":"Stiche","tfn.days":"Sticktage","tfn.col":"Farben","tfn.ok":"Schön"},
+    nl:{"tfn.done":"{c} is klaar","tfn.near":"Dichtstbij: {c}, nog {n}","tfn.go":"Ga","tfn.close":"Sluiten","tfn.title":"Het is af!","tfn.sub":"Alle kruisjes van {p} zijn geborduurd.","tfn.bs":"Alleen de stiksteek is nog over.","tfn.st":"steken","tfn.days":"borduurdagen","tfn.col":"kleuren","tfn.ok":"Mooi"},
+    ru:{"tfn.done":"{c}: готово","tfn.near":"Ближайший: {c}, осталось {n}","tfn.go":"Перейти","tfn.close":"Закрыть","tfn.title":"Готово!","tfn.sub":"Все крестики вышиты: {p}.","tfn.bs":"Остался только бэкстич.","tfn.st":"крестиков","tfn.days":"дней вышивки","tfn.col":"цветов","tfn.ok":"Отлично"},
+    uk:{"tfn.done":"{c}: готово","tfn.near":"Найближчий: {c}, лишилося {n}","tfn.go":"Перейти","tfn.close":"Закрити","tfn.title":"Готово!","tfn.sub":"Усі хрестики вишито: {p}.","tfn.bs":"Лишився тільки бекстич.","tfn.st":"хрестиків","tfn.days":"днів вишивання","tfn.col":"кольорів","tfn.ok":"Чудово"},
+    es:{"tfn.done":"{c}: terminado","tfn.near":"El más cercano: {c}, quedan {n}","tfn.go":"Ir","tfn.close":"Cerrar","tfn.title":"¡Lo has terminado!","tfn.sub":"Todas las cruces de {p} están bordadas.","tfn.bs":"Ya solo queda el punto atrás.","tfn.st":"puntadas","tfn.days":"días bordando","tfn.col":"colores","tfn.ok":"Genial"},
+    it:{"tfn.done":"{c}: finito","tfn.near":"Il più vicino: {c}, ne restano {n}","tfn.go":"Vai","tfn.close":"Chiudi","tfn.title":"L’hai finito!","tfn.sub":"Tutte le crocette di {p} sono ricamate.","tfn.bs":"Resta solo il punto scritto.","tfn.st":"punti","tfn.days":"giorni di ricamo","tfn.col":"colori","tfn.ok":"Bello"}
+  };
+  try{ var T=window.PL_I18N; for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
+  function tx(k,v){ var s=window.plT?plT(k):S.en[k]; for(var n in (v||{})) s=s.split('{'+n+'}').join(String(v[n])); return s; }
+  function num(n){ try{ return Number(n).toLocaleString((window.plCurrentLang&&plCurrentLang())||'en'); }catch(e){ return String(n); } }
+  function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  function rgb(c){ return c?'rgb('+c.r+','+c.g+','+c.b+')':'#ccc'; }
+  var KEY='patternly_trk_fin', timer=0;
+  function seen(){ try{ var a=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+
+  function check(last,syms){
+    if(!trackerGrid||!trackerStitched) return;
+    var G=trackerGrid, D=trackerStitched, left={}, near={}, total=0, rest=0;
+    for(var r=0;r<G.rows;r++){ var row=G.cells[r], dr=D[r]; for(var c=0;c<G.cols;c++){
+      var ch=row[c]; if(ch===' ') continue; total++;
+      if(dr[c]) continue; rest++; left[ch]=(left[ch]||0)+1;
+      var d=(r-last.r)*(r-last.r)+(c-last.c)*(c-last.c);
+      if(!near[ch]||d<near[ch].d) near[ch]={r:r,c:c,d:d};
+    } }
+    if(!rest){ hide(); if(total) finish(total); return; }
+    var fin=null; syms.forEach(function(s){ if(!left[s]) fin=s; });
+    if(!fin) return;
+    // several colours in focus: stay with those until they are all done
+    var foc=Array.from(trkSelectedSyms); if(foc.some(function(s){ return left[s]; })) return;
+    var best=null; for(var s in near) if(!best||near[s].d<near[best].d) best=s;
+    card(fin,best,left[best],near[best]);
+  }
+  function hide(){ clearTimeout(timer); var o=document.getElementById('tfn-card'); if(o) o.remove(); }
+  function card(fin,sym,n,at){
+    hide();
+    var a=trackerColourMap[fin]||{}, b=trackerColourMap[sym]||{}, key=trackerActiveProjectKey;
+    var d=el('div'); d.id='tfn-card'; d.setAttribute('role','status');
+    var sw=el('span','sw'); sw.style.background=rgb(trackerColourMap[sym]);
+    var t=el('div','tx'); t.appendChild(el('b','',tx('tfn.done',{c:a.label||fin}))); t.appendChild(el('span','',tx('tfn.near',{c:b.label||sym,n:num(n)})));
+    var go=el('button','go',tx('tfn.go')), x=el('button','x'); go.type=x.type='button';
+    x.setAttribute('aria-label',tx('tfn.close')); x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    x.onclick=hide;
+    go.onclick=function(){
+      hide(); if(trackerActiveProjectKey!==key) return;
+      trkSelClear(); trkSelectedSyms.add(sym); renderTracker(); updateTrackerProgressUI();
+      if(window.plTrkJump) plTrkJump(at);
+    };
+    [sw,t,go,x].forEach(function(e){ d.appendChild(e); });
+    // sit above whatever bar is at the bottom of the chart
+    var top=window.innerHeight;
+    ['trk-fsbar','ppk-pill'].forEach(function(id){ var e=document.getElementById(id); if(!e||getComputedStyle(e).display==='none') return; var q=e.getBoundingClientRect(); if(q.height&&q.top>window.innerHeight/2&&q.top<top) top=q.top; });
+    d.style.bottom=(window.innerHeight-top+14)+'px';
+    document.body.appendChild(d); d.offsetWidth; d.classList.add('on');
+    timer=setTimeout(hide,10000);
+  }
+  function finish(total){
+    var id=trackerActiveProjectKey, list=seen(); if(list.indexOf(id)>=0||document.getElementById('tfn-fin')) return;
+    list.push(id); try{ localStorage.setItem(KEY,JSON.stringify(list.slice(-300))); }catch(e){}
+    var p=trkIndex().find(function(x){ return x.id===id; })||{};
+    var name=(p.sku&&typeof plKitTitle==='function'?plKitTitle(p.name,p.sku):p.name)||trackerProjectName||'';
+    var cols=Object.values(trackerColourMap||{}), days=Object.keys(p.sessions||{}).length||1;
+    var f=el('div'); f.id='tfn-fin'; f.setAttribute('role','dialog'); f.setAttribute('aria-modal','true'); f.setAttribute('aria-label',tx('tfn.title'));
+    for(var i=0;i<34&&cols.length;i++){ var c=el('i'); c.style.cssText='left:'+Math.round(Math.random()*98)+'%;color:'+rgb(cols[i%cols.length])+';animation-duration:'+(2.6+Math.random()*2.4).toFixed(2)+'s;animation-delay:'+(Math.random()*1.4).toFixed(2)+'s'; f.appendChild(c); }
+    var bx=el('div','bx'), h=el('div','hoop');
+    if(p.thumb) h.style.backgroundImage='url("'+p.thumb+'")'; else h.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    bx.appendChild(h); bx.appendChild(el('h2','',tx('tfn.title'))); bx.appendChild(el('p','',tx('tfn.sub',{p:name})));
+    if(trackerGrid.backstitch&&trackerGrid.backstitch.length) bx.appendChild(el('p','',tx('tfn.bs')));
+    var st=el('div','st'); [[total,'tfn.st'],[cols.length,'tfn.col'],[days,'tfn.days']].forEach(function(q){ var s=el('div'); s.appendChild(el('b','',num(q[0]))); s.appendChild(document.createTextNode(tx(q[1]))); st.appendChild(s); }); bx.appendChild(st);
+    var ok=el('button','ok',tx('tfn.ok')); ok.type='button'; bx.appendChild(ok); f.appendChild(bx);
+    function esc(e){ if(e.key==='Escape') close(); }
+    function close(){ document.removeEventListener('keydown',esc); f.remove(); try{ plRateWin('finish'); }catch(e){} }
+    ok.onclick=close; f.addEventListener('click',function(e){ if(e.target===f) close(); }); document.addEventListener('keydown',esc);
+    document.body.appendChild(f); try{ ok.focus({preventScroll:true}); }catch(e){}
+  }
+  (function hook(){
+    var f=window.trkStrokeEnd; if(typeof f!=='function'){ setTimeout(hook,300); return; }
+    window.trkStrokeEnd=function(){
+      var last=null, syms=new Set();
+      try{ (trkStroke||[]).forEach(function(q){ if(!q.prev&&trackerStitched[q.r][q.c]){ last=q; syms.add(trackerGrid.cells[q.r][q.c]); } }); }catch(e){}
+      var out=f.apply(this,arguments);
+      if(last){ var key=trackerActiveProjectKey; setTimeout(function(){ try{ if(trackerActiveProjectKey===key) check(last,syms); }catch(e){ console.warn('[tfn]',e); } },80); }
+      return out;
+    };
+  })();
 })();
 </script>
 <style id="pstash-style">
