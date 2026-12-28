@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v158";
+const MW_VERSION = "v159";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -132,6 +132,63 @@ async function fbChatSave(env, conv, p) {
   if (p.outcome) rec.outcome = p.outcome;
   rec.updated = now;
   await env.ENTITLEMENTS.put(key, JSON.stringify(rec), { metadata: { kind: rec.kind, status: rec.status, ts: rec.ts } });
+}
+
+// v159: Aburel answers the help chat (Cristian 28 Dec 2026, chose "Aburel only"). While the Luca-S Hub has it switched
+// on (CS → Shop chat → Patternly app), every question goes to the hub with the HUB_PATTERNS_KEY secret (the same key as
+// the Knit & crochet library) and Aburel's answer comes back; Claude Haiku does not answer. Hub switched off, or the hub
+// cannot be reached = Haiku answers as before. KV "hcb:<chat id>" = {chat, token, last (last hub answer id shown), hist}.
+const HCB_WAIT_MS = 40000, HCB_STEP_MS = 2500;
+const hcbBase = env => String(env.HUB_URL || "https://app.luca-s.work").replace(/\/+$/, "") + "/api/shopchat/app/";
+const HCB_WAITING = {
+  en: "Aburel is still looking into this. His answer will appear here in a moment, please keep the chat open.",
+  fr: "Aburel examine encore votre question. Sa réponse apparaîtra ici dans un instant, gardez la discussion ouverte.",
+  de: "Aburel sieht sich das noch an. Seine Antwort erscheint gleich hier, bitte lass den Chat offen.",
+  nl: "Aburel kijkt hier nog naar. Zijn antwoord verschijnt zo hier, houd de chat open.",
+  ru: "Абурел ещё разбирается. Его ответ появится здесь через минуту, не закрывайте чат.",
+  uk: "Абурел ще розбирається. Його відповідь з'явиться тут за хвилину, не закривайте чат.",
+  es: "Aburel todavía lo está revisando. Su respuesta aparecerá aquí en un momento, mantén el chat abierto.",
+  it: "Aburel sta ancora controllando. La sua risposta apparirà qui tra un momento, tieni aperta la chat."
+};
+async function hcbGet(env, conv) { try { return JSON.parse((await env.ENTITLEMENTS.get("hcb:" + conv)) || "null"); } catch (e) { return null; } }
+async function hcbPut(env, conv, st) { try { await env.ENTITLEMENTS.put("hcb:" + conv, JSON.stringify(st), { expirationTtl: 7 * 86400 }); } catch (e) {} }
+async function hcbFetch(env, path, init) {
+  const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 10000);
+  try {
+    const r = await fetch(hcbBase(env) + path, { ...(init || {}), signal: ac.signal, headers: { "content-type": "application/json", authorization: "Bearer " + env.HUB_PATTERNS_KEY, "user-agent": "Patternly/" + MW_VERSION } });
+    let j = null; try { j = await r.json(); } catch (e) {}
+    return { status: r.status, j };
+  } catch (e) { return { status: 0, j: null }; } finally { clearTimeout(tm); }
+}
+// Waits up to maxMs for answers after st.last; returns the joined text ("" = none yet). Updates st (not saved).
+async function hcbWait(env, st, maxMs) {
+  const end = Date.now() + maxMs;
+  for (;;) {
+    const r = await hcbFetch(env, "poll?chat=" + st.chat + "&token=" + st.token + "&after=" + (st.last || 0));
+    const ms = (r.j && r.j.messages) || [];
+    if (ms.length) {
+      st.last = ms[ms.length - 1].id;
+      return ms.map((m) => String(m.text || "")).join("\n\n").trim().slice(0, 3000);
+    }
+    if (r.status === 404 || Date.now() + HCB_STEP_MS > end) return "";
+    await new Promise((res) => setTimeout(res, HCB_STEP_MS));
+  }
+}
+// One help-chat turn through the hub. null = not handled (switched off / hub not reachable): the caller asks Haiku.
+async function hcbAsk(env, auth, conv, all, text, meta) {
+  if (!env.HUB_PATTERNS_KEY || !env.ENTITLEMENTS || !conv) return null;
+  let st = (await hcbGet(env, conv)) || {};
+  let email = auth && auth.email || null;
+  if (!email && !st.chat && auth && auth.customerId) { try { const who = await adminQuery(env, CUSTOMER_EMAIL_QUERY, { id: "gid://shopify/Customer/" + auth.customerId }); email = who && who.customer && who.customer.email || null; } catch (e) {} }
+  const r = await hcbFetch(env, "send", { method: "POST", body: JSON.stringify({ conv, text, chat: st.chat || null, token: st.token || null, email, sheet: st.chat ? undefined : HELP_SHEET, ...meta }) });
+  if (!r.j || r.j.off || !r.j.ok || !r.j.chat) { if (r.status && r.status !== 401) console.log("help/chat hub", r.status, r.j && (r.j.error || (r.j.off ? "off" : ""))); return r.j && r.j.limit ? { limit: true } : null; }
+  if (st.chat !== r.j.chat) st = { chat: r.j.chat, token: r.j.token, last: r.j.message && r.j.message.id || 0 };
+  const hist = all.map((m) => ({ role: m && m.role === "assistant" ? "assistant" : "user", content: String((m && m.content) || "").slice(0, 1000) }));
+  const ans = await hcbWait(env, st, HCB_WAIT_MS);
+  if (ans) hist.push({ role: "assistant", content: ans });
+  st.hist = hist.slice(-40); st.pending = !ans;
+  await hcbPut(env, conv, st);
+  return { text: ans, pending: !ans, hist };
 }
 
 // v110: help chats, messages and their files are kept 90 days, then deleted (Cristian chose
@@ -5545,7 +5602,17 @@ async function handleRequest(context) {
     // "No" because the feature is geoblocked there). The chat then goes to the team as before.
     let helpCn = false;
     try { helpCn = String((request.cf && request.cf.country) || request.headers.get("cf-ipcountry") || "").toUpperCase() === "CN"; } catch (e) {}
-    const aiOn = !!env.ANTHROPIC_API_KEY && !helpCn;
+    const aiOn = (!!env.ANTHROPIC_API_KEY || !!env.HUB_PATTERNS_KEY) && !helpCn;   // v159 + Aburel through the hub
+    // v159: GET ?conv=<chat id>&wait=1 = a late answer from Aburel for this chat ({ok, text} or {ok, pending:true}), waits up to 20 s.
+    const waitConv = String(url.searchParams.get("conv") || "").replace(/[^a-z0-9]/gi, "").slice(0, 20);
+    if (request.method === "GET" && waitConv && url.searchParams.get("wait") && env.HUB_PATTERNS_KEY && env.ENTITLEMENTS) {
+      const st = await hcbGet(env, waitConv); if (!st || !st.chat) return out({ ok: false, error: "no chat" });
+      const ans = await hcbWait(env, st, 20000);
+      if (!ans) return out({ ok: true, pending: true });
+      st.hist = (st.hist || []).concat([{ role: "assistant", content: ans }]).slice(-40); st.pending = false; await hcbPut(env, waitConv, st);
+      try { await fbChatSave(env, waitConv, { hist: st.hist }); } catch (e) {}
+      return out({ ok: true, text: ans });
+    }
     if (request.method === "GET") return out({ ok: true, ai: aiOn });
     if (request.method !== "POST") return out({ ok: false, error: "method not allowed" });
     let b; try { b = await request.json(); } catch (e) { return out({ ok: false, error: "bad json" }); }
@@ -5587,6 +5654,18 @@ async function handleRequest(context) {
     const kind = ["problem", "idea", "question", "account", "other"].includes(String((b && b.kind) || "")) ? String(b.kind) : "other";
     // An attachment from /help/upload: only a key of this chat; shown to the AI if it can read it.
     const att = fbFileOk(b && b.attach, conv);
+    // v159: Aburel first, while the hub has him switched on for Patternly ("Aburel only": Haiku answers only when the hub says off or is down)
+    {
+      const lastQ = msgs[msgs.length - 1].content + (att ? "\n[The user attached the file \"" + att.n + "\", which you cannot open; ask them to describe it.]" : "");
+      const hub = await hcbAsk(env, auth, conv, all, lastQ, { name: String((b && b.name) || "").replace(/[\u0000-\u001F\u007F<>]/g, "").trim().slice(0, 40), lang, platform: platKey, where, kind, app: String((b && b.app) || "").replace(/[^\w.\-]/g, "").slice(0, 20), plan: auth.loggedIn ? "signed in" : "signed out" });
+      if (hub && hub.limit) return out({ ok: false, error: "limit", limit: true });
+      if (hub) {
+        try { await fbChatSave(env, conv, { hist: hub.hist, kind, lang, platform: platKey, where, app: String((b && b.app) || "").replace(/[^\w.\-]/g, "").slice(0, 20), name: String((b && b.name) || "").replace(/[\u0000-\u001F\u007F<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 40), file: att || null }); } catch (e) {}
+        if (hub.pending) return out({ ok: true, pending: true, text: HCB_WAITING[lang] || HCB_WAITING.en });
+        return out({ ok: true, text: hub.text, by: "aburel" });
+      }
+      if (!env.ANTHROPIC_API_KEY) return out({ ok: false, error: "off", off: true });
+    }
     let attNote = "";
     if (att && env.PATTERNS) {
       const AI_TYPES = { "application/pdf": "document", "image/jpeg": "image", "image/png": "image", "image/webp": "image", "image/gif": "image" };

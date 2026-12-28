@@ -6246,7 +6246,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v822';
+window.PATTERNLY_BUILD='v823';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -41533,6 +41533,12 @@ body.ptly-appui #plfb-fab{bottom:calc(84px + var(--sa-bottom,0px))}
       try{ j=await r.json(); }catch(e){}
     }catch(e){}
     t.remove();
+    // v823: Aburel (Luca-S Hub) answers the help chat when the hub has him on. If he needs longer than ~40 s the
+    // middleware says "pending": show the short "still looking" line and keep asking until his answer arrives.
+    if(j && j.ok && j.pending){
+      add(el('fb-m bot fb-wait',String(j.text||'')));
+      busy=false; S.step='msg'; input(true,tx('fb.followPh')); waitAburel(S.conv); return;
+    }
     if(j && j.ok && j.text){
       var a=String(j.text).replace(/\*\*(.+?)\*\*/g,'$1').replace(/^#+\s*/gm,'');
       S.hist.push({role:'assistant',content:a}); add(el('fb-m bot',a));
@@ -41548,6 +41554,22 @@ body.ptly-appui #plfb-fab{bottom:calc(84px + var(--sa-bottom,0px))}
     if(res.ok){ S.hist.pop(); afterSent(); return; }
     S.hist.pop(); bub.classList.add('fail'); failNote(res.lim);
     if(!res.lim){ input(true); $('fb-in').value=v; grow(); } else chips([[tx('fb.done'),function(){ plFeedbackClose(); }]]);
+  }
+  // v823: a late answer from Aburel: GET /help/chat?conv=&wait=1 (waits ~20 s each), for up to ~15 minutes while this chat is open.
+  async function waitAburel(conv){
+    if(!S || S.waiting===conv) return; S.waiting=conv;
+    var t=typing(), tries=0;
+    while(S && S.conv===conv && tries++<45 && $('plfb') && $('plfb').classList.contains('on')){   // stops when the chat is closed
+      var j=null;
+      try{ var q=qs(); var r=await fetch(base()+'/help/chat'+q+(q?'&':'?')+'conv='+encodeURIComponent(conv)+'&wait=1',{credentials:'include',cache:'no-store'}); j=r.ok?await r.json():null; }catch(e){ await new Promise(function(res){ setTimeout(res,5000); }); }
+      if(!S || S.conv!==conv) break;
+      if(j && j.ok && j.text){
+        var a=String(j.text).replace(/\*\*(.+?)\*\*/g,'$1').replace(/^#+\s*/gm,'');
+        t.remove(); S.waiting=null; S.hist.push({role:'assistant',content:a}); add(el('fb-m bot',a)); aiChips(); return;
+      }
+      if(j && !j.ok) break;
+    }
+    t.remove(); if(S && S.waiting===conv) S.waiting=null;
   }
   // v706: 📎 attach a PDF or photo (≤10 MB). Uploaded to /help/upload, then sent with the next AI turn
   // (the assistant can look at PDFs and photos) or to the team inbox.
