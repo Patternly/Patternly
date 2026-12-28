@@ -6246,7 +6246,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v826';
+window.PATTERNLY_BUILD='v828';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -43958,7 +43958,7 @@ body.dark.app-mode #modal-overlay{background:rgba(0,0,0,.55)}
 body.dark.app-mode #cv-modal select option{background:#212121;color:#f1f0ef}
 body.dark.app-mode #cv-modal#cv-modal span[style*="border-radius:50%"][style*="background:#fff"]{background:#f1f0ef!important}
 body.dark.app-mode .plshop{--ps-bg:#212121;--ps-line:#3a3a3a;--ps-ink:#f1f0ef;--ps-mute:#a9a7a5;--ps-soft:#44242a;--ps-chip:#2d2d2d}
-/* v826: neutral charcoal on every dark page: leftovers that sit in shared (light and dark) rules */
+/* v828: neutral charcoal on every dark page: leftovers that sit in shared (light and dark) rules */
 html.pws body.dark:not(.ptly-appui):not(.plsx-on) .calc-results{background:linear-gradient(160deg,#1a1a1a,#2c1e20)!important}
 body.dark #trackerguide-page .note{background:#1f1f1f;border-color:#434343;color:#d1d1d1}
 body.dark #trackerguide-page .note b{color:#f0b3c0}
@@ -44503,6 +44503,7 @@ body.dark .ppk-ring{box-shadow:0 0 0 3px #1c1c1c,0 0 0 6px #f0b3c0}
     overlayPos(p, r.left+r.width/2, Math.max(r.top+8,y));
   }
   window.plParkPlace=place;
+  window.plTrkJump=jump;   // v827: used by tfn-src
 
   function hook(){
     if(typeof window.renderTracker!=='function'||window.renderTracker._ppk) return false;
@@ -44543,6 +44544,133 @@ body.dark .ppk-ring{box-shadow:0 0 0 3px #1c1c1c,0 0 0 6px #f0b3c0}
   }
   function init(){ settingsRows(); if(!hook()) setTimeout(init,300); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(init,0); }); else setTimeout(init,0);
+})();
+</script>
+<style id="tfn-style">
+/* v827: colour finished -> nearest next colour; last stitch -> celebration */
+#tfn-card,#tfn-fin{--c-bg:#fff;--c-ink:#2b2226;--c-mute:#6a626f;--c-line:#eee2e5;--c-acc:#8B1A2B;--c-acct:#fff;font-family:'DM Sans',system-ui,sans-serif}
+body.dark #tfn-card,body.dark #tfn-fin{--c-bg:#212121;--c-ink:#f1f0ef;--c-mute:#bdbab8;--c-line:#3a3a3a;--c-acc:#b3293f}
+#tfn-card{position:fixed;left:50%;z-index:100000;transform:translate(-50%,16px);opacity:0;width:min(420px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 14px;border-radius:18px;background:var(--c-bg);color:var(--c-ink);border:1px solid var(--c-line);box-shadow:0 12px 34px rgba(0,0,0,.26);transition:opacity .22s,transform .22s}
+#tfn-card.on{opacity:1;transform:translate(-50%,0)}
+#tfn-card .sw{flex:none;width:34px;height:34px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2),0 0 0 2px var(--c-bg),0 0 0 3px var(--c-line)}
+#tfn-card .tx{flex:1;min-width:0;font-size:.86rem;line-height:1.35}
+#tfn-card .tx b,#tfn-card .tx span{display:block;overflow:hidden;text-overflow:ellipsis}
+#tfn-card .tx span{color:var(--c-mute);font-size:.8rem}
+#tfn-card button{font:inherit;cursor:pointer;border:0;min-height:44px}
+#tfn-card .go{flex:none;background:var(--c-acc);color:var(--c-acct);font-size:.84rem;font-weight:700;border-radius:999px;padding:0 16px}
+#tfn-card .x{flex:none;width:36px;background:none;color:var(--c-mute);padding:0;display:grid;place-items:center}
+#tfn-card .x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#tfn-fin{position:fixed;inset:0;z-index:100001;display:grid;place-items:center;padding:20px;background:rgba(24,16,20,.62);overflow:hidden;animation:tfnIn .25s}
+#tfn-fin .bx{position:relative;z-index:1;width:min(380px,100%);max-height:calc(100vh - 40px);overflow:auto;box-sizing:border-box;text-align:center;background:var(--c-bg);color:var(--c-ink);border-radius:26px;padding:28px 22px 20px;box-shadow:0 24px 70px rgba(0,0,0,.4)}
+#tfn-fin .hoop{width:150px;height:150px;margin:0 auto 18px;border-radius:50%;border:9px solid #c99a62;box-shadow:0 0 0 2px #a87a45,inset 0 0 0 2px #a87a45;background:#f7f0e6 center/cover no-repeat;display:grid;place-items:center;color:#8B1A2B}
+#tfn-fin .hoop svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tfn-fin h2{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:1.7rem;line-height:1.15;margin:0 0 6px;color:inherit}
+#tfn-fin p{margin:0;font-size:.92rem;line-height:1.45;color:var(--c-mute);overflow-wrap:anywhere}
+#tfn-fin .st{display:flex;justify-content:center;gap:10px;margin:18px 0 20px}
+#tfn-fin .st div{flex:1;border:1px solid var(--c-line);border-radius:14px;padding:10px 6px;font-size:.74rem;color:var(--c-mute)}
+#tfn-fin .st b{display:block;font-size:1.12rem;color:var(--c-ink)}
+#tfn-fin .ok{font:inherit;font-weight:700;width:100%;min-height:48px;border:0;border-radius:999px;background:var(--c-acc);color:var(--c-acct);cursor:pointer}
+#tfn-fin i{position:absolute;top:-30px;width:18px;height:18px;pointer-events:none;animation:tfnFall linear forwards}
+#tfn-fin i::before,#tfn-fin i::after{content:"";position:absolute;left:7px;top:-2px;width:5px;height:22px;border-radius:3px;background:currentColor;transform:rotate(45deg)}
+#tfn-fin i::after{transform:rotate(-45deg);filter:brightness(1.15)}
+@keyframes tfnIn{from{opacity:0}}
+@keyframes tfnFall{to{transform:translateY(calc(100vh + 60px)) rotate(200deg)}}
+@media (prefers-reduced-motion:reduce){#tfn-fin,#tfn-fin i{animation:none}#tfn-fin i{display:none}#tfn-card{transition:none}}
+</style>
+<script id="tfn-src">
+/* v827 (Cristian, 28 Dec 2026). Watches the stitches the person marks (trkStrokeEnd), never
+   progress that arrives by sync or by opening a pattern.
+   - last stitch of a colour: a card offers the unfinished colour nearest to that stitch
+   - last stitch of the chart: a celebration, once per pattern on this device (patternly_trk_fin)
+   Reads progress only; nothing here changes marks or sync. */
+(function(){
+  var S={
+    en:{"tfn.done":"{c} is finished","tfn.near":"Nearest: {c}, {n} left","tfn.go":"Go","tfn.close":"Close","tfn.title":"You finished it!","tfn.sub":"Every cross in {p} is stitched.","tfn.bs":"Only the backstitch is left now.","tfn.st":"stitches","tfn.days":"days stitching","tfn.col":"colours","tfn.ok":"Lovely"},
+    fr:{"tfn.done":"{c} : terminé","tfn.near":"Le plus proche : {c}, reste {n}","tfn.go":"Y aller","tfn.close":"Fermer","tfn.title":"C’est terminé !","tfn.sub":"Toutes les croix de {p} sont brodées.","tfn.bs":"Il ne reste que le point arrière.","tfn.st":"points","tfn.days":"jours de broderie","tfn.col":"couleurs","tfn.ok":"Super"},
+    de:{"tfn.done":"{c} ist fertig","tfn.near":"Am nächsten: {c}, noch {n}","tfn.go":"Los","tfn.close":"Schließen","tfn.title":"Geschafft!","tfn.sub":"Alle Kreuze in {p} sind gestickt.","tfn.bs":"Jetzt fehlt nur noch der Rückstich.","tfn.st":"Stiche","tfn.days":"Sticktage","tfn.col":"Farben","tfn.ok":"Schön"},
+    nl:{"tfn.done":"{c} is klaar","tfn.near":"Dichtstbij: {c}, nog {n}","tfn.go":"Ga","tfn.close":"Sluiten","tfn.title":"Het is af!","tfn.sub":"Alle kruisjes van {p} zijn geborduurd.","tfn.bs":"Alleen de stiksteek is nog over.","tfn.st":"steken","tfn.days":"borduurdagen","tfn.col":"kleuren","tfn.ok":"Mooi"},
+    ru:{"tfn.done":"{c}: готово","tfn.near":"Ближайший: {c}, осталось {n}","tfn.go":"Перейти","tfn.close":"Закрыть","tfn.title":"Готово!","tfn.sub":"Все крестики вышиты: {p}.","tfn.bs":"Остался только бэкстич.","tfn.st":"крестиков","tfn.days":"дней вышивки","tfn.col":"цветов","tfn.ok":"Отлично"},
+    uk:{"tfn.done":"{c}: готово","tfn.near":"Найближчий: {c}, лишилося {n}","tfn.go":"Перейти","tfn.close":"Закрити","tfn.title":"Готово!","tfn.sub":"Усі хрестики вишито: {p}.","tfn.bs":"Лишився тільки бекстич.","tfn.st":"хрестиків","tfn.days":"днів вишивання","tfn.col":"кольорів","tfn.ok":"Чудово"},
+    es:{"tfn.done":"{c}: terminado","tfn.near":"El más cercano: {c}, quedan {n}","tfn.go":"Ir","tfn.close":"Cerrar","tfn.title":"¡Lo has terminado!","tfn.sub":"Todas las cruces de {p} están bordadas.","tfn.bs":"Ya solo queda el punto atrás.","tfn.st":"puntadas","tfn.days":"días bordando","tfn.col":"colores","tfn.ok":"Genial"},
+    it:{"tfn.done":"{c}: finito","tfn.near":"Il più vicino: {c}, ne restano {n}","tfn.go":"Vai","tfn.close":"Chiudi","tfn.title":"L’hai finito!","tfn.sub":"Tutte le crocette di {p} sono ricamate.","tfn.bs":"Resta solo il punto scritto.","tfn.st":"punti","tfn.days":"giorni di ricamo","tfn.col":"colori","tfn.ok":"Bello"}
+  };
+  try{ var T=window.PL_I18N; for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
+  function tx(k,v){ var s=window.plT?plT(k):S.en[k]; for(var n in (v||{})) s=s.split('{'+n+'}').join(String(v[n])); return s; }
+  function num(n){ try{ return Number(n).toLocaleString((window.plCurrentLang&&plCurrentLang())||'en'); }catch(e){ return String(n); } }
+  function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  function rgb(c){ return c?'rgb('+c.r+','+c.g+','+c.b+')':'#ccc'; }
+  var KEY='patternly_trk_fin', timer=0;
+  function seen(){ try{ var a=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+
+  function check(last,syms){
+    if(!trackerGrid||!trackerStitched) return;
+    var G=trackerGrid, D=trackerStitched, left={}, near={}, total=0, rest=0;
+    for(var r=0;r<G.rows;r++){ var row=G.cells[r], dr=D[r]; for(var c=0;c<G.cols;c++){
+      var ch=row[c]; if(ch===' ') continue; total++;
+      if(dr[c]) continue; rest++; left[ch]=(left[ch]||0)+1;
+      var d=(r-last.r)*(r-last.r)+(c-last.c)*(c-last.c);
+      if(!near[ch]||d<near[ch].d) near[ch]={r:r,c:c,d:d};
+    } }
+    if(!rest){ hide(); if(total) finish(total); return; }
+    var fin=null; syms.forEach(function(s){ if(!left[s]) fin=s; });
+    if(!fin) return;
+    // several colours in focus: stay with those until they are all done
+    var foc=Array.from(trkSelectedSyms); if(foc.some(function(s){ return left[s]; })) return;
+    var best=null; for(var s in near) if(!best||near[s].d<near[best].d) best=s;
+    card(fin,best,left[best],near[best]);
+  }
+  function hide(){ clearTimeout(timer); var o=document.getElementById('tfn-card'); if(o) o.remove(); }
+  function card(fin,sym,n,at){
+    hide();
+    var a=trackerColourMap[fin]||{}, b=trackerColourMap[sym]||{}, key=trackerActiveProjectKey;
+    var d=el('div'); d.id='tfn-card'; d.setAttribute('role','status');
+    var sw=el('span','sw'); sw.style.background=rgb(trackerColourMap[sym]);
+    var t=el('div','tx'); t.appendChild(el('b','',tx('tfn.done',{c:a.label||fin}))); t.appendChild(el('span','',tx('tfn.near',{c:b.label||sym,n:num(n)})));
+    var go=el('button','go',tx('tfn.go')), x=el('button','x'); go.type=x.type='button';
+    x.setAttribute('aria-label',tx('tfn.close')); x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    x.onclick=hide;
+    go.onclick=function(){
+      hide(); if(trackerActiveProjectKey!==key) return;
+      trkSelClear(); trkSelectedSyms.add(sym); renderTracker(); updateTrackerProgressUI();
+      if(window.plTrkJump) plTrkJump(at);
+    };
+    [sw,t,go,x].forEach(function(e){ d.appendChild(e); });
+    // sit above whatever bar is at the bottom of the chart
+    var top=window.innerHeight;
+    ['trk-fsbar','ppk-pill'].forEach(function(id){ var e=document.getElementById(id); if(!e||getComputedStyle(e).display==='none') return; var q=e.getBoundingClientRect(); if(q.height&&q.top>window.innerHeight/2&&q.top<top) top=q.top; });
+    d.style.bottom=(window.innerHeight-top+14)+'px';
+    document.body.appendChild(d); d.offsetWidth; d.classList.add('on');
+    timer=setTimeout(hide,10000);
+  }
+  function finish(total){
+    var id=trackerActiveProjectKey, list=seen(); if(list.indexOf(id)>=0||document.getElementById('tfn-fin')) return;
+    list.push(id); try{ localStorage.setItem(KEY,JSON.stringify(list.slice(-300))); }catch(e){}
+    var p=trkIndex().find(function(x){ return x.id===id; })||{};
+    var name=(p.sku&&typeof plKitTitle==='function'?plKitTitle(p.name,p.sku):p.name)||trackerProjectName||'';
+    var cols=Object.values(trackerColourMap||{}), days=Object.keys(p.sessions||{}).length||1;
+    var f=el('div'); f.id='tfn-fin'; f.setAttribute('role','dialog'); f.setAttribute('aria-modal','true'); f.setAttribute('aria-label',tx('tfn.title'));
+    for(var i=0;i<34&&cols.length;i++){ var c=el('i'); c.style.cssText='left:'+Math.round(Math.random()*98)+'%;color:'+rgb(cols[i%cols.length])+';animation-duration:'+(2.6+Math.random()*2.4).toFixed(2)+'s;animation-delay:'+(Math.random()*1.4).toFixed(2)+'s'; f.appendChild(c); }
+    var bx=el('div','bx'), h=el('div','hoop');
+    if(p.thumb) h.style.backgroundImage='url("'+p.thumb+'")'; else h.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    bx.appendChild(h); bx.appendChild(el('h2','',tx('tfn.title'))); bx.appendChild(el('p','',tx('tfn.sub',{p:name})));
+    if(trackerGrid.backstitch&&trackerGrid.backstitch.length) bx.appendChild(el('p','',tx('tfn.bs')));
+    var st=el('div','st'); [[total,'tfn.st'],[cols.length,'tfn.col'],[days,'tfn.days']].forEach(function(q){ var s=el('div'); s.appendChild(el('b','',num(q[0]))); s.appendChild(document.createTextNode(tx(q[1]))); st.appendChild(s); }); bx.appendChild(st);
+    var ok=el('button','ok',tx('tfn.ok')); ok.type='button'; bx.appendChild(ok); f.appendChild(bx);
+    function esc(e){ if(e.key==='Escape') close(); }
+    function close(){ document.removeEventListener('keydown',esc); f.remove(); try{ plRateWin('finish'); }catch(e){} }
+    ok.onclick=close; f.addEventListener('click',function(e){ if(e.target===f) close(); }); document.addEventListener('keydown',esc);
+    document.body.appendChild(f); try{ ok.focus({preventScroll:true}); }catch(e){}
+  }
+  (function hook(){
+    var f=window.trkStrokeEnd; if(typeof f!=='function'){ setTimeout(hook,300); return; }
+    window.trkStrokeEnd=function(){
+      var last=null, syms=new Set();
+      try{ (trkStroke||[]).forEach(function(q){ if(!q.prev&&trackerStitched[q.r][q.c]){ last=q; syms.add(trackerGrid.cells[q.r][q.c]); } }); }catch(e){}
+      var out=f.apply(this,arguments);
+      if(last){ var key=trackerActiveProjectKey; setTimeout(function(){ try{ if(trackerActiveProjectKey===key) check(last,syms); }catch(e){ console.warn('[tfn]',e); } },80); }
+      return out;
+    };
+  })();
 })();
 </script>
 <style id="pstash-style">
@@ -47029,17 +47157,17 @@ body.dark #ppp-buy{background:#c2415a}
 /* v804 Free plan (Cristian, 22 Dec 2026; middleware v151 sends whoami.freePlan + freeUploads).
    Everything is free. In the Tracker: Luca-S kits (SKU without a dash) open free with no limit,
    own uploads are free up to freeUploads (3) at a time, then Plus or "just this pattern" (ppp).
-   Partner-brand kits keep the Plus / pay-per-pattern rule. Server switch FREE_PLAN=off undoes it all. */
+   v826 / MW v160: partner-brand kits are free too (whoami.freeKits). Server switch FREE_PLAN=off undoes it all. */
 (function(){
   var I={
-    en:{"pfp.upTitle":"You've used your {n} free uploads","pfp.upSub":"Patternly is free, with up to {n} of your own patterns in the Tracker at a time. For more, get Plus, unlock just this pattern, or remove one you've finished.","pfp.kitTitle":"This kit opens with Plus","pfp.kitSub":"Luca-S kits are free with the code from the box. Kits from other brands open with Plus, or one at a time.","pfp.acct":"Free: Luca-S kits and up to {n} of your own patterns in the Tracker. Plus removes the limit.","pfp.tagFree":"Everything you need to design and stitch.","pfp.f1":"Full pattern editor and photo to pattern","pfp.f2":"Unlimited downloads and PDF export","pfp.f3":"Stitch Tracker for Luca-S kits, no limit","pfp.f4":"Track up to {n} of your own patterns","pfp.f5":"Progress synced across your devices","pfp.tagPlus":"For stitchers with lots of their own patterns.","pfp.p1":"Everything in Free","pfp.p2":"Track as many of your own patterns as you like","pfp.p3":"Kits from partner brands","pfp.p4":"Priority support"},
-    fr:{"pfp.upTitle":"Vous avez utilisé vos {n} imports gratuits","pfp.upSub":"Patternly est gratuit, avec jusqu’à {n} de vos propres grilles dans le Tracker en même temps. Pour plus, prenez Plus, débloquez seulement cette grille, ou retirez une grille terminée.","pfp.kitTitle":"Ce kit s’ouvre avec Plus","pfp.kitSub":"Les kits Luca-S sont gratuits avec le code de la boîte. Les kits d’autres marques s’ouvrent avec Plus, ou un par un.","pfp.acct":"Gratuit : kits Luca-S et jusqu’à {n} de vos propres grilles dans le Tracker. Plus supprime la limite.","pfp.tagFree":"Tout ce qu’il faut pour créer et broder.","pfp.f1":"Éditeur complet et photo en grille","pfp.f2":"Téléchargements illimités et export PDF","pfp.f3":"Stitch Tracker pour les kits Luca-S, sans limite","pfp.f4":"Suivez jusqu’à {n} de vos propres grilles","pfp.f5":"Progression synchronisée sur vos appareils","pfp.tagPlus":"Pour celles et ceux qui ont beaucoup de grilles à eux.","pfp.p1":"Tout ce qui est dans Gratuit","pfp.p2":"Suivez autant de vos grilles que vous voulez","pfp.p3":"Kits des marques partenaires","pfp.p4":"Assistance prioritaire"},
-    de:{"pfp.upTitle":"Du hast deine {n} kostenlosen Uploads genutzt","pfp.upSub":"Patternly ist kostenlos, mit bis zu {n} eigenen Vorlagen gleichzeitig im Tracker. Für mehr hol dir Plus, schalte nur diese Vorlage frei oder entferne eine fertige.","pfp.kitTitle":"Diese Packung öffnet sich mit Plus","pfp.kitSub":"Luca-S-Packungen sind mit dem Code aus der Schachtel kostenlos. Packungen anderer Marken öffnen sich mit Plus oder einzeln.","pfp.acct":"Kostenlos: Luca-S-Packungen und bis zu {n} eigene Vorlagen im Tracker. Plus hebt die Grenze auf.","pfp.tagFree":"Alles, was du zum Entwerfen und Sticken brauchst.","pfp.f1":"Voller Editor und Foto zu Vorlage","pfp.f2":"Unbegrenzte Downloads und PDF-Export","pfp.f3":"Stitch Tracker für Luca-S-Packungen, ohne Grenze","pfp.f4":"Bis zu {n} eigene Vorlagen verfolgen","pfp.f5":"Fortschritt auf all deinen Geräten","pfp.tagPlus":"Für alle mit vielen eigenen Vorlagen.","pfp.p1":"Alles aus Kostenlos","pfp.p2":"So viele eigene Vorlagen, wie du willst","pfp.p3":"Packungen von Partnermarken","pfp.p4":"Bevorzugter Support"},
-    nl:{"pfp.upTitle":"Je hebt je {n} gratis uploads gebruikt","pfp.upSub":"Patternly is gratis, met tot {n} eigen patronen tegelijk in de Tracker. Voor meer neem je Plus, ontgrendel je alleen dit patroon of verwijder je een patroon dat klaar is.","pfp.kitTitle":"Dit pakket opent met Plus","pfp.kitSub":"Luca-S-pakketten zijn gratis met de code uit de doos. Pakketten van andere merken openen met Plus of één voor één.","pfp.acct":"Gratis: Luca-S-pakketten en tot {n} eigen patronen in de Tracker. Plus haalt de grens weg.","pfp.tagFree":"Alles wat je nodig hebt om te ontwerpen en te borduren.","pfp.f1":"Volledige editor en foto naar patroon","pfp.f2":"Onbeperkt downloaden en PDF-export","pfp.f3":"Stitch Tracker voor Luca-S-pakketten, zonder grens","pfp.f4":"Volg tot {n} eigen patronen","pfp.f5":"Voortgang op al je apparaten","pfp.tagPlus":"Voor wie veel eigen patronen heeft.","pfp.p1":"Alles uit Gratis","pfp.p2":"Zoveel eigen patronen als je wilt","pfp.p3":"Pakketten van partnermerken","pfp.p4":"Voorrang bij hulp"},
-    ru:{"pfp.upTitle":"Вы использовали {n} бесплатные загрузки","pfp.upSub":"Patternly бесплатен: в трекере одновременно может быть до {n} ваших собственных схем. Чтобы добавить больше, оформите Plus, откройте только эту схему или удалите законченную.","pfp.kitTitle":"Этот набор открывается с Plus","pfp.kitSub":"Наборы Luca-S бесплатны с кодом из коробки. Наборы других брендов открываются с Plus или по одному.","pfp.acct":"Бесплатно: наборы Luca-S и до {n} ваших схем в трекере. Plus снимает ограничение.","pfp.tagFree":"Всё, что нужно для создания и вышивки.","pfp.f1":"Полный редактор и схема из фото","pfp.f2":"Без ограничения скачиваний, экспорт в PDF","pfp.f3":"Трекер для наборов Luca-S без ограничений","pfp.f4":"До {n} ваших собственных схем в трекере","pfp.f5":"Прогресс на всех ваших устройствах","pfp.tagPlus":"Для тех, у кого много своих схем.","pfp.p1":"Всё из бесплатного плана","pfp.p2":"Сколько угодно своих схем в трекере","pfp.p3":"Наборы брендов-партнёров","pfp.p4":"Приоритетная поддержка"},
-    uk:{"pfp.upTitle":"Ви використали {n} безкоштовні завантаження","pfp.upSub":"Patternly безкоштовний: у трекері одночасно може бути до {n} ваших власних схем. Щоб додати більше, оформіть Plus, відкрийте лише цю схему або видаліть завершену.","pfp.kitTitle":"Цей набір відкривається з Plus","pfp.kitSub":"Набори Luca-S безкоштовні з кодом із коробки. Набори інших брендів відкриваються з Plus або по одному.","pfp.acct":"Безкоштовно: набори Luca-S і до {n} ваших схем у трекері. Plus знімає обмеження.","pfp.tagFree":"Усе, що потрібно для створення й вишивки.","pfp.f1":"Повний редактор і схема з фото","pfp.f2":"Без обмеження завантажень, експорт у PDF","pfp.f3":"Трекер для наборів Luca-S без обмежень","pfp.f4":"До {n} ваших власних схем у трекері","pfp.f5":"Прогрес на всіх ваших пристроях","pfp.tagPlus":"Для тих, у кого багато власних схем.","pfp.p1":"Усе з безкоштовного плану","pfp.p2":"Скільки завгодно власних схем у трекері","pfp.p3":"Набори брендів-партнерів","pfp.p4":"Пріоритетна підтримка"},
-    es:{"pfp.upTitle":"Has usado tus {n} subidas gratis","pfp.upSub":"Patternly es gratis, con hasta {n} gráficos tuyos en el Tracker a la vez. Para más, hazte Plus, desbloquea solo este gráfico o quita uno que ya hayas terminado.","pfp.kitTitle":"Este kit se abre con Plus","pfp.kitSub":"Los kits Luca-S son gratis con el código de la caja. Los kits de otras marcas se abren con Plus o de uno en uno.","pfp.acct":"Gratis: kits Luca-S y hasta {n} gráficos tuyos en el Tracker. Plus quita el límite.","pfp.tagFree":"Todo lo que necesitas para diseñar y bordar.","pfp.f1":"Editor completo y foto a gráfico","pfp.f2":"Descargas ilimitadas y exportación a PDF","pfp.f3":"Stitch Tracker para kits Luca-S, sin límite","pfp.f4":"Sigue hasta {n} gráficos tuyos","pfp.f5":"Progreso sincronizado en tus dispositivos","pfp.tagPlus":"Para quien tiene muchos gráficos propios.","pfp.p1":"Todo lo de Gratis","pfp.p2":"Todos los gráficos propios que quieras","pfp.p3":"Kits de marcas asociadas","pfp.p4":"Ayuda prioritaria"},
-    it:{"pfp.upTitle":"Hai usato i tuoi {n} caricamenti gratuiti","pfp.upSub":"Patternly è gratuito, con fino a {n} schemi tuoi nel Tracker alla volta. Per averne di più, passa a Plus, sblocca solo questo schema o togline uno finito.","pfp.kitTitle":"Questo kit si apre con Plus","pfp.kitSub":"I kit Luca-S sono gratuiti con il codice della scatola. I kit di altri marchi si aprono con Plus o uno alla volta.","pfp.acct":"Gratis: kit Luca-S e fino a {n} schemi tuoi nel Tracker. Plus toglie il limite.","pfp.tagFree":"Tutto quello che serve per creare e ricamare.","pfp.f1":"Editor completo e foto in schema","pfp.f2":"Download illimitati ed export PDF","pfp.f3":"Stitch Tracker per i kit Luca-S, senza limiti","pfp.f4":"Segui fino a {n} schemi tuoi","pfp.f5":"Progressi sincronizzati sui tuoi dispositivi","pfp.tagPlus":"Per chi ha tanti schemi propri.","pfp.p1":"Tutto di Gratis","pfp.p2":"Tutti gli schemi tuoi che vuoi","pfp.p3":"Kit dei marchi partner","pfp.p4":"Assistenza prioritaria"}
+    en:{"pfp.upTitle":"You've used your {n} free uploads","pfp.upSub":"Patternly is free, with up to {n} of your own patterns in the Tracker at a time. For more, get Plus, unlock just this pattern, or remove one you've finished.","pfp.kitTitle":"This kit opens with Plus","pfp.kitSub":"Luca-S kits are free with the code from the box. Kits from other brands open with Plus, or one at a time.","pfp.acct":"Free: kits and up to {n} of your own patterns in the Tracker. Plus removes the limit.","pfp.tagFree":"Everything you need to design and stitch.","pfp.f1":"Full pattern editor and photo to pattern","pfp.f2":"Unlimited downloads and PDF export","pfp.f3":"Stitch Tracker for Luca-S and partner kits, no limit","pfp.f4":"Track up to {n} of your own patterns","pfp.f5":"Progress synced across your devices","pfp.tagPlus":"For stitchers with lots of their own patterns.","pfp.p1":"Everything in Free","pfp.p2":"Track as many of your own patterns as you like","pfp.p3":"Kits from partner brands","pfp.p4":"Priority support"},
+    fr:{"pfp.upTitle":"Vous avez utilisé vos {n} imports gratuits","pfp.upSub":"Patternly est gratuit, avec jusqu’à {n} de vos propres grilles dans le Tracker en même temps. Pour plus, prenez Plus, débloquez seulement cette grille, ou retirez une grille terminée.","pfp.kitTitle":"Ce kit s’ouvre avec Plus","pfp.kitSub":"Les kits Luca-S sont gratuits avec le code de la boîte. Les kits d’autres marques s’ouvrent avec Plus, ou un par un.","pfp.acct":"Gratuit : les kits et jusqu’à {n} de vos propres grilles dans le Tracker. Plus supprime la limite.","pfp.tagFree":"Tout ce qu’il faut pour créer et broder.","pfp.f1":"Éditeur complet et photo en grille","pfp.f2":"Téléchargements illimités et export PDF","pfp.f3":"Stitch Tracker pour les kits Luca-S et partenaires, sans limite","pfp.f4":"Suivez jusqu’à {n} de vos propres grilles","pfp.f5":"Progression synchronisée sur vos appareils","pfp.tagPlus":"Pour celles et ceux qui ont beaucoup de grilles à eux.","pfp.p1":"Tout ce qui est dans Gratuit","pfp.p2":"Suivez autant de vos grilles que vous voulez","pfp.p3":"Kits des marques partenaires","pfp.p4":"Assistance prioritaire"},
+    de:{"pfp.upTitle":"Du hast deine {n} kostenlosen Uploads genutzt","pfp.upSub":"Patternly ist kostenlos, mit bis zu {n} eigenen Vorlagen gleichzeitig im Tracker. Für mehr hol dir Plus, schalte nur diese Vorlage frei oder entferne eine fertige.","pfp.kitTitle":"Diese Packung öffnet sich mit Plus","pfp.kitSub":"Luca-S-Packungen sind mit dem Code aus der Schachtel kostenlos. Packungen anderer Marken öffnen sich mit Plus oder einzeln.","pfp.acct":"Kostenlos: Packungen und bis zu {n} eigene Vorlagen im Tracker. Plus hebt die Grenze auf.","pfp.tagFree":"Alles, was du zum Entwerfen und Sticken brauchst.","pfp.f1":"Voller Editor und Foto zu Vorlage","pfp.f2":"Unbegrenzte Downloads und PDF-Export","pfp.f3":"Stitch Tracker für Packungen von Luca-S und Partnermarken, ohne Grenze","pfp.f4":"Bis zu {n} eigene Vorlagen verfolgen","pfp.f5":"Fortschritt auf all deinen Geräten","pfp.tagPlus":"Für alle mit vielen eigenen Vorlagen.","pfp.p1":"Alles aus Kostenlos","pfp.p2":"So viele eigene Vorlagen, wie du willst","pfp.p3":"Packungen von Partnermarken","pfp.p4":"Bevorzugter Support"},
+    nl:{"pfp.upTitle":"Je hebt je {n} gratis uploads gebruikt","pfp.upSub":"Patternly is gratis, met tot {n} eigen patronen tegelijk in de Tracker. Voor meer neem je Plus, ontgrendel je alleen dit patroon of verwijder je een patroon dat klaar is.","pfp.kitTitle":"Dit pakket opent met Plus","pfp.kitSub":"Luca-S-pakketten zijn gratis met de code uit de doos. Pakketten van andere merken openen met Plus of één voor één.","pfp.acct":"Gratis: pakketten en tot {n} eigen patronen in de Tracker. Plus haalt de grens weg.","pfp.tagFree":"Alles wat je nodig hebt om te ontwerpen en te borduren.","pfp.f1":"Volledige editor en foto naar patroon","pfp.f2":"Onbeperkt downloaden en PDF-export","pfp.f3":"Stitch Tracker voor pakketten van Luca-S en partners, zonder grens","pfp.f4":"Volg tot {n} eigen patronen","pfp.f5":"Voortgang op al je apparaten","pfp.tagPlus":"Voor wie veel eigen patronen heeft.","pfp.p1":"Alles uit Gratis","pfp.p2":"Zoveel eigen patronen als je wilt","pfp.p3":"Pakketten van partnermerken","pfp.p4":"Voorrang bij hulp"},
+    ru:{"pfp.upTitle":"Вы использовали {n} бесплатные загрузки","pfp.upSub":"Patternly бесплатен: в трекере одновременно может быть до {n} ваших собственных схем. Чтобы добавить больше, оформите Plus, откройте только эту схему или удалите законченную.","pfp.kitTitle":"Этот набор открывается с Plus","pfp.kitSub":"Наборы Luca-S бесплатны с кодом из коробки. Наборы других брендов открываются с Plus или по одному.","pfp.acct":"Бесплатно: наборы и до {n} ваших схем в трекере. Plus снимает ограничение.","pfp.tagFree":"Всё, что нужно для создания и вышивки.","pfp.f1":"Полный редактор и схема из фото","pfp.f2":"Без ограничения скачиваний, экспорт в PDF","pfp.f3":"Трекер для наборов Luca-S и партнёров без ограничений","pfp.f4":"До {n} ваших собственных схем в трекере","pfp.f5":"Прогресс на всех ваших устройствах","pfp.tagPlus":"Для тех, у кого много своих схем.","pfp.p1":"Всё из бесплатного плана","pfp.p2":"Сколько угодно своих схем в трекере","pfp.p3":"Наборы брендов-партнёров","pfp.p4":"Приоритетная поддержка"},
+    uk:{"pfp.upTitle":"Ви використали {n} безкоштовні завантаження","pfp.upSub":"Patternly безкоштовний: у трекері одночасно може бути до {n} ваших власних схем. Щоб додати більше, оформіть Plus, відкрийте лише цю схему або видаліть завершену.","pfp.kitTitle":"Цей набір відкривається з Plus","pfp.kitSub":"Набори Luca-S безкоштовні з кодом із коробки. Набори інших брендів відкриваються з Plus або по одному.","pfp.acct":"Безкоштовно: набори і до {n} ваших схем у трекері. Plus знімає обмеження.","pfp.tagFree":"Усе, що потрібно для створення й вишивки.","pfp.f1":"Повний редактор і схема з фото","pfp.f2":"Без обмеження завантажень, експорт у PDF","pfp.f3":"Трекер для наборів Luca-S і партнерів без обмежень","pfp.f4":"До {n} ваших власних схем у трекері","pfp.f5":"Прогрес на всіх ваших пристроях","pfp.tagPlus":"Для тих, у кого багато власних схем.","pfp.p1":"Усе з безкоштовного плану","pfp.p2":"Скільки завгодно власних схем у трекері","pfp.p3":"Набори брендів-партнерів","pfp.p4":"Пріоритетна підтримка"},
+    es:{"pfp.upTitle":"Has usado tus {n} subidas gratis","pfp.upSub":"Patternly es gratis, con hasta {n} gráficos tuyos en el Tracker a la vez. Para más, hazte Plus, desbloquea solo este gráfico o quita uno que ya hayas terminado.","pfp.kitTitle":"Este kit se abre con Plus","pfp.kitSub":"Los kits Luca-S son gratis con el código de la caja. Los kits de otras marcas se abren con Plus o de uno en uno.","pfp.acct":"Gratis: kits y hasta {n} gráficos tuyos en el Tracker. Plus quita el límite.","pfp.tagFree":"Todo lo que necesitas para diseñar y bordar.","pfp.f1":"Editor completo y foto a gráfico","pfp.f2":"Descargas ilimitadas y exportación a PDF","pfp.f3":"Stitch Tracker para kits Luca-S y de marcas asociadas, sin límite","pfp.f4":"Sigue hasta {n} gráficos tuyos","pfp.f5":"Progreso sincronizado en tus dispositivos","pfp.tagPlus":"Para quien tiene muchos gráficos propios.","pfp.p1":"Todo lo de Gratis","pfp.p2":"Todos los gráficos propios que quieras","pfp.p3":"Kits de marcas asociadas","pfp.p4":"Ayuda prioritaria"},
+    it:{"pfp.upTitle":"Hai usato i tuoi {n} caricamenti gratuiti","pfp.upSub":"Patternly è gratuito, con fino a {n} schemi tuoi nel Tracker alla volta. Per averne di più, passa a Plus, sblocca solo questo schema o togline uno finito.","pfp.kitTitle":"Questo kit si apre con Plus","pfp.kitSub":"I kit Luca-S sono gratuiti con il codice della scatola. I kit di altri marchi si aprono con Plus o uno alla volta.","pfp.acct":"Gratis: kit e fino a {n} schemi tuoi nel Tracker. Plus toglie il limite.","pfp.tagFree":"Tutto quello che serve per creare e ricamare.","pfp.f1":"Editor completo e foto in schema","pfp.f2":"Download illimitati ed export PDF","pfp.f3":"Stitch Tracker per i kit Luca-S e dei marchi partner, senza limiti","pfp.f4":"Segui fino a {n} schemi tuoi","pfp.f5":"Progressi sincronizzati sui tuoi dispositivi","pfp.tagPlus":"Per chi ha tanti schemi propri.","pfp.p1":"Tutto di Gratis","pfp.p2":"Tutti gli schemi tuoi che vuoi","pfp.p3":"Kit dei marchi partner","pfp.p4":"Assistenza prioritaria"}
   };
   try{ var T=window.PL_I18N; if(T){ for(var l in I){ T[l]=T[l]||{}; for(var k in I[l]) T[l][k]=I[l][k]; } } }catch(e){}
   function A(){ try{ return (typeof lucasAuth==='function' && lucasAuth()) || {}; }catch(e){ return {}; } }
@@ -47113,7 +47241,7 @@ body.dark #ppp-buy{background:#c2415a}
   // Luca-S kits are free on the free plan, so no "just this pattern" offer for them (Cristian 22 Dec).
   (function t(){
     var f=window.trkPppKitOffer; if(typeof f!=='function'){ setTimeout(t,300); return; }
-    window.trkPppKitOffer=function(sku){ if(A().freePlan && /^[A-Z0-9]{2,30}$/.test(String(sku||'').toUpperCase())) return Promise.resolve(false); return f.apply(this, arguments); };
+    window.trkPppKitOffer=function(sku){ if(A().freePlan && (A().freeKits || /^[A-Z0-9]{2,30}$/.test(String(sku||'').toUpperCase()))) return Promise.resolve(false); return f.apply(this, arguments); };
   })();
   // Pricing page: the free card tells the new deal.
   function li(k,b){ return '<li><span data-i18n="'+k+'" data-i18n-arg="'+N()+'">'+tx(k)+'</span></li>'; }
@@ -47126,10 +47254,10 @@ body.dark #ppp-buy{background:#c2415a}
     if(ft){ ft.setAttribute('data-i18n','pfp.tagFree'); ft.textContent=tx('pfp.tagFree'); }
     if(fl) fl.innerHTML=['pfp.f1','pfp.f2','pfp.f3','pfp.f4','pfp.f5'].map(function(k){ return li(k); }).join('');
     if(pt){ pt.setAttribute('data-i18n','pfp.tagPlus'); pt.textContent=tx('pfp.tagPlus'); }
-    if(pl) pl.innerHTML=['pfp.p1','pfp.p2','pfp.p3','pfp.p4'].map(function(k){ return li(k); }).join('');
+    if(pl) pl.innerHTML=(A().freeKits?['pfp.p1','pfp.p2','pfp.p4']:['pfp.p1','pfp.p2','pfp.p3','pfp.p4']).map(function(k){ return li(k); }).join('');
     var q=document.querySelector('#pricing-page .pr-faq details');
     if(q && !q._pfp){ q._pfp=1;
-      q.innerHTML='<summary>Do I need Plus to use the Stitch Tracker?</summary><p>No. The Stitch Tracker is free for every Luca-S kit (scan the QR code in the box) and for up to '+N()+' of your own patterns at a time. Plus lets you track as many of your own patterns as you like, plus kits from our partner brands.</p>';
+      q.innerHTML='<summary>Do I need Plus to use the Stitch Tracker?</summary><p>No. The Stitch Tracker is free for every Luca-S kit and partner brand kit (scan the QR code in the box) and for up to '+N()+' of your own patterns at a time. Plus lets you track as many of your own patterns as you like.</p>';
     }
   }
   wrapFn('openPricing', function(f){ return function(){ var r=f.apply(this, arguments); setTimeout(pricing, 0); return r; }; });
