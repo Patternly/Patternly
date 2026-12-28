@@ -2859,9 +2859,9 @@ body.dark.app-mode #lp-mobile-menu{filter:none} /* menu sits outside the inverte
    so dark mode inverts the whole UI layer and counter-inverts every element that
    must show TRUE thread/pattern colours. invert∘invert is exact, so colour
    fidelity on the canvas and swatches is pixel-perfect. */
-body.dark.app-mode{background:#171220}
+body.dark.app-mode{background:#141414}
 /* Contrast pass: pre-invert tweaks that land brighter after inversion */
-body.dark.app-mode #app-wrapper{--ink:#15121c;--muted:#4a4552}
+body.dark.app-mode #app-wrapper{--ink:#131313;--muted:#474747}
 /* The editor renders through an invert(1) hue-rotate(180) filter, so every
    surface colour here is PRE-invert: it is what the pixel is *before* the
    filter, and the filter turns it into what you see. The old values were near
@@ -2869,11 +2869,11 @@ body.dark.app-mode #app-wrapper{--ink:#15121c;--muted:#4a4552}
    rest of the dark theme is purple. These replacements are the pre-invert
    colours that land on the site's purples (#171220 page, #221c30 panels) after
    the filter, so the editor now matches. */
-body.dark.app-mode #canvas-area{background:#e9e4f3 !important}   /* lands ~#1c1526, a soft purple-charcoal */
-body.dark.app-mode #app{background:#e9e4f3 !important}
+body.dark.app-mode #canvas-area{background:#e6e6e6 !important}   /* lands ~#181818, a soft purple-charcoal */
+body.dark.app-mode #app{background:#e6e6e6 !important}
 body.dark.app-mode #topbar,body.dark.app-mode #sidebar,body.dark.app-mode #right-panel,
-body.dark.app-mode #adjust-drawer,body.dark.app-mode #tools-drawer,body.dark.app-mode #view-drawer{background:#e4def2 !important}  /* lands ~#221c30 */
-body.dark.app-mode #grid-canvas{border-color:#8f8a96 !important;box-shadow:0 4px 24px rgba(0,0,0,.28)}
+body.dark.app-mode #adjust-drawer,body.dark.app-mode #tools-drawer,body.dark.app-mode #view-drawer{background:#e1e1e1 !important}  /* lands ~#1f1f1f */
+body.dark.app-mode #grid-canvas{border-color:#8c8c8c !important;box-shadow:0 4px 24px rgba(0,0,0,.28)}
 body.dark.app-mode #topbar{border-bottom-color:#a98f98 !important}
 body.dark.app-mode #sidebar{border-right-color:#a98f98 !important}
 body.dark.app-mode #right-panel{border-left-color:#a98f98 !important}
@@ -2881,13 +2881,13 @@ body.dark.app-mode #right-panel{border-left-color:#a98f98 !important}
    black. Set their PRE-invert colour to the value that lands on the site's
    panel purple (#221c30) after invert+hue-rotate — same target as the topbar
    and sidebar above. */
-body.dark.app-mode .rp-pane{ background:#e4def2 !important; border-color:#cbb9d6 !important; }
-body.dark.app-mode .cart-section{ background:#e7e0f0 !important; }
+body.dark.app-mode .rp-pane{ background:#e1e1e1 !important; border-color:#bfbfbf !important; }
+body.dark.app-mode .cart-section{ background:#e3e3e3 !important; }
 body.dark.app-mode #export-panel,body.dark.app-mode .wp-swatch-row,
 body.dark.app-mode .tools-section,body.dark.app-mode .sidebar-section{ background:transparent !important; }
 /* Inline #fcf2f4 tool-button clusters, strand/wraps/brush selectors: pre-invert
    value that lands on the raised purple surface (#2a2138). */
-body.dark.app-mode [style*="background:#fcf2f4"]{ background:#e0d7ee !important; }
+body.dark.app-mode [style*="background:#fcf2f4"]{ background:#dbdbdb !important; }
 body.dark.app-mode #adjust-drawer,body.dark.app-mode #tools-drawer,body.dark.app-mode #view-drawer{border-right-color:#a98f98 !important}
 body.dark.app-mode .sidebar-section{border-bottom-color:#c3aab2 !important}
 body.dark.app-mode #export-panel .xp-sec{border-top-color:#e0ccd3}
@@ -4552,8 +4552,8 @@ body.dark .lp-footer-bottom{color:rgba(255,255,255,.3);opacity:1;border-top-colo
 .sel-act-btn:hover{background:#f8ecee;border-color:#e8b9c0}
 .ly-act:hover{background:#f8ecee;border-color:#e8b9c0}
 .ly-act.ly-danger:hover{background:#fbeaea;border-color:#d99;color:#9c3d4e}
-body.dark .ly-row{background:#221b2e;border-color:#3a3048}
-body.dark .ly-name{color:#e8e3ee}
+body.dark .ly-row{background:#1e1e1e;border-color:#343434}
+body.dark .ly-name{color:#e5e5e5}
 .rp-tab.active svg{ stroke:var(--accent); }
 .rp-tab:hover:not(.active){color:var(--ink)}
 .rp-pane{display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden;background:var(--white);margin:0 .75rem .75rem;border-radius:0 0 10px 10px;border:1.5px solid #efe0e2;border-top:none}
@@ -4805,10 +4805,10 @@ input[type=range]{accent-color:var(--accent)}
 .fabric-item:hover{background:#faf3f4}
 .fabric-item.sel{background:rgba(139,26,43,.08);font-weight:700;color:var(--accent)}
 .fabric-item .fi-cm{font-size:.68rem;color:var(--lp-muted,#7d6b72);font-weight:400}
-body.dark .fabric-trigger{background:#221b2d;border-color:#4a3d55;color:#efe6f4}
-body.dark .fabric-pop{background:#221b2d;border-color:#4a3d55;box-shadow:0 10px 28px rgba(0,0,0,.5)}
-body.dark .fabric-item{color:#efe6f4}
-body.dark .fabric-item:hover{background:#2d2440}
+body.dark .fabric-trigger{background:#1e1e1e;border-color:#414141;color:#e9e9e9}
+body.dark .fabric-pop{background:#1e1e1e;border-color:#414141;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+body.dark .fabric-item{color:#e9e9e9}
+body.dark .fabric-item:hover{background:#282828}
 body.dark .fabric-item.sel{background:rgba(255,255,255,.08);color:#f0b8c2}
 .aida-wrap::after{content:"";position:absolute;right:.6rem;top:50%;transform:translateY(-50%);width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--accent);pointer-events:none}
 
@@ -5097,7 +5097,7 @@ body.dark .fabric-item.sel{background:rgba(255,255,255,.08);color:#f0b8c2}
   #rp-backdrop{display:none;position:fixed;inset:0;background:rgba(20,14,24,.45);z-index:635}
   #rp-backdrop.show{display:block}
   /* v812: both dim layers are drawn through the dark-mode invert filter, so they need the opposite colour to come out dark */
-  body.dark.app-mode #rp-backdrop,body.dark.app-mode #sidebar-backdrop{background:rgba(240,234,244,.55)!important}
+  body.dark.app-mode #rp-backdrop,body.dark.app-mode #sidebar-backdrop{background:rgba(236,236,236,.55)!important}
 
   /* Editor topbar logo matches the home page size */
   .topbar-logo img{height:54px !important}
@@ -6246,7 +6246,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v824';
+window.PATTERNLY_BUILD='v825';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -6867,7 +6867,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function apply(){
     var dk=document.body.classList.contains('dark'), src=dk?D:L;
     document.querySelectorAll(SEL).forEach(function(i){
-      var s=src;   // v824: the picture is filtered twice in the dark editor, so it shows as drawn
+      var s=src;   // v825: the picture is filtered twice in the dark editor, so it shows as drawn
       if(i.getAttribute('src')!==s) i.setAttribute('src',s);
     });
   }
@@ -9053,10 +9053,10 @@ document.addEventListener('DOMContentLoaded', function(){
 .ifsize-opt:hover{border-color:var(--accent)}
 .ifsize-opt.active{background:var(--accent);border-color:var(--accent);color:#fff}
 .ifsize-note{font-size:.64rem;color:var(--muted);padding:.45rem .25rem 0;line-height:1.35}
-body.dark #ifsize-btn{background:#241c30;border-color:#3a2f47;color:#c9bcd0}
-body.dark #ifsize-pop{background:#241c30;border-color:#3a2f47}
-body.dark .ifsize-opt{background:#2e2540;border-color:#463a55;color:#f2ecf4}
-body.dark .ifsize-note,body.dark .ifsize-ttl{color:#a596ab}
+body.dark #ifsize-btn{background:#1f1f1f;border-color:#333333;color:#c0c0c0}
+body.dark #ifsize-pop{background:#1f1f1f;border-color:#333333}
+body.dark .ifsize-opt{background:#292929;border-color:#3f3f3f;color:#eeeeee}
+body.dark .ifsize-note,body.dark .ifsize-ttl{color:#9b9b9b}
 </style>
 <style id="trk-lu-css">
 .trk-lu-switch{position:relative;flex-shrink:0;width:46px;height:27px;display:inline-block;cursor:pointer}
@@ -20570,9 +20570,9 @@ document.querySelectorAll('.ct-btn[data-tool]').forEach(btn=>{
     const unit = window._rulerUnit || 'cm';
     const aida = fabricCount || 14; // effective st/inch (evenweave/linen counted over 2)
     const stPerUnit = unit === 'cm' ? aida / 2.54 : aida;
-    const dk = document.body.classList.contains('dark');   // v824: dark rulers in dark mode
-    const color = dk ? (unit === 'cm' ? '#a99fb2' : '#8fc0b2') : (unit === 'cm' ? '#5a4a80' : '#3a7a6a');
-    const rBg = dk ? '#1d1727' : '#fef8f9', rLn = dk ? '#3a3048' : '#ecd0d5';
+    const dk = document.body.classList.contains('dark');   // v825: dark rulers in dark mode
+    const color = dk ? (unit === 'cm' ? '#a9a7a5' : '#8fc0b2') : (unit === 'cm' ? '#5a4a80' : '#3a7a6a');
+    const rBg = dk ? '#1a1a1a' : '#fef8f9', rLn = dk ? '#343434' : '#ecd0d5';
 
     const canvasEl = document.getElementById('grid-canvas');
     const rect = canvasEl.getBoundingClientRect();
@@ -20666,7 +20666,7 @@ document.querySelectorAll('.ct-btn[data-tool]').forEach(btn=>{
     }
 
     // Corner label
-    corner.innerHTML = `<span style="color:${dk?'#63596c':color};font-size:.72rem;font-weight:700">${unit}</span>`;
+    corner.innerHTML = `<span style="color:${dk?'#585858':color};font-size:.72rem;font-weight:700">${unit}</span>`;
   }
 
   // Expose so unit toggle buttons can call it
@@ -39739,7 +39739,7 @@ body.dark .plshop{--ps-bg:#221a2e;--ps-line:#3a2f47;--ps-ink:#f2ecf4;--ps-mute:#
 .ps-foot{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem;padding:.75rem 1.1rem calc(.85rem + var(--sa-bottom,0px));border-top:1px solid var(--ps-line)}
 .ps-foot button{border:1.5px solid var(--ps-line);background:var(--ps-bg);color:var(--ps-ink);border-radius:10px;font-size:.78rem;font-weight:700;padding:.6rem .3rem}
 .ps-foot button.pri{background:var(--ps-acc);border-color:var(--ps-acc);color:#fff}
-body.dark #pal-shop-btn,body.dark #outline-btn{background:#2f2540!important;color:#d9c3e6!important}
+body.dark #pal-shop-btn,body.dark #outline-btn{background:#292929!important;color:#cacaca!important}
 .plol-lbl{font-size:.8rem;font-weight:700;margin:.8rem 0 .4rem}
 .plol-seg{display:flex}
 .plol-seg button{flex:1}
@@ -40862,18 +40862,18 @@ body.dark.ptly-appui #pj-grid .pj-menu-btn{background:rgba(34,28,48,.9);color:#e
 #ped-menu svg{width:19px;height:19px;stroke:#8a7a82;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #ped-menu hr{border:0;border-top:1px solid #f0e4e8;margin:4px 6px}
 #ped-menu .danger{color:#b23b3b}#ped-menu .danger svg{stroke:#b23b3b}
-body.dark #ped-top,body.dark #ped-dock{background:rgba(26,21,36,.96);border-color:#342b3f}
-body.dark #ped-top button{color:#e6dde9}body.dark #ped-top button:active{background:#2c2438}
-body.dark #ped-top .nm b{color:#f1e9f3}body.dark #ped-top .nm small{color:#a99fb2}body.dark #ped-top .nm small .ok{color:#7cc47f}
+body.dark #ped-top,body.dark #ped-dock{background:rgba(23,23,23,.96);border-color:#2e2e2e}
+body.dark #ped-top button{color:#e0e0e0}body.dark #ped-top button:active{background:#272727}
+body.dark #ped-top .nm b{color:#ebebeb}body.dark #ped-top .nm small{color:#a2a2a2}body.dark #ped-top .nm small .ok{color:#7cc47f}
 body.dark #ped-top #ped-export{background:#a8243a;color:#fff}
-body.dark #ped-dock button{color:#a99fb2}body.dark #ped-dock button.on{color:#f0b3c0;background:#3a2028}
-body.dark #ped-dock .sw{border-color:#1a1524;box-shadow:0 0 0 1.5px #4a3f55}
-body.dark #ped-recent .lbl{background:rgba(26,21,36,.9);color:#a99fb2}
-body.dark #ped-recent button{border-color:#1a1524}
+body.dark #ped-dock button{color:#a2a2a2}body.dark #ped-dock button.on{color:#f0b3c0;background:#3a2028}
+body.dark #ped-dock .sw{border-color:#171717;box-shadow:0 0 0 1.5px #434343}
+body.dark #ped-recent .lbl{background:rgba(23,23,23,.9);color:#a2a2a2}
+body.dark #ped-recent button{border-color:#171717}
 body.dark #ped-recent button.on{box-shadow:0 0 0 2.5px #f0b3c0,0 1px 6px rgba(0,0,0,.4)}
-body.dark #ped-menu{background:#221c30;border-color:#37303f}
-body.dark #ped-menu button{color:#ece4ef}body.dark #ped-menu button:active{background:#2c2438}
-body.dark #ped-menu hr{border-color:#37303f}
+body.dark #ped-menu{background:#1f1f1f;border-color:#333333}
+body.dark #ped-menu button{color:#e6e6e6}body.dark #ped-menu button:active{background:#272727}
+body.dark #ped-menu hr{border-color:#333333}
 </style>
 <script id="ped-src">
 (function(){
@@ -42859,23 +42859,23 @@ body:has(#modal-overlay.show) #pdd-dock,body:has(#modal-overlay.show) #pdd-opts,
 #pdd-pick .pin{border:1.5px solid #eadde2;background:#fff;border-radius:8px;font:inherit;font-size:.68rem;font-weight:700;color:#9a8890;padding:4px 8px;cursor:pointer;white-space:nowrap}
 #pdd-pick .pin.on{background:#8B1A2B;border-color:#8B1A2B;color:#fff}
 #pdd-pick .ft{margin:8px 6px 2px;font-size:.72rem;color:#9a8890;line-height:1.4}
-body.dark #pdd-dock,body.dark #pdd-opts,body.dark #pdd-pick{background:rgba(26,21,36,.97);border-color:#3a3044;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-body.dark #pdd-dock button{color:#a99fb2}
-body.dark #pdd-dock button:hover{background:#2c2436;color:#efe9f2}
+body.dark #pdd-dock,body.dark #pdd-opts,body.dark #pdd-pick{background:rgba(23,23,23,.97);border-color:#343434;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+body.dark #pdd-dock button{color:#a2a2a2}
+body.dark #pdd-dock button:hover{background:#272727;color:#ebebeb}
 body.dark #pdd-dock button.on{background:#3a2028;color:#f0b3c0}
-body.dark #pdd-dock .dv{background:#3a3044}
-body.dark #pdd-dock .sw,body.dark #pdd-dock .rc button{border-color:#1a1524;box-shadow:0 0 0 1.5px #4a3f55}
-body.dark #pdd-opts .ob{background:#221b2d;border-color:#4a3d55;color:#f0b3c0}
+body.dark #pdd-dock .dv{background:#343434}
+body.dark #pdd-dock .sw,body.dark #pdd-dock .rc button{border-color:#171717;box-shadow:0 0 0 1.5px #434343}
+body.dark #pdd-opts .ob{background:#1e1e1e;border-color:#414141;color:#f0b3c0}
 body.dark #pdd-opts .ob.on{background:#3a2028;border-color:#f0b3c0}
-body.dark #pdd-opts span{color:#c9bfd0!important}
-body.dark #pdd-opts button:not(.ob){background:#221b2d!important;border-color:#4a3d55!important;color:#c9bfd0!important}
+body.dark #pdd-opts span{color:#c2c2c2!important}
+body.dark #pdd-opts button:not(.ob){background:#1e1e1e!important;border-color:#414141!important;color:#c2c2c2!important}
 body.dark #pdd-opts button.active,body.dark #pdd-opts button[style*="var(--accent)"]{background:#3a2028!important;border-color:#f0b3c0!important;color:#f0b3c0!important}
-body.dark #pdd-pick h4,body.dark #pdd-pick .ft,body.dark #pdd-pick kbd{color:#a99fb2;border-color:#4a3d55}
-body.dark #pdd-pick .use{color:#efe9f2}
+body.dark #pdd-pick h4,body.dark #pdd-pick .ft,body.dark #pdd-pick kbd{color:#a2a2a2;border-color:#414141}
+body.dark #pdd-pick .use{color:#ebebeb}
 body.dark #pdd-pick .use svg{color:#f0b3c0}
-body.dark #pdd-pick .r:hover{background:#2c2436}
+body.dark #pdd-pick .r:hover{background:#272727}
 body.dark #pdd-pick .r.on{background:#3a2028}
-body.dark #pdd-pick .pin{background:#221b2d;border-color:#4a3d55;color:#a99fb2}
+body.dark #pdd-pick .pin{background:#1e1e1e;border-color:#414141;color:#a2a2a2}
 body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
 @media (prefers-reduced-motion:reduce){#pdd-dock button{transition:none}}
 </style>
@@ -43104,13 +43104,13 @@ body.cv-open #pdt-zoom,body:has(#export-panel.open) #pdt-zoom,body:has(#modal-ov
 #pdt-zoom button:hover{background:#faf3f5;color:#8B1A2B}
 #pdt-zoom .lv{font-size:.68rem;font-weight:700;color:#8a7a82;height:26px;font-variant-numeric:tabular-nums;border-top:1px solid #f1e6e9;border-bottom:1px solid #f1e6e9}
 #pdt-zoom .ft{border-top:1px solid #f1e6e9}
-body.dark #pdt-menu,body.dark #pdt-zoom{background:rgba(26,21,36,.97);border-color:#3a3044;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-body.dark #pdt-menu button{color:#efe9f2}
-body.dark #pdt-menu button:hover,body.dark #pdt-zoom button:hover{background:#2c2436}
+body.dark #pdt-menu,body.dark #pdt-zoom{background:rgba(23,23,23,.97);border-color:#343434;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+body.dark #pdt-menu button{color:#ebebeb}
+body.dark #pdt-menu button:hover,body.dark #pdt-zoom button:hover{background:#272727}
 body.dark #pdt-menu button svg{color:#f0b3c0}
-body.dark #pdt-menu hr,body.dark #pdt-zoom .lv,body.dark #pdt-zoom .ft{border-color:#3a3044}
-body.dark #pdt-zoom button{color:#d9cfe0}
-body.dark #pdt-zoom .lv{color:#a99fb2}
+body.dark #pdt-menu hr,body.dark #pdt-zoom .lv,body.dark #pdt-zoom .ft{border-color:#343434}
+body.dark #pdt-zoom button{color:#d2d2d2}
+body.dark #pdt-zoom .lv{color:#a2a2a2}
 body.dark #pdt-menu button.danger,body.dark #pdt-menu button.danger svg{color:#f08a8a}
 </style>
 <script id="pdt-src">
@@ -43384,7 +43384,7 @@ body.pps-on #sidebar .pps-card .row-label{font-size:.72rem;color:#8a7a7e;margin:
 .ptl-h,.ptl-sec,.ptl-i,.ptl-view{display:none}
 @media (max-width:820px){
 body.pps-on #sidebar,body.pps-on #right-panel,body.pps-on #tools-drawer{--ts-bg:#f7f2f3;--ts-card:#ffffff;--ts-tile:#f8f1f3;--ts-line:#efe3e6;--ts-ink:#2b2226;--ts-mut:#85767d;--ts-acc:#8B1A2B;--ts-soft:#fdedf0;--ts-fill:#8B1A2B;--ts-on:#ffffff;--ts-grab:#d9cbd0;--ts-field:#ffffff}
-body.dark.pps-on #sidebar,body.dark.pps-on #right-panel,body.dark.pps-on #tools-drawer{--ts-bg:#ebe6f5;--ts-card:#e3dcf0;--ts-tile:#dad1e9;--ts-line:#cfc6de;--ts-ink:#19111b;--ts-mut:#63596c;--ts-acc:#6d303d;--ts-soft:#e4ccd8;--ts-fill:#ff96ad;--ts-on:#000000;--ts-grab:#b3a7c1;--ts-field:#ebe6f5}
+body.dark.pps-on #sidebar,body.dark.pps-on #right-panel,body.dark.pps-on #tools-drawer{--ts-bg:#e8e8e8;--ts-card:#dfdfdf;--ts-tile:#d5d5d5;--ts-line:#cacaca;--ts-ink:#131313;--ts-mut:#5c5c5c;--ts-acc:#6d303d;--ts-soft:#e4ccd8;--ts-fill:#ff96ad;--ts-on:#000000;--ts-grab:#ababab;--ts-field:#e8e8e8}
 body.pps-on #sidebar{background:var(--ts-bg)!important}
 body.dark.app-mode.pps-on #sidebar{background:var(--ts-bg)!important}
 body.ptly-appui.app-mode.pps-on #psh-sbhead{background:var(--ts-bg);border-bottom:0;padding:24px 14px 8px 20px}
@@ -43433,7 +43433,7 @@ body.pps-on #sidebar .pps-card:not(#tools-section) #clear-image-btn{color:var(--
 body.pps-on #sidebar .pps-card:not(#tools-section) #adjust-colors-btn{height:42px!important;border-radius:11px!important;background:var(--ts-fill)!important;color:var(--ts-on)!important}
 body.pps-on #sidebar .pps-card:not(#tools-section) #upload-zone{border-color:var(--ts-line);background:var(--ts-tile);border-radius:14px}
 body.pps-on #sidebar .cart-section{background:var(--ts-tile)!important;border-radius:14px}
-body.dark.pps-on :is(#sidebar,#tools-drawer) input[type=range]{--prg-acc:#d16679;--prg-line:#c6bcd6}
+body.dark.pps-on :is(#sidebar,#tools-drawer) input[type=range]{--prg-acc:#d16679;--prg-line:#c0c0c0}
 body.dark.pps-on :is(#sidebar,#tools-drawer) input[type=range]::-webkit-slider-thumb{background:#000000;border-color:transparent}
 /* the Colours sheet in dark: same surfaces, no black strips */
 body.dark.app-mode.pps-on #right-panel{background:var(--ts-bg)!important}
@@ -43773,43 +43773,43 @@ body.dark.app-mode #tp-color-swatch{filter:invert(1) hue-rotate(180deg)}
 })();
 </script>
 <style id="pdf-style">
-/* v821 + v824: dark mode of the editor. The invert filter sits on each part, not on the whole editor: the pattern canvas and
+/* v821 + v825: dark mode of the editor. The invert filter sits on each part, not on the whole editor: the pattern canvas and
    the thread colour lists (.pdk-raw) have none. Two filters on top of each other clip strong colours (Luca-S 21 came out plum
    instead of dark red), and one big filter made phones recolour the whole pattern for every step of a moving menu.
    A new part inside #app or #canvas-area must be added here. */
 body.dark.app-mode #app-wrapper{filter:none!important}
-body.dark.app-mode #app,body.dark.app-mode #canvas-area{background:#14101b!important}
+body.dark.app-mode #app,body.dark.app-mode #canvas-area{background:#121212!important}
 body.dark.app-mode :is(#topbar,#pdr-rail,#sidebar,#tools-drawer,#adjust-drawer,#view-drawer,#ruler-corner),body.dark.app-mode #canvas-area>:not(canvas):not(#ruler-wrap),body.dark.app-mode #right-panel>:not(.rp-pane),body.dark.app-mode #right-panel>.rp-pane>:not(.pdk-raw){filter:invert(1) hue-rotate(180deg)}
 body.dark.app-mode #canvas-area>canvas,body.dark.app-mode #ruler-wrap>canvas,body.dark.app-mode .pdk-raw :is(.wp-swatch,.swatch){filter:none!important}
 body.dark.app-mode #canvas-area>#zoom-controls#zoom-controls{filter:none}
-body.dark.app-mode #right-panel#right-panel{background:#1d1727!important;border-color:#3a3048!important;filter:none}
-body.dark.app-mode #right-panel#right-panel>.rp-pane{background:#241d31!important;border-color:#3a3048!important}
-body.dark.app-mode .pdk-raw{--dk-ctl:#30273f;--dk-line2:#4b3f5b;--dk-hov:#3b304d;--dk-ink:#efe9f2;--ink:#efe9f2;--muted:#a99fb2;--accent:#f0b3c0;color:#efe9f2}
-body.dark.app-mode .pdk-raw :is(.wp-list-item,.wp-compact-item):hover{background:#30273f!important}
+body.dark.app-mode #right-panel#right-panel{background:#191919!important;border-color:#343434!important;filter:none}
+body.dark.app-mode #right-panel#right-panel>.rp-pane{background:#202020!important;border-color:#343434!important}
+body.dark.app-mode .pdk-raw{--dk-ctl:#2b2b2b;--dk-line2:#444444;--dk-hov:#343434;--dk-ink:#ebebeb;--ink:#ebebeb;--muted:#a2a2a2;--accent:#f0b3c0;color:#ebebeb}
+body.dark.app-mode .pdk-raw :is(.wp-list-item,.wp-compact-item):hover{background:#2b2b2b!important}
 body.dark.app-mode .pdk-raw :is(.wp-list-item,.wp-compact-item).selected{background:#40242f!important;border-color:#f0b3c0!important}
 body.dark.app-mode .pdk-raw .wp-swatch :is(.wp-swatch-del,.wp-swatch-rep){background:#a8344a!important;color:#fff!important;border:0!important}
-body.dark.app-mode .pdk-raw{border-color:#3a3048!important}
-body.dark.app-mode.pps-on #right-panel #pal-shop-btn#pal-shop-btn{background:#30273f!important;border-color:#4b3f5b!important;color:#efe9f2!important}
-body.dark.app-mode #xp-preview-card#xp-preview-card,body.dark.app-mode #cv-card#cv-card{filter:none;background:#1d1727!important;border-color:#4b3f5b!important;box-shadow:0 18px 50px rgba(0,0,0,.5)!important}
+body.dark.app-mode .pdk-raw{border-color:#343434!important}
+body.dark.app-mode.pps-on #right-panel #pal-shop-btn#pal-shop-btn{background:#2b2b2b!important;border-color:#444444!important;color:#ebebeb!important}
+body.dark.app-mode #xp-preview-card#xp-preview-card,body.dark.app-mode #cv-card#cv-card{filter:none;background:#191919!important;border-color:#444444!important;box-shadow:0 18px 50px rgba(0,0,0,.5)!important}
 body.dark.app-mode #xp-preview-card>:not(canvas),body.dark.app-mode #cv-card :is(#cv-head,#cv-controls,#cv-foot,#cv-info){filter:invert(1) hue-rotate(180deg)}
 body.dark.app-mode #xp-preview-card#xp-preview-card canvas,body.dark.app-mode #cv-card#cv-card canvas{filter:none!important}
-body.dark.app-mode #cv-card .cv-stage{background:repeating-conic-gradient(#241d31 0 25%,#1d1727 0 50%) 0 0/18px 18px;border-color:#3a3048}
-body.dark.app-mode #cv-card#cv-card #cv-body>div:first-child{border-color:#3a3048!important}
+body.dark.app-mode #cv-card .cv-stage{background:repeating-conic-gradient(#202020 0 25%,#191919 0 50%) 0 0/18px 18px;border-color:#343434}
+body.dark.app-mode #cv-card#cv-card #cv-body>div:first-child{border-color:#343434!important}
 body.dark.app-mode #tl-match-swatch{filter:invert(1) hue-rotate(180deg)}
 @media (max-width:820px){
 body.dark.ptly-appui.app-mode :is(#sidebar,#tools-drawer,#adjust-drawer,#view-drawer){box-shadow:0 -10px 34px rgba(255,255,255,.3)!important}
 body.dark.ptly-appui.app-mode #right-panel{box-shadow:0 -10px 34px rgba(0,0,0,.3)!important}
-body.dark.app-mode #rp-backdrop,body.dark.app-mode #sidebar-backdrop{background:rgba(9,6,14,.6)!important}
+body.dark.app-mode #rp-backdrop,body.dark.app-mode #sidebar-backdrop{background:rgba(7,7,7,.6)!important}
 }
 </style>
 <style id="pdk-style">
-/* v824: one dark look for the whole editor (Cristian 28 Dec: "the dark theme, specifically on editor, looks so so").
+/* v825: one neutral dark look for the whole editor (Cristian 28 Dec: "the dark theme, specifically on editor, looks so so").
    The editor is drawn light and turned dark by an invert filter, which made every white control pure black and every
    already dark part light. Here each surface gets a colour from one set (the --dk-* values are the opposites, written by
-   inv(): they come out as bg #14101b / panel #1d1727 / card #241d31 / ctl #30273f / hov #3b304d / line #3a3048 / line2 #4b3f5b / ink #efe9f2 / mut #a99fb2 / acc #f0b3c0 / soft #40242f),
+   inv(): they come out as bg #111111 / panel #1a1a1a / card #212121 / ctl #2d2d2d / hov #3a3a3a / line #343434 / line2 #474747 / ink #f1f0ef / mut #a9a7a5 / acc #f2a9b4 / soft #44242a),
    and parts with their own true dark or wine colours get the filter a second time (.dk2 list), so they show as written.
    The phone app keeps its --ts-* set for Tools, Colours and tool options (body.pps-on). */
-body.dark.app-mode :is(#app-wrapper,#export-panel,#xp-preview-card,#cv-card){--dk-bg:#f0ecf7;--dk-panel:#e9e3f3;--dk-card:#e3dcf0;--dk-ctl:#dad1e9;--dk-hov:#d1c6e3;--dk-line:#d1c7df;--dk-line2:#c3b7d3;--dk-ink:#18121b;--dk-mut:#63596c;--dk-acc:#6d303d;--dk-soft:#e9cdd8;}
+body.dark.app-mode :is(#app-wrapper,#export-panel,#xp-preview-card,#cv-card){--dk-bg:#eeeeee;--dk-panel:#e5e5e5;--dk-card:#dedede;--dk-ctl:#d2d2d2;--dk-hov:#c5c5c5;--dk-line:#cbcbcb;--dk-line2:#b8b8b8;--dk-ink:#100f0e;--dk-mut:#595755;--dk-acc:#7e3540;--dk-soft:#edcdd3;}
 body.dark.app-mode:not(.pps-on) #topbar,
 body.dark.app-mode:not(.pps-on) #pdr-rail,
 body.dark.app-mode:not(.pps-on) :is(#sidebar,#right-panel,#tools-drawer,#adjust-drawer,#view-drawer),
@@ -43827,7 +43827,7 @@ body.dark.app-mode:not(.pps-on) .cart-section{background:var(--dk-card)!importan
 body.dark.app-mode:not(.pps-on) #rp-tabs,
 body.dark.app-mode:not(.pps-on) .rp-tab{background:var(--dk-card)!important;border-color:var(--dk-line)}
 body.dark.app-mode:not(.pps-on) #ruler-corner{background:var(--dk-panel)!important;border-color:var(--dk-line)!important}
-body.dark.app-mode:not(.pps-on) #grid-canvas{border-color:#4b3f5b!important;box-shadow:0 6px 30px rgba(0,0,0,.4)}
+body.dark.app-mode:not(.pps-on) #grid-canvas{border-color:#444444!important;box-shadow:0 6px 30px rgba(0,0,0,.4)}
 body.dark.app-mode:not(.pps-on) :is(#sidebar,#right-panel,#tools-drawer,#adjust-drawer,#view-drawer) :is(select,textarea,input[type=text],input[type=number],input[type=search],input:not([type])),
 body.dark.app-mode:not(.pps-on) :is(#sidebar,#right-panel,#tools-drawer,#adjust-drawer,#view-drawer) button:where(:not([class*="swatch"]):not([id*="swatch"]):not([id$="-badge"])):where(:not(#outline-btn):not(#pal-shop-btn):not(#fabric-trigger)):not(.active):not(.on):not(.rp-tab):not(.wp-view-btn.active){background-color:var(--dk-ctl)!important;border-color:var(--dk-line2)!important;color:var(--dk-ink)!important}
 body.dark.app-mode:not(.pps-on) :is(#sidebar,#right-panel,#tools-drawer,#adjust-drawer,#view-drawer) button:where(:not([class*="swatch"]):not([id*="swatch"]):not([id$="-badge"])):where(:not(#outline-btn):not(#pal-shop-btn):not(#fabric-trigger)):not(.active):not(.on):not(.rp-tab):not(:disabled):hover{background-color:var(--dk-hov)!important}
@@ -43881,12 +43881,12 @@ body.dark.app-mode:not(.pps-on) .ly-row.active{background:var(--dk-soft)!importa
 body.dark.app-mode:not(.pps-on) .flow-tip{background:var(--dk-card)!important;border-color:var(--dk-line)!important}
 body.dark.app-mode:not(.pps-on) .flow-metric-bar{background:var(--dk-line2)!important}
 body.dark.app-mode:not(.pps-on) #ruler-h,
-body.dark.app-mode:not(.pps-on) #ruler-v{border-color:#3a3048!important;background:#1d1727!important}
-body.dark.app-mode :is(#xp-preview-modal,#cv-modal){background:rgba(9,6,14,.62)!important}
+body.dark.app-mode:not(.pps-on) #ruler-v{border-color:#343434!important;background:#191919!important}
+body.dark.app-mode :is(#xp-preview-modal,#cv-modal){background:rgba(7,7,7,.62)!important}
 body.dark.app-mode #export-panel,
 body.dark.app-mode #xp-preview-card,
 body.dark.app-mode #cv-card{background:var(--dk-panel)!important;border-color:var(--dk-line2)!important;color:var(--dk-ink)!important;box-shadow:0 18px 50px rgba(255,255,255,.5)!important}
-body.dark.app-mode #xp-preview-cv{filter:invert(1) hue-rotate(180deg);border-color:#3a3048!important}
+body.dark.app-mode #xp-preview-cv{filter:invert(1) hue-rotate(180deg);border-color:#343434!important}
 body.dark.app-mode :is(#export-panel,#cv-card) .xp-seg{background:var(--dk-card)!important}
 body.dark.app-mode :is(#export-panel,#cv-card) .xp-seg button.active{background:var(--dk-soft)!important;border-color:var(--dk-acc)!important;color:var(--dk-acc)!important;box-shadow:none!important}
 body.dark.app-mode :is(#export-panel,#cv-card) :is(.xp-select,.xp-num,select,input[type=number],input[type=text]),
@@ -43915,26 +43915,49 @@ body.dark.app-mode:not(.pps-on) #edit-history-panel .eh-item:not(.eh-current){co
 body.dark.app-mode:not(.pps-on) #edit-history-panel :is(.eh-empty,.eh-item:not(.eh-current) .eh-n){color:var(--dk-mut)!important}
 body.dark.app-mode:not(.pps-on) #edit-history-panel .eh-item:not(.eh-current):hover{background:var(--dk-hov)!important}
 body.dark.app-mode:not(.pps-on) #edit-history-panel .eh-item.eh-current{background:#a8344a!important;filter:invert(1) hue-rotate(180deg)}
-body.dark.app-mode .acct-dd :is(a,b,button){color:#efe9f2!important}
-body.dark.app-mode .acct-dd :is(div,p,span,small){color:#a99fb2!important;border-color:#3a3048!important}
+body.dark.app-mode .acct-dd :is(a,b,button){color:#ebebeb!important}
+body.dark.app-mode .acct-dd :is(div,p,span,small){color:#a2a2a2!important;border-color:#343434!important}
 body.dark.app-mode #tb-nav .lp-nav-dd-menu,
 body.dark.app-mode #topbar :is(.acct-btn,.acct-dd,#ifsize-btn,#ifsize-pop),
 body.dark.app-mode :is(#outline-btn,#pal-shop-btn,#fabric-trigger,#fabric-pop){filter:invert(1) hue-rotate(180deg)}
 body.dark.app-mode:not(.pps-on) #outline-btn,
-body.dark.app-mode:not(.pps-on) #pal-shop-btn{background:#30273f!important;border-color:#4b3f5b!important;color:#efe9f2!important}
+body.dark.app-mode:not(.pps-on) #pal-shop-btn{background:#2b2b2b!important;border-color:#444444!important;color:#ebebeb!important}
 body.dark.app-mode:not(.pps-on) #tb-nav .lp-nav-dd>a{color:var(--dk-ink)!important}
 body.dark.app-mode:not(.pps-on) #tb-nav>a{color:var(--dk-ink)!important}
 body.dark.app-mode:not(.pps-on) #tb-nav .lp-nav-dd:hover>a,
 body.dark.app-mode:not(.pps-on) #tb-nav>a:hover{background:var(--dk-hov)!important}
 body.dark.app-mode:not(.pps-on) #tb-nav .lp-nav-dd-menu,
-body.dark.app-mode:not(.pps-on) #topbar .acct-dd{background:#241d31!important;border-color:#4b3f5b!important}
-body.dark.app-mode:not(.pps-on) #tb-nav .lp-nav-dd-menu a:hover{background:#30273f!important}
+body.dark.app-mode:not(.pps-on) #topbar .acct-dd{background:#202020!important;border-color:#444444!important}
+body.dark.app-mode:not(.pps-on) #tb-nav .lp-nav-dd-menu a:hover{background:#2b2b2b!important}
 body.dark.app-mode:not(.ptly-appui) #zoom-controls{filter:invert(1) hue-rotate(180deg)}
 body.dark.ptly-appui.app-mode #canvas-area>#zoom-controls#zoom-controls#zoom-controls{filter:none}
 body.dark.app-mode:not(.pps-on) #topbar #save-btn{background:var(--dk-ctl)!important;border-color:var(--dk-line2)!important;color:var(--dk-ink)!important}
 body.dark.app-mode:not(.pps-on) #app :is(#right-panel-toggle-bar,#left-panel-toggle-bar) button.active{background:var(--dk-ctl)!important;border-color:var(--dk-line2)!important;color:var(--dk-ink)!important}
 body.dark.app-mode:not(.pps-on) #app #tools-drawer .td-btn:not(.active):not(#merge-replace-btn):not(#merge-merge-btn){background:transparent!important;border-color:transparent!important}
 body.dark.app-mode:not(.pps-on) #app #tools-drawer .td-btn:not(.active):hover{background:var(--dk-hov)!important}
+/* v825: leftovers of the old purple tint, only while the editor is open in dark mode */
+html:has(body.dark.app-mode){background:#111111!important}
+body.dark.app-mode{--ink:#2b2b2b;--muted:#686868}
+html body.dark.app-mode.app-mode.app-mode.app-mode{background:#111111!important}
+body.dark.app-mode #right-panel [style*="#ede8f8"]{border-color:#cbcbcb!important}
+body.dark.app-mode #topbar #acct-btn-tb{background:#2d2d2d;border-color:#474747;color:#f1f0ef}
+body.dark.app-mode #topbar #acct-btn-tb:hover{border-color:#f2a9b4}
+body.dark.app-mode #upload-zone{border-color:#b8b8b8}
+body.dark.app-mode #view-drawer .vd-row,body.dark.app-mode #view-drawer #vd-grid-customise-row,body.dark.app-mode #view-drawer #vd-ruler-unit-row{border-bottom-color:#cbcbcb}
+body.dark.app-mode.ptly-appui #view-drawer :is(.vd-row,#vd-grid-customise-row,#vd-ruler-unit-row){border-bottom-color:#dedede}
+@media(max-width:820px){body.dark.app-mode #zoom-controls{background:rgba(26,26,26,.95)}body.dark.app-mode #zoom-controls .zoom-btn{color:#f1f0ef}body.dark.app-mode #zoom-label-float{color:#c4c2c0}body.dark.app-mode #pinch-zoom-badge{background:rgba(26,26,26,.93)}}
+body.dark.app-mode :is(#quick-bar,#qb-left-btn,#qb-right-btn){background:rgba(26,26,26,.97)}
+body.dark.app-mode .qb-btn:not(:hover):not(.active) svg{stroke:#f1f0ef}
+body.dark.app-mode :is(#xp-backdrop,#rp-backdrop){background:rgba(0,0,0,.55)}
+body.dark.app-mode :is(#qb-picker,#confirm-overlay,#cv-modal,#modal-overlay){--lp-ink:#f1f0ef;--lp-muted:#b5b2b0;--lp-border:#3a3a3a;--pw-bg:#111111;--pw-bg2:#1a1a1a;--pw-surface:#212121;--pw-surface2:#2d2d2d;--pw-hover:#3a3a3a;--pw-line:#343434;--pw-line2:#474747;--pw-ink:#f1f0ef;--pw-muted:#a9a7a5}
+body.dark.app-mode #tool-tooltip{background:#212121}
+body.dark.app-mode #tool-tooltip .tt-tip{color:#b5b2b0}
+body.dark.app-mode #tool-tooltip .tt-shortcut{color:#9a9896}
+body.dark.app-mode #qb-picker .qb-pick-header{color:#b5b2b0}
+body.dark.app-mode #modal-overlay{background:rgba(0,0,0,.55)}
+body.dark.app-mode #cv-modal select option{background:#212121;color:#f1f0ef}
+body.dark.app-mode #cv-modal#cv-modal span[style*="border-radius:50%"][style*="background:#fff"]{background:#f1f0ef!important}
+body.dark.app-mode .plshop{--ps-bg:#212121;--ps-line:#3a3a3a;--ps-ink:#f1f0ef;--ps-mute:#a9a7a5;--ps-soft:#44242a;--ps-chip:#2d2d2d}
 </style>
 <style id="ped2-style">
 /* v694: app editor bottom bar as a floating card (Cristian's picture): 5 buttons, Recent colours in their own card above, current colour as a square */
@@ -43949,11 +43972,11 @@ body.dark.app-mode:not(.pps-on) #app #tools-drawer .td-btn:not(.active):hover{ba
   body.ptly-appui.app-mode #ped-recent button.on{box-shadow:0 0 0 2.5px #8B1A2B}
   body.ptly-appui.app-mode #canvas-area{padding-bottom:calc(var(--sa-bottom,0px) + 140px)!important}
   body.ptly-appui.app-mode #shape-commit-bar,body.ptly-appui.app-mode #text-commit-bar{bottom:calc(var(--sa-bottom,0px) + 140px)!important}
-  body.dark.ptly-appui.app-mode #ped-dock,body.dark.ptly-appui.app-mode #ped-recent{background:#1f1a2b;border-color:#342b3f;box-shadow:0 8px 28px rgba(0,0,0,.45)}
-  body.dark.ptly-appui.app-mode #ped-dock button{color:#d9cfe0}
+  body.dark.ptly-appui.app-mode #ped-dock,body.dark.ptly-appui.app-mode #ped-recent{background:#1c1c1c;border-color:#2e2e2e;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+  body.dark.ptly-appui.app-mode #ped-dock button{color:#d2d2d2}
   body.dark.ptly-appui.app-mode #ped-dock button.on{background:#3a2028;color:#f0b3c0}
-  body.dark.ptly-appui.app-mode #ped-recent .lbl{color:#d9cfe0}
-  body.dark.ptly-appui.app-mode #ped-dock .sw,body.dark.ptly-appui.app-mode #ped-recent button{border-color:#1f1a2b;box-shadow:0 0 0 1px #4a3f55}
+  body.dark.ptly-appui.app-mode #ped-recent .lbl{color:#d2d2d2}
+  body.dark.ptly-appui.app-mode #ped-dock .sw,body.dark.ptly-appui.app-mode #ped-recent button{border-color:#1c1c1c;box-shadow:0 0 0 1px #434343}
   body.dark.ptly-appui.app-mode #ped-recent button.on{box-shadow:0 0 0 2.5px #f0b3c0}
 }
 </style>
@@ -45690,11 +45713,11 @@ body.ptly-appui .xp-seg button{border-radius:999px;border-color:transparent}
 body.ptly-appui .xp-seg button.active{background:#fff;border-color:transparent;color:#2b2226;box-shadow:0 1px 3px rgba(43,34,38,.14)}
 body.ptly-appui :is(#xp-download,#xp-track){border-radius:999px!important}
 /* dark: the window is drawn inverted, so it needs a solid white base (it was see-through over the fabric) */
-body.dark.ptly-appui #export-panel{background:#f2ecf4!important}
-body.dark.ptly-appui #export-panel .xp-seg{background:#f2ecf4}
-body.dark.ptly-appui #export-panel .xp-seg button.active{background:#d3c8da;box-shadow:none}
+body.dark.ptly-appui #export-panel{background:#eeeeee!important}
+body.dark.ptly-appui #export-panel .xp-seg{background:#eeeeee}
+body.dark.ptly-appui #export-panel .xp-seg button.active{background:#cccccc;box-shadow:none}
 body.dark.ptly-appui #export-panel #xp-download{filter:invert(1) hue-rotate(180deg)}
-body.dark.ptly-appui #export-panel #xp-track{background:#f2ecf4!important;border-color:#c9b9c4!important}
+body.dark.ptly-appui #export-panel #xp-track{background:#eeeeee!important;border-color:#bdbdbd!important}
 /* dark mode */
 body.dark.ptly-appui .calc-title,body.dark.ptly-appui :is(.calc-card,.pls-card,.conv-dest-card,.trk-cards>div) h3{color:#f1e9f3}
 body.dark.ptly-appui .calc-sub{color:#b6abc2!important}
