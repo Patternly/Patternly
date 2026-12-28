@@ -6246,7 +6246,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v823';
+window.PATTERNLY_BUILD='v824';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -6867,7 +6867,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function apply(){
     var dk=document.body.classList.contains('dark'), src=dk?D:L;
     document.querySelectorAll(SEL).forEach(function(i){
-      var s=src;   // v823: the picture is filtered twice in the dark editor, so it shows as drawn
+      var s=src;   // v824: the picture is filtered twice in the dark editor, so it shows as drawn
       if(i.getAttribute('src')!==s) i.setAttribute('src',s);
     });
   }
@@ -20570,7 +20570,7 @@ document.querySelectorAll('.ct-btn[data-tool]').forEach(btn=>{
     const unit = window._rulerUnit || 'cm';
     const aida = fabricCount || 14; // effective st/inch (evenweave/linen counted over 2)
     const stPerUnit = unit === 'cm' ? aida / 2.54 : aida;
-    const dk = document.body.classList.contains('dark');   // v823: dark rulers in dark mode
+    const dk = document.body.classList.contains('dark');   // v824: dark rulers in dark mode
     const color = dk ? (unit === 'cm' ? '#a99fb2' : '#8fc0b2') : (unit === 'cm' ? '#5a4a80' : '#3a7a6a');
     const rBg = dk ? '#1d1727' : '#fef8f9', rLn = dk ? '#3a3048' : '#ecd0d5';
 
@@ -41536,6 +41536,12 @@ body.ptly-appui #plfb-fab{bottom:calc(84px + var(--sa-bottom,0px))}
       try{ j=await r.json(); }catch(e){}
     }catch(e){}
     t.remove();
+    // v823: Aburel (Luca-S Hub) answers the help chat when the hub has him on. If he needs longer than ~40 s the
+    // middleware says "pending": show the short "still looking" line and keep asking until his answer arrives.
+    if(j && j.ok && j.pending){
+      add(el('fb-m bot fb-wait',String(j.text||'')));
+      busy=false; S.step='msg'; input(true,tx('fb.followPh')); waitAburel(S.conv); return;
+    }
     if(j && j.ok && j.text){
       var a=String(j.text).replace(/\*\*(.+?)\*\*/g,'$1').replace(/^#+\s*/gm,'');
       S.hist.push({role:'assistant',content:a}); add(el('fb-m bot',a));
@@ -41551,6 +41557,22 @@ body.ptly-appui #plfb-fab{bottom:calc(84px + var(--sa-bottom,0px))}
     if(res.ok){ S.hist.pop(); afterSent(); return; }
     S.hist.pop(); bub.classList.add('fail'); failNote(res.lim);
     if(!res.lim){ input(true); $('fb-in').value=v; grow(); } else chips([[tx('fb.done'),function(){ plFeedbackClose(); }]]);
+  }
+  // v823: a late answer from Aburel: GET /help/chat?conv=&wait=1 (waits ~20 s each), for up to ~15 minutes while this chat is open.
+  async function waitAburel(conv){
+    if(!S || S.waiting===conv) return; S.waiting=conv;
+    var t=typing(), tries=0;
+    while(S && S.conv===conv && tries++<45 && $('plfb') && $('plfb').classList.contains('on')){   // stops when the chat is closed
+      var j=null;
+      try{ var q=qs(); var r=await fetch(base()+'/help/chat'+q+(q?'&':'?')+'conv='+encodeURIComponent(conv)+'&wait=1',{credentials:'include',cache:'no-store'}); j=r.ok?await r.json():null; }catch(e){ await new Promise(function(res){ setTimeout(res,5000); }); }
+      if(!S || S.conv!==conv) break;
+      if(j && j.ok && j.text){
+        var a=String(j.text).replace(/\*\*(.+?)\*\*/g,'$1').replace(/^#+\s*/gm,'');
+        t.remove(); S.waiting=null; S.hist.push({role:'assistant',content:a}); add(el('fb-m bot',a)); aiChips(); return;
+      }
+      if(j && !j.ok) break;
+    }
+    t.remove(); if(S && S.waiting===conv) S.waiting=null;
   }
   // v706: 📎 attach a PDF or photo (≤10 MB). Uploaded to /help/upload, then sent with the next AI turn
   // (the assistant can look at PDFs and photos) or to the team inbox.
@@ -43751,7 +43773,7 @@ body.dark.app-mode #tp-color-swatch{filter:invert(1) hue-rotate(180deg)}
 })();
 </script>
 <style id="pdf-style">
-/* v821 + v823: dark mode of the editor. The invert filter sits on each part, not on the whole editor: the pattern canvas and
+/* v821 + v824: dark mode of the editor. The invert filter sits on each part, not on the whole editor: the pattern canvas and
    the thread colour lists (.pdk-raw) have none. Two filters on top of each other clip strong colours (Luca-S 21 came out plum
    instead of dark red), and one big filter made phones recolour the whole pattern for every step of a moving menu.
    A new part inside #app or #canvas-area must be added here. */
@@ -43781,7 +43803,7 @@ body.dark.app-mode #rp-backdrop,body.dark.app-mode #sidebar-backdrop{background:
 }
 </style>
 <style id="pdk-style">
-/* v823: one dark look for the whole editor (Cristian 28 Dec: "the dark theme, specifically on editor, looks so so").
+/* v824: one dark look for the whole editor (Cristian 28 Dec: "the dark theme, specifically on editor, looks so so").
    The editor is drawn light and turned dark by an invert filter, which made every white control pure black and every
    already dark part light. Here each surface gets a colour from one set (the --dk-* values are the opposites, written by
    inv(): they come out as bg #14101b / panel #1d1727 / card #241d31 / ctl #30273f / hov #3b304d / line #3a3048 / line2 #4b3f5b / ink #efe9f2 / mut #a99fb2 / acc #f0b3c0 / soft #40242f),
