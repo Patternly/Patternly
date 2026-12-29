@@ -4732,6 +4732,7 @@ body.dark .ly-name{color:#e5e5e5}
 .family-pill:hover:not(.active){border-color:#e8b9c0;color:var(--ink)}
 
 /* colour palette */
+.pdk-raw>.palette-grid{overflow:visible!important}   /* v836: the list around it scrolls; a second scrollbar showed as a grey bar */
 .palette-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem;margin-bottom:.6rem;max-height:320px;overflow-y:auto;overflow-x:hidden}
 .swatch{
   aspect-ratio:1;border-radius:4px;cursor:pointer;position:relative;
@@ -6246,7 +6247,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v835';
+window.PATTERNLY_BUILD='v836';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
