@@ -6246,7 +6246,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v834';
+window.PATTERNLY_BUILD='v835';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -43361,12 +43361,23 @@ body.pdd-on #sidebar[data-pdr-g="pattern"]>[data-pdr="pattern"].pdr-flex{display
     var sb=$('sidebar'); if(!sb) return;
     if(!g || g===cur){ cur=''; document.body.classList.remove('pdr-open'); }
     else {
+      drawers().forEach(function(d){ d.classList.remove('open'); });   // v835: one panel at a time on the left
       cur=g; sb.setAttribute('data-pdr-g',g); document.body.classList.add('pdr-open');
       head.querySelector('b').textContent=tx('pdr.'+g); sb.scrollTop=0;
     }
     rail.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-g')===cur); b.setAttribute('aria-expanded',b.getAttribute('data-g')===cur); });
   }
   window.pdrOpen=open;
+  // v835: View, Adjust colours and the tool options open in the same place as these cards, so opening one closes the rest.
+  function drawers(){ return ['tools-drawer','adjust-drawer','view-drawer'].map($).filter(Boolean); }
+  function oneAtATime(list){
+    if(!on()) return;
+    list.forEach(function(m){
+      var d=m.target; if(!d.classList.contains('open') || / open /.test(' '+(m.oldValue||'')+' ')) return;
+      if(cur) open('');
+      drawers().forEach(function(o){ if(o!==d) o.classList.remove('open'); });
+    });
+  }
   function build(){
     if(built) return;
     var app=$('app'), sb=$('sidebar'); if(!app || !sb) return;
@@ -43403,6 +43414,7 @@ body.pdd-on #sidebar[data-pdr-g="pattern"]>[data-pdr="pattern"].pdr-flex{display
       var al=window.plApplyLang; window.plApplyLang=function(){ var r=al.apply(this,arguments); try{ render(); }catch(e){} return r; }; window.plApplyLang._pdr=1;
     }
     new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
+    var mo=new MutationObserver(oneAtATime); drawers().forEach(function(d){ mo.observe(d,{attributes:true,attributeFilter:['class'],attributeOldValue:true}); });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(init,0); });
   else setTimeout(init,0);
