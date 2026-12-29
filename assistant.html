@@ -38,6 +38,7 @@ button:disabled{opacity:.5;cursor:default}
 .stats{display:flex;flex-wrap:wrap;gap:6px}
 .pill{font-size:.8rem;background:var(--soft);border-radius:99px;padding:.15rem .6rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pill.good{color:var(--ok);font-weight:700}
+.pill.warn{background:#ffe9c7;color:#6b4300;font-weight:700}
 .views{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:760px){ .views{grid-template-columns:1fr} }
 .view{min-width:0;display:flex;flex-direction:column;gap:6px}
@@ -144,8 +145,9 @@ function grad(v,W,H){ // central differences, magnitude
 function pct(v,p){ const s=Float32Array.from(v).sort(); return s[Math.min(s.length-1,Math.max(0,Math.floor(s.length*p)))]; }
 function channel(L,N,c){ const o=new Float32Array(N); for(let i=0;i<N;i++) o[i]=L[i*3+c]; return o; }
 
-// Engine v3. big: RGBA of the picture at (3W x 3H); threads: [[r,g,b],...]
+// Engine v4. big: RGBA of the picture at (3W x 3H); threads: [[r,g,b],...]
 function run(o){
+  const FMIN=24, FSPR=4.5; // form pass: smallest patch (stitches) and lightness range that count as lost shading
   const {big,W,H,K,threads,fresh,clean}=o, BW=W*3, BH=H*3, N=W*H, dither=o.dither!==0;
   const cl=clean===1?1:clean===3?3:2, cd=clean===1?14:clean===3?30:26, fin=clean===1?0:clean===3?28:22;
   // 1) Lab + edge-preserving smoothing at 3x the stitch grid, then one stitch = mean of its 3x3 block
@@ -175,13 +177,47 @@ function run(o){
   if(fresh){ for(let i=0;i<N;i++){ const w=1-S[i]; ma+=c1c[i]*w; mb+=c2c[i]*w; mw+=w; } ma/=mw||1; mb/=mw||1; }
   for(let i=0;i<N;i++){
     const s=S[i]; let a=c1c[i], b=c2c[i]; const cs=Math.min(1,Math.max(0,(Math.hypot(a,b)-15)/25));
-    let l=c0[i]+0.45*s*(c0[i]-lb[i])+0.25*(c0[i]-lc[i]), ch=1+0.25*cs*cs*(3-2*cs);
+    let l=c0[i]+0.6*s*(c0[i]-lb[i])+0.3*(c0[i]-lc[i]), ch=1+0.25*cs*cs*(3-2*cs);
     if(fresh){
       l+=(1-s)*6*Math.sin(Math.PI*Math.min(1,Math.max(0,l/100)));   // lighter calm background
       ch+=0.15*s; a-=0.4*(1-s)*(a-ma); b-=0.4*(1-s)*(b-mb);         // background colours pulled together
     }
     L[i*3]=Math.min(100,Math.max(0,l)); L[i*3+1]=a*ch; L[i*3+2]=b*ch;
   }
+  // 5a) how many colours does this design need? Quick k-means on a sample of the stitches for a ladder of
+  //     colour counts, giving the average colour error (Lab, detailed areas count 4x). The band QLO..QHI is
+  //     what the team accepted: 4 finished kits, each about 60 colours, measured 4.4 (calm) to 7.06 (busiest).
+  //     Tune it as more picture / final chart pairs arrive. Chart size hardly matters: 60 % of the width
+  //     lowered the error by only 1-8 %, so no smaller size is suggested.
+  const QHI=7.1, QLO=4.2, need=(()=>{
+    const step=Math.max(1,Math.floor(N/6000)), ids=[]; for(let i=(step>>1);i<N;i+=step) ids.push(i);
+    const M=ids.length, err=Kt=>{
+      const R2=rng(777+Kt), Cc=new Float32Array(Kt*3);
+      for(let k=0;k<Kt;k++){ const j=ids[Math.floor(R2()*M)]*3; Cc[k*3]=L[j];Cc[k*3+1]=L[j+1];Cc[k*3+2]=L[j+2]; }
+      let e=0;
+      for(let it=0;it<10;it++){
+        const sum=new Float64Array(Kt*3), cnt=new Float64Array(Kt); let es=0,ws=0;
+        for(let m=0;m<M;m++){
+          const i=ids[m], a=L[i*3],b=L[i*3+1],c=L[i*3+2]; let best=0,bd=Infinity;
+          for(let k=0;k<Kt;k++){ const d0=a-Cc[k*3],d1=b-Cc[k*3+1],d2=c-Cc[k*3+2], d=d0*d0+d1*d1+d2*d2; if(d<bd){bd=d;best=k;} }
+          const w=1+3*S[i]; cnt[best]+=w; sum[best*3]+=a*w; sum[best*3+1]+=b*w; sum[best*3+2]+=c*w; es+=w*Math.sqrt(bd); ws+=w;
+        }
+        e=es/ws;
+        for(let k=0;k<Kt;k++){ if(cnt[k]){ Cc[k*3]=sum[k*3]/cnt[k]; Cc[k*3+1]=sum[k*3+1]/cnt[k]; Cc[k*3+2]=sum[k*3+2]/cnt[k]; }
+          else { const j=ids[Math.floor(R2()*M)]*3; Cc[k*3]=L[j];Cc[k*3+1]=L[j+1];Cc[k*3+2]=L[j+2]; } }
+      }
+      return e;
+    };
+    const ks=[...new Set([0.5,0.65,0.8,0.9,1,1.1,1.2,1.35,1.5,1.75,2].map(f=>Math.max(8,Math.min(150,Math.round(K*f)))))].sort((a,b)=>a-b);
+    const curve=ks.map(k=>[k,err(k)]);
+    // error falls smoothly with the colour count: read the count for a level between two ladder steps
+    const kFor=T=>{ if(curve[0][1]<=T) return curve[0][0];
+      for(let i=1;i<curve.length;i++) if(curve[i][1]<=T){ const [k0,e0]=curve[i-1],[k1,e1]=curve[i]; return Math.round(k0+(k1-k0)*(e0-T)/Math.max(1e-6,e0-e1)); }
+      return curve[curve.length-1][0]; };
+    const Kc=Math.max(8,Math.min(150,K)), at=(curve.find(c=>c[0]===Kc)||[0,(QHI+QLO)/2])[1];
+    // inside the band the asked count is fine; above it more colours are needed, below it fewer would do
+    return {k:at>QHI?Math.max(Kc+1,kFor(QHI)):at<QLO?Math.min(Kc-1,kFor(QLO)):Kc,curve};
+  })();
   // 5) best K colours: k-means in Lab, detailed areas count 4x; each centre snapped to a real thread
   const TL=threads.map(t=>toLab(t[0],t[1],t[2]));
   const R=rng(12345), C=new Float32Array(K*3), wt=new Float32Array(N), cum=new Float64Array(N);
@@ -235,6 +271,32 @@ function run(o){
       return (x>0&&y>0&&g[i-W-1]===v)||(x<W-1&&y>0&&g[i-W+1]===v)||(x>0&&y<H-1&&g[i+W-1]===v)||(x<W-1&&y<H-1&&g[i+W+1]===v); };
     for(let pass=0;pass<2;pass++){ const lone=[]; for(let i=0;i<N;i++) if(prot[i]&&!diag(i)) lone.push(i); for(const i of lone){ g[i]=n1[i]; prot[i]=0; } }
   }
+  // 6b) form: a patch of one colour on an object (face, fruit, petal) whose picture has light and shade gets
+  //     that light and shade back: the patch's own shading is stretched until it reaches the next threads.
+  //     Calm background (low S) and patches that are really flat in the picture are left alone.
+  const FORM=o.form===undefined?1:o.form;
+  if(FORM){
+    const SM=[0,1,2].map(c=>boxBlur1(channel(L,N,c),W,H,1)), cur=n1.slice();
+    for(let round=0;round<4;round++){
+    const {lab,sizes}=components(cur,W,H), cells=new Map(), nx=cur.slice();
+    for(let i=0;i<N;i++) if(sizes[lab[i]]>=FMIN){ let a=cells.get(lab[i]); if(!a) cells.set(lab[i],a=[]); a.push(i); }
+    cells.forEach(a=>{
+      let sS=0; const m=[0,0,0]; for(const i of a){ sS+=S[i]; for(let c=0;c<3;c++) m[c]+=SM[c][i]; }
+      if(sS/a.length<0.4) return;
+      const ls=a.map(i=>SM[0][i]).sort((x,y)=>x-y), spread=ls[Math.floor(ls.length*0.92)]-ls[Math.floor(ls.length*0.08)];
+      if(spread<FSPR) return;
+      for(let c=0;c<3;c++) m[c]/=a.length;
+      const gain=Math.min(o.fg||2.2,Math.max(1,28/spread)), base=PL[cur[a[0]]];
+      for(const i of a){
+        const l=base[0]+gain*(SM[0][i]-m[0]), aa=base[1]+(SM[1][i]-m[1]), bb=base[2]+(SM[2][i]-m[2]); let best=0,bd=Infinity;
+        // hue counts double, so a shadow on an apple stays apple-coloured
+        for(let p=0;p<P;p++){ const d0=l-PL[p][0],d1=aa-PL[p][1],d2=bb-PL[p][2],d=d0*d0+5*(d1*d1+d2*d2); if(d<bd){bd=d;best=p;} }
+        if(best!==cur[i]){ nx[i]=best; g[i]=best; prot[i]=0; }
+      }
+    });
+    cur.set(nx);
+    }
+  }
   // 7) clean: stray specks of 1..cl stitches take the main neighbouring colour when it is close
   for(let pass=0;pass<3;pass++){
     const {lab,sizes}=components(g,W,H), out=g.slice();
@@ -283,7 +345,7 @@ function run(o){
     const x=i%W,y=(i-x)/W,v=idx[i];
     if(!((x>0&&y>0&&idx[i-W-1]===v)||(x<W-1&&y>0&&idx[i-W+1]===v)||(x>0&&y<H-1&&idx[i+W-1]===v)||(x<W-1&&y<H-1&&idx[i+W+1]===v))) stray++;
   }
-  return {W,H,idx,threadIdx:keep.map(p=>sel[p]),counts:keep.map(p=>used[p]),singles:single,stray};
+  return {W,H,idx,threadIdx:keep.map(p=>sel[p]),counts:keep.map(p=>used[p]),singles:single,stray,need:need.k,needCurve:need.curve,asked:K,dbg:o.dbg?{L,S}:undefined};
 }
 self.onmessage=e=>{ try{ const r=run(e.data); self.postMessage({ok:true,id:e.data.id,r},[r.idx.buffer]); }catch(err){ self.postMessage({ok:false,id:e.data.id,error:String(err&&err.message||err)}); } };
 </script>
@@ -372,12 +434,21 @@ self.onmessage=e=>{ try{ const r=run(e.data); self.postMessage({ok:true,id:e.dat
       setBusy(it,''); show(it);
     }catch(err){ setBusy(it,'Something went wrong: '+err.message); }
   }
+  // suggested number of colours: only speaks up when the asked number is clearly too low or too high
+  function needPill(r){
+    if(!r.need) return '';
+    const d=r.need-r.asked, tip=(r.needCurve||[]).map(c=>c[0]+': '+c[1].toFixed(2)).join(' · ');
+    if(d>=3) return `<span class="pill warn" data-need="${r.need}" title="${tip}">Needs about ${r.need} colours</span>`;
+    if(d<=-5) return `<span class="pill" data-need="${r.need}" title="${tip}">${r.need} colours would be enough</span>`;
+    return `<span class="pill good" data-need="${r.need}" title="${tip}">Colour count fits</span>`;
+  }
   function show(it){
     const r=it.res, c=it.card, pct=n=>(100*n/(r.W*r.H)).toFixed(1)+'%';
     c.querySelector('.views').hidden=false; c.querySelector('.acts').hidden=false; c.querySelector('.colours').hidden=false;
     c.querySelector('img').src=it.img.src;
     c.querySelector('.stats').innerHTML=`<span class="pill">${r.W} × ${r.H} stitches</span>
       <span class="pill">${r.threadIdx.length} colours</span>
+      ${needPill(r)}
       <span class="pill good">Stray single stitches ${pct(r.stray)}</span>
       <span class="pill">${(r.ms/1000).toFixed(1)} s</span>`;
     const order=r.threadIdx.map((t,i)=>i).sort((a,b)=>r.counts[b]-r.counts[a]);

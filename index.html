@@ -6246,7 +6246,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v829';
+window.PATTERNLY_BUILD='v830';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -18416,6 +18416,7 @@ function pjLoadIntoEditor(d){
   if(d.sourceImage){
     const im=new Image();
     im.onload=()=>{
+      if(currentProjectId!==d.id) return; // v830: another design was opened meanwhile, its photo must not change
       uploadedImg=im;
       const ul=document.getElementById('upload-label'); if(ul) ul.textContent='✅ photo (from save)';
       const cs=document.getElementById('clear-image-section'); if(cs) cs.style.display='';
@@ -47534,6 +47535,154 @@ body.dark #knc .kn-intro,body.dark #knc .kn-meta,body.dark #knc .kn-empty,body.d
   var ws=document.getElementById('trk-workspace'), v=document.getElementById('trk-verify'), w=document.getElementById('trk-verify-wrap');
   if(ws){ var c=ws.closest('.calc-container'), a=function(){ if(c) c.classList.toggle('trk-ws-off',(ws.getAttribute('style')||'').indexOf('none')>=0); }; a(); new MutationObserver(a).observe(ws,{attributes:true,attributeFilter:['style']}); }
   if(v&&w){ var e=function(){ w.classList.toggle('is-empty',!v.hasChildNodes()); }; e(); new MutationObserver(e).observe(v,{childList:true}); }
+})();
+</script>
+<style id="ptb-style">
+/* v830: design tabs in the editor (computer screens): switch between several open designs */
+#ptb{--t-bg:#f3e8ea;--t-on:#fff;--t-ink:#2b2226;--t-mute:#6a5d63;--t-line:#e6d8db;--t-hov:#ebdde0;--t-acc:#8B1A2B;display:none;flex:0 0 auto;align-items:flex-end;gap:2px;height:40px;padding:0 10px;background:var(--t-bg);border-bottom:1px solid var(--t-line);font-family:'DM Sans',system-ui,sans-serif;position:relative;z-index:60;box-sizing:border-box}
+body.dark #ptb{--t-bg:#111;--t-on:#2d2d2d;--t-ink:#f1f0ef;--t-mute:#bdbab8;--t-line:#343434;--t-hov:#212121;--t-acc:#d0596c}
+@media (min-width:900px){ body.app-mode:not(.ptly-appui) #ptb{display:flex} }
+#ptb-list{display:flex;align-items:flex-end;gap:2px;min-width:0;flex:0 1 auto;overflow:hidden}
+.ptb-t{display:flex;align-items:center;min-width:64px;flex:0 1 auto;width:180px;height:34px;border-radius:9px 9px 0 0;color:var(--t-mute);box-sizing:border-box;border:1px solid transparent;border-bottom:0}
+.ptb-t:hover{background:var(--t-hov)}
+.ptb-t.on{background:var(--t-on);color:var(--t-ink);border-color:var(--t-line);box-shadow:inset 0 2px 0 var(--t-acc)}
+.ptb-n{flex:1;min-width:0;height:100%;border:0;background:none;color:inherit;font:600 13px 'DM Sans',system-ui,sans-serif;text-align:left;padding:0 4px 0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.ptb-x,#ptb-add{flex:0 0 auto;width:26px;height:26px;border:0;border-radius:7px;background:none;color:inherit;display:grid;place-items:center;cursor:pointer;padding:0}
+.ptb-x{margin-right:5px}
+.ptb-x:hover,#ptb-add:hover{background:var(--t-line)}
+#ptb-add{width:32px;height:30px;margin:0 0 3px 4px;color:var(--t-ink)}
+#ptb button:focus-visible{outline:2px solid var(--t-acc);outline-offset:-2px}
+#ptb-menu{display:none;position:absolute;top:38px;width:280px;max-height:min(420px,70vh);overflow:auto;background:var(--t-on);color:var(--t-ink);border:1px solid var(--t-line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px;z-index:900}
+#ptb-menu.on{display:block}
+#ptb-menu button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:none;color:inherit;font:600 13.5px 'DM Sans',system-ui,sans-serif;text-align:left;padding:9px 10px;border-radius:8px;cursor:pointer}
+#ptb-menu button:hover{background:var(--t-hov)}
+#ptb-menu button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ptb-menu small{color:var(--t-mute);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+#ptb-menu hr{border:0;border-top:1px solid var(--t-line);margin:6px 4px}
+body.ptb-busy #canvas-area{pointer-events:none;opacity:.55}
+</style>
+<script id="ptb-src">
+/* v830: design tabs. A tab is only the id of a saved design (My Patterns); every switch saves the open
+   design with saveToBrowser() and loads the other one with pjLoadIntoEditor(), so storage and account sync
+   work exactly as before. Undo history and position of each tab are kept in memory while the page is open. */
+(function(){
+  var KEY='patternly_ed_tabs', busy=false, sig='', hist={}, strip, list, menu;
+  var S={
+    en:{add:'Open another design',blank:'New blank design',all:'All my designs',close:'Close tab',nosave:'This design could not be saved, so it stays open.'},
+    fr:{add:'Ouvrir un autre modèle',blank:'Nouveau modèle vierge',all:'Tous mes modèles',close:'Fermer l’onglet',nosave:'Ce modèle n’a pas pu être enregistré, il reste ouvert.'},
+    de:{add:'Weiteres Muster öffnen',blank:'Neues leeres Muster',all:'Alle meine Muster',close:'Tab schließen',nosave:'Dieses Muster konnte nicht gespeichert werden und bleibt geöffnet.'},
+    nl:{add:'Nog een ontwerp openen',blank:'Nieuw leeg ontwerp',all:'Al mijn ontwerpen',close:'Tabblad sluiten',nosave:'Dit ontwerp kon niet worden opgeslagen en blijft open.'},
+    ru:{add:'Открыть другую схему',blank:'Новая пустая схема',all:'Все мои схемы',close:'Закрыть вкладку',nosave:'Не удалось сохранить схему, она остаётся открытой.'},
+    uk:{add:'Відкрити іншу схему',blank:'Нова порожня схема',all:'Усі мої схеми',close:'Закрити вкладку',nosave:'Не вдалося зберегти схему, вона залишається відкритою.'},
+    es:{add:'Abrir otro diseño',blank:'Nuevo diseño en blanco',all:'Todos mis diseños',close:'Cerrar pestaña',nosave:'No se pudo guardar este diseño, así que sigue abierto.'},
+    it:{add:'Apri un altro schema',blank:'Nuovo schema vuoto',all:'Tutti i miei schemi',close:'Chiudi scheda',nosave:'Impossibile salvare questo schema, quindi resta aperto.'}
+  };
+  function tx(k){ var l='en'; try{ l=String(localStorage.getItem('pl_lang')||document.documentElement.lang||'en').slice(0,2); }catch(e){} return (S[l]||S.en)[k]; }
+  function read(){ try{ var v=JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v)?v.filter(function(x){ return typeof x==='string'; }):[]; }catch(e){ return []; } }
+  var tabs=read();                       // ids in order; '' = the open design before its first save
+  function write(){ try{ localStorage.setItem(KEY,JSON.stringify(tabs.filter(Boolean))); }catch(e){} }
+  function inEditor(){ return document.body.classList.contains('app-mode'); }
+  function cur(){ return currentProjectId||''; }
+  function recs(){ return pjLoadAll(); }
+  function rec(id){ return recs().find(function(p){ return p.id===id; }); }
+  function isBlank(){ return !lines.length && !knots.length && !(layers&&layers.length>1) && !grid.some(function(r){ return r.some(function(v){ return v!==null&&v!==undefined; }); }); }
+
+  function sync(){
+    if(!strip||busy||!inEditor()) return;
+    var c=cur();
+    if(_pjReady) tabs=tabs.filter(function(id){ return id===''||id===c||!!rec(id); });   // deleted designs lose their tab
+    var u=tabs.indexOf('');
+    if(tabs.indexOf(c)<0){ if(u>=0) tabs[u]=c; else tabs.push(c); }
+    else if(c && u>=0) tabs.splice(u,1);
+    var names=tabs.map(function(id){ if(id===c) return document.getElementById('pattern-name').value||'My Pattern'; var r=rec(id); return (r&&r.name)||'My Pattern'; });
+    var s=JSON.stringify([tabs,names,c,tx('close')]); if(s===sig) return; sig=s; write();
+    list.textContent='';
+    tabs.forEach(function(id,i){
+      var t=document.createElement('div'); t.className='ptb-t'+(id===c?' on':'');
+      var n=document.createElement('button'); n.className='ptb-n'; n.type='button'; n.textContent=names[i]; n.title=names[i]; if(id===c) n.setAttribute('aria-current','true');
+      n.onclick=function(){ go(id); };
+      t.appendChild(n);
+      if(tabs.length>1){
+        var x=document.createElement('button'); x.className='ptb-x'; x.type='button'; x.title=tx('close'); x.setAttribute('aria-label',tx('close')+': '+names[i]);
+        x.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+        x.onclick=function(){ shut(id); }; t.appendChild(x);
+        t.addEventListener('auxclick',function(e){ if(e.button===1){ e.preventDefault(); shut(id); } });
+      }
+      list.appendChild(t);
+    });
+    var add=document.getElementById('ptb-add'); add.title=tx('add'); add.setAttribute('aria-label',tx('add'));
+  }
+
+  // Put the open design away safely. false = it could not be saved, so nothing may replace it.
+  function park(){
+    var c=cur();
+    if(!c && isBlank()){ tabs=tabs.filter(Boolean); return true; }      // an empty new design leaves nothing to keep
+    if(!c || pjIsDirty()){
+      var ok=false; try{ ok=_pjReady && saveToBrowser()!==false; }catch(e){ console.error(e); }
+      if(!ok){ toast('⚠ '+tx('nosave')); return false; }
+    }
+    c=cur(); var u=tabs.indexOf('');                                    // autosave may have given it its id already
+    if(tabs.indexOf(c)<0){ if(u>=0) tabs[u]=c; else tabs.push(c); }
+    var r=rec(c), a=document.getElementById('canvas-area');
+    hist[c]={at:r&&r.savedAt,u:undoStack.slice(),r:redoStack.slice(),z:zoomIdx,x:a?a.scrollLeft:0,y:a?a.scrollTop:0};
+    return true;
+  }
+  function timed(p,ms){ return Promise.race([p,new Promise(function(ok){ setTimeout(ok,ms); })]); }
+  async function load(id){
+    try{                                                                  // edited on another device: take the newer copy
+      if(edpEnabled()){ var info=await timed(edpList(),1500), l=rec(id), it=info&&Array.isArray(info.items)&&info.items.find(function(x){ return x.id===id; });
+        if(it && (it.savedAt||0)>((l&&l.savedAt)||0)) await edpPullOne(id); }
+    }catch(e){}
+    var d=rec(id); if(!d) return false;
+    var say=window.toast; window.toast=function(){};
+    try{ pjLoadIntoEditor(d); } finally { window.toast=say; }
+    undoStack=[]; redoStack=[];
+    var h=hist[id], a=document.getElementById('canvas-area');
+    if(h && h.at===d.savedAt){ undoStack=h.u; redoStack=h.r; zoomIdx=h.z; applyZoom(); if(a){ a.scrollLeft=h.x; a.scrollTop=h.y; } }
+    else editorFitZoom();
+    return true;
+  }
+  async function run(fn){
+    if(busy) return; busy=true; document.body.classList.add('ptb-busy'); closeMenu();
+    try{ await fn(); }catch(e){ console.error(e); }
+    finally{ busy=false; document.body.classList.remove('ptb-busy'); sig=''; sync(); }
+  }
+  function go(id){ if(id===cur()) return; return run(async function(){ await pjHydrate(); if(park()){ if(!(await load(id))) tabs=tabs.filter(function(t){ return t!==id; }); else if(tabs.indexOf(id)<0) tabs.push(id); } }); }
+  function shut(id){
+    if(id!==cur()){ tabs=tabs.filter(function(t){ return t!==id; }); delete hist[id]; sig=''; return sync(); }
+    return run(async function(){
+      await pjHydrate();
+      var i=tabs.indexOf(id), next=tabs[i+1]||tabs[i-1]; if(!next||!park()) return;
+      var was=cur(); if(await load(next)){ tabs=tabs.filter(function(t){ return t!==was&&t!==''; }); delete hist[was]; }
+    });
+  }
+  function blank(){ return run(async function(){ await pjHydrate(); if(!cur()&&isBlank()) return; if(park()){ pjNewPattern(); undoStack=[]; redoStack=[]; tabs.push(''); } }); }
+  function closeMenu(){ if(menu) menu.classList.remove('on'); }
+  function openMenu(){
+    if(menu.classList.contains('on')) return closeMenu();
+    menu.textContent='';
+    function row(label,sub,fn){ var b=document.createElement('button'); b.type='button'; var s=document.createElement('span'); s.textContent=label; b.appendChild(s); if(sub){ var m=document.createElement('small'); m.textContent=sub; b.appendChild(m); } b.onclick=fn; menu.appendChild(b); }
+    row(tx('blank'),'',blank);
+    var rest=recs().filter(function(p){ return tabs.indexOf(p.id)<0; }).sort(function(a,b){ return (b.savedAt||0)-(a.savedAt||0); }).slice(0,10);
+    if(rest.length) menu.appendChild(document.createElement('hr'));
+    rest.forEach(function(p){ row(p.name||'My Pattern',(p.cols|0)+' × '+(p.rows|0),function(){ go(p.id); }); });
+    menu.appendChild(document.createElement('hr'));
+    row(tx('all'),'',function(){ closeMenu(); goProjects(); });
+    var add=document.getElementById('ptb-add'); menu.style.left=Math.max(8,Math.min(add.offsetLeft,strip.clientWidth-292))+'px';
+    menu.classList.add('on');
+  }
+  function init(){
+    var top=document.getElementById('topbar'); if(!top) return;
+    strip=document.createElement('div'); strip.id='ptb';
+    strip.innerHTML='<div id="ptb-list"></div><button id="ptb-add" type="button" aria-haspopup="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><div id="ptb-menu"></div>';
+    top.insertAdjacentElement('afterend',strip);
+    list=strip.querySelector('#ptb-list'); menu=strip.querySelector('#ptb-menu');
+    strip.querySelector('#ptb-add').onclick=function(e){ e.stopPropagation(); openMenu(); };
+    document.addEventListener('click',function(e){ if(!menu.contains(e.target)) closeMenu(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeMenu(); });
+    setInterval(sync,700); sync();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
 </body>
