@@ -6246,7 +6246,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v828';
+window.PATTERNLY_BUILD='v829';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -35040,6 +35040,52 @@ async function pjImportOxsFile(f){
     });
   }catch(err){ console.error(err); toast('⚠ '+err.message); }
 }
+
+// v829: a draft made in the Pattern Assistant (Studio, Luca-S team) opens straight in the editor.
+// The assistant leaves it in this browser as "pa_draft" and opens the editor with ?padraft=1.
+function pjOpenAssistantDraft(){
+  let raw=null;
+  try{ raw=localStorage.getItem('pa_draft'); if(raw) localStorage.removeItem('pa_draft'); }catch(e){}
+  if(!raw) return false;
+  try{
+    const d=JSON.parse(raw), W=d.W|0, H=d.H|0;
+    if(!(W>0&&H>0&&W<=2000&&H<=2000)||!Array.isArray(d.pal)||typeof d.idx!=='string') throw new Error('The draft could not be read.');
+    const bin=atob(d.idx);
+    if(bin.length!==W*H) throw new Error('The draft is incomplete.');
+    const name=String(d.name||'Assistant draft').slice(0,40);
+    pjGuardedLeave(()=>{
+      if(d.brand && PALETTES[d.brand] && d.brand!==currentBrand){
+        currentBrand=d.brand;
+        const sel=document.getElementById('brand-select'); if(sel) sel.value=d.brand;
+        const ib=document.getElementById('img-brand-select'); if(ib) ib.value=d.brand;
+        const bl=document.getElementById('brand-label'); if(bl) bl.textContent=PALETTES[d.brand].name;
+        if(typeof libSelection!=='undefined') libSelection.clear();
+        if(typeof updateLibAddBar==='function') updateLibAddBar();
+      }
+      pjNewPattern(name);
+      initGrid(W,H);
+      const cr=document.getElementById('cols-range'), rr=document.getElementById('rows-range');
+      if(cr){ if(W>+cr.max) cr.max=W; cr.value=W; const v=document.getElementById('cols-val'); if(v) v.textContent=W; }
+      if(rr){ if(H>+rr.max) rr.max=H; rr.value=H; const v=document.getElementById('rows-val'); if(v) v.textContent=H; }
+      const map=d.pal.map(c=>closestPaletteIdxP(c[0]|0,c[1]|0,c[2]|0)), used=new Set();
+      for(let y=0;y<H;y++){ const row=grid[y]; for(let x=0;x<W;x++){ const pi=map[bin.charCodeAt(y*W+x)]; if(pi!==undefined){ row[x]=pi; used.add(pi); } } }
+      workingPalette=new Set(used);
+      buildWorkingPalette(); buildPalette();
+      const first=[...used][0]; if(first!==undefined) setActiveColor(first);
+      render();
+      if(typeof updateColourCount==='function') updateColourCount();
+      requestAnimationFrame(()=>{ try{ editorFitZoom(); }catch(e){} });
+      toast(`Opened ${name}: ${W}×${H} · ${used.size} ${PALETTES[currentBrand].name} colours`);
+    });
+    return true;
+  }catch(err){ console.error(err); toast('⚠ '+err.message); return false; }
+}
+window.addEventListener('load',function(){
+  let want=false; try{ want=new URLSearchParams(location.search).has('padraft'); }catch(e){}
+  if(!want) return;
+  try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){}
+  setTimeout(pjOpenAssistantDraft,300);
+});
 
 function pjNewPattern(name){
   const _pn=document.getElementById('pattern-name');

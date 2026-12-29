@@ -59,7 +59,7 @@ button:disabled{opacity:.5;cursor:default}
 <body>
 <div class="wrap">
   <h1>Pattern Assistant <span class="tag">Preview</span></h1>
-  <p class="lead">Drop one or more design pictures. Each one becomes a first-draft chart: fewer colours, clean edges, almost no confetti. Download the draft and open it in the Patternly editor for the final artistic touches.</p>
+  <p class="lead">Drop one or more design pictures. Each one becomes a first-draft chart: fewer colours, clean edges, almost no confetti. Open the draft in the Patternly editor for the final artistic touches.</p>
 
   <div class="bar">
     <div class="fld"><label for="pa-w">Width (stitches)</label><input id="pa-w" type="number" min="40" max="600" value="250"></div>
@@ -351,10 +351,11 @@ self.onmessage=e=>{ try{ const r=run(e.data); self.postMessage({ok:true,id:e.dat
       <div class="views" hidden><div class="view"><span class="cap">Original picture</span><img alt=""></div>
       <div class="view"><span class="cap">Draft chart</span><canvas></canvas></div></div>
       <div class="colours" hidden></div>
-      <div class="acts" hidden><button class="dl">Download for Patternly editor (.oxs)</button><button class="ghost dlb">Download for XSPro (picture, .bmp)</button>
+      <div class="acts" hidden><button class="dl ope">Open in Editor</button><button class="ghost dl">Download for Patternly editor (.oxs)</button><button class="ghost dlb">Download for XSPro (picture, .bmp)</button>
       <label class="sw"><input type="checkbox" class="conf"> Show stray single stitches</label></div>`;
     el.querySelector('h2').textContent=it.file.name.replace(/\.[^.]+$/,'');
-    el.querySelector('.dl').onclick=()=>download(it);
+    el.querySelector('.ope').onclick=()=>openInEditor(it);
+    el.querySelector('.dl:not(.ope)').onclick=()=>download(it);
     el.querySelector('.dlb').onclick=()=>downloadBmp(it);
     el.querySelector('.conf').onchange=()=>draw(it);
     $('list').appendChild(el); return el;
@@ -424,6 +425,19 @@ self.onmessage=e=>{ try{ const r=run(e.data); self.postMessage({ok:true,id:e.dat
   function save(blob,name){
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }
+  // Open the draft straight in the Patternly editor (same browser): the chart is left as "pa_draft"
+  // and the editor is opened with ?padraft=1 (editor v829, pjOpenAssistantDraft)
+  function openInEditor(it){
+    const r=it.res, n=r.W*r.H; let bin='';
+    for(let i=0;i<n;i+=8192) bin+=String.fromCharCode.apply(null,Array.from(r.idx.subarray(i,Math.min(n,i+8192))));
+    const d={v:1,name:it.file.name.replace(/\.[^.]+$/,''),brand:it.brand,W:r.W,H:r.H,
+             pal:r.threadIdx.map(t=>{ const c=it.th[t]; return [c.r,c.g,c.b]; }),idx:btoa(bin)};
+    let base=location.href; try{ if(window.parent!==window) base=parent.location.href; }catch(e){}
+    try{ localStorage.setItem('pa_draft',JSON.stringify(d)); }
+    catch(e){ alert('This browser would not hand the draft to the editor. Use the download button instead.'); return; }
+    const w=window.open(new URL('./?padraft=1',base).href,'_blank');
+    if(!w) alert('The browser blocked the new tab. Allow pop-ups for this site, or use the download button.');
   }
   function downloadBmp(it){ save(new Blob([bmp(it)],{type:'image/bmp'}), it.file.name.replace(/\.[^.]+$/,'')+' draft '+it.res.W+'x'+it.res.H+' '+it.res.threadIdx.length+' colours.bmp'); }
   function download(it){
