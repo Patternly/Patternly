@@ -6254,7 +6254,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v844';
+window.PATTERNLY_BUILD='v845';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -45699,6 +45699,20 @@ body.dark #pwn .pwn-ic{background:#292929;color:#f0b3c0}
    nothing to tell, and nobody sees anything. */
 (function(){
   var NOTES=[
+    {id:'v845', notes:[
+      {icon:'palette',
+       t:{"en": "A fresh Pattern Editor", "fr": "Un éditeur de grilles tout neuf", "de": "Ein frischer Vorlagen-Editor", "nl": "Een frisse patrooneditor", "ru": "Обновлённый редактор схем", "uk": "Оновлений редактор схем", "es": "Un editor de patrones renovado", "it": "Un editor di schemi rinnovato"},
+       d:{"en": "Calmer colours, clearer menus, and your design always fits the screen. Tablets get a whole new layout.", "fr": "Des couleurs plus douces, des menus plus clairs, et votre création tient toujours à l’écran. Les tablettes ont une toute nouvelle disposition.", "de": "Ruhigere Farben, klarere Menüs, und dein Entwurf passt immer auf den Bildschirm. Tablets bekommen ein ganz neues Layout.", "nl": "Rustigere kleuren, duidelijkere menu’s, en je ontwerp past altijd op het scherm. Tablets krijgen een heel nieuwe indeling.", "ru": "Спокойные цвета, понятные меню, а рисунок всегда помещается на экране. На планшетах совсем новый вид.", "uk": "Спокійні кольори, зрозумілі меню, а малюнок завжди вміщується на екрані. На планшетах зовсім новий вигляд.", "es": "Colores más suaves, menús más claros, y tu diseño siempre cabe en la pantalla. Las tabletas estrenan una distribución totalmente nueva.", "it": "Colori più calmi, menu più chiari, e il tuo disegno sta sempre nello schermo. I tablet hanno una disposizione tutta nuova."}},
+      {icon:'check',
+       t:{"en": "Your next colour, one tap away", "fr": "La couleur suivante en un geste", "de": "Die nächste Farbe mit einem Tipp", "nl": "Je volgende kleur in één tik", "ru": "Следующий цвет в одно касание", "uk": "Наступний колір в один дотик", "es": "Tu próximo color, a un toque", "it": "Il prossimo colore con un tocco"},
+       d:{"en": "Finish a colour in the Tracker and it offers the nearest one still to stitch. The last stitch of a pattern gets a small celebration.", "fr": "Terminez une couleur dans le Tracker : il vous propose la plus proche qui reste à broder. Le dernier point d’une grille a droit à une petite fête.", "de": "Ist eine Farbe im Tracker fertig, schlägt er dir die nächstgelegene offene vor. Der letzte Stich einer Vorlage wird ein bisschen gefeiert.", "nl": "Is een kleur klaar in de Tracker, dan stelt hij de dichtstbijzijnde voor die nog moet. De laatste steek van een patroon krijgt een klein feestje.", "ru": "Закончите цвет в трекере, и он предложит ближайший из оставшихся. А последний крестик схемы мы немного отпразднуем.", "uk": "Закінчіть колір у трекері, і він запропонує найближчий із тих, що лишилися. А останній хрестик схеми ми трохи відсвяткуємо.", "es": "Al terminar un color en el Tracker, te propone el más cercano que falta. La última puntada de un patrón tiene su pequeña celebración.", "it": "Finisci un colore nel Tracker e ti propone il più vicino ancora da ricamare. L’ultimo punto di uno schema merita una piccola festa."}},
+      {icon:'sparkle',
+       t:{"en": "A softer dark mode", "fr": "Un mode sombre plus doux", "de": "Ein sanfterer Dunkelmodus", "nl": "Een zachtere donkere modus", "ru": "Более мягкая тёмная тема", "uk": "М’якша темна тема", "es": "Un modo oscuro más suave", "it": "Una modalità scura più morbida"},
+       d:{"en": "Every dark page is now a calm charcoal grey.", "fr": "Toutes les pages sombres sont maintenant d’un gris anthracite reposant.", "de": "Alle dunklen Seiten sind jetzt in ruhigem Anthrazitgrau.", "nl": "Alle donkere pagina’s zijn nu rustig antracietgrijs.", "ru": "Все тёмные страницы теперь спокойного угольно-серого цвета.", "uk": "Усі темні сторінки тепер спокійного вугільно-сірого кольору.", "es": "Todas las páginas oscuras son ahora de un gris carbón tranquilo.", "it": "Tutte le pagine scure sono ora di un grigio antracite riposante."}},
+      {icon:'speed',
+       t:{"en": "Quick drawing, no gaps", "fr": "Dessin rapide, sans trous", "de": "Schnell zeichnen, ohne Lücken", "nl": "Snel tekenen, zonder gaten", "ru": "Быстрое рисование без пропусков", "uk": "Швидке малювання без пропусків", "es": "Dibujo rápido, sin huecos", "it": "Disegno veloce, senza buchi"},
+       d:{"en": "Draw or erase as fast as you like in the editor: no square is skipped.", "fr": "Dessinez ou gommez aussi vite que vous voulez dans l’éditeur : aucune case n’est oubliée.", "de": "Zeichne oder radiere im Editor so schnell du willst: Kein Kästchen wird ausgelassen.", "nl": "Teken of gum in de editor zo snel je wilt: er wordt geen vakje overgeslagen.", "ru": "Рисуйте и стирайте в редакторе как угодно быстро: ни одна клетка не пропускается.", "uk": "Малюйте і стирайте в редакторі як завгодно швидко: жодна клітинка не пропускається.", "es": "Dibuja o borra tan rápido como quieras en el editor: no se salta ninguna casilla.", "it": "Disegna o cancella nell’editor veloce quanto vuoi: nessun quadretto viene saltato."}}
+    ]},
     {id:'v822', notes:[
       {icon:'palette',
        t:{"en": "New Tools and Colours menus", "fr": "Nouveaux menus Outils et Couleurs", "de": "Neue Menüs für Werkzeuge und Farben", "nl": "Nieuwe menu’s voor gereedschap en kleuren", "ru": "Новые меню инструментов и цветов", "uk": "Нові меню інструментів і кольорів", "es": "Nuevos menús de herramientas y colores", "it": "Nuovi menu strumenti e colori"},
