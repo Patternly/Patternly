@@ -6247,7 +6247,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v836';
+window.PATTERNLY_BUILD='v837';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -13127,7 +13127,25 @@ let bsDragCurrent = null;
 function isLineTool(t){ return t==='backstitch'||t==='longstitch'||t==='halfback'; }
 function isHalfStitch(t){ return t==='halfstitch_tl'||t==='halfstitch_tr'; }
 
+// v837: a fast mouse or finger skips squares between two events, which left gaps in the line. Free-hand tools now walk
+// the way from the last point to the new one (one step per square) and draw the picture once at the end.
+let _mvLast=null, _erWait=false;
+function moveInteraction(e){
+  const L=_mvLast, free=isDrawing && (activeTool==='draw'||activeTool==='erase'||activeTool==='brush'||activeTool==='confetti'||isHalfStitch(activeTool)||acMaskActive());
+  _mvLast=free?{x:e.clientX,y:e.clientY}:null;
+  if(free && L){
+    const step=canvas.getBoundingClientRect().width/COLS*0.9, dx=e.clientX-L.x, dy=e.clientY-L.y, n=Math.min(500,Math.ceil(Math.hypot(dx,dy)/step));
+    if(n>1){
+      const draw=render; render=function(){};
+      try{ for(let i=1;i<n;i++) moveStep({clientX:L.x+dx*i/n,clientY:L.y+dy*i/n,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey,metaKey:e.metaKey,target:e.target}); moveStep(e); }
+      finally{ render=draw; }
+      render(); return;
+    }
+  }
+  moveStep(e);
+}
 function startInteraction(e){
+  _mvLast={x:e.clientX,y:e.clientY}; _erWait=false;
   if(acMaskActive()){ isDrawing=true; acPaintMask(e); return; }
   if(activeTool==='pan') return;
   if(activeTool==='shape') return;
@@ -13176,13 +13194,13 @@ function startInteraction(e){
       if(idx>=0) lines.splice(idx,1);
       if(cell) applyTool(cell.r,cell.c,e);
       render();
-    }
+    } else { isDrawing=true; _erWait=true; }   // v837: started on empty fabric: erase what the drag reaches
     return;
   }
   const cell=cellAt(e);if(!cell)return;
   saveState();isDrawing=true;applyTool(cell.r,cell.c,e);
 }
-function moveInteraction(e){
+function moveStep(e){
   if(activeTool==='pan'||activeTool==='knot'||activeTool==='shape'||activeTool==='text') return;
   if(activeTool==='brush' && isDrawing){
     const cell=cellAt(e); if(!cell) return;
@@ -13217,8 +13235,14 @@ function moveInteraction(e){
     const sx=canvas.width/rect.width, sy=canvas.height/rect.height;
     const px=(e.clientX-rect.left)*sx, py=(e.clientY-rect.top)*sy;
     const idx=findLineNear(px,py);
-    if(idx>=0){ lines.splice(idx,1); render(); }
     const kidx=findKnotNear(px,py,Math.max(8,CELL*0.4));
+    if(_erWait){
+      const q=cellAt(e), h=Math.floor((window._brushSize||1)/2); let hit=idx>=0||kidx>=0;
+      if(q) for(let r=q.r-h;r<=q.r+h&&!hit;r++) for(let c=q.c-h;c<=q.c+h&&!hit;c++) hit=!!(grid[r]&&grid[r][c]!=null);
+      if(!hit) return;
+      _erWait=false; saveState();
+    }
+    if(idx>=0){ lines.splice(idx,1); render(); }
     if(kidx>=0){ knots.splice(kidx,1); render(); }
   }
   const cell=cellAt(e);if(cell)applyTool(cell.r,cell.c,e);
