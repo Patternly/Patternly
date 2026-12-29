@@ -6246,7 +6246,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v831';
+window.PATTERNLY_BUILD='v833';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -43015,9 +43015,16 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
   function colours(){
     try{
       var rp=$('right-panel'); if(!rp) return;
-      if(rp.classList.contains('collapsed')){ var rb=$('right-panel-btn'); if(rb) rb.click(); }
-      var t=rp.querySelector('.rp-tab[data-rp-tab="palette"]'); if(t) t.click();
+      // v833: a second click hides the palette again; before, a click did nothing while the palette was already open
+      var rb=$('right-panel-btn'), shown=coloursShown();
+      if(rb && (shown || rp.classList.contains('collapsed'))) rb.click();
+      if(!shown){ var t=rp.querySelector('.rp-tab[data-rp-tab="palette"]'); if(t) t.click(); }
+      sync();
     }catch(e){}
+  }
+  function coloursShown(){
+    var rp=$('right-panel'), t=rp && rp.querySelector('.rp-tab[data-rp-tab="palette"]');
+    return !!(t && !rp.classList.contains('collapsed') && t.classList.contains('active'));
   }
   function renderDock(){
     if(!built) return;
@@ -43078,6 +43085,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
         ob.classList.toggle('on',drawerOpen()); ob.style.display='';
       } else if(ob) ob.style.display='none';
       opts.classList.toggle('has', sel || !!DRAWER[t]);
+      var cb=dock.querySelector('button[data-a="colours"]'), cs=coloursShown(); if(cb){ cb.classList.toggle('on',cs); cb.setAttribute('aria-pressed',cs?'true':'false'); }
       var sw=$('pdd-sw'), ci=(typeof activeColorIdx!=='undefined')?activeColorIdx:null, pal=palette();
       if(sw){
         if(ci!=null && pal.indexOf(ci)>=0){ sw.style.background=colourHex(ci); sw.textContent=colourShortCode(ci); sw.title=colourLabel(ci); }
@@ -43115,6 +43123,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     }
     new MutationObserver(function(){ sync(); }).observe(document.body,{attributes:true,attributeFilter:['class']});
     var d=$('tools-drawer'); if(d) new MutationObserver(function(){ sync(); }).observe(d,{attributes:true,attributeFilter:['class']});
+    var rp=$('right-panel'); if(rp){ var ro=new MutationObserver(function(){ sync(); }); ro.observe(rp,{attributes:true,attributeFilter:['class']}); rp.querySelectorAll('.rp-tab').forEach(function(t){ ro.observe(t,{attributes:true,attributeFilter:['class']}); }); }
     var ca=$('canvas-area'); if(ca && window.ResizeObserver) new ResizeObserver(place).observe(ca);
     window.addEventListener('resize',sync);
     sync();
