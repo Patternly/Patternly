@@ -6254,7 +6254,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v843';
+window.PATTERNLY_BUILD='v844';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -40976,12 +40976,11 @@ body.dark #ped-menu button{color:#e6e6e6}body.dark #ped-menu button:active{backg
 body.dark #ped-menu hr{border-color:#333333}
 </style>
 <script id="ped-src">
-/* v843: phones on the website (820px and narrower) use the same editor as the app: body.plw-ph.
-   The app itself keeps body.ptly-appui and never gets this class. Colours for the website: plw-style. */
+/* v843: phones on the website (820px and narrower) use the same editor as the app. v844: the app has the same
+   neutral colours, so both carry body.plw-ph while the screen is 820px or narrower (look: phe-style). */
 function plPhoneEd(){ var c=document.body.classList; return c.contains('ptly-appui')||c.contains('plw-ph'); }
 (function(){
-  function isApp(){ try{ return (typeof plIsApp==='function'&&plIsApp())||/[?&]appui=1/.test(location.search); }catch(e){ return false; } }
-  function set(){ var v=!isApp()&&!document.body.classList.contains('ptly-appui')&&plNarrow(), c=document.body.classList; if(c.contains('plw-ph')!==v) c.toggle('plw-ph',v); }
+  function set(){ var v=plNarrow(), c=document.body.classList; if(c.contains('plw-ph')!==v) c.toggle('plw-ph',v); }
   set(); document.addEventListener('DOMContentLoaded',set); window.addEventListener('resize',set);
 })();
 (function(){
@@ -48629,10 +48628,10 @@ body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(init,0); }); else setTimeout(init,0);
 })();
 </script>
-<style id="plw-style">
-/* v843 – the phone website's editor: the app's layout (header, floating tool bar, sheets) in the calm neutral look of
-   the computer editor. Only body.plw-ph (website, 820px and narrower); the app keeps its own colours. The --px-* set and
-   the panel rules are the ones of pax-style (opposites where a part is drawn inverted in dark mode). */
+<style id="phe-style">
+/* v843/v844: the phone editor, website and app: header, floating tool bar and sheets in the calm neutral look of the
+   computer editor. Only body.plw-ph (820px and narrower). The --px-* set and the panel rules are the ones of pax-style
+   (opposites where a part is drawn inverted in dark mode). */
 @media (max-width:820px){
 body.plw-ph{--px-cv:#ebebee;--px-ch:#fafafb;--px-cd:#ffffff;--px-tl:#efeff2;--px-hv:#e4e4e8;--px-ln:#dedee3;--px-ink:#1d1d1f;--px-mu:#65656b;--px-ac:#8B1A2B;--px-sf:#f6e6e9;--px-fl:#8B1A2B;--px-seg:#ffffff;--px-sh:0 8px 28px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.12);--px-f:'DM Sans',-apple-system,system-ui,sans-serif}
 body.plw-ph.dark{--px-cv:#111111;--px-ch:#1b1b1b;--px-cd:#242424;--px-tl:#2d2d2d;--px-hv:#3a3a3a;--px-ln:#343434;--px-ink:#f1f0ef;--px-mu:#a9a7a5;--px-ac:#f2a9b4;--px-sf:#44242a;--px-fl:#a8344a;--px-seg:#4a4a4a;--px-sh:0 10px 32px rgba(0,0,0,.55),0 0 0 .5px rgba(255,255,255,.14)}
@@ -48743,13 +48742,13 @@ body:is(#_#_#_,.plw-ph) :is(#right-panel,#right-panel.psh-full,#sidebar,#sidebar
 body:is(#_#_#_,.plw-ph) :is(#tools-drawer,#tools-drawer.psh-full){max-height:calc(100dvh - var(--psh-top,58px))!important}
 body:is(#_#_#_,.plw-ph) #export-panel{max-height:88dvh!important;border-radius:20px 20px 0 0!important}
 /* header, tool bar, recent colours, menu */
-body:is(#_#_#_,.plw-ph) #ped-top{background:color-mix(in srgb,var(--px-ch) 94%,transparent);border-bottom:1px solid var(--px-ln);box-shadow:none;font-family:var(--px-f)}
+body:is(#_#_#_,.plw-ph) #ped-top{background:var(--px-ch);background:color-mix(in srgb,var(--px-ch) 94%,transparent);border-bottom:1px solid var(--px-ln);box-shadow:none;font-family:var(--px-f)}
 body:is(#_#_#_,.plw-ph) #ped-top button{color:var(--px-ink)}
 body:is(#_#_#_,.plw-ph) #ped-top button:active{background:var(--px-tl)}
 body:is(#_#_#_,.plw-ph) #ped-top .nm b{color:var(--px-ink);font-weight:650}
 body:is(#_#_#_,.plw-ph) #ped-top .nm small{color:var(--px-mu)}
 body:is(#_#_#_,.plw-ph) #ped-top #ped-export{background:var(--px-fl);color:#fff;font-weight:600;border-radius:10px}
-body:is(#_#_#_,.plw-ph) :is(#ped-dock,#ped-recent,#ped-menu){border:0;background:color-mix(in srgb,var(--px-cd) 95%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--px-sh);font-family:var(--px-f)}
+body:is(#_#_#_,.plw-ph) :is(#ped-dock,#ped-recent,#ped-menu){border:0;background:var(--px-cd);background:color-mix(in srgb,var(--px-cd) 95%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--px-sh);font-family:var(--px-f)}
 body:is(#_#_#_,.plw-ph) #ped-dock button{color:var(--px-mu);font-weight:500}
 body:is(#_#_#_,.plw-ph) #ped-dock button.on{background:var(--px-sf);color:var(--px-ac);font-weight:600}
 body:is(#_#_#_,.plw-ph) #ped-dock .sw{border-color:var(--px-cd);box-shadow:0 0 0 1px var(--px-ln)}
@@ -48763,7 +48762,7 @@ body:is(#_#_#_,.plw-ph.dark) #ped-menu .danger,body:is(#_#_#_,.plw-ph.dark) #ped
 /* fabric area and zoom */
 body:is(#_#_#_,.plw-ph) #app{background:var(--px-cv)!important}
 body:is(#_#_#_,.plw-ph) #canvas-area{background:var(--px-cv)!important}
-body:is(#_#_#_,.plw-ph) #zoom-controls{background:color-mix(in srgb,var(--px-cd) 95%,transparent)!important;border:0!important;box-shadow:var(--px-sh)!important}
+body:is(#_#_#_,.plw-ph) #zoom-controls{background:var(--px-cd)!important;background:color-mix(in srgb,var(--px-cd) 95%,transparent)!important;border:0!important;box-shadow:var(--px-sh)!important}
 body:is(#_#_#_,.plw-ph) #zoom-controls .zoom-btn{color:var(--px-ink)!important}body:is(#_#_#_,.plw-ph) #zoom-controls .zoom-btn svg{stroke:var(--px-ink)!important}
 body:is(#_#_#_,.plw-ph) #zoom-label-float{color:var(--px-mu)!important}
 /* sheets */
@@ -48798,6 +48797,13 @@ body:is(#_#_#_,.plw-ph) #edit-history-panel{border:0!important;border-radius:16p
 body:is(#_#_#_,.plw-ph) #ped-menu{max-height:calc(100dvh - 70px);overflow-y:auto}
 /* phone held sideways: the whole View sheet scrolls, not only its lower part */
 @media (max-height:520px){body:is(#_#_#_,.plw-ph) #view-drawer{overflow-y:auto!important}body:is(#_#_#_,.plw-ph) #view-drawer>*{flex:none!important}body:is(#_#_#_,.plw-ph) #view-drawer-scroll{overflow:visible!important;height:auto!important}}
+/* v844: the history list and the fabric count box in dark mode */
+body.plw-ph.dark.app-mode #edit-history-panel{--px-cv:#eeeeee;--px-ch:#e4e4e4;--px-cd:#dbdbdb;--px-tl:#d2d2d2;--px-hv:#c5c5c5;--px-ln:#cbcbcb;--px-ink:#100f0e;--px-mu:#595755;--px-ac:#7e3540;--px-sf:#edcdd3;--px-fl:#ff96ac;--px-seg:#b5b5b5;--px-sh:0 10px 32px rgba(255,255,255,.55),0 0 0 .5px rgba(0,0,0,.14)}
+body:is(#_#_#_,.plw-ph.dark) #edit-history-panel{background:var(--px-cd)!important}
+body:is(#_#_#_,.plw-ph.dark) #edit-history-panel .eh-item{color:var(--px-ink)!important}
+body:is(#_#_#_,.plw-ph.dark) #edit-history-panel .eh-item.eh-current{background:var(--px-sf)!important;color:var(--px-ac)!important;filter:none!important}
+body:is(#_#_#_,.plw-ph.dark) #edit-history-panel .eh-n{color:var(--px-mu)!important}
+body:is(#_#_#_,.plw-ph.dark) #sidebar .fabric-trigger{filter:none!important}
 }
 </style>
 </body>
