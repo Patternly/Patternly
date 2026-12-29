@@ -518,6 +518,7 @@ self.onmessage=e=>{ try{ const r=run(e.data); self.postMessage({ok:true,id:e.dat
   }
   // Inside Partner Studio (#studio): no own title, Studio's light look, and the frame follows our height
   if(location.hash==='#studio'){
+    try{ localStorage.setItem('patternly_team','1'); }catch(e){}   // editor v831: the team keeps up to 20 designs in this browser
     document.documentElement.setAttribute('data-theme','light'); document.body.classList.add('embed');
     const tell=()=>{ try{ parent.postMessage({pa:'height',h:Math.ceil(document.documentElement.getBoundingClientRect().height)+8},'*'); }catch(e){} };
     if(window.ResizeObserver) new ResizeObserver(tell).observe(document.body); window.addEventListener('load',tell); tell();

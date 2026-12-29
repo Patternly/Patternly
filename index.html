@@ -6246,7 +6246,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v830';
+window.PATTERNLY_BUILD='v831';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -18325,7 +18325,13 @@ async function edpAfterRender(wrap){
 // signed in through the shop), the free cap applies — the safe default, and a
 // signed-in Plus member is re-checked the moment their status resolves.
 const PJ_CAP_FREE = 10, PJ_CAP_PLUS = 10;
+// v831: the Luca-S design team keeps up to 20 designs. The Pattern Assistant (opened only by
+// signed-in team users in the Studio) leaves 'patternly_team' in this browser. Every save writes
+// the whole list, so a much higher number makes the editor stutter (50 designs = 0.6 s a save).
+const PJ_CAP_TEAM = 20;
+function pjIsTeam(){ try{ return localStorage.getItem('patternly_team')==='1'; }catch(e){ return false; } }
 function pjSlotCap(){
+  if(pjIsTeam()) return PJ_CAP_TEAM;
   const a=(typeof lucasAuth==='function')?lucasAuth():null;
   return (a && a.plus) ? PJ_CAP_PLUS : PJ_CAP_FREE;
 }
@@ -35221,7 +35227,7 @@ function pjRenameProject(id){
 }
 function pjDuplicateProject(id){
   const list=pjLoadAll();
-  if(list.length>=10){ toast('All 10 slots are full — delete one first'); return; }
+  const cap=pjSlotCap(); if(list.length>=cap){ toast('All '+cap+' slots are full — delete one first'); return; }
   const d=list.find(p=>p.id===id); if(!d){ toast('Pattern not found'); return; }
   let copy; try{ copy=JSON.parse(JSON.stringify(d)); }catch(e){ toast('Could not duplicate'); return; }
   copy.id='pj_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
