@@ -6254,7 +6254,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v841';
+window.PATTERNLY_BUILD='v842';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -48227,7 +48227,8 @@ body:is(#_#_#_,.pdd-on) #tools-drawer #tp-effect-menu{position:static!important;
   function menus(t){ MENUS.forEach(function(m){ var e=document.querySelector(m[0]); if(!e||!e.classList.contains(m[1])) return; if(t&&(e.contains(t)||(m[2]&&t.closest&&t.closest(m[2])))) return; e.classList.remove(m[1]); }); }
   function state(){
     if(!on()){ if(was){ was=null; home(); } return; }
-    if(!was){ was={l:leftOpen(),r:shown()}; sweep(); }
+    // the design was loaded before the editor was on screen: fit it now, or its right side ends up behind the edge
+    if(!was){ was={l:leftOpen(),r:shown()}; sweep(); window._paxFit=true; fit(); setTimeout(function(){ if(on()&&window._paxFit) fit(); },120); }
     var l=leftOpen(), r=shown();
     // Up to 1100px there is no room for a panel on both sides: the one opened last stays.
     if(innerWidth<=1100){
@@ -48308,7 +48309,7 @@ body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)
 </style>
 <script id="pfn-src">
 (function(){
-  /* v841: Finish tools (computer editor): select an object, recolour / merge / tidy inside it, tidy brush. */
+  /* v842: Finish tools (computer editor): select an object, recolour / merge / tidy inside it, tidy brush. */
   // ---- pure helpers (no page access): colours are Lab triples, g = Int16Array of colour numbers (-1 = empty) ----
   function lab(r,g,b){
     function f(u){ u/=255; return u<=0.04045?u/12.92:Math.pow((u+0.055)/1.055,2.4); }
