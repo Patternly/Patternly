@@ -6246,7 +6246,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v833';
+window.PATTERNLY_BUILD='v834';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -47556,7 +47556,9 @@ body.dark #knc .kn-intro,body.dark #knc .kn-meta,body.dark #knc .kn-empty,body.d
 /* v830: design tabs in the editor (computer screens): switch between several open designs */
 #ptb{--t-bg:#f3e8ea;--t-on:#fff;--t-ink:#2b2226;--t-mute:#6a5d63;--t-line:#e6d8db;--t-hov:#ebdde0;--t-acc:#8B1A2B;display:none;flex:0 0 auto;align-items:flex-end;gap:2px;height:40px;padding:0 10px;background:var(--t-bg);border-bottom:1px solid var(--t-line);font-family:'DM Sans',system-ui,sans-serif;position:relative;z-index:60;box-sizing:border-box}
 body.dark #ptb{--t-bg:#111;--t-on:#2d2d2d;--t-ink:#f1f0ef;--t-mute:#bdbab8;--t-line:#343434;--t-hov:#212121;--t-acc:#d0596c}
-@media (min-width:900px){ body.app-mode:not(.ptly-appui) #ptb{display:flex} }
+@media (min-width:900px){ body.app-mode:not(.ptly-appui) #ptb{display:flex}
+  /* v834: the header must sit above this row (z-index 60), or its open menus end up behind it */
+  body.app-mode:not(.ptly-appui) #topbar{z-index:70} }
 #ptb-list{display:flex;align-items:flex-end;gap:2px;min-width:0;flex:0 1 auto;overflow:hidden}
 .ptb-t{display:flex;align-items:center;min-width:64px;flex:0 1 auto;width:180px;height:34px;border-radius:9px 9px 0 0;color:var(--t-mute);box-sizing:border-box;border:1px solid transparent;border-bottom:0}
 .ptb-t:hover{background:var(--t-hov)}
