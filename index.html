@@ -6254,7 +6254,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v840';
+window.PATTERNLY_BUILD='v841';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -48303,11 +48303,12 @@ body.pdd-on.pdr-open:has(#sidebar[data-pdr-g="finish"]) #pdd-opts{display:none!i
 #pfn-swatch{width:26px;height:26px;border-radius:7px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 body.dark.app-mode #pfn-swatch{filter:invert(1) hue-rotate(180deg)}
 body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)!important;color:var(--px-ac)!important;font-weight:600}
+#rp-pane-palette .pfn-new{outline:2.5px solid #ffb300!important;outline-offset:1px}
 #pfn-ring{display:none;position:fixed;z-index:6500;pointer-events:none;border:2px solid #8B1A2B;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.8);transform:translate(-50%,-50%);box-sizing:border-box}
 </style>
 <script id="pfn-src">
 (function(){
-  /* v840: Finish tools (computer editor): select an object, recolour / merge / tidy inside it, tidy brush. */
+  /* v841: Finish tools (computer editor): select an object, recolour / merge / tidy inside it, tidy brush. */
   // ---- pure helpers (no page access): colours are Lab triples, g = Int16Array of colour numbers (-1 = empty) ----
   function lab(r,g,b){
     function f(u){ u/=255; return u<=0.04045?u/12.92:Math.pow((u+0.055)/1.055,2.4); }
@@ -48464,6 +48465,14 @@ body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)
     var i=0; for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){ var v=g[i++]; if(v>=0) grid[r][c]=v; }
     var now=usedAll(), w=new Set(); workingPalette.forEach(function(k){ if(now.has(k)||!before.has(k)) w.add(k); }); now.forEach(function(k){ w.add(k); });
     now.forEach(function(k){ if(!before.has(k)) mine.add(k); }); workingPalette=w; render(); buildWorkingPalette(); if(typeof updateColourCount==='function') updateColourCount(); status();
+    var add=[]; now.forEach(function(k){ if(!before.has(k)) add.push(k); }); if(add.length) show(add);
+  }
+  // new threads land at the end of the palette on the right: bring them into view and mark them for a moment
+  function show(add){
+    var it=getSortedPaletteItems(), el=document.querySelectorAll('#rp-pane-palette :is(.wp-swatch,.wp-list-item,.wp-compact-item)'), first=null;
+    it.forEach(function(k,i){ if(add.indexOf(k)<0||!el[i]) return; el[i].classList.add('pfn-new'); first=first||el[i]; });
+    if(first&&first.offsetParent){ first.scrollIntoView({block:'center'}); }
+    setTimeout(function(){ document.querySelectorAll('.pfn-new').forEach(function(e){ e.classList.remove('pfn-new'); }); },3500);
   }
 
   // after an undo the threads these tools had added leave the palette again
@@ -48601,7 +48610,7 @@ body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)
     var dr=window.drawSelectionOverlay; window.drawSelectionOverlay=function(){ try{ solid(); }catch(e){} return dr.apply(this,arguments); };
     var st=window.setActiveTool; window.setActiveTool=function(t,o){ if(on&&!own&&t!=='pan'){ on=false; down=null; $('pfn-ring').style.display='none'; if(shown()&&window.pdrOpen) pdrOpen(''); } return st.apply(this,arguments); };
     var ac=window.setActiveColor; window.setActiveColor=function(){ var v=ac.apply(this,arguments); if(on) status(); return v; };
-    ['doUndo','doRedo','pjLoadIntoEditor'].forEach(function(n){ var f=window[n]; if(typeof f==='function') window[n]=function(){ var v=f.apply(this,arguments); if(n==='pjLoadIntoEditor'){ last=null; base=null; } if(n==='doUndo'&&mine.size) setTimeout(prune,0); if(on) setTimeout(status,0); return v; }; });
+    ['doUndo','doRedo','pjLoadIntoEditor'].forEach(function(n){ var f=window[n]; if(typeof f==='function') window[n]=function(){ var v=f.apply(this,arguments); if(n==='pjLoadIntoEditor'){ last=null; base=null; } if((n==='doUndo'||n==='doRedo')&&mine.size) setTimeout(prune,0); if(on) setTimeout(status,0); return v; }; });
     if(typeof window.plApplyLang==='function'){ var al=window.plApplyLang; window.plApplyLang=function(){ var v=al.apply(this,arguments); if($('pfn')._l!==lang()) fill(); return v; }; }
   }
   window.pfnCore={tidy:tidy,counts:counts,closest:closest,remap:remap};

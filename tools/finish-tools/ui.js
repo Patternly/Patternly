@@ -16,6 +16,14 @@
     var i=0; for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){ var v=g[i++]; if(v>=0) grid[r][c]=v; }
     var now=usedAll(), w=new Set(); workingPalette.forEach(function(k){ if(now.has(k)||!before.has(k)) w.add(k); }); now.forEach(function(k){ w.add(k); });
     now.forEach(function(k){ if(!before.has(k)) mine.add(k); }); workingPalette=w; render(); buildWorkingPalette(); if(typeof updateColourCount==='function') updateColourCount(); status();
+    var add=[]; now.forEach(function(k){ if(!before.has(k)) add.push(k); }); if(add.length) show(add);
+  }
+  // new threads land at the end of the palette on the right: bring them into view and mark them for a moment
+  function show(add){
+    var it=getSortedPaletteItems(), el=document.querySelectorAll('#rp-pane-palette :is(.wp-swatch,.wp-list-item,.wp-compact-item)'), first=null;
+    it.forEach(function(k,i){ if(add.indexOf(k)<0||!el[i]) return; el[i].classList.add('pfn-new'); first=first||el[i]; });
+    if(first&&first.offsetParent){ first.scrollIntoView({block:'center'}); }
+    setTimeout(function(){ document.querySelectorAll('.pfn-new').forEach(function(e){ e.classList.remove('pfn-new'); }); },3500);
   }
 
   // after an undo the threads these tools had added leave the palette again
@@ -153,7 +161,7 @@
     var dr=window.drawSelectionOverlay; window.drawSelectionOverlay=function(){ try{ solid(); }catch(e){} return dr.apply(this,arguments); };
     var st=window.setActiveTool; window.setActiveTool=function(t,o){ if(on&&!own&&t!=='pan'){ on=false; down=null; $('pfn-ring').style.display='none'; if(shown()&&window.pdrOpen) pdrOpen(''); } return st.apply(this,arguments); };
     var ac=window.setActiveColor; window.setActiveColor=function(){ var v=ac.apply(this,arguments); if(on) status(); return v; };
-    ['doUndo','doRedo','pjLoadIntoEditor'].forEach(function(n){ var f=window[n]; if(typeof f==='function') window[n]=function(){ var v=f.apply(this,arguments); if(n==='pjLoadIntoEditor'){ last=null; base=null; } if(n==='doUndo'&&mine.size) setTimeout(prune,0); if(on) setTimeout(status,0); return v; }; });
+    ['doUndo','doRedo','pjLoadIntoEditor'].forEach(function(n){ var f=window[n]; if(typeof f==='function') window[n]=function(){ var v=f.apply(this,arguments); if(n==='pjLoadIntoEditor'){ last=null; base=null; } if((n==='doUndo'||n==='doRedo')&&mine.size) setTimeout(prune,0); if(on) setTimeout(status,0); return v; }; });
     if(typeof window.plApplyLang==='function'){ var al=window.plApplyLang; window.plApplyLang=function(){ var v=al.apply(this,arguments); if($('pfn')._l!==lang()) fill(); return v; }; }
   }
   window.pfnCore={tidy:tidy,counts:counts,closest:closest,remap:remap};
