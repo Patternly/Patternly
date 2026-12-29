@@ -1,0 +1,26 @@
+/* v840: Finish panel of the computer editor (rail button "Finish"). Colours come from the --px-* set of the panel. */
+body:not(.pdd-on) #pfn{display:none!important}
+body.pdd-on #sidebar[data-pdr-g="finish"]>[data-pdr="finish"]{display:block!important}
+#pfn .pfn-s{padding:12px 16px 16px;border-bottom:1px solid var(--px-ln)}
+#pfn .pfn-s:last-child{border-bottom:0}
+#pfn h3{font:600 .82rem var(--px-f);color:var(--px-ink);margin:0 0 10px}
+#pfn p{font:400 .78rem/1.45 var(--px-f);color:var(--px-mu);margin:10px 0}
+#pfn button{height:32px;padding:0 8px;font:500 .8rem var(--px-f);cursor:pointer;min-width:0;border-radius:8px}
+#pfn button:disabled,#pfn input:disabled{opacity:.42;cursor:default}
+#pfn .pfn-2,#pfn .pfn-3{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pfn .pfn-3{grid-template-columns:1fr 1fr 1fr}
+#pfn .pfn-r{display:flex;align-items:center;gap:10px;font:400 .78rem var(--px-f);color:var(--px-mu);margin:10px 0}
+#pfn .pfn-r input{flex:1;min-width:60px}
+#pfn output{width:18px;text-align:right;color:var(--px-ink);font-variant-numeric:tabular-nums}
+#pfn .pfn-k,#pfn .pfn-c{display:flex;align-items:center;justify-content:space-between;gap:8px;font:400 .8rem var(--px-f);color:var(--px-ink)}
+#pfn .pfn-k{margin:10px 0 12px;cursor:pointer}
+#pfn .pfn-c>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pfn .pfn-g{margin-top:12px}
+#pfn .pfn-w{width:100%}
+#pfn .pax-seg>button{flex:1}
+#pfn .pfn-l{margin:14px 0 0}
+body.pdd-on.pdr-open:has(#sidebar[data-pdr-g="finish"]) #pdd-opts{display:none!important}
+#pfn-swatch{width:26px;height:26px;border-radius:7px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+body.dark.app-mode #pfn-swatch{filter:invert(1) hue-rotate(180deg)}
+body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)!important;color:var(--px-ac)!important;font-weight:600}
+#pfn-ring{display:none;position:fixed;z-index:6500;pointer-events:none;border:2px solid #8B1A2B;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.8);transform:translate(-50%,-50%);box-sizing:border-box}
