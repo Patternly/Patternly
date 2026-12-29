@@ -1,0 +1,20 @@
+{
+  "id": "/apps/patternly",
+  "name": "Patternly",
+  "short_name": "Patternly",
+  "description": "Design cross stitch patterns and track your stitching.",
+  "start_url": "/apps/patternly",
+  "scope": "/apps/patternly",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "patternly-desktop-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "patternly-desktop-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "patternly-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Editor", "url": "/apps/patternly#editor" },
+    { "name": "Stitch Tracker", "url": "/apps/patternly#tracker" }
+  ]
+}

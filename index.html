@@ -96,6 +96,13 @@ try{
 <link rel="icon" type="image/png" sizes="64x64" href="https://patternly.design/patternly-favicon-64.png">
 <link rel="icon" type="image/png" sizes="192x192" href="https://patternly.design/patternly-icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="https://patternly.design/patternly-icon-180.png">
+<script>/* v832: Patternly installs like an app on Windows and Mac (Chrome/Edge "Install", Safari "Add to Dock"):
+   own icon and window. Computers on luca-s.com only: phones keep the App Store / Google Play apps. */
+(function(){ try{
+  if(!/^\/apps\/patternly\/?$/.test(location.pathname) || (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) return;
+  if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1)) return;
+  var l=document.createElement('link'); l.rel='manifest'; l.href='/apps/patternly/patternly.webmanifest'; document.head.appendChild(l);
+}catch(e){} })();</script>
 <script>/* Third-party files (fonts, jsPDF, pdf.js). The iOS/Android apps ship copies in
    www/vendor/ so they never need Google or cdnjs (blocked in China, throttled in
    Russia, and offline). The website keeps loading them from the CDNs. If a bundled
@@ -6246,7 +6253,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v831';
+window.PATTERNLY_BUILD='v832';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
