@@ -6254,7 +6254,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v845';
+window.PATTERNLY_BUILD='v846';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -12305,6 +12305,12 @@ function renderRealistic() {
     ctx.globalAlpha=1;
   }
 
+  // v846: far away the fabric between and under the thin threads mixed into every colour and the whole design looked
+  // foggy (Cristian, 22%). Each stitch gets its own colour underneath, full up to 8 px per stitch on screen, gone at 15 px.
+  const _solid=Math.max(0,Math.min(1,(15-_disp)/7));
+  // the thread shading is only texture when it is this small: softer, so it does not darken the colours
+  const _thr=1-0.6*Math.max(0,Math.min(1,(10-_disp)/5));
+
   // ── STITCHES ─────────────────────────────────────────────────
   for(let r=_edVR0();r<_edVR1();r++) for(let c=_edVC0();c<_edVC1();c++){
     const [ci,_sgRaw]=lyCellAt(r,c); if(ci===null) continue;
@@ -12317,7 +12323,9 @@ function renderRealistic() {
     } else if(_ss==='lines'){
       cellStitches.forEach(st=>drawLinesStitch(ctx,_x,_y,CELL,col,st));
     } else {
+      if(_solid>0){ ctx.globalAlpha=_solid; cellStitches.forEach(st=>drawStitch(ctx,_x,_y,CELL,st,col)); ctx.globalAlpha=CELL<5?1:_thr; }
       cellStitches.forEach(st=>drawRealisticStitch(_x,_y,CELL,col,st));
+      if(_solid>0) ctx.globalAlpha=1;
     }
   }
   // 10x10 stitch guide grid (same as pattern view)
@@ -12633,13 +12641,8 @@ function _rsPaint(g2, x, y, size, col, type, variant){
 const _rsCache=new Map();
 function drawRealisticStitch(x, y, size, col, type){
   const sz=Math.round(size);
-  if(sz<5){ // extreme zoom-out: plain strokes, sprites would be mush anyway
-    ctx.strokeStyle=`rgb(${col.r},${col.g},${col.b})`;
-    ctx.lineWidth=Math.max(1, sz*0.32); ctx.lineCap='round';
-    ctx.beginPath();
-    ctx.moveTo(x+1,y+sz-1); ctx.lineTo(x+sz-1,y+1);
-    ctx.moveTo(x+1,y+1);    ctx.lineTo(x+sz-1,y+sz-1);
-    ctx.stroke();
+  if(sz<5){ // extreme zoom-out: plain colour, a thin cross would let the fabric wash it out (v846)
+    drawStitch(ctx,x,y,size,type,col);
     return;
   }
   // Deterministic per-cell seed → stable "handmade" variation between renders
