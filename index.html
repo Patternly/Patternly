@@ -6254,7 +6254,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v847';
+window.PATTERNLY_BUILD='v848';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -43007,12 +43007,30 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     it:{"pdd.shape":"Forme","pdd.text":"Testo","pdd.add":"Aggiungi","pdd.all":"Tutti gli strumenti","pdd.pin":"Nella barra","pdd.unpin":"Aggiungi alla barra","pdd.colours":"Colori","pdd.opts":"opzioni","pdd.foot":"Clicca uno strumento per usarlo. \"Aggiungi alla barra\" lo tiene in fondo alla tela. Le scorciatoie da tastiera funzionano ancora.","pdd.again":"Clicca di nuovo per le opzioni"}
   };
   try{ var T=window.PL_I18N; if(T) for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
+  // v848: any number of tools, plus shortcuts to things that live elsewhere in the editor
+  try{ var S2={"en": {"pdd.undo": "Undo", "pdd.redo": "Redo", "pdd.fit": "Fit to screen", "pdd.library": "Thread Library", "pdd.layers": "Layers", "pdd.check": "Check", "pdd.finish": "Finish", "pdd.more": "Shortcuts", "pdd.addall": "Add all", "pdd.reset": "Reset"}, "fr": {"pdd.undo": "Annuler", "pdd.redo": "Rétablir", "pdd.fit": "Ajuster à l'écran", "pdd.library": "Bibliothèque de fils", "pdd.layers": "Calques", "pdd.check": "Vérifier", "pdd.finish": "Finitions", "pdd.more": "Raccourcis", "pdd.addall": "Tout ajouter", "pdd.reset": "Réinitialiser"}, "de": {"pdd.undo": "Rückgängig", "pdd.redo": "Wiederholen", "pdd.fit": "An Bildschirm anpassen", "pdd.library": "Garnbibliothek", "pdd.layers": "Ebenen", "pdd.check": "Prüfen", "pdd.finish": "Feinschliff", "pdd.more": "Schnellzugriff", "pdd.addall": "Alle hinzufügen", "pdd.reset": "Zurücksetzen"}, "nl": {"pdd.undo": "Ongedaan maken", "pdd.redo": "Opnieuw", "pdd.fit": "Passend op scherm", "pdd.library": "Garenbibliotheek", "pdd.layers": "Lagen", "pdd.check": "Controleren", "pdd.finish": "Afwerken", "pdd.more": "Snelkoppelingen", "pdd.addall": "Alles toevoegen", "pdd.reset": "Herstellen"}, "ru": {"pdd.undo": "Отменить", "pdd.redo": "Повторить", "pdd.fit": "По размеру экрана", "pdd.library": "Библиотека ниток", "pdd.layers": "Слои", "pdd.check": "Проверка", "pdd.finish": "Доработка", "pdd.more": "Быстрые кнопки", "pdd.addall": "Добавить все", "pdd.reset": "Сбросить"}, "uk": {"pdd.undo": "Скасувати", "pdd.redo": "Повторити", "pdd.fit": "За розміром екрана", "pdd.library": "Бібліотека ниток", "pdd.layers": "Шари", "pdd.check": "Перевірка", "pdd.finish": "Доопрацювання", "pdd.more": "Швидкі кнопки", "pdd.addall": "Додати все", "pdd.reset": "Скинути"}, "es": {"pdd.undo": "Deshacer", "pdd.redo": "Rehacer", "pdd.fit": "Ajustar a la pantalla", "pdd.library": "Biblioteca de hilos", "pdd.layers": "Capas", "pdd.check": "Revisar", "pdd.finish": "Acabado", "pdd.more": "Accesos rápidos", "pdd.addall": "Añadir todo", "pdd.reset": "Restablecer"}, "it": {"pdd.undo": "Annulla", "pdd.redo": "Ripeti", "pdd.fit": "Adatta allo schermo", "pdd.library": "Libreria filati", "pdd.layers": "Livelli", "pdd.check": "Controlla", "pdd.finish": "Rifinitura", "pdd.more": "Scorciatoie", "pdd.addall": "Aggiungi tutto", "pdd.reset": "Ripristina"}}, T2=window.PL_I18N; for(var l2 in S2) for(var k2 in S2[l2]){ (S[l2]=S[l2]||{})[k2]=S2[l2][k2]; if(T2){ T2[l2]=T2[l2]||{}; T2[l2][k2]=S2[l2][k2]; } } }catch(e){}
   function tx(k){ var s=(window.plT?plT(k):null); if(!s||s===k) s=S.en[k]||k; return s; }
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function on(){ return document.body.classList.contains('app-mode') && !plNarrow(); }
+  function rpTab(k){ return document.querySelector('#right-panel .rp-tab[data-rp-tab="'+k+'"]'); }
+  function rpOn(k){ var rp=$('right-panel'), t=rpTab(k); return !!(t && !rp.classList.contains('collapsed') && t.classList.contains('active')); }
+  function rpGo(k){ var rp=$('right-panel'), b=$('right-panel-btn'), v=rpOn(k), t=rpTab(k); if(b && (v || rp.classList.contains('collapsed'))) b.click(); if(!v && t) t.click(); }
+  function finOn(){ var s=$('sidebar'); return document.body.classList.contains('pdr-open') && !!s && s.getAttribute('data-pdr-g')==='finish'; }
+  function sv(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'; }
+  var EXTRA=[
+    ['undo',sv('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),function(){ $('undo-btn').click(); }],
+    ['redo',sv('<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'),function(){ $('redo-btn').click(); }],
+    ['fit',sv('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),function(){ fitZoomToView(); }],
+    ['library',sv('<path d="M7 3h10M7 21h10M8 3v18M16 3v18M8 8l8 2M8 12l8 2M8 16l8 2"/>'),function(){ rpGo('library'); },function(){ return rpOn('library'); }],
+    ['layers',sv('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'),function(){ rpGo('layers'); },function(){ return rpOn('layers'); }],
+    ['check',sv('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),function(){ rpGo('check'); },function(){ return rpOn('check'); }],
+    ['finish',sv('<path d="m4 20 11-11"/><path d="M17 3v4M15 5h4M20 10v3M18.500 11.500h3M10 3v2M9 4h2"/>'),function(){ if(window.pdrOpen) pdrOpen('finish'); },finOn]
+  ].map(function(a){ return {id:'x-'+a[0],k:a[0],i:a[1],go:a[2],on:a[3]}; });
+  function ex(t){ return EXTRA.filter(function(x){ return x.id===t; })[0]; }
   // Tools in the order of the old left-panel grid; key = keyboard shortcut shown in "All tools".
-  var ALL=[['pan','H'],['draw','D'],['erase','E'],['brush',''],['eyedrop','P'],['fill','F'],['halfback','G'],['knot','K'],['shape','S'],['text','T'],['confetti',''],['select','V']];
+  var ALL=[['pan','H'],['draw','D'],['erase','E'],['brush','B'],['eyedrop','P'],['fill','F'],['halfback','G'],['longstitch','L'],['knot','K'],['shape','S'],['text','T'],['confetti',''],['select','V']];
+  var IDS=ALL.map(function(a){ return a[0]; }).concat(EXTRA.map(function(x){ return x.id; }));
   var DEF=['pan','draw','erase','halfback','fill','eyedrop','select'];
   // Tools whose settings live in the side drawer: first click picks, a second click opens the drawer.
   var DRAWER={draw:1,fill:1,select:1,shape:1,text:1,confetti:1};
@@ -43020,17 +43038,18 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
   var OPEN_NOW={shape:1,text:1,confetti:1};
   var PKEY='ptly_desk_dock', RKEY='ptly_recent_cols';
   var pins=DEF.slice(), recent=[];
-  try{ var p0=JSON.parse(localStorage.getItem(PKEY)||'null'); if(Array.isArray(p0)) pins=p0.filter(function(t){ return ALL.some(function(a){ return a[0]===t; }); }); }catch(e){}
+  try{ var p0=JSON.parse(localStorage.getItem(PKEY)||'null'); if(Array.isArray(p0)) pins=p0.filter(function(t){ return IDS.indexOf(t)>=0; }); }catch(e){}
   try{ var r0=JSON.parse(localStorage.getItem(RKEY)||'[]'); if(Array.isArray(r0)) recent=r0.slice(0,8); }catch(e){}
-  function name(t){ return t==='shape'?tx('pdd.shape'):t==='text'?tx('pdd.text'):(typeof toolLabel==='function'?toolLabel(t):t); }
+  function name(t){ var x=ex(t); if(x&&x.k==='finish'){ var f=window.plT&&plT('pdr.finish'); if(f&&f!=='pdr.finish') return f; } return x?tx('pdd.'+x.k):t==='shape'?tx('pdd.shape'):t==='text'?tx('pdd.text'):(typeof toolLabel==='function'?toolLabel(t):t); }
   function short(t){ var n=name(t); return n.length>11 ? n.split(' ')[0] : n; }
-  function icon(t){ var b=document.querySelector('#tools-section .ct-btn[data-tool="'+t+'"] svg'); if(!b) return ''; var c=b.cloneNode(true); c.removeAttribute('width'); c.removeAttribute('height'); return c.outerHTML; }
+  function icon(t){ var x=ex(t); if(x) return x.i; var b=document.querySelector('#tools-section .ct-btn[data-tool="'+t+'"] svg')||document.querySelector('#td-tool-list .td-btn[data-tool="'+t+'"] svg'); if(!b) return ''; var c=b.cloneNode(true); c.removeAttribute('width'); c.removeAttribute('height'); return c.outerHTML; }
   var dock, opts, pick, built=false, moved=false, homes=[];
   var ADD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
   var GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
   function cur(){ return (typeof activeTool!=='undefined')?activeTool:''; }
   function drawerOpen(){ var d=$('tools-drawer'); return !!(d && d.classList.contains('open')); }
   function use(t){
+    var x=ex(t); if(x){ try{ x.go(); }catch(e){ console.warn('[pdd]',e); } sync(); return; }
     var was=cur();
     try{
       if(was===t && DRAWER[t]){ if(drawerOpen()) $('tools-drawer').classList.remove('open'); else setActiveTool(t); }
@@ -43058,11 +43077,12 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
       e.stopPropagation();
       var b=e.target.closest('button'); if(!b) return;
       var t=b.getAttribute('data-t');
-      if(b.classList.contains('pin')){
-        var i=pins.indexOf(t); if(i>=0) pins.splice(i,1); else pins.push(t);
-        pins=ALL.map(function(a){ return a[0]; }).filter(function(x){ return pins.indexOf(x)>=0; });
+      var al=b.getAttribute('data-all');
+      if(al || b.classList.contains('pin')){
+        if(al) pins=(al==='1'?IDS:DEF).slice(); else { var i=pins.indexOf(t); if(i>=0) pins.splice(i,1); else pins.push(t); }
+        pins=IDS.filter(function(x){ return pins.indexOf(x)>=0; });
         try{ localStorage.setItem(PKEY,JSON.stringify(pins)); }catch(_){}
-        renderDock(); renderPick(); place();
+        var st=pick.scrollTop; renderDock(); renderPick(); place(); pick.scrollTop=st;
       } else if(t){ showPick(false); use(t); }
     });
     opts.addEventListener('click',function(e){
@@ -43098,8 +43118,9 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     sync();
   }
   function renderPick(){
-    var t0=cur(), h='<h4>'+esc(tx('pdd.all'))+'</h4>';
-    ALL.forEach(function(a){
+    var t0=cur(), full=pins.length===IDS.length, h='<h4>'+esc(tx('pdd.all'))+'<button class="all" data-all="'+(full?0:1)+'">'+esc(tx(full?'pdd.reset':'pdd.addall'))+'</button></h4>';
+    ALL.concat(EXTRA.map(function(x){ return [x.id,'']; })).forEach(function(a,n){
+      if(n===ALL.length) h+='<h4 class="g2">'+esc(tx('pdd.more'))+'</h4>';
       var t=a[0], p=pins.indexOf(t)>=0;
       h+='<div class="r'+(t===t0?' on':'')+'"><button class="use" data-t="'+t+'">'+icon(t)+'<span>'+esc(name(t))+'</span>'+(a[1]?'<kbd>'+a[1]+'</kbd>':'')+'</button>'
         +'<button class="pin'+(p?' on':'')+'" data-t="'+t+'" aria-pressed="'+p+'">'+esc(p?'✓ '+tx('pdd.pin'):'+ '+tx('pdd.unpin'))+'</button></div>';
@@ -43122,7 +43143,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     var ca=$('canvas-area'); if(!ca) return;
     var r=ca.getBoundingClientRect(); if(!r.width) return;
     // v838: too little room for all names: icons only, then without the last colours; never over the side panels
-    var aw=r.width-16; dock.classList.remove('t1','t2'); dock.style.maxWidth=''; if(dock.offsetWidth>aw) dock.classList.add('t1'); if(dock.offsetWidth>aw) dock.classList.add('t2'); dock.style.maxWidth=aw+'px';
+    var aw=r.width-16; dock.classList.remove('t1','t2','t3'); dock.style.maxWidth=''; if(dock.offsetWidth>aw) dock.classList.add('t1'); if(dock.offsetWidth>aw) dock.classList.add('t2'); if(dock.offsetWidth>aw) dock.classList.add('t3'); dock.style.maxWidth=aw+'px';
     var cx=Math.round(r.left+r.width/2), bottom=Math.max(12, Math.round(window.innerHeight-r.bottom+18));
     dock.style.left=cx+'px'; dock.style.bottom=bottom+'px';
     var dh=dock.offsetHeight||66;
@@ -43139,7 +43160,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     if(!v){ showPick(false); return; }
     try{
       var t=cur();
-      dock.querySelectorAll('button[data-t]').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); b.title=name(b.getAttribute('data-t'))+(b.getAttribute('data-t')===t&&DRAWER[t]?' · '+tx('pdd.again'):''); });
+      dock.querySelectorAll('button[data-t]').forEach(function(b){ var x=ex(b.getAttribute('data-t')); if(x){ b.classList.toggle('on',!!(x.on&&x.on())); return; } b.classList.toggle('on',b.getAttribute('data-t')===t); b.title=name(b.getAttribute('data-t'))+(b.getAttribute('data-t')===t&&DRAWER[t]?' · '+tx('pdd.again'):''); });
       var ab=dock.querySelector('button[data-a="add"]'); if(ab) ab.classList.toggle('on', !!t && pins.indexOf(t)<0);
       var sel=['strand-selector','wraps-selector','brush-selector'].some(function(id){ var el=$(id); return el && el.style.display==='block'; });
       var ob=opts.querySelector('button.ob');
@@ -48025,6 +48046,14 @@ body:is(#_#_#_,.pdd-on.dark) #pdt-menu button.danger,body:is(#_#_#_,.pdd-on.dark
 body:is(#_#_#_,.pdd-on) #pdd-dock.t1 button:not(.rc *){min-width:0;width:42px;height:42px}
 body:is(#_#_#_,.pdd-on) #pdd-dock.t1 button>span:last-child:not(.sw){display:none}
 body:is(#_#_#_,.pdd-on) #pdd-dock.t2 .rc{display:none}
+/* v848: more tools than fit in one row: a second row, nothing is cut off */
+body:is(#_#_#_,.pdd-on) #pdd-dock{width:max-content}
+body:is(#_#_#_,.pdd-on) #pdd-dock.t3{flex-wrap:wrap;justify-content:center;box-sizing:border-box}
+body:is(#_#_#_,.pdd-on) #pdd-dock.t3 .dv{display:none}
+body:is(#_#_#_,.pdd-on) #pdd-pick h4{display:flex;align-items:center;justify-content:space-between;min-height:28px}
+body:is(#_#_#_,.pdd-on) #pdd-pick h4.g2{margin-top:8px;padding-top:8px;border-top:1px solid var(--px-ln)}
+body:is(#_#_#_,.pdd-on) #pdd-pick .all{border:0;background:var(--px-tl);color:var(--px-ink);font:600 .74rem var(--px-f);border-radius:8px;padding:6px 10px;cursor:pointer}
+body:is(#_#_#_,.pdd-on) #pdd-pick .all:hover{background:var(--px-hv)}
 body:is(#_#_#_,.pdd-on) #flow-metrics span{color:var(--px-ink)!important}
 body:is(#_#_#_,.pdd-on.dark) #flow-score-badge{filter:invert(1) hue-rotate(180deg)}
 
