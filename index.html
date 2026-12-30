@@ -6254,7 +6254,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v846';
+window.PATTERNLY_BUILD='v847';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -13441,7 +13441,9 @@ function setActiveTool(tool, opts){
   const isFocused = focusedMenuTools.includes(tool);
   if(drawer){
     if(needsMenu && !opts.noDrawer){ if(typeof closeEditorPanels==='function') closeEditorPanels('tools-drawer'); drawer.classList.add('open'); }
-    else if(!opts.noDrawer) drawer.classList.remove('open');
+    // v847: on a computer the drawer only holds a tool's own options. A tool without options (Backstitch, Brush …) picked
+    // while it was open left it standing with a second list of all tools (Cristian: "this opens as well"); every tool is in the dock.
+    else if(!needsMenu && (!opts.noDrawer || document.body.classList.contains('pdd-on'))) drawer.classList.remove('open');
   }
   if(toolList) toolList.style.display = isFocused ? 'none' : '';
   if(drawerTitle) drawerTitle.textContent = isFocused ? toolLabel(tool) : (window.plT?plT('ed.tools'):'Tools');
