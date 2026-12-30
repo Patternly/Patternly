@@ -6254,7 +6254,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v848';
+window.PATTERNLY_BUILD='v849';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -13432,7 +13432,8 @@ function setActiveTool(tool, opts){
   if(typeof qbSyncActive === 'function') qbSyncActive(tool);
   // Tools that need the side menu
   const toolsWithMenu = ['draw', 'fill', 'shape', 'text', 'confetti', 'select'];
-  const needsMenu = toolsWithMenu.includes(tool);
+  // v849: on a computer Draw and Fill have their options in the bar above the dock (#pdb), no side panel
+  const needsMenu = toolsWithMenu.includes(tool) && !(document.body.classList.contains('pdd-on') && (tool==='draw' || tool==='fill'));
   const drawer = document.getElementById('tools-drawer');
   const toolList = document.getElementById('td-tool-list');
   const drawerTitle = document.getElementById('tools-drawer-title');
@@ -14606,7 +14607,7 @@ document.querySelectorAll('.sym-btn').forEach(btn=>{
     document.querySelectorAll('.sym-btn').forEach(b=>b.classList.toggle('active', b===btn));
     const lbl = document.getElementById('active-sym-label');
     if(lbl) lbl.textContent = SYM_LABELS[symmetryMode] || symmetryMode;
-    if(symmetryMode !== 'none') toast(SYM_LABELS[symmetryMode]+' active');
+    if(symmetryMode !== 'none' && !document.body.classList.contains('pdd-on')) toast(SYM_LABELS[symmetryMode]+' active');
   });
 });
 
@@ -43008,7 +43009,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
   };
   try{ var T=window.PL_I18N; if(T) for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
   // v848: any number of tools, plus shortcuts to things that live elsewhere in the editor
-  try{ var S2={"en": {"pdd.undo": "Undo", "pdd.redo": "Redo", "pdd.fit": "Fit to screen", "pdd.library": "Thread Library", "pdd.layers": "Layers", "pdd.check": "Check", "pdd.finish": "Finish", "pdd.more": "Shortcuts", "pdd.addall": "Add all", "pdd.reset": "Reset"}, "fr": {"pdd.undo": "Annuler", "pdd.redo": "Rétablir", "pdd.fit": "Ajuster à l'écran", "pdd.library": "Bibliothèque de fils", "pdd.layers": "Calques", "pdd.check": "Vérifier", "pdd.finish": "Finitions", "pdd.more": "Raccourcis", "pdd.addall": "Tout ajouter", "pdd.reset": "Réinitialiser"}, "de": {"pdd.undo": "Rückgängig", "pdd.redo": "Wiederholen", "pdd.fit": "An Bildschirm anpassen", "pdd.library": "Garnbibliothek", "pdd.layers": "Ebenen", "pdd.check": "Prüfen", "pdd.finish": "Feinschliff", "pdd.more": "Schnellzugriff", "pdd.addall": "Alle hinzufügen", "pdd.reset": "Zurücksetzen"}, "nl": {"pdd.undo": "Ongedaan maken", "pdd.redo": "Opnieuw", "pdd.fit": "Passend op scherm", "pdd.library": "Garenbibliotheek", "pdd.layers": "Lagen", "pdd.check": "Controleren", "pdd.finish": "Afwerken", "pdd.more": "Snelkoppelingen", "pdd.addall": "Alles toevoegen", "pdd.reset": "Herstellen"}, "ru": {"pdd.undo": "Отменить", "pdd.redo": "Повторить", "pdd.fit": "По размеру экрана", "pdd.library": "Библиотека ниток", "pdd.layers": "Слои", "pdd.check": "Проверка", "pdd.finish": "Доработка", "pdd.more": "Быстрые кнопки", "pdd.addall": "Добавить все", "pdd.reset": "Сбросить"}, "uk": {"pdd.undo": "Скасувати", "pdd.redo": "Повторити", "pdd.fit": "За розміром екрана", "pdd.library": "Бібліотека ниток", "pdd.layers": "Шари", "pdd.check": "Перевірка", "pdd.finish": "Доопрацювання", "pdd.more": "Швидкі кнопки", "pdd.addall": "Додати все", "pdd.reset": "Скинути"}, "es": {"pdd.undo": "Deshacer", "pdd.redo": "Rehacer", "pdd.fit": "Ajustar a la pantalla", "pdd.library": "Biblioteca de hilos", "pdd.layers": "Capas", "pdd.check": "Revisar", "pdd.finish": "Acabado", "pdd.more": "Accesos rápidos", "pdd.addall": "Añadir todo", "pdd.reset": "Restablecer"}, "it": {"pdd.undo": "Annulla", "pdd.redo": "Ripeti", "pdd.fit": "Adatta allo schermo", "pdd.library": "Libreria filati", "pdd.layers": "Livelli", "pdd.check": "Controlla", "pdd.finish": "Rifinitura", "pdd.more": "Scorciatoie", "pdd.addall": "Aggiungi tutto", "pdd.reset": "Ripristina"}}, T2=window.PL_I18N; for(var l2 in S2) for(var k2 in S2[l2]){ (S[l2]=S[l2]||{})[k2]=S2[l2][k2]; if(T2){ T2[l2]=T2[l2]||{}; T2[l2][k2]=S2[l2][k2]; } } }catch(e){}
+  try{ var S2={"en": {"pdb.more": "More", "pdd.undo": "Undo", "pdd.redo": "Redo", "pdd.fit": "Fit to screen", "pdd.library": "Thread Library", "pdd.layers": "Layers", "pdd.check": "Check", "pdd.finish": "Finish", "pdd.more": "Shortcuts", "pdd.addall": "Add all", "pdd.reset": "Reset"}, "fr": {"pdb.more": "Plus", "pdd.undo": "Annuler", "pdd.redo": "Rétablir", "pdd.fit": "Ajuster à l'écran", "pdd.library": "Bibliothèque de fils", "pdd.layers": "Calques", "pdd.check": "Vérifier", "pdd.finish": "Finitions", "pdd.more": "Raccourcis", "pdd.addall": "Tout ajouter", "pdd.reset": "Réinitialiser"}, "de": {"pdb.more": "Mehr", "pdd.undo": "Rückgängig", "pdd.redo": "Wiederholen", "pdd.fit": "An Bildschirm anpassen", "pdd.library": "Garnbibliothek", "pdd.layers": "Ebenen", "pdd.check": "Prüfen", "pdd.finish": "Feinschliff", "pdd.more": "Schnellzugriff", "pdd.addall": "Alle hinzufügen", "pdd.reset": "Zurücksetzen"}, "nl": {"pdb.more": "Meer", "pdd.undo": "Ongedaan maken", "pdd.redo": "Opnieuw", "pdd.fit": "Passend op scherm", "pdd.library": "Garenbibliotheek", "pdd.layers": "Lagen", "pdd.check": "Controleren", "pdd.finish": "Afwerken", "pdd.more": "Snelkoppelingen", "pdd.addall": "Alles toevoegen", "pdd.reset": "Herstellen"}, "ru": {"pdb.more": "Ещё", "pdd.undo": "Отменить", "pdd.redo": "Повторить", "pdd.fit": "По размеру экрана", "pdd.library": "Библиотека ниток", "pdd.layers": "Слои", "pdd.check": "Проверка", "pdd.finish": "Доработка", "pdd.more": "Быстрые кнопки", "pdd.addall": "Добавить все", "pdd.reset": "Сбросить"}, "uk": {"pdb.more": "Ще", "pdd.undo": "Скасувати", "pdd.redo": "Повторити", "pdd.fit": "За розміром екрана", "pdd.library": "Бібліотека ниток", "pdd.layers": "Шари", "pdd.check": "Перевірка", "pdd.finish": "Доопрацювання", "pdd.more": "Швидкі кнопки", "pdd.addall": "Додати все", "pdd.reset": "Скинути"}, "es": {"pdb.more": "Más", "pdd.undo": "Deshacer", "pdd.redo": "Rehacer", "pdd.fit": "Ajustar a la pantalla", "pdd.library": "Biblioteca de hilos", "pdd.layers": "Capas", "pdd.check": "Revisar", "pdd.finish": "Acabado", "pdd.more": "Accesos rápidos", "pdd.addall": "Añadir todo", "pdd.reset": "Restablecer"}, "it": {"pdb.more": "Altro", "pdd.undo": "Annulla", "pdd.redo": "Ripeti", "pdd.fit": "Adatta allo schermo", "pdd.library": "Libreria filati", "pdd.layers": "Livelli", "pdd.check": "Controlla", "pdd.finish": "Rifinitura", "pdd.more": "Scorciatoie", "pdd.addall": "Aggiungi tutto", "pdd.reset": "Ripristina"}}, T2=window.PL_I18N; for(var l2 in S2) for(var k2 in S2[l2]){ (S[l2]=S[l2]||{})[k2]=S2[l2][k2]; if(T2){ T2[l2]=T2[l2]||{}; T2[l2][k2]=S2[l2][k2]; } } }catch(e){}
   function tx(k){ var s=(window.plT?plT(k):null); if(!s||s===k) s=S.en[k]||k; return s; }
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -43033,7 +43034,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
   var IDS=ALL.map(function(a){ return a[0]; }).concat(EXTRA.map(function(x){ return x.id; }));
   var DEF=['pan','draw','erase','halfback','fill','eyedrop','select'];
   // Tools whose settings live in the side drawer: first click picks, a second click opens the drawer.
-  var DRAWER={draw:1,fill:1,select:1,shape:1,text:1,confetti:1};
+  var DRAWER={select:1,shape:1,text:1,confetti:1};
   // These are useless without their settings, so they open the drawer straight away (as before).
   var OPEN_NOW={shape:1,text:1,confetti:1};
   var PKEY='ptly_desk_dock', RKEY='ptly_recent_cols';
@@ -43058,13 +43059,68 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     }catch(e){ console.warn('[pdd]',e); }
     sync();
   }
-  function showPick(v){ if(!pick) return; pick.classList.toggle('open',v); if(v) renderPick(); place(); }
+  /* v849: options of Draw and Fill as a bar above the dock (Cristian picked design 5 "Floating bar"). It only presses the
+     buttons that already exist in the side panel (.st-btn, .st-btn-fill, #merge-*, .sym-btn), so every rule stays in one place. */
+  var BAR={draw:'.st-btn',fill:'.st-btn-fill'}, FAMS=['three','petite','quarter','oblong'], LKEY='ptly_bar_last';
+  var lastSt={three:'three_quarter_tl',petite:'petite_tl',quarter:'quarter_tl',oblong:'oblong'}, bar, pop, popK='';
+  try{ var l0=JSON.parse(localStorage.getItem(LKEY)||'{}'); FAMS.forEach(function(f){ if(typeof l0[f]==='string' && l0[f].indexOf(f)===0 && document.querySelector('.st-btn[data-stitch="'+l0[f]+'"]')) lastSt[f]=l0[f]; }); }catch(e){}
+  var CHEV='<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg>';
+  function famOf(st){ st=String(st); return FAMS.filter(function(f){ return st.indexOf(f)===0; })[0]||'full'; }
+  function stName(st){ return st==='full'?tx('tdl.n.full'):String(st).indexOf('half')===0?tx('tdl.n.half'):tx('tdl.fam.'+famOf(st)); }
+  function stNow(t){ var b=document.querySelector(BAR[t]+'.active'); return b?b.getAttribute('data-stitch'):'full'; }
+  function pic(q){ var v=document.querySelector(q+' svg'); if(!v) return ''; v=v.cloneNode(true); v.removeAttribute('width'); v.removeAttribute('height'); return v.outerHTML; }
+  function stBtn(t,st,now){ return '<button class="st'+(st===now?' on':'')+'" data-st="'+st+'" aria-pressed="'+(st===now)+'" title="'+esc(stName(st))+'" aria-label="'+esc(stName(st))+'">'+pic(BAR[t]+'[data-stitch="'+st+'"]')+'</button>'; }
+  function symNow(){ return (typeof symmetryMode!=='undefined')?symmetryMode:'none'; }
+  function setH(e,h){ if(e._h!==h){ e._h=h; e.innerHTML=h; } }
+  function renderBar(){
+    var t=cur(), v=!!BAR[t]; bar.style.display=v?'':'none';
+    if(!v){ popShow(''); return false; }
+    if(drawerOpen()) $('tools-drawer').classList.remove('open');
+    var now=stNow(t), f=famOf(now), h='';
+    if(f!=='full' && lastSt[f]!==now){ lastSt[f]=now; try{ localStorage.setItem(LKEY,JSON.stringify(lastSt)); }catch(e){} }
+    ['full','half_tl','half_tr'].concat(FAMS.map(function(k){ return lastSt[k]; })).forEach(function(st,i){ h+=stBtn(t,st,now).replace('class="st',i>2&&st!==now?'class="st x':'class="st'); });
+    h+='<button class="mo" data-p="st" aria-expanded="'+(popK==='st')+'" title="'+esc(tx('tdl.type'))+'"><span>'+esc(tx('pdb.more'))+'</span>'+CHEV+'</button>';
+    if(t==='draw'){
+      var m=(typeof mergeMode!=='undefined')?mergeMode:'replace', y=symNow();
+      h+='<i class="dv"></i><div class="sg" title="'+esc(tx('tdl.over'))+'">'+['replace','merge'].map(function(k){ return '<button data-m="'+k+'" class="'+(m===k?'on':'')+'" aria-pressed="'+(m===k)+'" title="'+esc(tx(k==='replace'?'tdl.repd':'tdl.merd'))+'">'+esc(tx(k==='replace'?'tdl.rep':'tdl.mer'))+'</button>'; }).join('')+'</div>';
+      h+='<i class="dv"></i><button class="sy'+(y!=='none'?' on':'')+'" data-p="sy" aria-expanded="'+(popK==='sy')+'" title="'+esc(tx('tdl.sym'))+'">'+pic('#symmetry-body .sym-btn[data-sym="'+y+'"]')+'<span>'+esc(y==='none'?tx('tdl.sym'):tx('tdl.s.'+y))+'</span>'+CHEV+'</button>';
+    }
+    setH(bar,h);
+    if(popK) renderPop();
+    return true;
+  }
+  function renderPop(){
+    var t=cur(), h='';
+    if(popK==='st'){
+      var now=stNow(t);
+      ['full'].concat(FAMS).forEach(function(f){
+        h+='<div class="fr"><b>'+esc(tx('tdl.fam.'+f))+'</b><div>'; document.querySelectorAll(BAR[t]).forEach(function(b){ var st=b.getAttribute('data-stitch'); if(famOf(st)===f) h+=stBtn(t,st,now); }); h+='</div></div>';
+      });
+    } else {
+      h+='<div class="ys">'; document.querySelectorAll('#symmetry-body .sym-btn').forEach(function(b){ var y=b.getAttribute('data-sym'), o=y===symNow(); h+='<button data-y="'+y+'" class="'+(o?'on':'')+'" aria-pressed="'+o+'">'+pic('#symmetry-body .sym-btn[data-sym="'+y+'"]')+'<span>'+esc(tx('tdl.s.'+y))+'</span></button>'; }); h+='</div>';
+    }
+    setH(pop,h);
+  }
+  function popShow(k){ if(!pop) return; popK=k||''; pop.classList.toggle('open',!!k); if(k) renderPop(); }
+  function barClick(e){
+    e.stopPropagation(); var b=e.target.closest('button'); if(!b) return;
+    var st=b.getAttribute('data-st'), m=b.getAttribute('data-m'), y=b.getAttribute('data-y'), p=b.getAttribute('data-p'), o=null;
+    if(p){ popShow(pop.classList.contains('open')&&popK===p?'':p); sync(); return; }
+    if(st) o=document.querySelector(BAR[cur()]+'[data-stitch="'+st+'"]'); else if(m) o=$('merge-'+m+'-btn'); else if(y) o=document.querySelector('#symmetry-body .sym-btn[data-sym="'+y+'"]');
+    if(o) o.click();
+    if(pop.contains(b)) popShow('');
+    sync();
+  }
+  function showPick(v){ if(!pick) return; if(v) popShow(''); pick.classList.toggle('open',v); if(v) renderPick(); place(); }
   function build(){
     if(built) return; built=true;
     dock=document.createElement('div'); dock.id='pdd-dock'; dock.setAttribute('role','toolbar');
     opts=document.createElement('div'); opts.id='pdd-opts';
     pick=document.createElement('div'); pick.id='pdd-pick'; pick.setAttribute('role','dialog');
-    [opts,dock,pick].forEach(function(e){ document.body.appendChild(e); });
+    bar=document.createElement('div'); bar.id='pdb'; bar.setAttribute('role','toolbar'); opts.appendChild(bar);
+    pop=document.createElement('div'); pop.id='pdb-pop';
+    [opts,dock,pick,pop].forEach(function(e){ document.body.appendChild(e); });
+    bar.addEventListener('click',barClick); pop.addEventListener('click',barClick);
     dock.addEventListener('click',function(e){
       var b=e.target.closest('button'); if(!b) return;
       var t=b.getAttribute('data-t'), a=b.getAttribute('data-a'), ci=b.getAttribute('data-ci');
@@ -43091,7 +43147,8 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
       sync();
     });
     document.addEventListener('click',function(e){ if(pick.classList.contains('open') && !pick.contains(e.target) && !dock.contains(e.target)) showPick(false); });
-    document.addEventListener('keydown',function(e){ if(e.key==='Escape' && pick.classList.contains('open')) showPick(false); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape' && pick.classList.contains('open')) showPick(false); if(e.key==='Escape' && popK){ popShow(''); sync(); } });
+    document.addEventListener('pointerdown',function(e){ if(popK && !pop.contains(e.target) && !bar.contains(e.target)){ popShow(''); sync(); } },true);
     renderDock();
   }
   function colours(){
@@ -43148,6 +43205,11 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     dock.style.left=cx+'px'; dock.style.bottom=bottom+'px';
     var dh=dock.offsetHeight||66;
     opts.style.left=cx+'px'; opts.style.bottom=(bottom+dh+10)+'px';
+    opts.style.maxWidth=''; opts.classList.remove('s1','s2','s3','s4'); if(opts.classList.contains('bar')) ['s1','s2','s3','s4'].forEach(function(k){ if(opts.offsetWidth>aw) opts.classList.add(k); }); opts.style.maxWidth=aw+'px';
+    if(popK){
+      var pb=bar.querySelector('[data-p="'+popK+'"]'), q=pb&&pb.getBoundingClientRect(), pw=pop.offsetWidth;
+      if(q) pop.style.left=Math.max(r.left+8,Math.min(r.right-8-pw,q.left+q.width/2-pw/2))+'px'; pop.style.bottom=(bottom+dh+10+opts.offsetHeight+8)+'px';
+    }
     pick.style.left=cx+'px'; pick.style.bottom=(bottom+dh+10)+'px';
     if(window.pdtPlace) window.pdtPlace();
   }
@@ -43157,7 +43219,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     document.body.classList.toggle('pdd-on',v);
     if(!built) return;
     moveOpts(v);
-    if(!v){ showPick(false); return; }
+    if(!v){ showPick(false); popShow(''); return; }
     try{
       var t=cur();
       dock.querySelectorAll('button[data-t]').forEach(function(b){ var x=ex(b.getAttribute('data-t')); if(x){ b.classList.toggle('on',!!(x.on&&x.on())); return; } b.classList.toggle('on',b.getAttribute('data-t')===t); b.title=name(b.getAttribute('data-t'))+(b.getAttribute('data-t')===t&&DRAWER[t]?' · '+tx('pdd.again'):''); });
@@ -43170,7 +43232,8 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
         if(ob._l!==lbl){ ob._l=lbl; ob.innerHTML=GEAR+esc(lbl); }
         ob.classList.toggle('on',drawerOpen()); ob.style.display='';
       } else if(ob) ob.style.display='none';
-      opts.classList.toggle('has', sel || !!DRAWER[t]);
+      var hb=renderBar(); opts.classList.toggle('bar',hb);
+      opts.classList.toggle('has', sel || hb || !!DRAWER[t]);
       var cb=dock.querySelector('button[data-a="colours"]'), cs=coloursShown(); if(cb){ cb.classList.toggle('on',cs); cb.setAttribute('aria-pressed',cs?'true':'false'); }
       var sw=$('pdd-sw'), ci=(typeof activeColorIdx!=='undefined')?activeColorIdx:null, pal=palette();
       if(sw){
@@ -48006,8 +48069,8 @@ body:is(#_#_#_,.pdd-on) .ly-act{height:32px;display:inline-flex;align-items:cent
 body:is(#_#_#_,.pdd-on) #rp-pane-check>div>div{background:var(--px-tl)!important;border:0!important;border-radius:12px!important}
 
 /* fabric area */
-body:is(#_#_#_,.pdd-on) #canvas-area{background:var(--px-cv)!important;padding:24px 24px 104px!important;scrollbar-width:thin;scrollbar-color:var(--px-mu) transparent}
-body:is(#_#_#_,.pdd-on) #canvas-area.rulers-on{padding:46px 24px 104px 50px!important}
+body:is(#_#_#_,.pdd-on) #canvas-area{background:var(--px-cv)!important;padding:24px 24px 150px!important;scrollbar-width:thin;scrollbar-color:var(--px-mu) transparent}
+body:is(#_#_#_,.pdd-on) #canvas-area.rulers-on{padding:46px 24px 150px 50px!important}
 body:is(#_#_#_,.pdd-on) #canvas-area>#grid-canvas{margin:auto;flex:none;border:0!important;border-radius:2px;box-shadow:0 0 0 1px var(--px-ln),0 6px 24px rgba(0,0,0,.1)!important}
 body:is(#_#_#_,.pdd-on) #ruler-wrap{inset:auto;z-index:3;overflow:hidden}
 body:is(#_#_#_,.pdd-on) #ruler-wrap>canvas{border:0!important;background:none!important;right:auto;bottom:auto}
@@ -48046,6 +48109,48 @@ body:is(#_#_#_,.pdd-on.dark) #pdt-menu button.danger,body:is(#_#_#_,.pdd-on.dark
 body:is(#_#_#_,.pdd-on) #pdd-dock.t1 button:not(.rc *){min-width:0;width:42px;height:42px}
 body:is(#_#_#_,.pdd-on) #pdd-dock.t1 button>span:last-child:not(.sw){display:none}
 body:is(#_#_#_,.pdd-on) #pdd-dock.t2 .rc{display:none}
+/* v849: bar with the options of Draw and Fill */
+#pdb,#pdb-pop{display:none}
+body.pdd-on #pdb{display:flex}
+body.cv-open #pdb-pop,body:has(#export-panel.open) #pdb-pop,body:has(#modal-overlay.show) #pdb-pop{display:none!important}
+body:is(#_#_#_,.pdd-on) #pdd-opts.bar{padding:6px;border-radius:18px;width:max-content;box-sizing:border-box}
+body:is(#_#_#_,.pdd-on) #pdb{min-width:0;align-items:center;gap:5px}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) button{display:flex;align-items:center;justify-content:center;height:40px;min-width:40px;padding:0;border:0;border-radius:11px;background:var(--px-tl);color:var(--px-ink);font:500 .8rem var(--px-f);cursor:pointer;transition:background .15s,color .15s,transform .15s;white-space:nowrap}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) button:hover{background:var(--px-hv)}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) button:active{transform:scale(.95)}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) button:focus-visible{outline:2px solid var(--px-ac);outline-offset:1px}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) button.on{background:var(--px-sf);color:var(--px-ac)}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) .st.on{box-shadow:inset 0 0 0 1.5px var(--px-ac)}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) .st svg{width:25px;height:25px}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) .st svg>rect:first-child{fill:none;stroke-opacity:.36}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) .st svg>rect:not(:first-child){fill:currentColor;fill-opacity:.13}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) .st svg>line[stroke]{stroke:currentColor;stroke-opacity:.28}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) .st svg text{fill:currentColor;font-family:var(--px-f);font-size:6.6px}
+body:is(#_#_#_,.pdd-on) #pdb .mo{padding:0 8px 0 12px;gap:2px}
+body:is(#_#_#_,.pdd-on) #pdb .sy{padding:0 8px 0 11px;gap:7px}
+body:is(#_#_#_,.pdd-on) #pdb .cv{width:15px;height:15px;opacity:.6}
+body:is(#_#_#_,.pdd-on) :is(#pdb .sy,#pdb-pop .ys button) svg:not(.cv){width:19px;height:19px;stroke:currentColor}
+body:is(#_#_#_,.pdd-on) :is(#pdb .sy,#pdb-pop .ys button) svg:not(.cv) *{stroke:currentColor}
+body:is(#_#_#_,.pdd-on) #pdb .dv{width:1px;height:26px;margin:0 4px;background:var(--px-ln);flex:none}
+body:is(#_#_#_,.pdd-on) #pdb .sg{display:flex;height:40px;padding:3px;border-radius:12px;background:var(--px-tl);box-sizing:border-box}
+body:is(#_#_#_,.pdd-on) #pdb .sg button{height:34px;padding:0 13px;border-radius:9px;background:none;color:var(--px-mu)}
+body:is(#_#_#_,.pdd-on) #pdb .sg button.on{background:var(--px-seg);color:var(--px-ink);font-weight:600;box-shadow:0 1px 3px var(--px-ts)}
+body:is(#_#_#_,.pdd-on) #pdd-opts.s1 #pdb :is(.mo,.sy) span{display:none}
+body:is(#_#_#_,.pdd-on) #pdd-opts.s1 #pdb :is(.mo,.sy){padding:0 9px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.s2 #pdb .st.x{display:none}
+body:is(#_#_#_,.pdd-on) #pdd-opts.s3 #pdb .dv{display:none}
+body:is(#_#_#_,.pdd-on) #pdd-opts.s3 #pdb .sg button{padding:0 8px;font-size:.74rem}
+body:is(#_#_#_,.pdd-on) #pdd-opts.s4 #pdb{flex-wrap:wrap;justify-content:center}
+body.pdd-on #pdb-pop.open{display:block;animation:pdbIn .2s cubic-bezier(.2,.9,.3,1)}
+@keyframes pdbIn{from{opacity:0;transform:translateY(8px) scale(.98)}}
+body:is(#_#_#_,.pdd-on) #pdb-pop{position:fixed;z-index:622;padding:14px;border-radius:18px;background:var(--px-cd);box-shadow:var(--px-sh);box-sizing:border-box;max-height:calc(100vh - 220px);overflow:auto}
+body:is(#_#_#_,.pdd-on) #pdb-pop .fr{display:grid;grid-template-columns:minmax(96px,auto) auto;gap:12px;align-items:center;justify-content:space-between}
+body:is(#_#_#_,.pdd-on) #pdb-pop .fr+.fr{margin-top:7px}
+body:is(#_#_#_,.pdd-on) #pdb-pop .fr b{font:500 .78rem var(--px-f);color:var(--px-mu)}
+body:is(#_#_#_,.pdd-on) #pdb-pop .fr>div{display:grid;grid-template-columns:repeat(5,40px);gap:6px}
+body:is(#_#_#_,.pdd-on) #pdb-pop .ys{display:grid;grid-template-columns:repeat(4,78px);gap:7px}
+body:is(#_#_#_,.pdd-on) #pdb-pop .ys button{height:62px;flex-direction:column;gap:6px;font-size:.7rem}
+@media (prefers-reduced-motion:reduce){body.pdd-on #pdb-pop.open{animation:none}}
 /* v848: more tools than fit in one row: a second row, nothing is cut off */
 body:is(#_#_#_,.pdd-on) #pdd-dock{width:max-content}
 body:is(#_#_#_,.pdd-on) #pdd-dock.t3{flex-wrap:wrap;justify-content:center;box-sizing:border-box}
