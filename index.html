@@ -6275,7 +6275,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v858';
+window.PATTERNLY_BUILD='v859';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -9985,9 +9985,9 @@ body.dark .ifsize-note,body.dark .ifsize-ttl{color:#9b9b9b}
         <div style="font-size:.7rem;color:var(--muted);display:flex;align-items:center;gap:.3rem">
           <svg viewBox="0 0 12 14" width="10" height="12" fill="none" stroke="var(--muted)" stroke-width="1.5"><path d="M6 1v12M2 4l4-3 4 3M2 10l4 3 4-3"/></svg> Height (squares)
         </div>
-        <input id="text-size-num" type="number" min="1" max="30" value="7" style="width:42px;padding:.2rem .3rem;border-radius:6px;border:1.5px solid #f0e4e6;background:#fff;color:var(--ink);font-size:.78rem;font-family:inherit;text-align:center;outline:none">
+        <input id="text-size-num" type="number" min="7" max="210" step="7" value="7" style="width:42px;padding:.2rem .3rem;border-radius:6px;border:1.5px solid #f0e4e6;background:#fff;color:var(--ink);font-size:.78rem;font-family:inherit;text-align:center;outline:none">
       </div>
-      <input id="text-size" type="range" min="1" max="30" value="7" style="width:100%;accent-color:var(--accent);margin-bottom:.65rem">
+      <input id="text-size" type="range" min="7" max="140" step="7" value="7" style="width:100%;accent-color:var(--accent);margin-bottom:.65rem">
 
       <!-- Thickness -->
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.2rem">
@@ -10666,7 +10666,7 @@ body.dark .ifsize-note,body.dark .ifsize-ttl{color:#9b9b9b}
             <kbd style="font-size:.65rem;background:#eee;border:1px solid #ddd;border-radius:3px;padding:.1rem .3rem;font-family:monospace">C</kbd>
             <span style="font-size:.65rem;color:var(--muted)">to toggle</span>
           </div>
-          <div id="confetti-stats" style="font-size:.72rem;color:var(--muted)">Draw some stitches to see confetti %</div>
+          <div id="confetti-stats" style="font-size:.72rem;color:var(--muted)">Switch it on to see the confetti % and where it is</div>
         </div>
 
         <!-- FLOW Score -->
@@ -13743,14 +13743,15 @@ document.querySelectorAll('.tp-effect-add-btn').forEach(btn=>{
 });
 // Thickness slider sync
 document.getElementById('tp-thickness')?.addEventListener('input', function(){
-  document.getElementById('tp-thickness-num').value = this.value;
+  document.getElementById('tp-thickness-num').value = this.value; onTextChange();
 });
 document.getElementById('tp-thickness-num')?.addEventListener('input', function(){
-  document.getElementById('tp-thickness').value = this.value;
+  document.getElementById('tp-thickness').value = this.value; onTextChange();
 });
 document.getElementById('tp-thickness-reset')?.addEventListener('click', ()=>{
   document.getElementById('tp-thickness').value = 50;
   document.getElementById('tp-thickness-num').value = 50;
+  onTextChange();
 });
 document.getElementById('tp-spacing-reset')?.addEventListener('click', ()=>{
   document.getElementById('text-spacing').value = 1;
@@ -13768,13 +13769,15 @@ function updateTpColorSwatch(){
     sw.style.background = '#efe0e2';
   }
 }
-// Bold / Italic toggle
-['tp-bold','tp-italic'].forEach(id=>{
+// Bold / Italic / cut out of the picture: on-off buttons (v859: they now really change the letters)
+['tp-bold','tp-italic','tp-color-erase'].forEach(id=>{
   document.getElementById(id)?.addEventListener('click', function(){
-    const on = this.style.background === 'rgb(237, 227, 251)';
-    this.style.background = on ? '#fff' : '#fbe3e7';
-    this.style.borderColor = on ? '#f0e4e6' : 'var(--accent)';
-    this.style.color = on ? 'var(--muted)' : 'var(--accent)';
+    const on = !this.classList.contains('active');
+    this.classList.toggle('active',on); this.setAttribute('aria-pressed',on);
+    this.style.background = on ? '#fbe3e7' : '#fff';
+    this.style.borderColor = on ? 'var(--accent)' : '#f0e4e6';
+    this.style.color = on ? 'var(--accent)' : 'var(--muted)';
+    onTextChange();
   });
 });
 // Outline style buttons handled by tpRenderEffects
@@ -19888,7 +19891,7 @@ function getTextCells(text, scale, letterSpacing, font){
 function updateTextPreview(){
   if(typeof PIXEL_FONT === 'undefined') return;
   const text    = document.getElementById('text-input').value || 'ABC';
-  const scale   = parseInt(document.getElementById('text-size').value)||1;
+  const scale   = textScale();
   const spacing = parseInt(document.getElementById('text-spacing').value)||0;
   const font    = document.getElementById('text-font-select')?.value || 'pixel';
   const cvs  = document.getElementById('text-preview-canvas');
@@ -19908,13 +19911,59 @@ function updateTextPreview(){
 }
 
 // ── TEXT TOOL STATE ──
+// v859: the height field is in squares. Letters are drawn on a small grid (7 squares high,
+// Mini 5), so the height goes up in whole steps of it and every letter stays crisp.
+function textBaseH(){ const f=document.getElementById('text-font-select')?.value; return f==='mini'?5:7; }
+function textScale(){ return Math.max(1,Math.round((parseInt(document.getElementById('text-size').value)||7)/textBaseH())); }
+function setTextScale(n){
+  const b=textBaseH(), r=document.getElementById('text-size'), i=document.getElementById('text-size-num');
+  n=Math.max(1,Math.min(30,n)); [r,i].forEach(e=>{ e.min=b; e.step=b; }); r.max=b*20; i.max=b*30;
+  if(b*n>r.max) r.max=b*n; r.value=b*n; i.value=b*n;
+}
+// Thickness, bold, italic and the effects. Takes and returns [row, col, colour or undefined].
+function textStyle(cells,scale){
+  const K=(r,c)=>r*4096+c+1e6, M=new Map(), $=i=>document.getElementById(i), on=i=>!!$(i)?.classList.contains('active');
+  cells.forEach(([r,c])=>M.set(K(r,c),[r,c]));
+  const has=(r,c)=>M.has(K(r,c)), put=(r,c,ci)=>{ if(!has(r,c)) M.set(K(r,c),[r,c,ci]); };
+  const t=((parseInt($('tp-thickness')?.value)||50)-50)/50, n=Math.round(Math.abs(t)*Math.max(1,scale));
+  if(t>0) for(let i=0;i<n;i++){ const d=i%2?-1:1; [...M.values()].forEach(([r,c])=>{ put(r,c+d); put(r+d,c); }); }
+  else for(let i=0;i<Math.min(n,scale-1);i++){ const d=i%2?-1:1, kill=[...M.values()].filter(([r,c])=>!has(r,c+d)||!has(r+d,c)); kill.forEach(([r,c])=>M.delete(K(r,c))); }
+  if(on('tp-bold')) for(let i=0;i<Math.max(1,Math.round(scale/2));i++) [...M.values()].forEach(([r,c])=>put(r,c+1));
+  let L=[...M.values()]; if(!L.length) return L;
+  const box=()=>{ let r0=1e9,r1=-1e9,c0=1e9,c1=-1e9; L.forEach(([r,c])=>{ if(r<r0)r0=r; if(r>r1)r1=r; if(c<c0)c0=c; if(c>c1)c1=c; }); return {r0,r1,c0,c1,w:c1-c0+1,h:r1-r0+1}; };
+  const move=f=>{ L=L.map(([r,c,ci])=>{ const q=f(r,c); return [q[0],q[1],ci]; }); M.clear(); L.forEach(x=>M.set(K(x[0],x[1]),x)); L=[...M.values()]; };
+  let B=box();
+  if(on('tp-italic')) move((r,c)=>[r,c+Math.round((B.r1-r)*0.3)]);
+  const near=h=>{ const v=parseInt(String(h).slice(1),16); return closestPaletteIdxP(v>>16,v>>8&255,v&255); };
+  const mix=(a,b,k)=>closestPaletteIdxP(Math.round(a.r+(b.r-a.r)*k),Math.round(a.g+(b.g-a.g)*k),Math.round(a.b+(b.b-a.b)*k));
+  const rgb=h=>{ const v=parseInt(String(h).slice(1),16); return {r:v>>16,g:v>>8&255,b:v&255}; };
+  // shape first, then the colours of the letters, then what goes around and behind them
+  const fx=k=>tpActiveEffects.filter(e=>e.type===k).map(e=>e.settings);
+  fx('curve').forEach(e=>{ B=box(); const a=+e.amount*(e.dir==='down'?1:-1); move((r,c)=>{ const x=2*(c-B.c0)/Math.max(1,B.w-1)-1; return [r+Math.round(a*(1-x*x)),c]; }); });
+  fx('warp').forEach(e=>{ B=box(); const wl=Math.max(12,B.h*2); move((r,c)=>[r+Math.round(+e.amount*Math.sin((c-B.c0)/wl*2*Math.PI)),c]); });
+  B=box();
+  fx('gradient').forEach(e=>{ const a=rgb(e.color1), b=rgb(e.color2), pal=[0,1,2,3,4,5,6].map(i=>mix(a,b,i/6));
+    L.forEach(x=>{ const u=(x[1]-B.c0)/Math.max(1,B.w-1), v=(x[0]-B.r0)/Math.max(1,B.h-1), k=e.dir==='v'?v:e.dir==='d'?(u+1-v)/2:u; x[2]=pal[Math.round(k*6)]; }); });
+  fx('texture').forEach(e=>{ const ci=near(e.color); L.forEach(x=>{ const r=x[0]-B.r0, c=x[1]-B.c0;
+    if(e.pattern==='dot'?(r%3===1&&c%3===1):e.pattern==='stripe'?(r+c)%4<2:e.pattern==='checker'?(r+c)%2===0:((r+c)%4===0||(r-c+4096)%4===0)) x[2]=ci; }); });
+  fx('innerlight').forEach(e=>{ const w=rgb(e.color), k=e.opacity/100, memo={}; L.filter(([r,c])=>!has(r-1,c)||!has(r,c-1)).forEach(x=>{ const b=x[2]===undefined?activeColorIdx:x[2]; if(b===null) return; x[2]=memo[b]??(memo[b]=mix(activePalette()[b],w,k)); }); });
+  const text=L.slice();
+  fx('outline').forEach(e=>{ const ci=near(e.color), d=e.style==='2x'?2:e.style==='3x'?3:1;
+    for(let i=0;i<d;i++) [...M.values()].forEach(([r,c])=>{ for(let y=-1;y<2;y++)for(let x=-1;x<2;x++) put(r+y,c+x,ci); });
+    if(e.style==='hollow') text.forEach(([r,c])=>M.delete(K(r,c))); });
+  const shape=[...M.values()];
+  fx('extrude').forEach(e=>{ const ci=near(e.color); for(let i=1;i<=+e.depth;i++) shape.forEach(([r,c])=>put(r+i,c+i,ci)); });
+  fx('shadow').forEach(e=>{ const ci=near(e.color), x=(+e.offsetX||0)*Math.max(1,Math.round(scale/2)), y=(+e.offsetY||0)*Math.max(1,Math.round(scale/2)); shape.forEach(([r,c])=>put(r+y,c+x,ci)); });
+  L=[...M.values()]; B=box();
+  return L.map(([r,c,ci])=>[r-B.r0,c-B.c0,ci]);
+}
 
 const textPanel = document.getElementById('text-panel');
 const textCommitBar = document.getElementById('text-commit-bar');
 
 function getTextConfig(){
   const text    = document.getElementById('text-input').value || 'ABC';
-  const scale   = parseInt(document.getElementById('text-size').value)||1;
+  const scale   = textScale();
   const spacing = parseInt(document.getElementById('text-spacing').value)||0;
   return {text, scale, spacing};
 }
@@ -19922,7 +19971,8 @@ function getTextConfig(){
 function buildTextCells(){
   const {text, scale, spacing} = getTextConfig();
   const font = document.getElementById('text-font-select')?.value || 'pixel';
-  const {cells, width, height} = getTextCells(text, scale, spacing, font);
+  const cells = textStyle(getTextCells(text, scale, spacing, font).cells, scale);
+  let width=1, height=1; cells.forEach(([r,c])=>{ if(c>=width) width=c+1; if(r>=height) height=r+1; });
   textCells = cells;
   textW = width; textH = height;
   return {cells, width, height};
@@ -19935,11 +19985,13 @@ function drawTextOverlay(){
   if(!textActive || !textCells) return;
   const col = activeColorIdx !== null ? activePalette()[activeColorIdx] : {r:155,g:127,b:212};
   ctx.save();
-  ctx.globalAlpha = 0.5;
-  ctx.fillStyle = `rgb(${col.r},${col.g},${col.b})`;
-  textCells.forEach(([dr,dc])=>{
+  ctx.globalAlpha = 0.75;
+  const cut=document.getElementById('tp-color-erase')?.classList.contains('active');
+  textCells.forEach(([dr,dc,ci])=>{
     const r=textR+dr, c=textC+dc;
-    if(r>=0&&r<ROWS&&c>=0&&c<COLS) ctx.fillRect(c*CELL+1, r*CELL+1, CELL-2, CELL-2);
+    if(r<0||r>=ROWS||c<0||c>=COLS) return;
+    const k=cut?{r:255,g:255,b:255}:ci===undefined?col:activePalette()[ci];
+    ctx.fillStyle=`rgb(${k.r},${k.g},${k.b})`; ctx.fillRect(c*CELL+1, r*CELL+1, CELL-2, CELL-2);
   });
   ctx.globalAlpha=1;
   // Bounding box
@@ -19974,11 +20026,11 @@ function textHitTest(e){
 function commitText(){
   if(!textActive||!textCells) return;
   saveState();
-  textCells.forEach(([dr,dc])=>{
-    const r=textR+dr, c=textC+dc;
-    if(r>=0&&r<ROWS&&c>=0&&c<COLS){ grid[r][c]=activeColorIdx; stitchGrid[r][c]=[stitchType]; }
+  const cut=document.getElementById('tp-color-erase')?.classList.contains('active');
+  textCells.forEach(([dr,dc,ci])=>{
+    const r=textR+dr, c=textC+dc, k=ci===undefined?activeColorIdx:ci;
+    if(r>=0&&r<ROWS&&c>=0&&c<COLS){ grid[r][c]=cut?null:k; stitchGrid[r][c]=[cut?'full':stitchType]; if(!cut) workingPalette.add(k); }
   });
-  workingPalette.add(activeColorIdx);
   textActive=false; hideTextBar(); render(); buildWorkingPalette();
   toast('Text stamped!');
 }
@@ -19993,14 +20045,16 @@ function onTextChange(){
   if(textActive){ buildTextCells(); render(); drawTextOverlay(); }
 }
 document.getElementById('text-input').addEventListener('input', onTextChange);
-document.getElementById('text-font-select')?.addEventListener('change', onTextChange);
+document.getElementById('text-font-select')?.addEventListener('change', ()=>{ setTextScale(Math.round((+document.getElementById('text-size').value||7)/(+document.getElementById('text-size').step||7))); onTextChange(); });
 document.getElementById('text-size').addEventListener('input', e=>{
   document.getElementById('text-size-num').value=e.target.value; onTextChange();
 });
 document.getElementById('text-size-num').addEventListener('input', e=>{
-  const v=Math.max(1,Math.min(30,parseInt(e.target.value)||7));
-  document.getElementById('text-size').value=v; onTextChange();
+  const v=parseInt(e.target.value); if(!v) return;
+  const b=textBaseH(), r=document.getElementById('text-size'), q=b*Math.max(1,Math.min(30,Math.round(v/b)));
+  if(q>+r.max) r.max=q; r.value=q; onTextChange();
 });
+document.getElementById('text-size-num').addEventListener('change', ()=>setTextScale(textScale()));
 document.getElementById('text-spacing').addEventListener('input', e=>{
   document.getElementById('text-spacing-num').value=e.target.value; onTextChange();
 });
@@ -20022,7 +20076,7 @@ canvas.addEventListener('mousedown', function(e){
     if(hit){
       textDragMode=hit;
       textDragStartCell=cell;
-      textDragStartRect={r:textR,c:textC,w:textW,h:textH};
+      textDragStartRect={r:textR,c:textC,w:textW,h:textH,k:textScale()};
     } else { commitText(); }
     return;
   }
@@ -20042,10 +20096,9 @@ canvas.addEventListener('mousemove', function(e){
     const o=textDragOriginCell;
     const dragH=Math.max(1,Math.abs(cell.r-o.r)+1);
     const font=document.getElementById('text-font-select')?.value||'pixel';
-    const baseH = (font==='bold')?8:(font==='mini')?5:7;
+    const baseH = textBaseH();
     const newScale=Math.max(1,Math.round(dragH/baseH));
-    document.getElementById('text-size').value=newScale;
-    document.getElementById('text-size-num').value=newScale;
+    setTextScale(newScale);
     textR=Math.min(o.r,cell.r); textC=Math.min(o.c,cell.c);
     buildTextCells();
     render(); drawTextOverlay(); return;
@@ -20058,36 +20111,31 @@ canvas.addEventListener('mousemove', function(e){
   const cell=cellAt(e); if(!cell) return;
   const dr=cell.r-textDragStartCell.r, dc=cell.c-textDragStartCell.c;
   const s=textDragStartRect;
-  const font=document.getElementById('text-font-select')?.value||'pixel';
-  const baseH=(font==='bold')?8:(font==='mini')?5:7;
+  const baseH=textBaseH();
 
   if(textDragMode==='move'){
     textR=Math.max(0,s.r+dr); textC=Math.max(0,s.c+dc);
   } else if(textDragMode==='resize-se'){
     const newH=Math.max(baseH,s.h+dr);
-    const newScale=Math.max(1,Math.round(newH/baseH));
-    document.getElementById('text-size').value=newScale;
-    document.getElementById('text-size-num').value=newScale;
+    const newScale=Math.max(1,Math.round(s.k*newH/s.h));
+    setTextScale(newScale);
     textR=s.r; textC=s.c; buildTextCells();
   } else if(textDragMode==='resize-sw'){
     const newH=Math.max(baseH,s.h+dr);
-    const newScale=Math.max(1,Math.round(newH/baseH));
-    document.getElementById('text-size').value=newScale;
-    document.getElementById('text-size-num').value=newScale;
+    const newScale=Math.max(1,Math.round(s.k*newH/s.h));
+    setTextScale(newScale);
     textR=s.r; buildTextCells();
     textC=Math.max(0, s.c+s.w-textW);
   } else if(textDragMode==='resize-ne'){
     const newH=Math.max(baseH,s.h-dr);
-    const newScale=Math.max(1,Math.round(newH/baseH));
-    document.getElementById('text-size').value=newScale;
-    document.getElementById('text-size-num').value=newScale;
+    const newScale=Math.max(1,Math.round(s.k*newH/s.h));
+    setTextScale(newScale);
     buildTextCells();
     textR=Math.max(0, s.r+s.h-textH); textC=s.c;
   } else if(textDragMode==='resize-nw'){
     const newH=Math.max(baseH,s.h-dr);
-    const newScale=Math.max(1,Math.round(newH/baseH));
-    document.getElementById('text-size').value=newScale;
-    document.getElementById('text-size-num').value=newScale;
+    const newScale=Math.max(1,Math.round(s.k*newH/s.h));
+    setTextScale(newScale);
     buildTextCells();
     textR=Math.max(0, s.r+s.h-textH);
     textC=Math.max(0, s.c+s.w-textW);
