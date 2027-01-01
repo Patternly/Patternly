@@ -6275,7 +6275,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v859';
+window.PATTERNLY_BUILD='v860';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -49111,7 +49111,8 @@ body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)
   }
   /* New thread for every shade of the object. kind: 'to' (colour t, light and shade kept), 'light', 'dark', 'more'.
      cand: threads allowed; inChart: those already used cost nothing extra, a new thread has to be clearly better. */
-  function remap(h,L,kind,t,cand,inChart){
+  function remap(h,L,kind,t,cand,inChart,step){
+    step=step||1;
     var K=Object.keys(h).map(Number), s=0, l=0, c=0;
     K.forEach(function(k){ s+=h[k]; l+=L[k][0]*h[k]; c+=Math.hypot(L[k][1],L[k][2])*h[k]; }); l/=s; c/=s;
     var o={}, T=t!=null?L[t]:null, tc=T?Math.hypot(T[1],T[2]):0, taken={};
@@ -49121,7 +49122,7 @@ body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)
         var y=Math.max(4,Math.min(97,T[0]+(p[0]-l)*(p[0]>l?Math.min(1,(97-T[0])/Math.max(8,97-l)*1.15):Math.min(1.1,T[0]/Math.max(8,l)*1.15))));
         var f=c>3?Math.max(0.55,Math.min(1.25,Math.hypot(p[1],p[2])/c)):1; if(y>86) f*=Math.max(0.25,(100-y)/14); if(y<18) f*=Math.max(0.3,y/18);
         w=[y,T[1]*f,T[2]*f];
-      } else { var ny=kind==='light'?p[0]+(100-p[0])*0.1:kind==='dark'?p[0]*0.91:l+(p[0]-l)*1.18; ny=Math.max(3,Math.min(98,ny)); w=[ny,p[1],p[2]]; }
+      } else { var ny=kind==='light'?p[0]+(100-p[0])*0.1*step:kind==='dark'?p[0]*(1-0.09*step):l+(p[0]-l)*(1+0.18*step); ny=Math.max(3,Math.min(98,ny)); w=[ny,p[1],p[2]]; }
       var b=k, bs=1e9; cand.forEach(function(x){ var d=dist(w,L[x])+(inChart[x]?0:4)+(taken[x]?1.2:0); if(d<bs){ bs=d; b=x; } });
       o[k]=b; taken[b]=1;
     });
@@ -49208,7 +49209,10 @@ body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)
     var L=labs(), g=flat(), h=counts(g,m); if(!Object.keys(h).length){ say(tx('empty')); return; }
     if(kind==='to'&&(activeColor===null||activeColor===undefined)){ say(tx('pick')); return; }
     var u=usedAll(), inC={}; u.forEach(function(k){ inC[k]=1; });
-    var o=remap(h,L,kind,kind==='to'?activeColor:null,L.map(function(_,i){ return i; }),inC), n=0;
+    var all=L.map(function(_,i){ return i; }), K=Object.keys(h), tot=0, n=0, o, k, f;
+    K.forEach(function(q){ tot+=h[q]; });
+    // one click has to be seen: a bigger step when too few stitches would change
+    for(k=1;k<=4;k++){ o=remap(h,L,kind,kind==='to'?activeColor:null,all,inC,k); f=0; K.forEach(function(q){ if(o[q]!==+q) f+=h[q]; }); if(kind==='to'||f>=tot*0.25) break; }
     for(var i=0;i<g.length;i++) if(m[i]&&g[i]>=0&&o[g[i]]!==g[i]){ g[i]=o[g[i]]; n++; }
     if(!n){ say(tx('same')); return; }
     saveState('Recolour object'); write(g,u);

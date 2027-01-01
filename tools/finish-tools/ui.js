@@ -73,7 +73,10 @@
     var L=labs(), g=flat(), h=counts(g,m); if(!Object.keys(h).length){ say(tx('empty')); return; }
     if(kind==='to'&&(activeColor===null||activeColor===undefined)){ say(tx('pick')); return; }
     var u=usedAll(), inC={}; u.forEach(function(k){ inC[k]=1; });
-    var o=remap(h,L,kind,kind==='to'?activeColor:null,L.map(function(_,i){ return i; }),inC), n=0;
+    var all=L.map(function(_,i){ return i; }), K=Object.keys(h), tot=0, n=0, o, k, f;
+    K.forEach(function(q){ tot+=h[q]; });
+    // one click has to be seen: a bigger step when too few stitches would change
+    for(k=1;k<=4;k++){ o=remap(h,L,kind,kind==='to'?activeColor:null,all,inC,k); f=0; K.forEach(function(q){ if(o[q]!==+q) f+=h[q]; }); if(kind==='to'||f>=tot*0.25) break; }
     for(var i=0;i<g.length;i++) if(m[i]&&g[i]>=0&&o[g[i]]!==g[i]){ g[i]=o[g[i]]; n++; }
     if(!n){ say(tx('same')); return; }
     saveState('Recolour object'); write(g,u);
