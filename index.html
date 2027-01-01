@@ -6275,7 +6275,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v855';
+window.PATTERNLY_BUILD='v856';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -43090,7 +43090,9 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
   try{ var r0=JSON.parse(localStorage.getItem(RKEY)||'[]'); if(Array.isArray(r0)) recent=r0.slice(0,8); }catch(e){}
   function name(t){ var x=ex(t); if(x&&x.k==='finish'){ var f=window.plT&&plT('pdr.finish'); if(f&&f!=='pdr.finish') return f; } return x?tx('pdd.'+x.k):t==='shape'?tx('pdd.shape'):t==='text'?tx('pdd.text'):(typeof toolLabel==='function'?toolLabel(t):t); }
   function short(t){ var n=name(t); return n.length>11 ? n.split(' ')[0] : n; }
-  function icon(t){ var x=ex(t); if(x) return x.i; var b=document.querySelector('#tools-section .ct-btn[data-tool="'+t+'"] svg')||document.querySelector('#td-tool-list .td-btn[data-tool="'+t+'"] svg'); if(!b) return ''; var c=b.cloneNode(true); c.removeAttribute('width'); c.removeAttribute('height'); return c.outerHTML; }
+  // v856: one clean set of icons for the dock and the list
+  var GL={"pan": "<path d=\"M8 12V6.300a1.400 1.400 0 0 1 2.800 0V11M10.800 10.500V4.600a1.400 1.400 0 0 1 2.800 0v5.900M13.600 10.800V6a1.400 1.400 0 0 1 2.800 0v6M16.400 9.800a1.400 1.400 0 0 1 2.800 0v4.400c0 4-2.600 6.800-6.400 6.800-3 0-4.600-1.400-5.900-3.800L4.700 13c-.6-1.300 1.100-2.400 2.100-1.300L8 13.200\"/>", "draw": "<path d=\"m4 20 1.200-4.500L16.500 4.200a1.700 1.700 0 0 1 2.400 0l.9.9a1.700 1.700 0 0 1 0 2.400L8.500 18.800z\"/><path d=\"m14.500 6.500 3 3\"/>", "erase": "<path d=\"M8.500 19.500 3.800 14.800a1.700 1.700 0 0 1 0-2.400l8-8a1.700 1.700 0 0 1 2.400 0l5 5a1.700 1.700 0 0 1 0 2.400l-7.700 7.700zM8 8.200l7.500 7.500M8.500 19.500H20\"/>", "brush": "<path d=\"M19.500 4.500c-4 1.500-7.500 5-9.500 8.500l1.500 1.500c3.500-2 6.800-5.800 8-10z\"/><path d=\"M9.800 13.200c-2.300-.2-3.500 1.200-3.700 3-.1 1.300-.8 2.200-2.100 2.800 3.800 1.300 7.300.3 7.400-4.200\"/>", "eyedrop": "<path d=\"M13 7l4 4M4 20l1-4 9.500-9.500 3 3L8 19zM14.500 6.500l1.700-1.700a2.100 2.100 0 0 1 3 3l-1.700 1.700\"/>", "fill": "<path d=\"m11 4 8 8-6.500 6.500a2 2 0 0 1-2.800 0l-5.200-5.200a2 2 0 0 1 0-2.800zM4.500 12H19M8 7 6 5\"/><path d=\"M20.500 16c.8 1.100 1.200 1.800 1.200 2.400a1.300 1.300 0 0 1-2.500 0c0-.6.500-1.300 1.300-2.400z\"/>", "halfback": "<path d=\"M3 12h4.500M10 12h4M16.500 12H21\"/>", "knot": "<circle cx=\"12\" cy=\"12\" r=\"5.500\"/><path d=\"M12 9.800a2.200 2.200 0 1 1-2.200 2.200\"/>", "shape": "<rect x=\"4.500\" y=\"4.500\" width=\"15\" height=\"15\" rx=\"3\"/>", "text": "<path d=\"M5.500 7V5h13v2M12 5v14M9.500 19h5\"/>", "longstitch": "<path d=\"M4.500 19.500 19.500 4.500\"/><circle cx=\"4.500\" cy=\"19.500\" r=\"1.100\" fill=\"currentColor\"/><circle cx=\"19.500\" cy=\"4.500\" r=\"1.100\" fill=\"currentColor\"/>", "confetti": "<path d=\"M4.500 5l4 4M8.500 5l-4 4M15 11l5 5M20 11l-5 5M5.500 15l3.200 3.200M8.700 15l-3.200 3.200\"/><path d=\"M15.500 5.500h.01M20 6.500h.01M12.500 20h.01\" stroke-width=\"2.600\"/>", "select": "<path d=\"M4 8V6.500A2.500 2.500 0 0 1 6.500 4H8M12 4h3M19 4.500c.6.500 1 1.200 1 2V8M4 12v3M4.500 19c.5.600 1.200 1 2 1H8\"/><path d=\"m11.500 11.500 8.500 3.300-3.700 1.500-1.500 3.700z\"/>"};
+  function icon(t){ var x=ex(t); if(x) return x.i; if(GL[t]) return sv(GL[t]); var b=document.querySelector('#tools-section .ct-btn[data-tool="'+t+'"] svg')||document.querySelector('#td-tool-list .td-btn[data-tool="'+t+'"] svg'); if(!b) return ''; var c=b.cloneNode(true); c.removeAttribute('width'); c.removeAttribute('height'); return c.outerHTML; }
   var dock, opts, pick, built=false, moved=false, homes=[];
   var ADD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
   var GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
@@ -43257,7 +43259,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
       if(n===ALL.length) h+='<h4 class="g2">'+esc(tx('pdd.more'))+'</h4>';
       var t=a[0], p=pins.indexOf(t)>=0;
       h+='<div class="r'+(t===t0?' on':'')+'"><button class="use" data-t="'+t+'">'+icon(t)+'<span>'+esc(name(t))+'</span>'+(a[1]?'<kbd>'+a[1]+'</kbd>':'')+'</button>'
-        +'<button class="pin'+(p?' on':'')+'" data-t="'+t+'" aria-pressed="'+p+'">'+esc(p?'✓ '+tx('pdd.pin'):'+ '+tx('pdd.unpin'))+'</button></div>';
+        +'<button class="pin'+(p?' on':'')+'" data-t="'+t+'" aria-pressed="'+p+'" title="'+esc(tx(p?'pdd.pin':'pdd.unpin'))+'" aria-label="'+esc(name(t)+': '+tx(p?'pdd.pin':'pdd.unpin'))+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="'+(p?'m5.500 12.500 4.500 4.500 9-10':'M12 5.500v13M5.500 12h13')+'"/></svg></button></div>';
     });
     h+='<p class="ft">'+esc(tx('pdd.foot'))+'</p>';
     pick.innerHTML=h;
@@ -43271,6 +43273,19 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     });
     if(!v){ homes.forEach(function(h){ h[0].parentNode.insertBefore(h[1],h[0]); h[0].remove(); }); homes=[]; }
     moved=v;
+  }
+  /* v856 (Cristian 1 Jan picked look 5, "In your thread colour"): the tool in use takes the colour of the chosen thread.
+     --tc thread colour, kept visible on the panel; --tt what is written on it; --tk the same colour, readable as text; --ts a light wash. */
+  function rl(c){ return c.map(function(v){ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }).reduce(function(a,v,i){ return a+v*[.2126,.7152,.0722][i]; },0); }
+  function ct(a,b){ a=rl(a); b=rl(b); return (Math.max(a,b)+.05)/(Math.min(a,b)+.05); }
+  function mx(a,b,k){ return a.map(function(v,i){ return Math.round(v+(b[i]-v)*k); }); }
+  function until(c,bg,to,min){ for(var k=0;k<1;k+=.04){ var m=mx(c,to,k); if(ct(m,bg)>=min) return m; } return to; }
+  var tcK='';
+  function threadLook(hex){
+    var dk=document.body.classList.contains('dark'), k=(hex||'')+dk; if(k===tcK) return; tcK=k;
+    var m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(hex||''), c=m?[1,2,3].map(function(i){ return parseInt(m[i],16); }):dk?[168,52,74]:[139,26,43], P=dk?[36,36,36]:[255,255,255], T=dk?[255,255,255]:[20,20,22];
+    var tc=until(c,P,T,dk?1.5:1.3), ts=until(mx(P,tc,dk?.28:.15),P,T,dk?1.3:1.13), tk=until(tc,ts,T,6), W=[255,255,255], K=[29,29,31], tt=ct(W,tc)>=2.6?W:K, r=function(v){ return 'rgb('+v.join(',')+')'; };
+    [dock,opts,pick,pop].forEach(function(e){ var q=e.style; q.setProperty('--tc',r(tc)); q.setProperty('--tt',r(tt)); q.setProperty('--tk',r(tk)); q.setProperty('--ts',r(ts)); });
   }
   function place(){
     if(!built || !on()) return;
@@ -43323,6 +43338,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
       opts.classList.toggle('has', (sel&&!BAR2[t]) || hb || !!DRAWER[t]);
       var cb=dock.querySelector('button[data-a="colours"]'), cs=coloursShown(); if(cb){ cb.classList.toggle('on',cs); cb.setAttribute('aria-pressed',cs?'true':'false'); }
       var sw=$('pdd-sw'), ci=(typeof activeColorIdx!=='undefined')?activeColorIdx:null, pal=palette();
+      threadLook(ci!=null&&pal.indexOf(ci)>=0?colourHex(ci):'');
       if(sw){
         if(ci!=null && pal.indexOf(ci)>=0){ sw.style.background=colourHex(ci); sw.textContent=colourShortCode(ci); sw.title=colourLabel(ci); }
         else { sw.style.background=''; sw.textContent=''; sw.title=''; }
@@ -48441,6 +48457,54 @@ body:is(#_#_#_,.pdd-on) #tools-drawer .sel-act-btn svg{width:15px;height:15px;fl
 body:is(#_#_#_,.pdd-on.dark) #tp-color-swatch{filter:invert(1) hue-rotate(180deg)}
 body:is(#_#_#_,.pdd-on) #tools-drawer #tp-effect-menu{position:static!important;margin:6px 0 0!important;box-shadow:none!important;border:0!important;border-radius:10px!important;background:var(--px-tl)!important;max-height:none!important}
 
+/* v856: tool bar look 5 "In your thread colour" */
+body:is(#_#_#_,.pdd-on) #pdd-dock{border-radius:24px;padding:7px 9px;gap:3px}
+body:is(#_#_#_,.pdd-on) #pdd-dock button:not(.rc *){min-width:54px;height:54px;border-radius:17px;gap:4px;color:var(--px-mu);transition:background .22s,color .22s,transform .15s}
+body:is(#_#_#_,.pdd-on) #pdd-dock button:not(.rc *):active{transform:scale(.95)}
+body:is(#_#_#_,.pdd-on) #pdd-dock button[data-t].on{background:var(--tc);color:var(--tt);font-weight:700;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.16)}
+body:is(#_#_#_,.pdd-on.dark) #pdd-dock button[data-t].on{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22)}
+body:is(#_#_#_,.pdd-on) #pdd-dock button:is([data-a],[data-t^="x-"]).on{background:var(--px-tl);color:var(--px-ink);font-weight:600;box-shadow:none}
+body:is(#_#_#_,.pdd-on) #pdd-dock .dv{height:36px;margin:0 7px}
+body:is(#_#_#_,.pdd-on) #pdd-dock [data-a=colours]{min-width:46px}
+body:is(#_#_#_,.pdd-on) #pdd-dock [data-a=colours]>span:last-child{display:none}
+body:is(#_#_#_,.pdd-on) #pdd-dock .sw{width:38px;height:38px;border:0;font-size:.62rem;font-weight:700;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25);text-shadow:none;position:relative;z-index:9}
+body:is(#_#_#_,.pdd-on) #pdd-dock .sw:not([style*="background"]){width:32px;height:32px}
+body:is(#_#_#_,.pdd-on) #pdd-dock .sw[style*="background"]{color:var(--tt)}
+body:is(#_#_#_,.pdd-on.dark) #pdd-dock .sw{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+body:is(#_#_#_,.pdd-on) #pdd-dock .rc{gap:0;padding:0 7px 0 0;margin-left:-9px}
+body:is(#_#_#_,.pdd-on) #pdd-dock .rc button{width:30px;height:30px;border:3px solid var(--px-cd);box-shadow:none;margin-left:-9px;position:relative;box-sizing:border-box;transition:transform .18s}
+body:is(#_#_#_,.pdd-on) #pdd-dock .rc button:first-child{margin-left:0}
+body:is(#_#_#_,.pdd-on) #pdd-dock .rc button:nth-child(1){z-index:5}body:is(#_#_#_,.pdd-on) #pdd-dock .rc button:nth-child(2){z-index:4}body:is(#_#_#_,.pdd-on) #pdd-dock .rc button:nth-child(3){z-index:3}body:is(#_#_#_,.pdd-on) #pdd-dock .rc button:nth-child(4){z-index:2}
+body:is(#_#_#_,.pdd-on) #pdd-dock .rc button:is(:hover,:focus-visible){transform:scale(1.18);z-index:8}
+body:is(#_#_#_,.pdd-on) #pdd-dock .rc button::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
+body:is(#_#_#_,.pdd-on.dark) #pdd-dock .rc button::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+body:is(#_#_#_,.pdd-on) #pdd-dock.t1 button:not(.rc *){width:42px;height:44px;border-radius:14px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.bar{border-radius:18px;padding:5px 8px}
+body:is(#_#_#_,.pdd-on) #pdb{gap:4px}
+body:is(#_#_#_,.pdd-on) #pdd-opts #pdb button:not(.on):not(:hover):not([aria-expanded=true]){background:none!important}
+body:is(#_#_#_,.pdd-on) #pdd-opts #pdb button:not(.on):is(:hover,[aria-expanded=true]){background:var(--px-tl)!important}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) button{border-radius:11px}
+body:is(#_#_#_,.pdd-on) #pdd-opts #pdb :is(.st,.sy).on,body:is(#_#_#_,.pdd-on) #pdd-opts #pdb .sg button.on,body:is(#_#_#_,.pdd-on) #pdb-pop button.on{background:var(--ts)!important;color:var(--tk)!important;box-shadow:none}
+body:is(#_#_#_,.pdd-on) #pdb .sg{background:none;padding:0;gap:2px;align-items:center}
+body:is(#_#_#_,.pdd-on) #pdb .sg button{height:36px;border-radius:10px}
+body:is(#_#_#_,.pdd-on) #pdb :is(.mo,.sy) .cv{opacity:.55}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) .st svg{width:24px;height:24px}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) .st svg>rect:first-child{display:none}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) .st svg>rect:not(:first-child){fill:none}
+body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) .st svg>line:not([stroke]){stroke-width:1.7}
+body:is(#_#_#_,.pdd-on) #pdb .sz input::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--tc) var(--p,0%),var(--px-ln) var(--p,0%))}
+body:is(#_#_#_,.pdd-on) #pdb .sz input::-moz-range-track{background:linear-gradient(90deg,var(--tc) var(--p,0%),var(--px-ln) var(--p,0%))}
+body:is(#_#_#_,.pdd-on) #pdd-pick{border-radius:24px!important;padding:10px}
+body:is(#_#_#_,.pdd-on) #pdd-pick .r{border-radius:13px;padding:2px 4px 2px 10px}
+body:is(#_#_#_,.pdd-on) #pdd-pick .use{font:500 .86rem var(--px-f);height:34px;padding:0}
+body:is(#_#_#_,.pdd-on) #pdd-pick kbd{border:0;padding:0 2px}
+body:is(#_#_#_,.pdd-on) #pdd-pick .pin,body:is(#_#_#_,.pdd-on) #pdd-pick .pin.on{width:34px;height:34px;padding:0;border-radius:10px;display:grid;place-items:center;color:var(--px-ink)}
+body:is(#_#_#_,.pdd-on) #pdd-pick .pin:not(.on){color:var(--px-mu)}
+body:is(#_#_#_,.pdd-on) #pdd-pick .pin svg{width:17px;height:17px}
+body:is(#_#_#_,.pdd-on) #pdd-pick .r.on{background:var(--tc)}
+body:is(#_#_#_,.pdd-on) #pdd-pick .r.on :is(.use,.use svg,kbd,.pin,.pin.on){color:var(--tt)}
+body:is(#_#_#_,.pdd-on) #pdd-pick .r.on .pin:hover{background:rgba(127,127,127,.25)}
+@media (prefers-reduced-motion:reduce){body:is(#_#_#_,.pdd-on) #pdd-dock button{transition:none!important}}
 </style>
 <script id="pax-src">
 (function(){
