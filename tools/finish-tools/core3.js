@@ -1,4 +1,4 @@
-  // ---- v862: colour and detail sliders for the chosen object ----
+  // ---- v866: colour and detail sliders for the chosen object ----
   // strongest colour of every hue (Lab hue in steps of 3 degrees): [chroma, lightness, css colour]
   var CUSP=null;
   function cusp(){
