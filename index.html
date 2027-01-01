@@ -6250,7 +6250,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v851';
+window.PATTERNLY_BUILD='v852';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -42952,7 +42952,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
   };
   try{ var T=window.PL_I18N; if(T) for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
   // v848: any number of tools, plus shortcuts to things that live elsewhere in the editor
-  try{ var S2={"en": {"pdb.more": "More", "pdd.undo": "Undo", "pdd.redo": "Redo", "pdd.fit": "Fit to screen", "pdd.library": "Thread Library", "pdd.layers": "Layers", "pdd.check": "Check", "pdd.finish": "Finish", "pdd.more": "Shortcuts", "pdd.addall": "Add all", "pdd.reset": "Reset"}, "fr": {"pdb.more": "Plus", "pdd.undo": "Annuler", "pdd.redo": "Rétablir", "pdd.fit": "Ajuster à l'écran", "pdd.library": "Bibliothèque de fils", "pdd.layers": "Calques", "pdd.check": "Vérifier", "pdd.finish": "Finitions", "pdd.more": "Raccourcis", "pdd.addall": "Tout ajouter", "pdd.reset": "Réinitialiser"}, "de": {"pdb.more": "Mehr", "pdd.undo": "Rückgängig", "pdd.redo": "Wiederholen", "pdd.fit": "An Bildschirm anpassen", "pdd.library": "Garnbibliothek", "pdd.layers": "Ebenen", "pdd.check": "Prüfen", "pdd.finish": "Feinschliff", "pdd.more": "Schnellzugriff", "pdd.addall": "Alle hinzufügen", "pdd.reset": "Zurücksetzen"}, "nl": {"pdb.more": "Meer", "pdd.undo": "Ongedaan maken", "pdd.redo": "Opnieuw", "pdd.fit": "Passend op scherm", "pdd.library": "Garenbibliotheek", "pdd.layers": "Lagen", "pdd.check": "Controleren", "pdd.finish": "Afwerken", "pdd.more": "Snelkoppelingen", "pdd.addall": "Alles toevoegen", "pdd.reset": "Herstellen"}, "ru": {"pdb.more": "Ещё", "pdd.undo": "Отменить", "pdd.redo": "Повторить", "pdd.fit": "По размеру экрана", "pdd.library": "Библиотека ниток", "pdd.layers": "Слои", "pdd.check": "Проверка", "pdd.finish": "Доработка", "pdd.more": "Быстрые кнопки", "pdd.addall": "Добавить все", "pdd.reset": "Сбросить"}, "uk": {"pdb.more": "Ще", "pdd.undo": "Скасувати", "pdd.redo": "Повторити", "pdd.fit": "За розміром екрана", "pdd.library": "Бібліотека ниток", "pdd.layers": "Шари", "pdd.check": "Перевірка", "pdd.finish": "Доопрацювання", "pdd.more": "Швидкі кнопки", "pdd.addall": "Додати все", "pdd.reset": "Скинути"}, "es": {"pdb.more": "Más", "pdd.undo": "Deshacer", "pdd.redo": "Rehacer", "pdd.fit": "Ajustar a la pantalla", "pdd.library": "Biblioteca de hilos", "pdd.layers": "Capas", "pdd.check": "Revisar", "pdd.finish": "Acabado", "pdd.more": "Accesos rápidos", "pdd.addall": "Añadir todo", "pdd.reset": "Restablecer"}, "it": {"pdb.more": "Altro", "pdd.undo": "Annulla", "pdd.redo": "Ripeti", "pdd.fit": "Adatta allo schermo", "pdd.library": "Libreria filati", "pdd.layers": "Livelli", "pdd.check": "Controlla", "pdd.finish": "Rifinitura", "pdd.more": "Scorciatoie", "pdd.addall": "Aggiungi tutto", "pdd.reset": "Ripristina"}}, T2=window.PL_I18N; for(var l2 in S2) for(var k2 in S2[l2]){ (S[l2]=S[l2]||{})[k2]=S2[l2][k2]; if(T2){ T2[l2]=T2[l2]||{}; T2[l2][k2]=S2[l2][k2]; } } }catch(e){}
+  try{ var S2={"en": {"pdb.close": "Close", "pdb.pos": "Position", "pdb.t": "Top", "pdb.b": "Bottom", "pdb.l": "Left", "pdb.r": "Right", "pdb.back": "Bar closed. Click {t} again to bring it back.", "pdb.more": "More", "pdd.undo": "Undo", "pdd.redo": "Redo", "pdd.fit": "Fit to screen", "pdd.library": "Thread Library", "pdd.layers": "Layers", "pdd.check": "Check", "pdd.finish": "Finish", "pdd.more": "Shortcuts", "pdd.addall": "Add all", "pdd.reset": "Reset"}, "fr": {"pdb.close": "Fermer", "pdb.pos": "Position", "pdb.t": "Haut", "pdb.b": "Bas", "pdb.l": "Gauche", "pdb.r": "Droite", "pdb.back": "Barre fermée. Cliquez à nouveau sur {t} pour la rouvrir.", "pdb.more": "Plus", "pdd.undo": "Annuler", "pdd.redo": "Rétablir", "pdd.fit": "Ajuster à l'écran", "pdd.library": "Bibliothèque de fils", "pdd.layers": "Calques", "pdd.check": "Vérifier", "pdd.finish": "Finitions", "pdd.more": "Raccourcis", "pdd.addall": "Tout ajouter", "pdd.reset": "Réinitialiser"}, "de": {"pdb.close": "Schließen", "pdb.pos": "Position", "pdb.t": "Oben", "pdb.b": "Unten", "pdb.l": "Links", "pdb.r": "Rechts", "pdb.back": "Leiste geschlossen. Klicke nochmal auf {t}, um sie wieder zu öffnen.", "pdb.more": "Mehr", "pdd.undo": "Rückgängig", "pdd.redo": "Wiederholen", "pdd.fit": "An Bildschirm anpassen", "pdd.library": "Garnbibliothek", "pdd.layers": "Ebenen", "pdd.check": "Prüfen", "pdd.finish": "Feinschliff", "pdd.more": "Schnellzugriff", "pdd.addall": "Alle hinzufügen", "pdd.reset": "Zurücksetzen"}, "nl": {"pdb.close": "Sluiten", "pdb.pos": "Positie", "pdb.t": "Boven", "pdb.b": "Onder", "pdb.l": "Links", "pdb.r": "Rechts", "pdb.back": "Balk gesloten. Klik nog eens op {t} om hem terug te halen.", "pdb.more": "Meer", "pdd.undo": "Ongedaan maken", "pdd.redo": "Opnieuw", "pdd.fit": "Passend op scherm", "pdd.library": "Garenbibliotheek", "pdd.layers": "Lagen", "pdd.check": "Controleren", "pdd.finish": "Afwerken", "pdd.more": "Snelkoppelingen", "pdd.addall": "Alles toevoegen", "pdd.reset": "Herstellen"}, "ru": {"pdb.close": "Закрыть", "pdb.pos": "Положение", "pdb.t": "Сверху", "pdb.b": "Снизу", "pdb.l": "Слева", "pdb.r": "Справа", "pdb.back": "Панель закрыта. Нажмите «{t}» ещё раз, чтобы вернуть её.", "pdb.more": "Ещё", "pdd.undo": "Отменить", "pdd.redo": "Повторить", "pdd.fit": "По размеру экрана", "pdd.library": "Библиотека ниток", "pdd.layers": "Слои", "pdd.check": "Проверка", "pdd.finish": "Доработка", "pdd.more": "Быстрые кнопки", "pdd.addall": "Добавить все", "pdd.reset": "Сбросить"}, "uk": {"pdb.close": "Закрити", "pdb.pos": "Розташування", "pdb.t": "Зверху", "pdb.b": "Знизу", "pdb.l": "Ліворуч", "pdb.r": "Праворуч", "pdb.back": "Панель закрито. Натисніть «{t}» ще раз, щоб повернути її.", "pdb.more": "Ще", "pdd.undo": "Скасувати", "pdd.redo": "Повторити", "pdd.fit": "За розміром екрана", "pdd.library": "Бібліотека ниток", "pdd.layers": "Шари", "pdd.check": "Перевірка", "pdd.finish": "Доопрацювання", "pdd.more": "Швидкі кнопки", "pdd.addall": "Додати все", "pdd.reset": "Скинути"}, "es": {"pdb.close": "Cerrar", "pdb.pos": "Posición", "pdb.t": "Arriba", "pdb.b": "Abajo", "pdb.l": "Izquierda", "pdb.r": "Derecha", "pdb.back": "Barra cerrada. Haz clic otra vez en {t} para recuperarla.", "pdb.more": "Más", "pdd.undo": "Deshacer", "pdd.redo": "Rehacer", "pdd.fit": "Ajustar a la pantalla", "pdd.library": "Biblioteca de hilos", "pdd.layers": "Capas", "pdd.check": "Revisar", "pdd.finish": "Acabado", "pdd.more": "Accesos rápidos", "pdd.addall": "Añadir todo", "pdd.reset": "Restablecer"}, "it": {"pdb.close": "Chiudi", "pdb.pos": "Posizione", "pdb.t": "In alto", "pdb.b": "In basso", "pdb.l": "Sinistra", "pdb.r": "Destra", "pdb.back": "Barra chiusa. Clicca di nuovo su {t} per riaprirla.", "pdb.more": "Altro", "pdd.undo": "Annulla", "pdd.redo": "Ripeti", "pdd.fit": "Adatta allo schermo", "pdd.library": "Libreria filati", "pdd.layers": "Livelli", "pdd.check": "Controlla", "pdd.finish": "Rifinitura", "pdd.more": "Scorciatoie", "pdd.addall": "Aggiungi tutto", "pdd.reset": "Ripristina"}}, T2=window.PL_I18N; for(var l2 in S2) for(var k2 in S2[l2]){ (S[l2]=S[l2]||{})[k2]=S2[l2][k2]; if(T2){ T2[l2]=T2[l2]||{}; T2[l2][k2]=S2[l2][k2]; } } }catch(e){}
   function tx(k){ var s=(window.plT?plT(k):null); if(!s||s===k) s=S.en[k]||k; return s; }
   function $(id){ return document.getElementById(id); }
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -42996,7 +42996,8 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     var x=ex(t); if(x){ try{ x.go(); }catch(e){ console.warn('[pdd]',e); } sync(); return; }
     var was=cur();
     try{
-      if(was===t && DRAWER[t]){ if(drawerOpen()) $('tools-drawer').classList.remove('open'); else setActiveTool(t); }
+      if(was===t && BAR[t]){ barOff=!barOff; barSave(); }   // v852: a second click closes the bar or brings it back
+      else if(was===t && DRAWER[t]){ if(drawerOpen()) $('tools-drawer').classList.remove('open'); else setActiveTool(t); }
       else if(OPEN_NOW[t]) setActiveTool(t);
       else setActiveTool(t,{noDrawer:true});
     }catch(e){ console.warn('[pdd]',e); }
@@ -43012,6 +43013,12 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
   function stName(st){ return st==='full'?tx('tdl.n.full'):String(st).indexOf('half')===0?tx('tdl.n.half'):tx('tdl.fam.'+famOf(st)); }
   function stNow(t){ var b=document.querySelector(BAR[t]+'.active'); return b?b.getAttribute('data-stitch'):'full'; }
   function pic(q){ var v=document.querySelector(q+' svg'); if(!v) return ''; v=v.cloneNode(true); v.removeAttribute('width'); v.removeAttribute('height'); return v.outerHTML; }
+  /* v852: the bar can be closed (X) and can sit at the top, bottom, left or right (Cristian 1 Jan). Kept on this computer. */
+  var barPos='b', barOff=false;
+  try{ var b0=JSON.parse(localStorage.getItem('ptly_bar_pos')||'{}'); if(/^[tblr]$/.test(b0.p)) barPos=b0.p; barOff=b0.off===1; }catch(e){}
+  function barRoom(){ var c=document.body.classList; 'tblr'.split('').forEach(function(k){ var v=!barOff&&barPos===k; if(c.contains('pdb-'+k)!==v) c.toggle('pdb-'+k,v); }); if(c.contains('pdb-off')!==barOff) c.toggle('pdb-off',barOff); }
+  function barSave(){ try{ localStorage.setItem('ptly_bar_pos',JSON.stringify({p:barPos,off:barOff?1:0})); }catch(e){} popShow(''); barRoom(); if(window._paxFit && typeof fitZoomToView==='function') fitZoomToView(); }
+  function posIc(p){ var a={t:'5.500" y="6.500" width="13" height="3.500',b:'5.500" y="14" width="13" height="3.500',l:'5.500" y="6.500" width="3.500" height="11',r:'15" y="6.500" width="3.500" height="11'}[p]; return '<svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700"><rect x="3" y="4" width="18" height="16" rx="3.200"/><rect x="'+a+'" rx="1.200" fill="currentColor" stroke="none"/></svg>'; }
   function stBtn(t,st,now){ return '<button class="st'+(st===now?' on':'')+'" data-st="'+st+'" aria-pressed="'+(st===now)+'" title="'+esc(stName(st))+'" aria-label="'+esc(stName(st))+'">'+pic(BAR[t]+'[data-stitch="'+st+'"]')+'</button>'; }
   function symNow(){ return (typeof symmetryMode!=='undefined')?symmetryMode:'none'; }
   function setH(e,h){ if(e._h!==h){ e._h=h; e.innerHTML=h; } }
@@ -43019,6 +43026,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     var t=cur(), v=!!BAR[t]; bar.style.display=v?'':'none';
     if(!v){ popShow(''); return false; }
     if(drawerOpen()) $('tools-drawer').classList.remove('open');
+    if(barOff){ bar.style.display='none'; popShow(''); return false; }
     var now=stNow(t), f=famOf(now), h='';
     if(f!=='full' && lastSt[f]!==now){ lastSt[f]=now; try{ localStorage.setItem(LKEY,JSON.stringify(lastSt)); }catch(e){} }
     ['full','half_tl','half_tr'].concat(FAMS.map(function(k){ return lastSt[k]; })).forEach(function(st,i){ h+=stBtn(t,st,now).replace('class="st',i>2&&st!==now?'class="st x':'class="st'); });
@@ -43028,6 +43036,8 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
       h+='<i class="dv"></i><div class="sg" title="'+esc(tx('tdl.over'))+'">'+['replace','merge'].map(function(k){ return '<button data-m="'+k+'" class="'+(m===k?'on':'')+'" aria-pressed="'+(m===k)+'" title="'+esc(tx(k==='replace'?'tdl.repd':'tdl.merd'))+'">'+esc(tx(k==='replace'?'tdl.rep':'tdl.mer'))+'</button>'; }).join('')+'</div>';
       h+='<i class="dv"></i><button class="sy'+(y!=='none'?' on':'')+'" data-p="sy" aria-expanded="'+(popK==='sy')+'" title="'+esc(tx('tdl.sym'))+'">'+pic('#symmetry-body .sym-btn[data-sym="'+y+'"]')+'<span>'+esc(y==='none'?tx('tdl.sym'):tx('tdl.s.'+y))+'</span>'+CHEV+'</button>';
     }
+    h+='<i class="dv"></i><button class="po" data-p="po" aria-expanded="'+(popK==='po')+'" title="'+esc(tx('pdb.pos'))+'" aria-label="'+esc(tx('pdb.pos'))+'">'+posIc(barPos)+'</button>';
+    h+='<button class="cx" data-x="1" title="'+esc(tx('pdb.close'))+'" aria-label="'+esc(tx('pdb.close'))+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button>';
     setH(bar,h);
     if(popK) renderPop();
     return true;
@@ -43039,6 +43049,8 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
       ['full'].concat(FAMS).forEach(function(f){
         h+='<div class="fr"><b>'+esc(tx('tdl.fam.'+f))+'</b><div>'; document.querySelectorAll(BAR[t]).forEach(function(b){ var st=b.getAttribute('data-stitch'); if(famOf(st)===f) h+=stBtn(t,st,now); }); h+='</div></div>';
       });
+    } else if(popK==='po'){
+      h+='<div class="ys">'+'tblr'.split('').map(function(k){ return '<button data-o="'+k+'" class="'+(k===barPos?'on':'')+'" aria-pressed="'+(k===barPos)+'">'+posIc(k)+'<span>'+esc(tx('pdb.'+k))+'</span></button>'; }).join('')+'</div>';
     } else {
       h+='<div class="ys">'; document.querySelectorAll('#symmetry-body .sym-btn').forEach(function(b){ var y=b.getAttribute('data-sym'), o=y===symNow(); h+='<button data-y="'+y+'" class="'+(o?'on':'')+'" aria-pressed="'+o+'">'+pic('#symmetry-body .sym-btn[data-sym="'+y+'"]')+'<span>'+esc(tx('tdl.s.'+y))+'</span></button>'; }); h+='</div>';
     }
@@ -43048,6 +43060,8 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
   function barClick(e){
     e.stopPropagation(); var b=e.target.closest('button'); if(!b) return;
     var st=b.getAttribute('data-st'), m=b.getAttribute('data-m'), y=b.getAttribute('data-y'), p=b.getAttribute('data-p'), o=null;
+    if(b.getAttribute('data-x')){ barOff=true; barSave(); sync(); try{ toast(tx('pdb.back').replace('{t}',name(cur()))); }catch(_){} return; }
+    if(b.getAttribute('data-o')){ barPos=b.getAttribute('data-o'); barSave(); sync(); return; }
     if(p){ popShow(pop.classList.contains('open')&&popK===p?'':p); sync(); return; }
     if(st) o=document.querySelector(BAR[cur()]+'[data-stitch="'+st+'"]'); else if(m) o=$('merge-'+m+'-btn'); else if(y) o=document.querySelector('#symmetry-body .sym-btn[data-sym="'+y+'"]');
     if(o) o.click();
@@ -43147,11 +43161,21 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     var cx=Math.round(r.left+r.width/2), bottom=Math.max(12, Math.round(window.innerHeight-r.bottom+18));
     dock.style.left=cx+'px'; dock.style.bottom=bottom+'px';
     var dh=dock.offsetHeight||66;
-    opts.style.left=cx+'px'; opts.style.bottom=(bottom+dh+10)+'px';
-    opts.style.maxWidth=''; opts.classList.remove('s1','s2','s3','s4'); if(opts.classList.contains('bar')) ['s1','s2','s3','s4'].forEach(function(k){ if(opts.offsetWidth>aw) opts.classList.add(k); }); opts.style.maxWidth=aw+'px';
+    var isB=opts.classList.contains('bar'), pos=isB?barPos:'b', side=pos==='l'||pos==='r', O=opts.style, ru=ca.classList.contains('rulers-on'), T=r.top+(ru?22:0)+10, B=window.innerHeight-bottom-dh-10;
+    opts.classList.toggle('v',side); opts.classList.remove('s1','s2','s3','s4'); O.maxWidth=O.top=O.bottom=O.left='';
+    if(side){
+      // v852: standing bar, in the middle of the free height; the zoom box stays free on the right
+      var zb=$('pdt-zoom'), zr=zb&&zb.offsetWidth?zb.getBoundingClientRect():null; if(pos==='r'&&zr&&zr.width) B=Math.min(B,window.innerHeight-bottom-zr.height-10);
+      if(opts.offsetHeight>B-T) opts.classList.add('s2');
+      O.left=(pos==='l'?r.left+(ru?26:0)+10:r.left+ca.clientWidth-10-opts.offsetWidth)+'px'; O.top=Math.round(Math.max(T,(T+B-opts.offsetHeight)/2))+'px';
+    } else {
+      O.left=cx+'px'; if(pos==='t') O.top=T+'px'; else O.bottom=(bottom+dh+10)+'px';
+      if(isB) ['s1','s2','s3','s4'].forEach(function(k){ if(opts.offsetWidth>aw) opts.classList.add(k); }); O.maxWidth=aw+'px';
+    }
     if(popK){
-      var pb=bar.querySelector('[data-p="'+popK+'"]'), q=pb&&pb.getBoundingClientRect(), pw=pop.offsetWidth;
-      if(q) pop.style.left=Math.max(r.left+8,Math.min(r.right-8-pw,q.left+q.width/2-pw/2))+'px'; pop.style.bottom=(bottom+dh+10+opts.offsetHeight+8)+'px';
+      var pb=bar.querySelector('[data-p="'+popK+'"]'), q=pb&&pb.getBoundingClientRect(), pw=pop.offsetWidth, ph=pop.offsetHeight, or=opts.getBoundingClientRect(), P=pop.style;
+      if(q){ var lx=side?(pos==='l'?or.right+8:or.left-8-pw):q.left+q.width/2-pw/2; P.left=Math.max(side?8:r.left+8,Math.min((side?window.innerWidth:r.right)-8-pw,lx))+'px';
+        if(pos==='b'){ P.top=''; P.bottom=(bottom+dh+10+opts.offsetHeight+8)+'px'; } else { P.bottom='auto'; P.top=Math.max(T,Math.min(side?q.top+q.height/2-ph/2:or.bottom+8,window.innerHeight-12-ph))+'px'; } }
     }
     pick.style.left=cx+'px'; pick.style.bottom=(bottom+dh+10)+'px';
     if(window.pdtPlace) window.pdtPlace();
@@ -43165,7 +43189,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     if(!v){ showPick(false); popShow(''); return; }
     try{
       var t=cur();
-      dock.querySelectorAll('button[data-t]').forEach(function(b){ var x=ex(b.getAttribute('data-t')); if(x){ b.classList.toggle('on',!!(x.on&&x.on())); return; } b.classList.toggle('on',b.getAttribute('data-t')===t); b.title=name(b.getAttribute('data-t'))+(b.getAttribute('data-t')===t&&DRAWER[t]?' · '+tx('pdd.again'):''); });
+      dock.querySelectorAll('button[data-t]').forEach(function(b){ var x=ex(b.getAttribute('data-t')); if(x){ b.classList.toggle('on',!!(x.on&&x.on())); return; } b.classList.toggle('on',b.getAttribute('data-t')===t); b.title=name(b.getAttribute('data-t'))+(b.getAttribute('data-t')===t&&(DRAWER[t]||BAR[t])?' · '+tx('pdd.again'):''); });
       var ab=dock.querySelector('button[data-a="add"]'); if(ab) ab.classList.toggle('on', !!t && pins.indexOf(t)<0);
       var sel=['strand-selector','wraps-selector','brush-selector'].some(function(id){ var el=$(id); return el && el.style.display==='block'; });
       var ob=opts.querySelector('button.ob');
@@ -43206,7 +43230,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     w._pdd=1; window[nm]=w;
   }
   function init(){
-    build();
+    build(); barRoom();
     wrap('setActiveTool', function(){ sync(); });
     wrap('setActiveColor', function(){ if(on()){ noteColour(); sync(); } });
     wrap('buildWorkingPalette', function(){ if(on()){ noteColour(); sync(); } });
@@ -43364,7 +43388,7 @@ body.dark #pdt-menu button.danger,body.dark #pdt-menu button.danger svg{color:#f
         // Narrow fabric (side drawers open): if the tool dock would run under the zoom box, lift the zoom box above the dock.
         var dk=$('pdd-dock');
         if(dk && dk.offsetWidth){ var dr=dk.getBoundingClientRect(); var zl0=window.innerWidth-zr-(zoom.offsetWidth||44); if(dr.right+8 > zl0) zb=Math.round(window.innerHeight-dr.top+10);
-          var op=$('pdd-opts'), or=op&&op.offsetWidth?op.getBoundingClientRect():null; if(or && or.right+8 > zl0 && window.innerHeight-zb > or.top-8) zb=Math.round(window.innerHeight-or.top+10); }
+          var op=$('pdd-opts'), or=op&&op.offsetWidth?op.getBoundingClientRect():null; if(or && or.right+8 > zl0 && window.innerHeight-zb > or.top-8 && or.bottom+8 > window.innerHeight-zb-zoom.offsetHeight) zb=Math.round(window.innerHeight-or.top+10); }
         zoom.style.right=zr+'px'; zoom.style.bottom=zb+'px';
       } }
     }catch(e){}
@@ -48084,6 +48108,28 @@ body:is(#_#_#_,.pdd-on) #pdd-opts.s2 #pdb .st.x{display:none}
 body:is(#_#_#_,.pdd-on) #pdd-opts.s3 #pdb .dv{display:none}
 body:is(#_#_#_,.pdd-on) #pdd-opts.s3 #pdb .sg button{padding:0 8px;font-size:.74rem}
 body:is(#_#_#_,.pdd-on) #pdd-opts.s4 #pdb{flex-wrap:wrap;justify-content:center}
+/* v852: position and close; the fabric keeps free room where the bar sits */
+body:is(#_#_#_,.pdd-on) #pdb :is(.po,.cx){min-width:36px;width:36px;background:none;color:var(--px-mu);flex:none}
+body:is(#_#_#_,.pdd-on) #pdb :is(.po,.cx):hover,body:is(#_#_#_,.pdd-on) #pdb .po[aria-expanded=true]{background:var(--px-hv);color:var(--px-ink)}
+body:is(#_#_#_,.pdd-on) #pdb :is(.po,.cx) svg{width:20px;height:20px}
+body:is(#_#_#_,.pdd-on) #pdb .po{margin-right:-5px}
+body:is(#_#_#_,.pdd-on) #pdb-pop .ys .pi rect:last-child{stroke:none}
+body:is(#_#_#_#_,.pdd-on.pdb-off,.pdd-on.pdb-t,.pdd-on.pdb-l,.pdd-on.pdb-r) #canvas-area{padding-bottom:96px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-t) #canvas-area{padding-top:80px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-t) #canvas-area.rulers-on{padding-top:102px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-l) #canvas-area{padding-left:126px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-l) #canvas-area.rulers-on{padding-left:152px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-r) #canvas-area{padding-right:126px!important}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v{transform:none}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb{display:grid;grid-template-columns:40px 40px;gap:5px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb>:is(.dv,.sg,.sy){grid-column:1/-1}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .dv{width:auto;height:1px;margin:3px 4px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .mo{padding:0}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb :is(.mo,.sy) span{display:none}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .mo .cv{width:18px;height:18px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .sg{flex-direction:column;height:auto}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .sg button{width:100%;padding:0 4px;font-size:.74rem;overflow:hidden;text-overflow:ellipsis;display:block;line-height:34px;height:32px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb :is(.po,.cx){width:40px;margin:0}
 body.pdd-on #pdb-pop.open{display:block;animation:pdbIn .2s cubic-bezier(.2,.9,.3,1)}
 @keyframes pdbIn{from{opacity:0;transform:translateY(8px) scale(.98)}}
 body:is(#_#_#_,.pdd-on) #pdb-pop{position:fixed;z-index:622;padding:14px;border-radius:18px;background:var(--px-cd);box-shadow:var(--px-sh);box-sizing:border-box;max-height:calc(100vh - 220px);overflow:auto}
