@@ -11,6 +11,11 @@ body.pdd-on #sidebar[data-pdr-g="finish"]>[data-pdr="finish"]{display:block!impo
 #pfn .pfn-3{grid-template-columns:1fr 1fr 1fr}
 #pfn .pfn-r{display:flex;align-items:center;gap:10px;font:400 .78rem var(--px-f);color:var(--px-mu);margin:10px 0}
 #pfn .pfn-r input{flex:1;min-width:60px}
+#pfn .pfn-a>span{width:74px;flex:none;color:var(--px-ink)}
+body:is(#_#_#_,.pdd-on) #sidebar #pfn #pfn-hue::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--hues)}
+body:is(#_#_#_,.pdd-on) #sidebar #pfn #pfn-hue::-webkit-slider-thumb{margin-top:-4px;background:#fff!important}
+body:is(#_#_#_,.pdd-on) #sidebar #pfn #pfn-hue::-moz-range-track{height:10px;border-radius:5px;background:var(--hues)}
+body.dark.app-mode #pfn-hue{filter:invert(1) hue-rotate(180deg)}
 #pfn output{width:18px;text-align:right;color:var(--px-ink);font-variant-numeric:tabular-nums}
 #pfn .pfn-k,#pfn .pfn-c{display:flex;align-items:center;justify-content:space-between;gap:8px;font:400 .8rem var(--px-f);color:var(--px-ink)}
 #pfn .pfn-k{margin:10px 0 12px;cursor:pointer}
