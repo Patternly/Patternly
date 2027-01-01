@@ -6275,7 +6275,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v857';
+window.PATTERNLY_BUILD='v858';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -12066,7 +12066,9 @@ function plOutlineSegs(idx, W, H, colOf, nearest, opt){
 function expTileLines(lines,c0,r0,nc,nr){
   const out=[];
   (lines||[]).forEach(l=>{
-    if(!l || l.type==='halfstitch_tl' || l.type==='halfstitch_tr') return;
+    if(!l) return;
+    if(l.type==='halfstitch_tl') l={x1:l.x1,y1:l.y1,x2:l.x1+1,y2:l.y1+1,ci:l.ci};
+    else if(l.type==='halfstitch_tr') l={x1:l.x1+1,y1:l.y1,x2:l.x1,y2:l.y1+1,ci:l.ci};
     let t0=0,t1=1; const dx=l.x2-l.x1, dy=l.y2-l.y1;
     const clip=(p,q)=>{ if(p===0) return q>=0; const t=q/p; if(p<0){ if(t>t1) return false; if(t>t0) t0=t; } else { if(t<t0) return false; if(t<t1) t1=t; } return true; };
     if(!(clip(-dx,l.x1-c0)&&clip(dx,c0+nc-l.x1)&&clip(-dy,l.y1-r0)&&clip(dy,r0+nr-l.y1))) return;
@@ -12076,6 +12078,9 @@ function expTileLines(lines,c0,r0,nc,nr){
   return out;
 }
 
+function expTileKnots(knots,c0,r0,nc,nr){
+  return (knots||[]).filter(k=>k&&k.ci!=null&&k.x>=c0&&k.x<=c0+nc&&k.y>=r0&&k.y<=r0+nr).map(k=>({x:k.x-c0,y:k.y-r0,ci:k.ci}));
+}
 // Backstitch / contour lines along grid edges (and diagonals)
 function drawBackstitches(context, cellSize){
   context.lineCap='round';
@@ -15927,6 +15932,25 @@ function expUsedColours(){
   }
   return order;
 }
+// v858: nothing drawn may be lost on paper or in files. Threads used only for backstitch or knots,
+// part stitches and French knots are all exported.
+function expExtraColours(uPalette){
+  const {lines,knots}=lyFlatten(), seen=new Set(uPalette), out=[];
+  [lines,knots].forEach(a=>(a||[]).forEach(o=>{ if(o && o.ci!=null && !seen.has(o.ci) && activePalette()[o.ci]){ seen.add(o.ci); out.push(o.ci); } }));
+  return out;
+}
+// Quarters of the square a part stitch covers: 1 top left, 2 top right, 4 bottom left, 8 bottom right. 0 = whole cross.
+const EXP_PART={half_tl:9,half_br:9,half_tr:6,half_bl:6,three_quarter_tl:13,three_quarter_tr:14,three_quarter_bl:7,three_quarter_br:11,
+  quarter_tl:1,quarter_tr:2,quarter_bl:4,quarter_br:8,petite_tl:1,petite_tr:2,petite_bl:4,petite_br:8,
+  oblong:3,oblong_half_tl:12,oblong_half_tr:10,oblong_bar:5};
+function expPart(st){
+  const a=Array.isArray(st)?st:(st?[st]:[]); let m=0;
+  for(const t of a){ const q=EXP_PART[t]; if(!q) return 0; m|=q; }
+  return m===15?0:m;
+}
+function expPartTypes(st){ return (Array.isArray(st)?st:[st]).filter(t=>EXP_PART[t]); }
+// The quarter that carries the symbol: the one in the middle of a three-quarter, else the first
+function expPartSym(m){ const q=m===13?4:m===14?8:m===7?1:m===11?2:[1,2,4,8].find(b=>m&b); return {dx:(q===2||q===8)?0.75:0.25, dy:q>=4?0.75:0.25}; }
 function expCounts(){
   const {grid,stitchGrid,lines,knots}=lyFlatten(); // layers → flattened view
   const m={};
@@ -15987,7 +16011,7 @@ function expDrawPageKey(pdf, c0, r0, nc, nr, uPalette, keyRows, L, fontOk){
   let x=x0, ln=0, shown=0;
   const widthOf=k=>sw+1.2+(pdf.getTextWidth?pdf.getTextWidth(String(k.code)):String(k.code).length*1.3)+3.2;
   for(let i=0;i<list.length;i++){
-    const k=list[i]; pdf.setFont(undefined,'normal'); pdf.setFontSize(6.4);
+    const k=list[i]; pdf.setFont('helvetica','normal'); pdf.setFontSize(6.4);
     const w=widthOf(k), restW=18;
     const last=ln===lines-1, needMore=i<list.length-1;
     if(x+w>x1-(last&&needMore?restW:0)){
@@ -16003,17 +16027,17 @@ function expDrawPageKey(pdf, c0, r0, nc, nr, uPalette, keyRows, L, fontOk){
       pdf.setFont('PatternlySymbols','normal'); pdf.setFontSize(6.6);
       if(dark) pdf.setTextColor(255,255,255); else pdf.setTextColor(30,25,32);
       pdf.text(String(k.sym), x+sw/2, y+sw/2, {align:'center', baseline:'middle'});
-      pdf.setFont(undefined,'normal'); pdf.setFontSize(6.4);
+      pdf.setFont('helvetica','normal'); pdf.setFontSize(6.4);
     }
     pdf.setTextColor(60,50,56);
     pdf.text(String(k.code), x+sw+1.2, y+sw/2, {baseline:'middle'});
     x+=w; shown++;
   }
   if(shown<list.length){
-    pdf.setFont(undefined,'bold'); pdf.setFontSize(6.4); pdf.setTextColor(139,26,43);
+    pdf.setFont('helvetica','bold'); pdf.setFontSize(6.4); pdf.setTextColor(139,26,43);
     pdf.text('+'+(list.length-shown)+' more · see thread key', x1, y0+(lines-1)*lineH+sw/2, {align:'right', baseline:'middle'});
   }
-  pdf.setFont(undefined,'normal'); pdf.setTextColor(30,25,32);
+  pdf.setFont('helvetica','normal'); pdf.setTextColor(30,25,32);
 }
 
 // ── Render one chart tile to a canvas (also used for the PNG export) ──
@@ -16029,7 +16053,19 @@ function expRenderTile(c0,r0,nc,nr,uPalette,opts){
     const ci=(grid[r0+r]||[])[c0+c];
     if(ci===null||ci===undefined) continue;
     const col=activePalette()[ci]; if(!col) continue;
-    const x=band+c*px, y=band+r*px;
+    const x=band+c*px, y=band+r*px, pm=expPart((stitchGrid[r0+r]||[])[c0+c]);
+    if(pm){
+      g.fillStyle=EXP.style==='bw'?'#dcd6d9':`rgb(${col.r},${col.g},${col.b})`;
+      [1,2,4,8].forEach((b,i)=>{ if(pm&b) g.fillRect(x+(i%2)*px/2, y+(i>>1)*px/2, px/2, px/2); });
+      if(EXP.style!=='nosym'){
+        const q=expPartSym(pm);
+        g.fillStyle = EXP.style==='bw' ? '#000' : (expLum(col)>150?'#111':'#fff');
+        g.font=`${Math.round(px*0.42)}px "PatternlySymbols","Segoe UI Symbol","Noto Sans Symbols",sans-serif`;
+        g.textAlign='center'; g.textBaseline='middle';
+        g.fillText(expSymbolFor(uPalette.indexOf(ci)), x+px*q.dx, y+px*q.dy);
+      }
+      continue;
+    }
     if(EXP.style!=='bw'){ g.fillStyle=`rgb(${col.r},${col.g},${col.b})`; g.fillRect(x,y,px,px); }
     if(EXP.style!=='nosym'){
       const sym=expSymbolFor(uPalette.indexOf(ci));
@@ -16063,6 +16099,13 @@ function expRenderTile(c0,r0,nc,nr,uPalette,opts){
     g.lineWidth=Math.max(1.5,px*(s.long?0.2:0.13));
     g.beginPath(); g.moveTo(band+s.x1*px,band+s.y1*px); g.lineTo(band+s.x2*px,band+s.y2*px); g.stroke();
   });
+  // French knots: a dot in the thread colour with a white edge (v858)
+  expTileKnots(knots,c0,r0,nc,nr).forEach(k=>{
+    const col=activePalette()[k.ci]||{r:0,g:0,b:0};
+    g.beginPath(); g.arc(band+k.x*px,band+k.y*px,px*0.24,0,Math.PI*2);
+    g.fillStyle=EXP.style==='bw'?'#111':`rgb(${col.r},${col.g},${col.b})`; g.fill();
+    g.strokeStyle=expLum(col)>200&&EXP.style!=='bw'?'#333':'#fff'; g.lineWidth=Math.max(0.6,px*0.05); g.stroke();
+  });
   if(band){
     g.fillStyle='#5e4f55'; g.font=`${Math.round(px*0.5)}px "DM Sans",sans-serif`;
     g.textAlign='center'; g.textBaseline='middle';
@@ -16089,7 +16132,16 @@ function expDrawTileVector(pdf, c0, r0, nc, nr, uPalette, L, opts){
       const ci=(grid[r0+r]||[])[c0+c]; if(ci===null||ci===undefined) continue;
       const col=activePalette()[ci]; if(!col) continue;
       pdf.setFillColor(col.r,col.g,col.b);
-      pdf.rect(gx+c*cell, gy+r*cell, cell, cell, 'F');
+      const pm=expPart((stitchGrid[r0+r]||[])[c0+c]);
+      if(!pm) pdf.rect(gx+c*cell, gy+r*cell, cell, cell, 'F');
+      else [1,2,4,8].forEach((b,i)=>{ if(pm&b) pdf.rect(gx+c*cell+(i%2)*cell/2, gy+r*cell+(i>>1)*cell/2, cell/2, cell/2, 'F'); });
+    }
+  } else {
+    pdf.setFillColor(220,214,217); // black and white chart: part stitches as light grey quarters
+    for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){
+      const ci=(grid[r0+r]||[])[c0+c]; if(ci===null||ci===undefined) continue;
+      const pm=expPart((stitchGrid[r0+r]||[])[c0+c]); if(!pm) continue;
+      [1,2,4,8].forEach((b,i)=>{ if(pm&b) pdf.rect(gx+c*cell+(i%2)*cell/2, gy+r*cell+(i>>1)*cell/2, cell/2, cell/2, 'F'); });
     }
   }
   // Overlap shading (translucent — only if the renderer supports alpha)
@@ -16105,12 +16157,15 @@ function expDrawTileVector(pdf, c0, r0, nc, nr, uPalette, L, opts){
     pdf.setFont('PatternlySymbols','normal');
     // Size the glyph to ~62% of the cell, but never let it exceed the cell
     // itself — an oversized floor is what makes tiny-cell charts collide.
-    pdf.setFontSize(Math.min(0.9*cell/0.3528, Math.max(2, 0.62*cell/0.3528)));
+    const fsz=Math.min(0.9*cell/0.3528, Math.max(2, 0.62*cell/0.3528));
+    pdf.setFontSize(fsz);
     for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){
       const ci=(grid[r0+r]||[])[c0+c]; if(ci===null||ci===undefined) continue;
       const col=activePalette()[ci]; if(!col) continue;
       if(EXP.style==='bw') pdf.setTextColor(0,0,0);
       else { const d=expLum(col)>150; pdf.setTextColor(d?17:255, d?17:255, d?17:255); }
+      const pm=expPart((stitchGrid[r0+r]||[])[c0+c]);
+      if(pm){ const q=expPartSym(pm); pdf.setFontSize(fsz*0.66); pdf.text(expSymbolFor(uPalette.indexOf(ci)), gx+(c+q.dx)*cell, gy+(r+q.dy)*cell, {align:'center', baseline:'middle'}); pdf.setFontSize(fsz); continue; }
       pdf.text(expSymbolFor(uPalette.indexOf(ci)), gx+c*cell+cell/2, gy+r*cell+cell/2, {align:'center', baseline:'middle'});
     }
   }
@@ -16132,6 +16187,13 @@ function expDrawTileVector(pdf, c0, r0, nc, nr, uPalette, L, opts){
     pdf.line(gx+s.x1*cell, gy+s.y1*cell, gx+s.x2*cell, gy+s.y2*cell);
   });
   pdf.setLineCap && pdf.setLineCap('butt');
+  // French knots (v858)
+  expTileKnots(knots,c0,r0,nc,nr).forEach(k=>{
+    const col=activePalette()[k.ci]||{r:0,g:0,b:0}, bw=EXP.style==='bw', d=!bw&&expLum(col)>200?51:255;
+    if(bw) pdf.setFillColor(17,17,17); else pdf.setFillColor(col.r,col.g,col.b);
+    pdf.setDrawColor(d,d,d); pdf.setLineWidth(Math.max(0.08,cell*0.05));
+    pdf.circle(gx+k.x*cell, gy+k.y*cell, cell*0.24, 'FD');
+  });
   // Ruler numbers (in the reserved band)
   pdf.setFont('helvetica','normal'); pdf.setFontSize(Math.max(3.5, 0.5*cell/0.3528)); pdf.setTextColor(94,79,85);
   for(let c=0;c<=nc;c++) if((c0+c)%10===0) pdf.text(String(c0+c), gx+c*cell, L.m+L.headH+band*0.5, {align:'center', baseline:'middle'});
@@ -16151,9 +16213,12 @@ function expKeyRows(uPalette,counts){
   if(EXP.sort==='count') rows.sort((a,b)=>b.count-a.count);
   else if(EXP.sort==='code') rows.sort((a,b)=>String(a.code).localeCompare(String(b.code),undefined,{numeric:true}));
   // Backstitch threads after the crosses: one row per thread, total length (v652)
-  const {lines}=lyFlatten(), len=new Map();
-  (lines||[]).forEach(l=>{ if(!l || l.ci==null || l.type==='halfstitch_tl' || l.type==='halfstitch_tr') return; len.set(l.ci,(len.get(l.ci)||0)+Math.hypot(l.x2-l.x1,l.y2-l.y1)); });
+  const {lines,knots}=lyFlatten(), len=new Map(), kn=new Map();
+  (lines||[]).forEach(l=>{ if(!l || l.ci==null) return; len.set(l.ci,(len.get(l.ci)||0)+Math.hypot(l.x2-l.x1,l.y2-l.y1)); });
   len.forEach((cells,ci)=>{ const col=activePalette()[ci]; if(col) rows.push({ci, col, sym:'', code:(col.sku||col.label||String(ci)), count:0, bs:true, lenM:cells*0.0254/(fabricCount||14)*2.2}); });
+  // French knots: one row per thread with the number of knots (v858)
+  (knots||[]).forEach(k=>{ if(k && k.ci!=null) kn.set(k.ci,(kn.get(k.ci)||0)+1); });
+  kn.forEach((n,ci)=>{ const col=activePalette()[ci]; if(col) rows.push({ci, col, sym:'', code:(col.sku||col.label||String(ci)), count:0, bs:true, kn:n}); });
   return rows;
 }
 const PL_CM_PER_STITCH_14=1.3;   // v741: thread path per full cross, 2 strands, 14-count
@@ -16173,7 +16238,7 @@ function expRenderKeyPage(rows, pageIdx, perPage){
   const g=cv.getContext('2d');
   g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height);
   g.fillStyle='#2b2226'; g.font='700 34px "DM Sans",sans-serif'; g.textBaseline='middle';
-  g.fillText('Thread Key — '+(currentBrand||'Luca-S'), 40, 48);
+  g.fillText('Thread Key — '+((PALETTES[currentBrand]||{}).name||'Luca-S'), 40, 48);
   g.font='600 20px "DM Sans",sans-serif'; g.fillStyle='#8a7a80';
   const cols=[40,110,170,420,620];
   ['','Sym','Code','Stitches', EXP.usage?'Thread (est.)':''].forEach((h,i)=>g.fillText(h,cols[i],top-26));
@@ -16182,10 +16247,12 @@ function expRenderKeyPage(rows, pageIdx, perPage){
     const y=top+i*rowH+rowH/2;
     if(row.bs){
       g.strokeStyle=`rgb(${row.col.r},${row.col.g},${row.col.b})`; g.lineWidth=6; g.lineCap='round';
-      g.beginPath(); g.moveTo(44,y); g.lineTo(80,y); g.stroke(); g.lineCap='butt'; g.lineWidth=1;
+      if(row.kn){ g.beginPath(); g.arc(62,y,11,0,Math.PI*2); g.fillStyle=g.strokeStyle; g.fill(); g.strokeStyle='#8a7a80'; g.lineWidth=1.5; g.stroke(); }
+      else { g.beginPath(); g.moveTo(44,y); g.lineTo(80,y); g.stroke(); }
+      g.lineCap='butt'; g.lineWidth=1;
       g.font='600 22px "DM Sans",sans-serif'; g.fillStyle='#2b2226'; g.fillText(String(row.code),170,y);
-      g.fillStyle='#5e4f55'; g.fillText('Backstitch',420,y);
-      if(EXP.usage) g.fillText(`${row.lenM.toFixed(1)} m  ·  1 strand`,620,y);
+      g.fillStyle='#5e4f55'; g.fillText(row.kn?'French knots: '+row.kn:'Backstitch',420,y);
+      if(EXP.usage && !row.kn) g.fillText(`${row.lenM.toFixed(1)} m  ·  1 strand`,620,y);
       g.strokeStyle='#f1e8ea'; g.beginPath(); g.moveTo(40,y+rowH/2); g.lineTo(W-40,y+rowH/2); g.stroke();
       return;
     }
@@ -16219,7 +16286,7 @@ function expDrawKeyPageVector(pdf, rows, pageIdx, perPage, L, fontOk){
   const FS=px=>px*s*72/25.4;            // virtual px -> pt
   const cols=[40,110,170,420,620];
   pdf.setTextColor(43,34,38); pdf.setFont('helvetica','bold'); pdf.setFontSize(FS(34));
-  pdf.text('Thread Key — '+(currentBrand||'Luca-S'), X(40), Y(48), {baseline:'middle'});
+  pdf.text('Thread Key — '+((PALETTES[currentBrand]||{}).name||'Luca-S'), X(40), Y(48), {baseline:'middle'});
   pdf.setFont('helvetica','bold'); pdf.setFontSize(FS(20)); pdf.setTextColor(138,122,128);
   ['','Sym','Code','Stitches', EXP.usage?'Thread (est.)':''].forEach((h,i)=>{ if(h) pdf.text(h, X(cols[i]), Y(top-26), {baseline:'middle'}); });
   pdf.setDrawColor(232,220,224); pdf.setLineWidth(0.2); pdf.line(X(40),Y(top-12),X(VW-40),Y(top-12));
@@ -16227,12 +16294,13 @@ function expDrawKeyPageVector(pdf, rows, pageIdx, perPage, L, fontOk){
     const cy=top+i*rowH+rowH/2;
     if(row.bs){
       pdf.setDrawColor(row.col.r,row.col.g,row.col.b); pdf.setLineWidth(6*s);
-      pdf.line(X(44),Y(cy),X(80),Y(cy));
+      if(row.kn){ pdf.setFillColor(row.col.r,row.col.g,row.col.b); pdf.setDrawColor(138,122,128); pdf.setLineWidth(0.2); pdf.circle(X(62),Y(cy),11*s,'FD'); }
+      else pdf.line(X(44),Y(cy),X(80),Y(cy));
       pdf.setFont('helvetica','bold'); pdf.setFontSize(FS(22)); pdf.setTextColor(43,34,38);
       pdf.text(String(row.code), X(170), Y(cy), {baseline:'middle'});
       pdf.setFont('helvetica','normal'); pdf.setTextColor(94,79,85);
-      pdf.text('Backstitch', X(420), Y(cy), {baseline:'middle'});
-      if(EXP.usage) pdf.text(`${row.lenM.toFixed(1)} m  ·  1 strand`, X(620), Y(cy), {baseline:'middle'});
+      pdf.text(row.kn?'French knots: '+row.kn:'Backstitch', X(420), Y(cy), {baseline:'middle'});
+      if(EXP.usage && !row.kn) pdf.text(`${row.lenM.toFixed(1)} m  ·  1 strand`, X(620), Y(cy), {baseline:'middle'});
       pdf.setDrawColor(241,232,234); pdf.setLineWidth(0.15); pdf.line(X(40),Y(cy+rowH/2),X(VW-40),Y(cy+rowH/2));
       return;
     }
@@ -16344,9 +16412,9 @@ function expBuildPdf(){
       const nc=Math.min(L.tileC, COLS-c0), nr=Math.min(L.tileR, ROWS-r0);
       if(nc<=0||nr<=0) continue;
       const tileOpts={ shadeL: tx>0?L.o:0, shadeT: ty>0?L.o:0 };
-      pdf.setFontSize(11); pdf.setFont(undefined,'bold'); pdf.setTextColor(30,25,32);
+      pdf.setFontSize(11); pdf.setFont('helvetica','bold'); pdf.setTextColor(30,25,32);
       pdf.text(name, L.m, L.m+4);
-      pdf.setFont(undefined,'normal'); pdf.setFontSize(9); pdf.setTextColor(120,105,112);
+      pdf.setFont('helvetica','normal'); pdf.setFontSize(9); pdf.setTextColor(120,105,112);
       pdf.text(`Chart page ${pageNo} of ${L.tilesX*L.tilesY}  ·  columns ${c0+1}–${c0+nc}, rows ${r0+1}–${r0+nr}`, L.m, L.m+9);
       if(fontOk || EXP.style==='nosym'){
         expDrawTileVector(pdf, c0,r0,nc,nr,uPalette, L, tileOpts);
@@ -16397,9 +16465,9 @@ function expBuildPdf(){
     };
     let y=L.m+8;
     pdf.setTextColor(30,25,32);
-    pdf.setFontSize(20); pdf.setFont(undefined,'bold'); pdf.text('Instructions', L.m, y); y+=11;
+    pdf.setFontSize(20); pdf.setFont('helvetica','bold'); pdf.text('Instructions', L.m, y); y+=11;
     pdf.setFontSize(12); pdf.text('Pattern Information', L.m, y); y+=6;
-    pdf.setFont(undefined,'normal'); pdf.setFontSize(9.5); pdf.setTextColor(70,60,66);
+    pdf.setFont('helvetica','normal'); pdf.setFontSize(9.5); pdf.setTextColor(70,60,66);
     const dims=(ct,over)=>{
       const inW=COLS/ct*(over||1), inH=ROWS/ct*(over||1);
       return `${inW.toFixed(2)}" × ${inH.toFixed(2)}"  (${(inW*2.54).toFixed(1)} × ${(inH*2.54).toFixed(1)} cm)`;
@@ -16413,9 +16481,9 @@ function expBuildPdf(){
      ['Aida 18 count: ', dims(18)],
      ['Evenweave 28 count (over 2): ', dims(14)]].forEach(([a,b])=>{ pdf.text(a+b, L.m+7, y); y+=5.2; });
     y+=7;
-    pdf.setFont(undefined,'bold'); pdf.setFontSize(12); pdf.setTextColor(30,25,32);
+    pdf.setFont('helvetica','bold'); pdf.setFontSize(12); pdf.setTextColor(30,25,32);
     pdf.text('Stitching Tips', L.m, y); y+=6;
-    pdf.setFont(undefined,'normal'); pdf.setFontSize(9.5); pdf.setTextColor(70,60,66);
+    pdf.setFont('helvetica','normal'); pdf.setFontSize(9.5); pdf.setTextColor(70,60,66);
     ['Work from the center of the fabric outward to ensure proper positioning.',
      'Use a hoop or frame to keep fabric taut for even stitches.',
      'Complete all stitches of one color before moving to the next.',
@@ -16423,9 +16491,9 @@ function expBuildPdf(){
      'Grid your fabric in 10×10 blocks to match the chart grid for easier counting.'
     ].forEach((t,i)=>{ pdf.text(`${i+1}.  ${t}`, L.m+3, y); y+=5.6; });
     y+=7;
-    pdf.setFont(undefined,'bold'); pdf.setFontSize(12); pdf.setTextColor(30,25,32);
+    pdf.setFont('helvetica','bold'); pdf.setFontSize(12); pdf.setTextColor(30,25,32);
     pdf.text('Using the Chart Pages', L.m, y); y+=6;
-    pdf.setFont(undefined,'normal'); pdf.setFontSize(9.5); pdf.setTextColor(70,60,66);
+    pdf.setFont('helvetica','normal'); pdf.setFontSize(9.5); pdf.setTextColor(70,60,66);
     [`This pattern is divided into ${L.tilesX*L.tilesY} chart page${L.tilesX*L.tilesY!==1?'s':''}.`,
      'Pages are numbered left-to-right, top-to-bottom.',
      'The minimap in the bottom-left corner shows your current position.',
@@ -16446,14 +16514,14 @@ function expBuildPdf(){
         pdf.setPage(_pi);
         // Brand block, bottom-right: pixel-heart logo + two-line credit.
         const _bx=L.pw-L.m, _by=L.ph-4;
-        pdf.setFont(undefined,'bold'); pdf.setFontSize(9); pdf.setTextColor(139,26,43);
+        pdf.setFont('helvetica','bold'); pdf.setFontSize(9); pdf.setTextColor(139,26,43);
         const _t1='Created with Patternly by Luca-S';
         pdf.text(_t1, _bx, _by-3.6, {align:'right'});
         // Measure the credit line while its own font (bold, 9pt) is still active.
         // Previously _tw was read after switching to the smaller line-2 font, so it
         // came out ~25% too narrow and the heart was placed on top of the text. (v582)
         const _tw = (pdf.getTextWidth ? pdf.getTextWidth(_t1) : 46);
-        pdf.setFont(undefined,'normal'); pdf.setFontSize(6.8); pdf.setTextColor(150,135,142);
+        pdf.setFont('helvetica','normal'); pdf.setFontSize(6.8); pdf.setTextColor(150,135,142);
         pdf.text('Free cross stitch pattern editor \u00b7 luca-s.com/apps/patternly', _bx, _by, {align:'right'});
         try{
           pdf.addImage(_lg, 'PNG', _bx-_tw-8.2, _by-8.6, 6.4, 5.5);
@@ -16616,7 +16684,8 @@ function plShopEditor(){
 // ── OXS (Open Cross Stitch XML) ──
 function expBuildOxs(){
   const {grid,stitchGrid,lines,knots}=lyFlatten(); // layers → flattened view
-  const uPalette=expUsedColours();
+  const uCells=expUsedColours(), uPalette=uCells.concat(expExtraColours(uCells)); // v858: + threads used only for backstitch or knots
+  const half=[], part=[]; // half stitches the standard way; the other part stitches stay whole crosses for other software and are noted for Patternly
   const name=(document.getElementById('pattern-name')?.value||'My pattern').trim()||'My pattern';
   const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const hex=c=>[c.r,c.g,c.b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
@@ -16631,12 +16700,17 @@ function expBuildOxs(){
   x+='</palette>\n<fullstitches>\n';
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     const ci=grid[r][c];
-    if(ci!==null) x+=`<stitch x="${c+1}" y="${r+1}" palindex="${uPalette.indexOf(ci)+1}"/>\n`;
+    if(ci===null) continue;
+    const pi=uPalette.indexOf(ci)+1, st=(stitchGrid[r]||[])[c], pm=expPart(st), at=`x="${c+1}" y="${r+1}"`;
+    if(pm===9||pm===6){ half.push(`<partstitch ${at} palindex1="${pi}" palindex2="0" palindex="${pi}" direction="${pm===9?1:2}"/>`); if(expPartTypes(st).length<2) continue; }
+    if(expPart(st)||expPartTypes(st).length) part.push(`<plstitch ${at} types="${expPartTypes(st).join(',')}"/>`);
+    if(pm!==9&&pm!==6) x+=`<stitch ${at} palindex="${pi}"/>\n`;
   }
-  x+='</fullstitches>\n<backstitches>\n';
+  x+='</fullstitches>\n<partstitches>\n'+half.join('\n')+(half.length?'\n':'')+'</partstitches>\n'+(part.length?'<patternly_stitches>\n'+part.join('\n')+'\n</patternly_stitches>\n':'')+'<backstitches>\n';
   (lines||[]).forEach(l=>{
-    const pi=uPalette.indexOf(l.ci)+1;
-    x+=`<backstitch x1="${l.x1+1}" y1="${l.y1+1}" x2="${l.x2+1}" y2="${l.y2+1}" palindex="${pi>0?pi:1}" objecttype="backstitch"/>\n`;
+    const pi=uPalette.indexOf(l.ci)+1, ty=l.type&&l.type!=='halfback'?` pltype="${esc(l.type)}"`:'', sn=l.strands?` strands="${l.strands|0}"`:'';
+    const tr=l.type==='halfstitch_tr'; // kept as a diagonal line
+    x+=`<backstitch x1="${(tr?l.x2:l.x1)+1}" y1="${l.y1+1}" x2="${(tr?l.x1:l.x2)+1}" y2="${l.y2+1}" palindex="${pi>0?pi:1}" objecttype="backstitch"${ty}${sn}/>\n`;
   });
   x+='</backstitches>\n<ornaments_inc_knots_and_beads>\n';
   (knots||[]).forEach(k=>{
@@ -16840,7 +16914,7 @@ function xpPreviewRender(){
 
 async function expDownload(){
   const name=(document.getElementById('pattern-name')?.value||'My pattern').trim()||'My pattern';
-  const filled=grid.some(row=>row.some(c=>c!==null));
+  const filled=lyFlatten().grid.some(row=>row.some(c=>c!==null)); // v858: any visible layer, not only the one in use
   if(!filled){ toast('Draw some stitches first'); return; }
   try{
     if(EXP.filetype==='pdf'){
@@ -35163,17 +35237,24 @@ async function pjImportOxsFile(f){
     doc.querySelectorAll('palette_item').forEach(p=>{
       const idx=+p.getAttribute('index'); if(idx===0) return;
       const hex=(p.getAttribute('color')||'888888').replace('#','');
-      oxsPal[idx]={r:parseInt(hex.slice(0,2),16),g:parseInt(hex.slice(2,4),16),b:parseInt(hex.slice(4,6),16)};
+      oxsPal[idx]={num:String(p.getAttribute('number')||''),r:parseInt(hex.slice(0,2),16),g:parseInt(hex.slice(2,4),16),b:parseInt(hex.slice(4,6),16)};
     });
-    const mapIdx={};
-    for(const k in oxsPal){ const c=oxsPal[k]; mapIdx[k]=closestPaletteIdxP(c.r,c.g,c.b); }
+    // v858: the same thread number in the same brand comes back as exactly that thread (also blends)
+    const mapIdx={}, bySku={};
+    activePalette().forEach((c,i)=>{ if(!c.blend && c.sku) bySku[c.sku]=i; });
+    const mapAll=()=>{ for(const k in oxsPal){
+      const c=oxsPal[k], bl=c.num.match(/^(.+-)([^+]+)\+(.+)$/);
+      let i=bySku[c.num]; if(i===undefined && bl && bySku[bl[1]+bl[2]]!==undefined && bySku[bl[1]+bl[3]]!==undefined) i=plBlendEnsure(currentBrand,bySku[bl[1]+bl[2]],bySku[bl[1]+bl[3]]);
+      mapIdx[k]=i!==undefined?i:closestPaletteIdxP(c.r,c.g,c.b);
+    } };
     const stitches=doc.querySelectorAll('fullstitches > stitch');
     const backs=doc.querySelectorAll('backstitches > backstitch');
-    if(!stitches.length && !backs.length) throw new Error('OXS file contains no stitches.');
+    const halves=doc.querySelectorAll('partstitch'), kinds=doc.querySelectorAll('plstitch'), objs=doc.querySelectorAll('object');
+    if(!stitches.length && !backs.length && !halves.length) throw new Error('OXS file contains no stitches.');
     const base=f.name.replace(/\.[^.]+$/,'').slice(0,40)||'Imported Pattern';
     pjGuardedLeave(()=>{
       pjNewPattern(base);
-      initGrid(W,H);
+      initGrid(W,H); mapAll();
       // sync the canvas-size controls to the imported dimensions
       const cr=document.getElementById('cols-range'), rr=document.getElementById('rows-range');
       if(cr){ cr.value=Math.min(+cr.max,W); document.getElementById('cols-val').textContent=W; }
@@ -35183,6 +35264,20 @@ async function pjImportOxsFile(f){
         const x=+s.getAttribute('x')-1, y=+s.getAttribute('y')-1, pi=mapIdx[+s.getAttribute('palindex')];
         if(x>=0&&x<W&&y>=0&&y<H&&pi!==undefined){ grid[y][x]=pi; used.add(pi); n++; }
       });
+      // v858: half stitches, Patternly's other part stitches and French knots come back too
+      halves.forEach(s=>{
+        const x=+s.getAttribute('x')-1, y=+s.getAttribute('y')-1, pi=mapIdx[+(s.getAttribute('palindex')||s.getAttribute('palindex1')||s.getAttribute('palindex2'))];
+        if(x>=0&&x<W&&y>=0&&y<H&&pi!==undefined){ if(grid[y][x]===null) n++; grid[y][x]=pi; stitchGrid[y][x]=[+s.getAttribute('direction')%2===1?'half_tl':'half_tr']; used.add(pi); }
+      });
+      kinds.forEach(s=>{
+        const x=+s.getAttribute('x')-1, y=+s.getAttribute('y')-1, ts=String(s.getAttribute('types')||'').split(',').filter(t=>EXP_PART[t]);
+        if(ts.length&&x>=0&&x<W&&y>=0&&y<H&&grid[y][x]!==null) stitchGrid[y][x]=ts;
+      });
+      objs.forEach(o=>{
+        if((o.getAttribute('objecttype')||'').toLowerCase()!=='knot') return;
+        const x=parseFloat(o.getAttribute('x1')??o.getAttribute('x')), y=parseFloat(o.getAttribute('y1')??o.getAttribute('y')), pi=mapIdx[+o.getAttribute('palindex')];
+        if(isFinite(x)&&isFinite(y)&&pi!==undefined){ knots.push({x,y,ci:pi}); used.add(pi); }
+      });
       // backstitch segments -> editor contour lines (grid-intersection coords)
       let nb=0;
       backs.forEach(s=>{
@@ -35190,7 +35285,9 @@ async function pjImportOxsFile(f){
               x2=+s.getAttribute('x2')-1, y2=+s.getAttribute('y2')-1,
               pi=mapIdx[+s.getAttribute('palindex')];
         if([x1,y1,x2,y2].every(v=>isFinite(v)) && pi!==undefined){
-          lines.push({x1,y1,x2,y2,ci:pi}); used.add(pi); nb++;
+          const L={x1,y1,x2,y2,ci:pi}, ty=s.getAttribute('pltype'), sn=+s.getAttribute('strands');
+          if(ty==='long'||ty==='halfstitch_tl') L.type=ty; else if(ty==='halfstitch_tr'){ L.type=ty; L.x1=x2; L.x2=x1; } if(sn>0) L.strands=sn;
+          lines.push(L); used.add(pi); nb++;
         }
       });
       workingPalette=new Set(used);
@@ -35198,7 +35295,7 @@ async function pjImportOxsFile(f){
       const first=[...used][0]; if(first!==undefined) setActiveColor(first);
       render();
       if(typeof updateColourCount==='function') updateColourCount();
-      toast(`Imported ${f.name} — ${W}×${H} · ${n.toLocaleString()} stitches${nb?` · ${nb} backstitch lines`:''} · ${used.size} ${PALETTES[currentBrand].name} colours`);
+      toast(`Imported ${f.name} — ${W}×${H} · ${n.toLocaleString()} stitches${nb?` · ${nb} backstitch lines`:''}${knots.length?` · ${knots.length} knots`:''} · ${used.size} ${PALETTES[currentBrand].name} colours`);
     });
   }catch(err){ console.error(err); toast('⚠ '+err.message); }
 }
