@@ -6273,7 +6273,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v868';
+window.PATTERNLY_BUILD='v869';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -48932,6 +48932,48 @@ window.PTX_I18N={"en":{"ptx.ph":"Type your text","ptx.font":"Font","ptx.fonts":"
   var u0=doUndo; doUndo=function(){ if(on){ cancel(); return true; } return u0.apply(this,arguments); };
   ['pjOpenProject','pjNewPattern'].forEach(function(n){ var f=window[n]; if(typeof f!=='function') return; window[n]=function(){ if(on) commit(true); return f.apply(this,arguments); }; for(var k in f) window[n][k]=f[k]; });
   if(typeof window.plApplyLang==='function'){ var al=window.plApplyLang; var w=function(){ var r=al.apply(this,arguments); try{ panel(); bar(); }catch(e){} return r; }; for(var z in al) w[z]=al[z]; window.plApplyLang=w; }
+})();
+</script>
+<style id="pbk-style">
+/* v869: back arrow at the top left of the phone editor's sheets (Cristian 2 Jan) */
+.pbk{display:none}
+@media (max-width:820px){
+  body:is(#_#_#_,.ptly-appui,.plw-ph).app-mode :is(#psh-sbhead,#tools-drawer,#adjust-drawer,#view-drawer) .pbk{display:flex!important;order:-1;position:relative;width:36px!important;height:36px!important;margin:0 10px 0 0!important;padding:0!important;border:0!important;border-radius:50%!important;align-items:center;justify-content:center;flex:none;background:var(--ts-tile,#f0f0f3)!important;color:var(--ts-ink,#1d1d1f)!important;cursor:pointer;touch-action:manipulation}
+  body:is(#_#_#_,.ptly-appui,.plw-ph).app-mode .pbk.pbk::before{content:""!important;position:absolute;inset:-6px}
+  body:is(.ptly-appui,.plw-ph).app-mode #psh-sbhead .t{margin-right:auto!important;flex:1;text-align:left}
+  body:is(#_#_#_,.ptly-appui,.plw-ph).app-mode #right-panel>.pbk{display:flex!important;position:absolute!important;z-index:5;width:36px!important;height:36px!important;padding:0!important;border:0!important;border-radius:50%!important;align-items:center;justify-content:center;background:var(--ts-tile,#f0f0f3)!important;color:var(--ts-ink,#1d1d1f)!important;cursor:pointer}
+  body:is(#_#_#_,.ptly-appui,.plw-ph).app-mode #right-panel>.rp-tabs{margin-left:58px!important;width:auto!important}
+  body:is(#_#_#_#_,.ptly-appui,.plw-ph).app-mode.dark #right-panel#right-panel>.pbk{filter:none!important;background:#2d2d2d!important;color:#f1f0ef!important}
+  .pbk svg{width:20px;height:20px;margin-left:-2px;display:block}
+  body:is(.ptly-appui,.plw-ph).app-mode .pdw-head .pbk+*{margin-right:auto}
+  body.pps-on #tools-drawer #text-panel-inner .ptx-hd [data-go]{display:none!important}
+}
+</style>
+<script id="pbk-src">
+(function(){
+  var W={"en": "Back", "fr": "Retour", "de": "Zurück", "nl": "Terug", "ru": "Назад", "uk": "Назад", "es": "Atrás", "it": "Indietro"}; try{ for(var l in W){ (window.PL_I18N[l]=window.PL_I18N[l]||{})['pbk.back']=W[l]; } }catch(e){}
+  function $(i){ return document.getElementById(i); }
+  var from={}, menuAt=0, was=false;   // a sheet opened from the Tools menu goes back to the Tools menu, any other one to the pattern
+  function back(id){
+    if(id==='tools-drawer'){ var f=document.querySelector('#text-panel-inner .ptx-hd [data-go]'); if(f&&activeTool==='text'){ f.click(); return; } }
+    var menu=id!=='sidebar'&&from[id]; closeEditorPanels(null); if(menu&&typeof toggleSidebar==='function'&&!$('sidebar').classList.contains('open')) toggleSidebar();
+  }
+  function label(){ var t=(window.plT&&plT('pbk.back'))||'Back'; document.querySelectorAll('.pbk').forEach(function(b){ b.setAttribute('aria-label',t); }); }
+  function add(id,head){ if(!head||head.querySelector('.pbk')) return; var b=document.createElement('button'); b.type='button'; b.className='pbk'; b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
+    b.addEventListener('click',function(e){ e.stopPropagation(); back(id); }); if(id==='sidebar') head.appendChild(b); else head.insertBefore(b,head.firstChild); label(); }
+  function init(){
+    if(!plPhoneEd()){ var mo=new MutationObserver(function(){ if(plPhoneEd()){ mo.disconnect(); init(); } }); mo.observe(document.body,{attributes:true,attributeFilter:['class']}); return; }
+    var sb=$('sidebar'); if(!sb||!$('psh-sbhead')){ setTimeout(init,100); return; }
+    add('sidebar',$('psh-sbhead'));
+    function menu(){ var o=sb.classList.contains('open'); if(was&&!o) menuAt=Date.now(); was=o; }
+    new MutationObserver(menu).observe(sb,{attributes:true,attributeFilter:['class']});
+    ['tools-drawer','adjust-drawer','view-drawer'].forEach(function(id){ var d=$(id), o=false; if(!d) return; add(id,$(id==='tools-drawer'?'tools-drawer-close':id==='adjust-drawer'?'adjust-close':'view-drawer-close').parentNode);
+      new MutationObserver(function(){ var n=d.classList.contains('open'); if(n&&!o){ menu(); from[id]=was||Date.now()-menuAt<500; } o=n; }).observe(d,{attributes:true,attributeFilter:['class']}); });
+    // the Colours sheet has its tabs at the top: the arrow stands in front of them
+    var rp=$('right-panel'), tb=rp&&rp.querySelector('.rp-tabs'); if(tb&&tb.parentNode===rp){ add('right-panel',rp); var b=rp.querySelector('.pbk'), put=function(){ if(plNarrow()&&tb.offsetHeight){ b.style.left='12px'; b.style.top=(tb.offsetTop+(tb.offsetHeight-36)/2)+'px'; } }; b.style.setProperty('border-radius','50%','important'); put(); new MutationObserver(put).observe(rp,{attributes:true,attributeFilter:['class']}); }
+    var al=window.plApplyLang; if(typeof al==='function'){ var w=function(){ var r=al.apply(this,arguments); label(); return r; }; for(var k in al) w[k]=al[k]; window.plApplyLang=w; }
+  }
+  setTimeout(init,60);
 })();
 </script>
 </body>
