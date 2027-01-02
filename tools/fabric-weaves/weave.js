@@ -4,7 +4,7 @@
 // over two threads, tapestry canvas over one), holes always sit at the corners of a stitch.
 // wv, wh = half thickness of the upright and the lying threads; up = how much higher the lying ones sit; tv = tone of the
 // upright ones; ao = how dark the deep parts get; ply = groove between the two strands of a thread; join = glued crossings; cast = shadow strength
-const _FAB_SPEC={ e:{B:6,n:2,px:96,wv:.34,wh:.255,lv:.10,lh:.05,up:.12,tv:.80,gap:.40,ao:.06,lx:.08,ly:.34,vary:.03,slub:.09,fib:.06,ply:0,join:.05,gain:1.16,soft:3,cast:.22,wave:.03},
+const _FAB_SPEC={ e:{B:6,n:2,px:96,wv:.34,wh:.265,lv:.10,lh:.05,up:.12,tv:.82,gap:.40,ao:.08,lx:.10,ly:.38,vary:.03,slub:.09,fib:.13,ply:0,join:.05,gain:1.13,cast:.30,wave:.03},
                   l:{B:12,n:2,px:60,wv:.35,wh:.36,lv:.17,lh:.17,up:.02,tv:.98,gap:.40,ao:.30,lx:.40,ly:.50,vary:.07,slub:.26,fib:.09,ply:0,join:.04,gain:1.19,cast:1},
                   m:{B:6,n:1,px:96,wv:.145,wh:.135,lv:.04,lh:.04,up:0,tv:1,gap:0,ao:.30,lx:.30,ly:.45,vary:.03,slub:.07,fib:.09,ply:.55,join:.10,gain:1.10,cast:1} };
 function fabricKind(){ const e=document.getElementById('aida-select'), k=e&&e.value?e.value[0]:'a'; return _FAB_SPEC[k]?k:'a'; }
@@ -40,8 +40,6 @@ function _fabGrain(kind){
     }
     const g=Math.max(0,Math.min(255,m*220)); d[q*4]=d[q*4+1]=d[q*4+2]=g; d[q*4+3]=255;
   }
-  if(S.soft){ const g=new Float32Array(W*W), b=S.soft; for(let q=0;q<W*W;q++) g[q]=d[q*4];
-    for(let y=0;y<W;y++) for(let x=0;x<W;x++){ let a=0; for(let k=-2;k<=2;k++) a+=g[((y+k*b+W)%W)*W+x]+g[y*W+(x+k*b+W)%W]; const o=(y*W+x)*4; d[o]=d[o+1]=d[o+2]=a/10; } }
   t.putImageData(im,0,0); return _fabGrains[kind]=cv;
 }
 // one repeat of the weave in a fabric colour, `cell` pixels per stitch
