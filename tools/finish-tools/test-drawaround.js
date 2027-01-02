@@ -1,0 +1,9 @@
+const L=require('./libt.js');(async()=>{const T=await L.start(),p=await T.page(),F=(f,a)=>p.evaluate(f,a),ok=T.ok,W=t=>p.waitForTimeout(t||200);await p.addInitScript(()=>{try{localStorage.setItem('patternly_team','1')}catch(e){}});
+await p.draft('BU5113');await W(400);await p.click('#pdr-rail [data-g=finish]');await W(600);await p.click('[data-h="1"]');ok('hint',true,await p.textContent('#pfn-info'));
+const loop=async(cx,cy,rx,ry,stop)=>{for(let k=0;k<=40;k++){const a=k/40*6.283,q=await p.at(cx+rx*Math.cos(a),cy+ry*Math.sin(a));if(k===0){await p.mouse.move(...q);await p.mouse.down();}else await p.mouse.move(...q);if(stop===k)await p.screenshot({path:'dr_a.png'});}const t=Date.now();await p.mouse.up();await W(150);};
+await loop(130,150,16,20,30);let n=await F(()=>selCount());ok('ellipse area',Math.abs(n-Math.PI*16*20)<60,n);await p.screenshot({path:'dr_b.png'});
+await p.locator('#pfn-size').fill('3');await W();const g=await F(()=>selCount());ok('more grows',g>n+250,g);await p.locator('#pfn-size').fill('-3');await W();ok('less shrinks',await F(()=>selCount())<n-250);await p.locator('#pfn-size').fill('0');await W();ok('back',await F(()=>selCount())===n);
+await p.click('[data-m=add]');await loop(60,150,10,10);const a=await F(()=>selCount());ok('add',a>n+280,a);await p.click('[data-m=less]');await loop(130,150,6,6);ok('remove',await F(()=>selCount())<a-90);
+const u=(await p.st()).undo;await p.locator('#pfn-hue').fill('60');await p.locator('#pfn-hue').dispatchEvent('change');await W(300);ok('recolour works on it',(await p.st()).undo===u+1);
+await p.click('[data-m=pick]');await p.tap(200,60);ok('tap still works',await F(()=>selCount())>20,await F(()=>selCount()));
+await p.click('[data-h="0"]');await p.drag([[112,132],[149,171]]);ok('box still works',await F(()=>selCount())>300,await F(()=>selCount()));await F(()=>document.body.classList.add('dark'));await W(300);await p.screenshot({path:'dr_c.png'});await T.end();})();

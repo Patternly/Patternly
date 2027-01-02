@@ -68,8 +68,21 @@
     for(i=0;i<o.length;i++) o[i]=how==='add'?((b&&b[i])||m[i]?1:0):how==='less'?(b&&b[i]&&!m[i]?1:0):m[i];
     selMask=o; if(!selCount()) selMask=null; adjEnd(); render(); status();
   }
+  // ---- v899: draw around the object by hand (Cristian 2 Jan: "i want option here to draw around the object"); exactly what is inside the line is selected ----
+  var hand=false; try{ hand=localStorage.getItem('ptly_hand')==='1'; }catch(e){}
+  function handPaint(){ document.querySelectorAll('#pfn [data-h]').forEach(function(b){ var o=(b.getAttribute('data-h')==='1')===hand; b.classList.toggle('active',o); b.setAttribute('aria-pressed',o); }); }
+  function cellF(e){ var t=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e, b=canvas.getBoundingClientRect(); return [(t.clientX-b.left)/b.width*COLS,(t.clientY-b.top)/b.height*ROWS]; }
+  function loopMask(P){ // squares whose middle lies inside the closed line
+    var m=new Uint8Array(ROWS*COLS), n=P.length; for(var r=0;r<ROWS;r++){ var y=r+.5, X=[]; for(var i=0,j=n-1;i<n;j=i++){ var a=P[i], b=P[j]; if((a[1]>y)!==(b[1]>y)) X.push((b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]); } X.sort(function(a,b){ return a-b; });
+      for(i=0;i+1<X.length;i+=2) for(var c=Math.max(0,Math.ceil(X[i]-.5));c<=Math.min(COLS-1,Math.floor(X[i+1]-.5));c++) m[r*COLS+c]=1; } return m;
+  }
+  function grow(m,v){ for(var k=Math.abs(v);k>0;k--){ var o=m.slice(); for(var i=0;i<m.length;i++){ var x=i%COLS, t=v>0?1:0; if(!!m[i]===!!t) continue; if((x&&!!m[i-1]===!!t)||(x<COLS-1&&!!m[i+1]===!!t)||(i>=COLS&&!!m[i-COLS]===!!t)||(i<m.length-COLS&&!!m[i+COLS]===!!t)) o[i]=t; } m=o; } return m; }
+  function loopLine(){ // the line while it is being drawn
+    var P=down&&down.loop; if(!P||P.length<2) return; var px=canvas.getBoundingClientRect().width/(COLS*CELL); ctx.save(); ctx.lineJoin=ctx.lineCap='round'; [['rgba(255,255,255,.95)',4.5],['#8B1A2B',2.2]].forEach(function(q){ ctx.strokeStyle=q[0]; ctx.lineWidth=q[1]/px; ctx.beginPath(); P.forEach(function(a,i){ ctx[i?'lineTo':'moveTo'](a[0]*CELL,a[1]*CELL); }); ctx.stroke(); }); ctx.restore();
+  }
   function run(){
     if(!last) return; var v=+$('pfn-size').value;
+    if(last.loop){ apply(grow(last.loop,v),last.how); return; }
     if(last.box) apply(boxObject(last.g,COLS,ROWS,labs(),last.box[0],last.box[1],last.box[2],last.box[3],v*0.45),last.how);
     else apply(tapMask(last.t,COLS,ROWS,last.lim*Math.pow(1.16,v)),last.how);
   }
@@ -168,16 +181,20 @@
     if(e.touches?e.touches.length>1:e.button!==0){ return; }
     stop(e); var c=pt(e);
     if(mode==='brush'){ if(locked()) return; brush={saved:false,n:0}; down={brush:1}; dab(c); return; }
+    if(hand){ down={a:c,loop:[cellF(e)]}; return; }
     down={a:c}; selMode='rect'; selDrag={a:c,b:c}; render();
   }
   function move(e){
-    ring(e); if(!down||!live()) return; stop(e); var c=pt(e);
+    ring(e); if(!down||!live()) return; stop(e); if(down.loop){ var q=cellF(e), l=down.loop[down.loop.length-1]; if(Math.abs(q[0]-l[0])+Math.abs(q[1]-l[1])>.4){ down.loop.push(q); cancelAnimationFrame(down.f); down.f=requestAnimationFrame(render); } return; }
+    var c=pt(e);
     if(down.brush){ if(down.k!==c.r+'_'+c.c){ down.k=c.r+'_'+c.c; dab(c); } return; }
     if(selDrag&&(selDrag.b.r!==c.r||selDrag.b.c!==c.c)){ selDrag.b=c; render(); }
   }
   function lift(e){
     if(!down) return; var d=down; down=null; stop(e);
     if(d.brush){ if(brush.saved&&!brush.n){ undoStack.pop(); say(tx('clean')); } brush=null; return; }
+    if(d.loop){ cancelAnimationFrame(d.f); var M=loopMask(d.loop), n=0; M.forEach(function(v){ n+=v; }); if(n<6){ choose(d.a,d.a); return; }   // hardly moved: a tap
+      var how=mode==='pick'?'new':mode; base=mask()?selMask.slice():null; if(how==='less'&&!base){ render(); say(tx('none')); return; } $('pfn-size').value=0; last={loop:M,how:how}; run(); return; }
     var q=selDrag; selDrag=null; if(q) choose(q.a,q.b);
   }
   function ring(e){
@@ -188,7 +205,7 @@
   // ---- panel ----
   function status(){
     if(!$('pfn-info')) return; var m=mask(), g=m?flat():null, k=Object.keys(counts(g||flat(),m)).length;
-    $('pfn-info').textContent=m?tx('info',{n:selCount().toLocaleString(),k:k}):tx('hint_'+mode);
+    $('pfn-info').textContent=m?tx('info',{n:selCount().toLocaleString(),k:k}):tx((hand&&mode!=='brush'?'hand_':'hint_')+mode);
     $('pfn-shades').textContent=tx(m?'shades':'shadesall',{k:k}); $('pfn-tidyb').textContent=tx(m?'tidyin':'tidyall');
     $('pfn-bk').disabled=!m; $('pfn-bkx').disabled=!m; $('pfn-bkn').textContent=tx(!m?'first':bk?'b_live':'b_note');
     phPaint(); $('pfn-size').disabled=!last||!m; $('pfn-clear').disabled=!m; $('pfn-move').disabled=!m;
@@ -203,7 +220,7 @@
     rich:'<path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0c0-4.300 6-10.500 6-10.500z"/>',con:'<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/>',warm:'<path d="M14 14.500V5a2 2 0 1 0-4 0v9.500a4 4 0 1 0 4 0z"/><path d="M12 9v8"/>',det:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/>'};
   function html(){
     var b=function(i,k){ return '<button type="button" id="'+i+'">'+tx(k)+'</button>'; }, bs=function(v,k){ return '<button type="button" data-b="'+v+'">'+tx(k)+'</button>'; }, seg=function(k){ return '<button type="button" data-m="'+k+'">'+tx('m_'+k)+'</button>'; };
-    return '<div class="pfn-s" id="pfn-plus"></div><div class="pfn-s"><h3>'+tx('t1')+'</h3><div class="pax-seg">'+seg('pick')+seg('add')+seg('less')+'</div><p id="pfn-info" aria-live="polite"></p>'+
+    return '<div class="pfn-s" id="pfn-plus"></div><div class="pfn-s"><h3>'+tx('t1')+'</h3><div class="pax-seg">'+seg('pick')+seg('add')+seg('less')+'</div><div class="pax-seg pfn-g"><button type="button" data-h="0">'+tx('h_box')+'</button><button type="button" data-h="1">'+tx('h_draw')+'</button></div><p id="pfn-info" aria-live="polite"></p>'+
       '<label class="pfn-r"><span>'+tx('smaller')+'</span><input type="range" id="pfn-size" min="-5" max="5" step="1" value="0" aria-label="'+tx('size')+'"><span>'+tx('larger')+'</span></label><div class="pfn-2">'+b('pfn-clear','clear')+b('pfn-move','movec')+'</div><label class="pfn-k pfn-l"><span>'+tx('solid')+'</span><span class="switch"><input type="checkbox" id="pfn-solid"'+(solidOn()?' checked':'')+'><span class="slider"></span></span></label></div>'+
       '<div class="pfn-s"><h3>'+tx('t4')+'</h3><p id="pfn-adjn"></p>'+['hue'].concat(ADJ).map(function(k){
         return '<div class="pfn-a"><label for="pfn-'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+AIC[k]+'</svg>'+tx('a_'+k)+'</label>'+(k==='hue'?'<i id="pfn-hue-v"></i>':'<output id="pfn-'+k+'-v">0</output>')+'<input type="range" id="pfn-'+k+'" '+(k==='hue'?'min="0" max="359"':'min="-100" max="100"')+' step="1" value="0"></div>'; }).join('')+b('pfn-reset','a_reset')+'</div>'+
@@ -231,6 +248,7 @@
   function fill(){
     var p=$('pfn'); if(!p) return; var keep={}; ['pfn-max','pfn-bs'].forEach(function(i){ if($(i)) keep[i]=$(i).value; }); p.innerHTML=html(); for(var i in keep){ $(i).value=keep[i]; $(i+'v').textContent=keep[i]; } p._l=lang();
     p.querySelectorAll('[data-m]').forEach(function(b){ b.onclick=function(){ var k=b.getAttribute('data-m'); set(k==='brush'&&mode==='brush'?'pick':k); }; });
+    p.querySelectorAll('[data-h]').forEach(function(b){ b.onclick=function(){ hand=b.getAttribute('data-h')==='1'; try{ localStorage.setItem('ptly_hand',hand?'1':''); }catch(e){} if(mode==='brush') set('pick'); handPaint(); status(); }; }); handPaint();
     $('pfn-size').oninput=run; $('pfn-solid').onchange=function(){ try{ localStorage.setItem('ptly_solid',this.checked?'1':''); }catch(e){} render(); }; $('pfn-clear').onclick=function(){ last=null; base=null; selMask=null; adjEnd(); render(); status(); };
     $('pfn-move').onclick=function(){ var m=selMask; on=false; if(window.pdrOpen) pdrOpen(''); setActiveTool('select'); selMask=m; selStatus(); render(); };
     $('pfn-bk').onclick=bkRun; $('pfn-bkx').onclick=bkOff; $('pfn-bn').oninput=function(){ BO.n=+this.value; bkLive(); };
@@ -254,7 +272,7 @@
     window.addEventListener('focus',function(){ if(lock&&shown()) ask(); }); setInterval(unlock,1500);
     var o=new MutationObserver(watch); o.observe(document.body,{attributes:true,attributeFilter:['class']}); o.observe(sb,{attributes:true,attributeFilter:['data-pdr-g']});
     [['mousedown',press],['touchstart',press],['mousemove',move],['touchmove',move],['mouseup',lift],['touchend',lift]].forEach(function(x){ document.addEventListener(x[0],x[1],{capture:true,passive:false}); });
-    var dr=window.drawSelectionOverlay; window.drawSelectionOverlay=function(){ try{ solid(); }catch(e){} if(bk&&on&&!selDrag) return; /* new backstitch: the blue line would hide it */ return dr.apply(this,arguments); };
+    var dr=window.drawSelectionOverlay; window.drawSelectionOverlay=function(){ try{ solid(); }catch(e){} if(down&&down.loop&&on){ var z=dr.apply(this,arguments); loopLine(); return z; } if(bk&&on&&!selDrag) return; /* new backstitch: the blue line would hide it */ return dr.apply(this,arguments); };
     var st=window.setActiveTool; window.setActiveTool=function(t,o){ if(on&&!own&&t!=='pan'){ on=false; down=null; $('pfn-ring').style.display='none'; if(shown()&&window.pdrOpen) pdrOpen(''); } return st.apply(this,arguments); };
     var ac=window.setActiveColor; window.setActiveColor=function(){ var v=ac.apply(this,arguments); if(on){ status(); if(bk&&BO.c==='own') bkLive(); } return v; };
     ['doUndo','doRedo','pjLoadIntoEditor'].forEach(function(n){ var f=window[n]; if(typeof f==='function') window[n]=function(){ var v=f.apply(this,arguments); if(n==='pjLoadIntoEditor'){ last=null; base=null; } if((n==='doUndo'||n==='doRedo')&&mine.size) setTimeout(prune,0); if(on) setTimeout(function(){ adjEnd(); status(); },0); return v; }; });
