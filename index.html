@@ -6342,6 +6342,7 @@ html.psp #psp-done [hidden]{display:none!important}
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
 window.PATTERNLY_BUILD='v900-preview';
+try{ if(location.hostname==='claude-project-thread-9zmurr.patternly.pages.dev') localStorage.setItem('patternly_team','1'); }catch(e){}   // preview only: Plus tools open for the team
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
