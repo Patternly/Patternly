@@ -1,0 +1,15 @@
+#pgv{grid-template-columns:1fr 1fr;gap:6px;padding:14px 16px 20px;flex:none}
+#pgv>*{grid-column:1/-1}
+#pgv>h3{margin:0 0 4px;font:600 .82rem var(--px-f);color:var(--px-ink);letter-spacing:0;text-transform:none}
+#pgv>.view-option{grid-column:auto;flex-direction:column;justify-content:center;gap:6px;min-height:70px;margin:0;padding:9px 6px;border:0!important;border-radius:11px;background:var(--px-tl)!important;white-space:normal;text-align:center;box-sizing:border-box}
+#pgv>.view-option:hover{background:var(--px-hv)!important}
+#pgv>.view-option.active{background:var(--px-sf)!important}
+#pgv>.view-option.active .view-option-name{color:var(--px-ac)}
+#pgv .view-option-icon{width:22px;height:22px;border:0!important;background:none!important}
+#pgv .view-option-text{flex:none}
+#pgv .view-option-name{margin:0;font-size:.74rem}
+#pgv :is(.view-option-desc,.view-option-check){display:none}
+#pgv>.vd-sep{display:none}
+#pgv #view-drawer-scroll{overflow:visible;flex:none}
+#pgv .vd-section{padding:8px 0 4px}
+#pgv #view-drawer-scroll .vd-sep{margin:0}

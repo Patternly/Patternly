@@ -1,0 +1,134 @@
+/* v9xx: the five side panels of the computer editor (Pattern, Photo, Fabric, Threads, Finish) as quiet grouped cards
+   (Cristian 2 Jan: "redesign"). Only while body.pdd-on; phones keep their own sheet. Elements, ids and handlers are the old ones:
+   the script below only groups them (.pnl-g), adds the typed numbers and the two pictures, and puts everything back on phones.
+   @P = body:is(#_#_#_,.pdd-on) #sidebar#sidebar (written out by the build script), colours from --px-*. */
+body:not(.pdd-on) .pnl-x{display:none!important}
+.pnl-g{display:contents}
+@P{--pg:12px;padding-bottom:0}
+@P #pdr-head{height:52px;padding:0 10px 0 18px!important}
+@P #pdr-head b{font-size:1.06rem!important;font-weight:680!important}
+@P>.sidebar-section{padding:0 var(--pg) 14px!important;border:0!important}
+@P>.sidebar-section>h3,@P #pgv>h3{font:600 .76rem var(--px-f)!important;color:var(--px-mu)!important;margin:6px 6px 8px!important;padding:0}
+@P>.sidebar-section>h3 span{color:inherit!important;font-weight:inherit!important}
+/* a card with rows */
+@P .pnl-g,@P #pgv .vd-section{display:flex;flex-direction:column;background:var(--px-cd);border-radius:12px;padding:0 12px!important;margin:0 0 10px;overflow:hidden}
+@P .pnl-g>*{margin:0!important;border-radius:0}
+@P .pnl-r,@P #pgv .vd-row{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 0!important;box-sizing:border-box;border:0!important;box-shadow:0 1px 0 var(--px-ln)}
+@P .pnl-g>.pnl-z{box-shadow:none}
+@P .pnl-r>:first-child:not(button):not(input),@P .pnl-r label:first-child,@P .pnl-t,@P #pgv .vd-label{flex:1 1 auto!important;width:auto!important;font:500 .82rem var(--px-f)!important;color:var(--px-ink)!important;margin:0!important;white-space:normal}
+@P .pnl-hide{display:none!important}
+@P .pnl-n{width:54px;height:30px!important;text-align:center;font:600 .84rem var(--px-f)!important;font-variant-numeric:tabular-nums;padding:0 4px!important;-moz-appearance:textfield;appearance:textfield}
+@P .pnl-n::-webkit-inner-spin-button,@P #pb-n::-webkit-inner-spin-button{display:none}
+@P .pnl-p{margin:-2px 6px 6px!important;font:400 .72rem/1.45 var(--px-f)!important;color:var(--px-mu)!important}
+/* Pattern: size */
+@P :is(#width-minus,#width-plus,#height-minus,#height-plus){width:30px!important;height:30px!important;font:500 1.05rem var(--px-f)!important;border-radius:8px!important;cursor:pointer}
+@P .pnl-lock{opacity:.35!important;pointer-events:none}
+@P #pb-n{width:42px!important;height:30px!important;font:600 .84rem var(--px-f)!important;-moz-appearance:textfield;appearance:textfield}
+@P .pnl-r{flex-wrap:nowrap!important}
+@P :is(#pb-add,#pb-remove){flex:0 0 auto!important;min-height:30px!important;height:30px;padding:0 9px!important;font:600 .76rem var(--px-f)!important}
+@P :is(#pb-add,#pb-remove) svg{display:none}
+/* Pattern: the four views as small pictures */
+@P #pgv{grid-template-columns:repeat(4,1fr);gap:0 4px;padding:0 var(--pg) 14px}
+@P #pgv>.view-option{min-height:0;padding:6px 2px 7px;gap:6px;justify-content:flex-start;background:none!important;border-radius:11px;position:relative}
+@P #pgv .view-option-icon{width:54px;height:46px;border-radius:9px;overflow:hidden;box-shadow:0 0 0 1px var(--px-ln);background:none!important;transition:box-shadow .15s}
+@P #pgv .view-option-icon>svg:not(.pnl-x){display:none}
+@P #pgv .view-option-icon>.pnl-x{display:block;width:54px;height:46px}
+@P #pgv>.view-option:hover .view-option-icon{box-shadow:0 0 0 1.5px var(--px-mu)}
+@P #pgv>.view-option.active{background:none!important}
+@P #pgv>.view-option.active .view-option-icon{box-shadow:0 0 0 2px var(--px-ch),0 0 0 4px var(--px-ac)}
+@P #pgv .view-option-name{font:500 .68rem/1.25 var(--px-f)!important;color:var(--px-mu)}
+@P #pgv .view-option.active .view-option-name{color:var(--px-ink)!important;font-weight:650!important}
+@P #pgv #view-drawer-scroll{padding-top:12px}
+@P #pgv :is(.vd-sep,.vd-section-title,.vd-icon){display:none!important}
+@P #pgv .vd-section>.vd-row:last-child{box-shadow:none}
+@P #pgv .vd-section:nth-child(1){border-radius:12px 12px 0 0;margin:0}
+@P #pgv .vd-section:nth-child(1) .vd-row{box-shadow:0 1px 0 var(--px-ln)}
+@P #pgv .vd-section:nth-child(3){border-radius:0 0 12px 12px;padding-top:1px!important}
+@P #pgv .vd-seg{flex:none}
+@P #pgv #vd-ruler-unit-row{padding-left:0!important}
+@P #pgv #vd-ruler-unit-row .vd-seg{flex:1}
+@P #pgv #vd-ruler-unit-row .vd-seg button{flex:1}
+@P #pgv #vd-grid-customise{background:none!important;padding:4px 0 12px!important;margin:0!important}
+@P :is(#vd-fabric-color,#fabric-custom-color){width:30px!important;height:30px!important;flex:none;padding:0!important;border:0!important;border-radius:50%!important;overflow:hidden;box-shadow:0 0 0 1px var(--px-ln)!important;cursor:pointer}
+@P input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+@P input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+@P input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+/* Photo */
+@P #upload-zone{min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px dashed var(--px-ln)!important;padding:16px 12px!important;box-sizing:border-box;transition:border-color .15s,background .15s}
+@P #upload-zone.pnl-has{padding:6px!important;border:0!important;justify-content:flex-start}
+@P #upload-zone.pnl-has .icon{display:none}
+@P #upload-zone.pnl-has p{margin:7px 0 3px!important;font:500 .74rem var(--px-f)!important}
+@P .pnl-ph{display:none;width:100%;height:150px;border-radius:8px;background:center/contain no-repeat}
+@P #upload-zone.pnl-has .pnl-ph{display:block}
+@P #upload-zone+#file-input+div{margin-top:10px!important}
+@P .pnl-acts>div{box-shadow:0 1px 0 var(--px-ln);order:2}
+@P .pnl-acts>.pnl-o1{order:1}@P .pnl-acts>.pnl-o3{order:3}@P .pnl-acts>.pnl-o4{order:4;box-shadow:none}
+@P .pnl-acts button{width:100%!important;height:44px!important;min-height:44px!important;padding:0!important;display:flex!important;align-items:center;justify-content:flex-start!important;gap:10px!important;background:none!important;font:500 .82rem var(--px-f)!important;text-align:left;color:var(--px-ink)!important;cursor:pointer}
+@P .pnl-acts button::after{content:"";margin-left:auto;width:7px;height:7px;border:solid var(--px-mu);border-width:1.6px 1.6px 0 0;transform:rotate(45deg);margin-right:3px;transition:transform .15s}
+@P .pnl-acts button:hover::after{transform:translateX(2px) rotate(45deg)}
+@P .pnl-acts button:hover{color:var(--px-ac)!important}
+@P .pnl-acts :is(#clear-image-btn,#img-overlay-btn)::after{display:none}
+@P .pnl-acts button svg{width:18px!important;height:18px!important;flex:none;margin:0!important}
+@P .pnl-acts button .pli-lbl{display:flex;align-items:center;gap:10px}
+@P #img-overlay-opts{margin:0!important;padding:0 0 10px}
+@P .pnl-col{display:grid!important;grid-template-columns:1fr auto;align-items:center;padding:7px 0 9px!important;row-gap:2px}
+@P .pnl-col input[type=range]{grid-column:1/-1;width:100%;margin:0!important}
+@P .pnl-s{width:auto!important;flex:0 1 auto;margin:0!important;border:0!important;background-color:transparent!important;text-align:right;text-align-last:right;font:500 .82rem var(--px-f)!important;color:var(--px-mu)!important}
+/* Fabric */
+@P .pnl-fab{position:relative;height:118px;border-radius:12px;overflow:hidden;margin:2px 0 4px;box-shadow:0 0 0 1px var(--px-ln)}
+@P .pnl-fab canvas{display:block;width:100%;height:100%}
+@P #fabric-label{margin:0 6px 12px!important;font:600 .82rem var(--px-f)!important;color:var(--px-ink)!important}
+@P #fabric-grid{grid-template-columns:repeat(6,1fr)!important;gap:8px 4px!important;background:var(--px-cd);border-radius:12px;padding:12px 8px 8px;margin:0 0 8px;overflow:visible!important}
+@P #fabric-grid .swatch{width:30px;height:30px;aspect-ratio:auto;margin:0 auto 17px;border-radius:50%!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16);transform:none!important}
+@P #fabric-grid .swatch:hover{box-shadow:inset 0 0 0 1px rgba(0,0,0,.16),0 0 0 2px #fff,0 0 0 3.5px #c9c6c4}
+@P #fabric-grid .swatch.selected{outline:0!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16),0 0 0 2px #fff,0 0 0 4px #8B1A2B!important}
+body:is(#_#_#_,.pdd-on.dark) #sidebar#sidebar #fabric-grid .swatch:hover{box-shadow:0 0 0 2px #242424,0 0 0 3.5px #777}
+body:is(#_#_#_,.pdd-on.dark) #sidebar#sidebar #fabric-grid .swatch.selected{box-shadow:0 0 0 2px #242424,0 0 0 4px #f2a9b4!important}
+@P #fabric-grid .swatch-num{position:absolute;top:36px;left:-6px;right:-6px;width:auto;max-width:none;background:none!important;padding:0;font:500 .66rem var(--px-f);color:#65656b!important;overflow:visible}
+body:is(#_#_#_,.pdd-on.dark) #sidebar#sidebar #fabric-grid .swatch-num{color:#a9a7a5!important}
+@P #fabric-custom-hex{font:500 .76rem var(--px-f)!important;color:var(--px-mu)!important;order:1}
+@P #fabric-custom-color{order:2}
+@P .aida-wrap .fabric-trigger{height:44px;border:0!important;border-radius:12px!important;padding:0 30px 0 12px!important;font:500 .84rem var(--px-f)!important}
+@P .row-label{font:600 .76rem var(--px-f)!important;color:var(--px-mu)!important;margin:0 6px 8px!important}
+@P .pnl-g .row-label{margin:0!important}
+/* Threads */
+@P>[data-pdr=threads]>h3{display:none}
+@P .cart-section{padding:0!important;margin:0!important}
+@P .cart-section h4{font:500 .78rem var(--px-f)!important;color:var(--px-mu)!important;letter-spacing:0!important;text-transform:none!important;margin:0 6px 2px!important}
+@P .cart-section h4 svg{display:none}
+@P .price-display{font:680 1.7rem var(--px-f)!important;letter-spacing:-.02em;color:var(--px-ink)!important;margin:0 6px 12px!important}
+@P #add-cart-btn{width:100%;height:40px;border-radius:11px!important;margin:0!important}
+@P #add-cart-btn+div{margin:9px 6px 14px!important;text-align:left!important;font:400 .72rem/1.45 var(--px-f)!important}
+@P #thread-list{max-height:none!important;overflow:visible!important;margin:0!important;background:var(--px-cd);border-radius:12px;padding:0 12px}
+@P #thread-list:empty{display:none}
+@P #thread-list>div{display:flex;align-items:center;gap:10px;min-height:38px;font:400 .78rem var(--px-f);color:var(--px-mu);box-shadow:0 1px 0 var(--px-ln)}
+@P #thread-list>div:last-child{box-shadow:none}
+@P #thread-list i{width:20px;height:20px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+@P #thread-list b{flex:1;font-weight:600;color:var(--px-ink)}
+/* Finish */
+@P #pfn{padding:0 var(--pg) 14px}
+@P #pfn>.pfn-s{background:var(--px-cd);border:0;border-radius:12px;margin:0 0 10px;padding:0 12px 12px}
+@P #pfn>.pfn-s:not(#pfn-plus)>h3{display:flex;align-items:center;min-height:44px;margin:0 -12px!important;padding:0 14px 0 12px;font:600 .84rem var(--px-f)!important;color:var(--px-ink)!important;cursor:pointer;user-select:none}
+@P #pfn>.pfn-s:not(#pfn-plus)>h3::after{content:"";margin-left:auto;width:7px;height:7px;border:solid var(--px-mu);border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);transition:transform .18s}
+@P #pfn>.pnl-c>h3::after{transform:rotate(-45deg)!important}
+@P #pfn>.pfn-s:not(#pfn-plus)>h3:focus-visible{outline:2px solid var(--px-ac);outline-offset:-2px;border-radius:12px}
+@P #pfn>.pnl-c{padding-bottom:0}
+@P #pfn>.pnl-c>:not(h3){display:none!important}
+@P #pfn>.pnl-c.pnl-wait>:is(#pfn-adjn,#pfn-bkn){display:block!important;margin:-9px 0 0!important;padding-bottom:13px}
+@P #pfn p{margin:0 0 10px;font-size:.75rem}
+@P #pfn :is(.pax-seg,.pfn-c)+p{margin-top:10px}
+@P #pfn #pfn-plus{padding:16px 14px}
+@P #pfn .pfn-a{grid-template-columns:104px 1fr 26px;gap:8px;margin:0;min-height:38px}
+@P #pfn .pfn-a label{font-size:.79rem}
+@P #pfn .pfn-a input{grid-column:2;grid-row:1}
+@P #pfn .pfn-a :is(output,i){grid-column:3;grid-row:1;justify-self:end}
+@P #pfn .pfn-a output{color:var(--px-mu);font-weight:500}
+@P #pfn .pfn-c>span{white-space:normal;line-height:1.3}
+@P #pfn #pfn-reset{margin-top:8px;width:100%}
+@P #pfn .pfn-g{margin-top:8px}
+@P #pfn button{border-radius:9px!important}
+@P :is(.pnl-g,#pfn>.pfn-s,.vd-section) :is(.pax-seg,.vd-seg){background:var(--px-ch)!important}
+@P :is(.pnl-g,#pfn>.pfn-s) :is(input[type=number]){background-color:var(--px-ch)!important;border-color:transparent!important}
+@P #pfn>.pfn-s button:not(.active):not(.on):not(.pax-seg button):not(#pfn-bk):not(#pfn-try){background-color:var(--px-tl)!important}
+body.dark.app-mode .pnl-raw,body.dark.app-mode #thread-list i{filter:invert(1) hue-rotate(180deg)}
+@media (prefers-reduced-motion:reduce){@P *{transition:none!important}}

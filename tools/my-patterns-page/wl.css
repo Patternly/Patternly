@@ -1,0 +1,63 @@
+/* v878: My Patterns on the website, layout 1 "Pick up where you left off" (Cristian 2 Jan: "layout nr 1 approved") */
+#pwl{display:none}
+W #pwl{display:block}
+W #projects-page :is(.pj-make,.pj-new,.pj-empty-hint){display:none!important}
+W #projects-page:not(.pwl-all) :is(.pj-head,#pj-grid){display:none!important}
+W #projects-page:not(.pwl-all):not([data-pwl=empty]) #pbin-link-pj{display:none!important}
+W .pj-container{padding-top:2.4rem!important}
+W .pj-head{margin-top:2.6rem!important;scroll-margin-top:90px}
+#pwl *{box-sizing:border-box}
+#pwl .hd{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 0 1.5rem}
+#pwl h1{margin:0;font:400 clamp(1.9rem,3.2vw,2.5rem)/1.1 'DM Serif Display',Georgia,serif;letter-spacing:-.01em;color:var(--pw-ink)}
+#pwl .mu{color:var(--pw-muted);font-size:.9rem;line-height:1.55}
+#pwl .gr{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:16px;height:500px}
+#pwl .cd{background:var(--pw-surface);border:1px solid var(--pw-line);border-radius:22px;box-shadow:var(--pw-shadow);transition:border-color .18s,box-shadow .18s,background .18s}
+#pwl .big{display:flex;overflow:hidden;min-width:0}
+#pwl .im{position:relative;flex:none;overflow:hidden;background:#f4efe6;cursor:pointer;padding:0;border:0;display:block}
+#pwl .im canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#pwl .im.cv canvas{object-fit:cover}
+#pwl .im:not(.cv) canvas{inset:6%;width:88%;height:88%}
+#pwl .big .im{width:54%}
+#pwl .big:hover .im canvas,#pwl .o:hover .im canvas{transform:scale(1.025)}
+#pwl .tx{flex:1;min-width:0;padding:30px 30px 26px;display:flex;flex-direction:column}
+#pwl .tx em{font-style:normal;font-size:.88rem;color:var(--pw-accent-text);margin-bottom:8px}
+#pwl .tx h2{margin:0 0 12px;font:400 clamp(1.5rem,2.5vw,2.1rem)/1.14 'DM Serif Display',Georgia,serif;color:var(--pw-ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#pwl .ac{margin-top:auto;padding-top:20px;display:grid;grid-template-columns:1fr 48px;gap:8px}
+#pwl button{font-family:inherit;cursor:pointer}
+#pwl .bt{height:48px;border:0;border-radius:24px;background:var(--pw-surface2);color:var(--pw-ink);font-weight:600;font-size:.92rem;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 16px;min-width:0;transition:background .16s,transform .16s}
+#pwl .bt:hover{background:var(--pw-hover)}
+#pwl .bt:active{transform:scale(.98)}
+#pwl .bt.go{grid-column:1/-1;height:52px;border-radius:26px;background:var(--pw-accent);color:#fff;font-size:.98rem}
+#pwl .bt.go:hover{background:var(--pw-accent-h)}
+#pwl .bt.ic{padding:0}
+W:not(.dark) #pwl .bt:not(.go){background:#f5efe7}W:not(.dark) #pwl .bt:not(.go):hover{background:#ece3d7}
+#pwl svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#pwl .sd{display:flex;flex-direction:column;gap:16px;min-height:0;min-width:0}
+#pwl .o{flex:1;min-height:0;display:flex;align-items:center;gap:16px;padding:12px;position:relative;cursor:pointer}
+#pwl .cd.o:hover,#pwl .cd.nw:hover,#pwl .cd.al:hover{border-color:var(--pw-line2);box-shadow:var(--pw-shadow-h)}
+#pwl .o .im{width:104px;height:100%;border-radius:14px;max-height:200px}
+#pwl .o .nm{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;color:inherit}
+#pwl .o b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:1.05rem;font-weight:600;color:var(--pw-ink);overflow-wrap:anywhere;margin-bottom:3px}
+#pwl .o .mn{width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--pw-muted);display:grid;place-items:center;flex:none}
+#pwl .o .mn:hover{background:var(--pw-hover);color:var(--pw-ink)}
+#pwl .al{height:60px;flex:none;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:.95rem;color:var(--pw-ink)}
+#pwl .al svg{width:17px;height:17px;color:var(--pw-muted);transition:transform .25s}
+W .pwl-all #pwl .al svg{transform:rotate(180deg)}
+#pwl .nw{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:20px;text-align:center;border:1.5px dashed var(--pw-line2);background:none;box-shadow:none;color:var(--pw-muted);font-size:.88rem}
+#pwl .nw svg{width:30px;height:30px;color:var(--pw-accent-text);margin-bottom:8px;stroke-width:1.5}
+#pwl .nw b{font-size:1.05rem;font-weight:600;color:var(--pw-ink)}
+#pwl .nw.xl{width:100%;height:380px;gap:8px;font-size:1rem}
+#pwl .nw.xl svg{width:48px;height:48px;stroke-width:1.3;margin-bottom:12px}
+#pwl .nw.xl b{font:400 1.8rem/1.2 'DM Serif Display',Georgia,serif}
+#pwl .nw.xl .bt{margin-top:16px;padding:0 28px}
+#pwl.over .nw,#pwl.over .mk button:first-child{border-color:var(--pw-accent);background:var(--pw-accent-soft)}
+#pwl .mk{display:flex;gap:4px;padding:10px;margin-top:20px}
+#pwl .mk button{flex:1 1 0;min-width:0;height:72px;border:0;border-radius:14px;background:none;color:var(--pw-ink);display:flex;align-items:center;justify-content:center;gap:11px;font-weight:600;font-size:.94rem;padding:0 8px;transition:background .16s}
+#pwl .mk button:hover{background:var(--pw-hover)}
+#pwl .mk button.r{background:var(--pw-accent);color:#fff}
+#pwl .mk button.r:hover{background:var(--pw-accent-h)}
+#pwl.over .mk button.r{color:var(--pw-ink)}
+#pwl :is(button,.o):focus-visible{outline:2px solid var(--pw-accent-text);outline-offset:2px}
+@media (max-width:980px){#pwl .gr{height:auto;grid-template-columns:minmax(0,1fr)}#pwl .big{height:420px}#pwl .o{flex:none;height:128px}#pwl .nw:not(.xl){flex:none;height:150px}#pwl .mk button{flex-direction:column;gap:6px;font-size:.84rem;line-height:1.2;height:82px}}
+@media (max-width:640px){W .pj-container{padding:1.5rem 1rem 3rem!important}#pwl .hd{margin-bottom:1.1rem}#pwl .gr{gap:12px}#pwl .sd{gap:12px}#pwl .big{height:auto;flex-direction:column}#pwl .big .im{width:100%;height:min(88vw,380px)}#pwl .tx{padding:20px}#pwl .ac{padding-top:18px}#pwl .mk{flex-wrap:wrap;margin-top:12px}#pwl .mk button{flex:1 1 44%;height:72px}#pwl .mk button.r{flex-basis:100%;flex-direction:row;height:56px;font-size:.95rem}#pwl .nw.xl{height:300px}#pwl .nw.xl b{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){#pwl *{transition:none!important}}

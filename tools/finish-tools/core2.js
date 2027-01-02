@@ -28,7 +28,8 @@
   }
   /* New thread for every shade of the object. kind: 'to' (colour t, light and shade kept), 'light', 'dark', 'more'.
      cand: threads allowed; inChart: those already used cost nothing extra, a new thread has to be clearly better. */
-  function remap(h,L,kind,t,cand,inChart){
+  function remap(h,L,kind,t,cand,inChart,step){
+    step=step||1;
     var K=Object.keys(h).map(Number), s=0, l=0, c=0;
     K.forEach(function(k){ s+=h[k]; l+=L[k][0]*h[k]; c+=Math.hypot(L[k][1],L[k][2])*h[k]; }); l/=s; c/=s;
     var o={}, T=t!=null?L[t]:null, tc=T?Math.hypot(T[1],T[2]):0, taken={};
@@ -38,7 +39,7 @@
         var y=Math.max(4,Math.min(97,T[0]+(p[0]-l)*(p[0]>l?Math.min(1,(97-T[0])/Math.max(8,97-l)*1.15):Math.min(1.1,T[0]/Math.max(8,l)*1.15))));
         var f=c>3?Math.max(0.55,Math.min(1.25,Math.hypot(p[1],p[2])/c)):1; if(y>86) f*=Math.max(0.25,(100-y)/14); if(y<18) f*=Math.max(0.3,y/18);
         w=[y,T[1]*f,T[2]*f];
-      } else { var ny=kind==='light'?p[0]+(100-p[0])*0.1:kind==='dark'?p[0]*0.91:l+(p[0]-l)*1.18; ny=Math.max(3,Math.min(98,ny)); w=[ny,p[1],p[2]]; }
+      } else { var ny=kind==='light'?p[0]+(100-p[0])*0.1*step:kind==='dark'?p[0]*(1-0.09*step):l+(p[0]-l)*(1+0.18*step); ny=Math.max(3,Math.min(98,ny)); w=[ny,p[1],p[2]]; }
       var b=k, bs=1e9; cand.forEach(function(x){ var d=dist(w,L[x])+(inChart[x]?0:4)+(taken[x]?1.2:0); if(d<bs){ bs=d; b=x; } });
       o[k]=b; taken[b]=1;
     });
