@@ -29,7 +29,7 @@
     for(var y=0;y<H*3;y++)for(var x=0;x<W*3;x++){ var w=m[(y/3|0)*W+(x/3|0)]; if(w<=0) continue; var i=(y*W*3+x)*4; for(var c=0;c<3;c++) d[i+c]+=(e[i+c]-d[i+c])*w; }
   }
   function saved(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
-  function keep(){ try{ localStorage.setItem(KEY,JSON.stringify({on:on,set:whole})); }catch(e){} }
+  function keep(){ try{ localStorage.setItem(KEY,JSON.stringify({set:whole})); }catch(e){} }
 
   // ---- the engine, one picture at a time; only the newest wish counts ----
   var worker=null, running=null, next=null;
@@ -133,13 +133,12 @@
   function seg(a,v,l,x){ return '<button type="button" data-'+a+'="'+v+'"'+(x?' class="active"':'')+' aria-pressed="'+!!x+'">'+l+'</button>'; }
   function num(k,s){ var v=s[k[0]]; return (k[2]<0&&v>0?'+':'')+v+(k[0]==='hue'?'°':''); }
   function fill(){
-    var p=$('pla'), free=!paid(), s=byArea?(areas[cur]?areas[cur].set:null):whole, h='<div class="cv-tabs">'+seg('pla',0,tx('quick'),!on)+seg('pla',1,tx('assist')+(free?' <small>Plus</small>':''),on)+'</div>';
+    var p=$('pla'), free=!paid(), s=byArea?(areas[cur]?areas[cur].set:null):whole, h='';
     if(on&&free){ var a=lucasAuth()||{}; h+='<div id="pla-lock"><p>'+tx('p_s')+'</p>'+(a.trialUsed?'':'<button type="button" id="pla-try">'+pg('trial','Start your 2-week free trial')+'</button>')+'<button type="button" id="pla-plans">'+pg('plans','See plans')+'</button></div>'; }
     else if(on) h+='<div class="cv-tabs">'+seg('by',0,tx('whole'),!byArea)+seg('by',1,tx('area'),byArea)+'</div>'+
       (byArea?'<div class="cv-tabs">'+seg('sh',0,tx('box'),!hand)+seg('sh',1,tx('hand'),hand)+'</div><p class="cv-hint">'+tx(hand?'hint2':'hint')+'</p>'+(areas.length?'<div id="pla-chips">'+areas.map(function(_,i){ return '<span class="'+(i===cur?'on':'')+'"><button type="button" data-ar="'+i+'">'+tx('an',{n:i+1})+'</button><button type="button" data-rm="'+i+'" aria-label="'+tx('rm')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></span>'; }).join('')+'</div>':''):'')+
       (byArea&&!s?'':'<div id="pla-set">'+three('pla',s||whole)+'</div><div id="pla-rows">'+ROWS_.filter(function(k){ return byArea||BOTH.indexOf(k[0])>=0; }).map(function(k){ return '<label><span>'+tx(k[1])+'</span><output>'+num(k,s)+'</output><input type="range" data-r="'+k[0]+'" min="'+k[2]+'" max="'+k[3]+'" value="'+s[k[0]]+'"></label>'; }).join('')+(byArea?'<button type="button" id="pla-zero">'+tx('zero')+'</button>':'')+'</div>');
     p.innerHTML=h;
-    p.querySelectorAll('[data-pla]').forEach(function(b){ b.onclick=function(){ turn(b.dataset.pla==='1'); keep(); }; });
     p.querySelectorAll('[data-by]').forEach(function(b){ b.onclick=function(){ byArea=b.dataset.by==='1'; if(byArea&&!areas[cur]) cur=areas.length-1; fill(); marks(); }; });
     p.querySelectorAll('[data-ar]').forEach(function(b){ b.onclick=function(){ cur=+b.dataset.ar; fill(); marks(); }; });
     p.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick=function(){ areas.splice(+b.dataset.rm,1); cur=areas.length-1; fill(); cvQueue(); }; });
@@ -156,13 +155,13 @@
     if(!on){ $('pla-need').style.display='none'; busy(false); $('pla-ov').style.display='none'; }
   }
   function limits(){ var w=$('cv-w-range'), c=$('cv-col-range'); w.max=on?600:400; w.min=on?40:20; c.max=on?120:60; cvW=Math.min(+w.max,Math.max(+w.min,cvW)); cvColors=Math.min(+c.max,cvColors); w.value=cvW; c.value=cvColors; $('cv-w-val').textContent=cvW; $('cv-col-val').textContent=cvColors; }
-  function turn(v){ on=v; auto=v; if(v) cvColors=60; limits(); if(on&&cvActiveTab==='confetti') cvSetTab('size'); if(on&&cvCcOn){ var e=$('cv-cc-on'); e.checked=false; e.dispatchEvent(new Event('change')); } if(!paid()&&on&&window.pfnAsk) pfnAsk(); fill(); cvQueue(); }
-  var waiting=0;
+  var waiting=0, go=false, hd0='', before=null, used_=false;
   window.plaOpen=function(){ // a new photo
-    res=null; box=null; areas=[]; cur=-1; byArea=false; hand=false; photo=false; wanted=''; waiters=[]; var s=saved(); whole=full(s&&s.set); on=s?!!s.on:pjIsTeam(); if(!paid()&&!window.__PLA_KEEP__) on=false;
+    res=null; box=null; areas=[]; cur=-1; byArea=false; hand=false; photo=false; wanted=''; waiters=[]; var s=saved(); whole=full(s&&s.set); on=go; go=false; if(on&&cvCcOn){ var cc=$('cv-cc-on'); cc.checked=false; cc.dispatchEvent(new Event('change')); }
+    var hd=document.querySelector('#cv-head b'); hd0=hd0||hd.textContent; hd.textContent=on?tx('assist'):hd0;
     if(on){ var w=uploadedImg.naturalWidth||uploadedImg.width; cvW=Math.round(Math.min(250,Math.max(80,w/3))/5)*5; cvColors=60; auto=true; }   // the number of colours starts at what the design needs; people take it down from there
     limits(); fill(); frame();
-    clearInterval(waiting); waiting=setInterval(function(){ if(!$('cv-modal').classList.contains('open')){ clearInterval(waiting); return; } if($('pla-lock')&&paid()){ fill(); cvQueue(); } },1200);   // Plus just started
+    clearInterval(waiting); waiting=setInterval(function(){ if(!$('cv-modal').classList.contains('open')){ clearInterval(waiting); if(before&&!used_){ uploadedImg=before.im; } before=null; return; } if($('pla-lock')&&paid()){ fill(); cvQueue(); } },400);   // Plus just started
   };
   window.plaRender=render;
   window.plaIsOn=function(){ return on; };
@@ -193,7 +192,7 @@
   window.plaApply=async function(){ // Convert: false = not done, the window stays open
     if(!paid()){ openPricing(); return false; }
     if(!request()){ var good=await new Promise(function(f){ waiters.push(f); }); if(!good) return false; }
-    var r=res, q=r.q; await bake(); setBrand(q.brand); cvAdj={br:0,ct:0,sa:0,wa:0,hue:0,bw:0,style:'balanced'};
+    used_=true; var r=res, q=r.q; await bake(); setBrand(q.brand); cvAdj={br:0,ct:0,sa:0,wa:0,hue:0,bw:0,style:'balanced'};
     colorLimitEl.value=Math.min(60,cvColors); if(cvColors>60) colorLimitEl.dataset.customValue=cvColors; else delete colorLimitEl.dataset.customValue; $('color-limit-val').textContent=cvColors;
     window.cvBorderStitches=cvBorder|0; window._plaOn={set:q.set,areas:q.areas}; $('upload-label').textContent='✅ '+cvFileName; backgroundRGB=null; if($('bg-toggle').checked) detectBackground(uploadedImg);
     put(r,q.brand,cvBorder|0,true); if(typeof fitZoomToView==='function') fitZoomToView(); statsBump('photos'); updateHeightLock(); return true;
@@ -213,7 +212,30 @@
   };
   window.plaThree=three;
 
+  // ---- its own button in the left menu (Cristian 2 Jan: "should be added as separate Plus option, where we will upload photo from there") ----
+  function start(img,name){ before={im:uploadedImg}; used_=false; uploadedImg=img; go=true; cvOpen(name); }
+  function take(file){
+    if(!file||!/^image\//.test(file.type)){ if(file) toast(tx('badpic')); return; }
+    var im=new Image(), rd=new FileReader(), nm=file.name.replace(/\.[^.]+$/,'').slice(0,40)||'My Pattern'; im.onerror=function(){ toast(tx('badpic')); };
+    im.onload=function(){ var some=grid.some(function(r){ return r.some(function(v){ return v!==null&&v!==undefined; }); }); if(some) pjGuardedLeave(function(){ pjNewPattern(nm); start(im,file.name); }); else { $('pattern-name').value=nm; $('pattern-name').dispatchEvent(new Event('input',{bubbles:true})); start(im,file.name); } };
+    rd.onload=function(){ im.src=rd.result; }; rd.readAsDataURL(file);
+  }
+  function panel(){
+    var p=$('pas'); if(!p) return; var free=!paid(), a=lucasAuth()||{}, ok='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>', li='<ul>'+['l1','l2','l3'].map(function(k){ return '<li>'+ok+'<span>'+tx(k)+'</span></li>'; }).join('')+'</ul>';
+    p._k=lang()+free+!!uploadedImg;
+    p.innerHTML='<div class="pas-s"><h3>'+tx('assist')+(free?' <small>Plus</small>':'')+'</h3><p>'+tx('p_t')+'</p>'+li+(free?
+      (a.trialUsed?'':'<button type="button" id="pas-try" class="pas-go">'+pg('trial','Start your 2-week free trial')+'</button>')+'<button type="button" id="pas-plans">'+pg('plans','See plans')+'</button>':
+      '<button type="button" id="pas-up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7.500 9.500 12 5l4.500 4.500M5 19h14"/></svg><b>'+tx('up')+'</b><span>'+tx('drop')+'</span></button><input type="file" id="pas-file" accept="image/*" hidden>'+(uploadedImg?'<button type="button" id="pas-same">'+tx('same')+'</button><p>'+tx('same2')+'</p>':''))+'</div>';
+    if(free){ if($('pas-try')) $('pas-try').onclick=function(){ prStartTrial(); }; $('pas-plans').onclick=function(){ openPricing(); }; return; }
+    var u=$('pas-up'), f=$('pas-file'); u.onclick=function(){ f.click(); }; f.onchange=function(){ var x=f.files[0]; f.value=''; take(x); };
+    ['dragenter','dragover'].forEach(function(t){ u.addEventListener(t,function(e){ e.preventDefault(); u.classList.add('over'); }); }); ['dragleave','drop'].forEach(function(t){ u.addEventListener(t,function(e){ e.preventDefault(); u.classList.remove('over'); }); }); u.addEventListener('drop',function(e){ take(e.dataTransfer.files[0]); });
+    if($('pas-same')) $('pas-same').onclick=function(){ start(uploadedImg,$('pattern-name').value||'photo'); };
+  }
+  function shown(){ var s=$('sidebar'); return s&&s.getAttribute('data-pdr-g')==='assist'&&document.body.classList.contains('pdr-open'); }
+  var was=false; function watch(){ var s=shown(); if(s&&(!was||$('pas')._k!==lang()+!paid()+!!uploadedImg)){ panel(); if(!was&&!paid()&&window.pfnAsk) pfnAsk(); } was=s; }
+  try{ var T0=window.PL_I18N; if(T0) for(var l0 in S){ T0[l0]=T0[l0]||{}; T0[l0]['pdr.assist']=S[l0].rail; } }catch(e){}
   function init(){
+    var sb=$('sidebar'); if(sb){ var pn=document.createElement('div'); pn.id='pas'; pn.setAttribute('data-pdr','assist'); sb.appendChild(pn); new MutationObserver(watch).observe(document.body,{attributes:true,attributeFilter:['class']}); new MutationObserver(watch).observe(sb,{attributes:true,attributeFilter:['data-pdr-g']}); setInterval(watch,1200); }
     var st=$('cv-stage'); if(!st) return; ['cv-col-range','cv-col-minus','cv-col-plus'].forEach(function(i){ ['input','click'].forEach(function(e){ $(i).addEventListener(e,function(){ auto=false; }); }); }); st.addEventListener('pointerdown',press); st.addEventListener('pointermove',move); st.addEventListener('pointerup',lift); st.addEventListener('pointercancel',function(){ drag=null; marks(); });
     $('pla-photo').onpointerdown=function(e){ e.stopPropagation(); }; $('pla-photo').onclick=function(){ photo=!photo; frame(); draw(); }; $('pla-busy').textContent=tx('busy'); window.addEventListener('resize',function(){ if(on&&$('cv-modal').classList.contains('open')) draw(); });
   }
