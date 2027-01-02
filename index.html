@@ -6338,7 +6338,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v886';
+window.PATTERNLY_BUILD='v889';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -10354,8 +10354,8 @@ body.dark .ifsize-note,body.dark .ifsize-ttl{color:#9b9b9b}
       <div class="vd-section-title">Fabric</div>
       <div class="vd-row">
         <div class="vd-icon"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="3.5" cy="3.5" r="1"/><circle cx="10.5" cy="3.5" r="1"/><circle cx="3.5" cy="10.5" r="1"/><circle cx="10.5" cy="10.5" r="1"/><circle cx="7" cy="7" r="1"/></svg></div>
-        <div class="vd-label">Fabric texture</div>
-        <label class="vd-toggle"><input type="checkbox" id="vd-fab" checked><span class="vd-slider"></span></label>
+        <div class="vd-label">Fabric texture<small id="vd-fab-note" style="display:none;font-size:.68rem;color:var(--muted);line-height:1.3">Only in the Realistic view</small></div>
+        <label class="vd-toggle" id="vd-fab-sw"><input type="checkbox" id="vd-fab" checked><span class="vd-slider"></span></label>
       </div>
       <div class="vd-row">
         <div class="vd-icon"></div>
@@ -12020,6 +12020,7 @@ function expTileKnots(knots,c0,r0,nc,nr){
 }
 // Backstitch / contour lines along grid edges (and diagonals)
 function drawBackstitches(context, cellSize, only){
+  if(window._vdHideBS && !only && context===ctx) return;   // v889: the Backstitches switch was never read; picture exports keep them
   context.lineCap='round';
   const _sets = only ? [only] : lyMulti() ? layers.filter(L=>L.visible).map(L=>L.lines) : [lines];
   for(const _set of _sets)
@@ -12324,7 +12325,7 @@ function renderRealistic() {
   window._edFineGrid=Math.max(0,Math.min(1,(_disp-5)/10));
   ctx.fillStyle=`rgb(${fr},${fg},${fb})`;
   ctx.fillRect(0,0,W,H);
-  if(!SMALL && _weave>0){
+  if(!SMALL && _weave>0 && !window._vdNoFab){   // v889: the Fabric texture switch was never read (Cristian 2 Jan: "it does not cahnge anything")
     const holeR=Math.max(0,fr-55), holeG=Math.max(0,fg-52), holeB=Math.max(0,fb-48);
     ctx.globalAlpha=_weave;
     ctx.fillStyle=`rgb(${holeR},${holeG},${holeB})`;
@@ -18087,6 +18088,7 @@ document.getElementById('fabric-custom-color').addEventListener('input', functio
 setActiveColor(0);
 buildPalette();
 buildFabricSwatches();
+syncFabricPickers();
 
 // Wire thread library search + family filter
 document.getElementById('thread-search').addEventListener('input', ()=>buildPalette());
@@ -18540,7 +18542,7 @@ function pjApplySettings(saved){
   const s={...pjDefaultSettings(), ...(saved||{})};
   // Fabric
   if(s.fabricColorHex){
-    fabricColorHex=s.fabricColorHex;
+    fabricColorHex=s.fabricColorHex; syncFabricPickers();   // v889: the colour button showed pink on white fabric
     const f=(typeof FABRIC_COLOURS!=='undefined')&&FABRIC_COLOURS.find(f=>f.hex===s.fabricColorHex);
     const lbl=document.getElementById('fabric-label');
     if(f&&lbl) lbl.textContent=`${f.code} — ${f.name}`;
@@ -19559,6 +19561,7 @@ function setExtViewMode(mode){
   document.querySelectorAll('.view-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.view === viewMode);
   });
+  vdFabSync();
   // Render base, then apply overlay if needed
   if(viewMode === 'realistic') renderRealistic();
   else renderPattern();
@@ -19567,6 +19570,15 @@ function setExtViewMode(mode){
 }
 
 // Symbol/BW overlays are applied via the render() call chain — see applySymbolOverlay below
+
+// v889: only the Realistic view has a weave, so the switch rests in the others
+function vdFabSync(){
+  const e=document.getElementById('vd-fab'), on=viewMode==='realistic'; if(!e) return;
+  const sy=extViewMode==='symbols'?'colored':extViewMode==='bw'?'bw':'off';
+  document.querySelectorAll('#vd-sym-seg button').forEach(b=>b.classList.toggle('active',b.dataset.val===sy));
+  e.disabled=!on; document.getElementById('vd-fab-sw').style.opacity=on?'':'.4';
+  document.getElementById('vd-fab-note').style.display=on?'none':'block';
+}
 
 function applySymbolOverlay(bwMode){
   const {grid,stitchGrid,lines,knots}=lyFlatten(); // layers → flattened view
