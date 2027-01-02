@@ -6338,7 +6338,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v882';
+window.PATTERNLY_BUILD='v885';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -9071,10 +9071,11 @@ document.addEventListener('DOMContentLoaded', function(){
           </div>
         </div>
         <div class="xp-desc">Pattern is sliced into tiles that each hold about this many stitches.</div>
-        <div class="xp-label">Page Overlap</div>
+        <div class="xp-label">Repeat rows between pages</div>
         <div class="xp-seg" id="xp-overlap">
-          <button data-v="0">None</button><button data-v="3" class="active">3</button><button data-v="5">5</button>
+          <button data-v="0" class="active">Off</button><button data-v="3">3</button><button data-v="5">5</button>
         </div>
+        <div class="xp-desc">Prints the last rows and columns of a page again, shaded, on the next page to help you line them up.</div>
         <div class="xp-label">Margins</div>
         <div class="xp-seg" id="xp-margins">
           <button data-v="8">Narrow</button><button data-v="12" class="active">Normal</button><button data-v="18">Wide</button>
@@ -13114,7 +13115,7 @@ function _histSnap(label){
     lines:lines.map(l=>({...l}))
   };
 }
-// v881 "Keep edits inside": while it is on, whatever a tool changed outside the selection goes back to how it was before that step
+// v884 "Keep edits inside": while it is on, whatever a tool changed outside the selection goes back to how it was before that step
 let _clip=null; window.selLimit=false;
 function selClipRun(){
   const K=_clip, b=K&&undoStack[undoStack.length-1]; if(!K||b!==K.snap||K.lay!==activeLayerIdx||b.grid.length!==ROWS||grid.length!==ROWS||(b.grid[0]||[]).length!==COLS){ return; }
@@ -13147,7 +13148,7 @@ function _adoptGridDims(){
 function doUndo(){
   if(selPoly){ selPoly.pop(); if(!selPoly.length) selPoly=null; render(); return true; }
   if(shapeActive){ cancelShape(); return true; }
-  if(selFloat){ selFloatCancel(); return true; }   // v881: undo puts a lifted piece back (before, it was there twice)
+  if(selFloat){ selFloatCancel(); return true; }   // v884: undo puts a lifted piece back (before, it was there twice)
   if(!undoStack.length) return false;
   const s=undoStack.pop();
   redoStack.push(Object.assign(_histSnap(s.label), {label:s.label}));
@@ -13465,7 +13466,7 @@ window.plOnLangChange = function(){
 function setActiveTool(tool, opts){
   opts = opts || {};
   if(tool!=='select'){ selPoly=null; if(selFloat&&tool!=='pan') selFloatCommit(); }
-  if(shapeActive&&tool!=='shape'&&tool!=='pan') commitShape();   // v881: another tool places the piece that is still in the air
+  if(shapeActive&&tool!=='shape'&&tool!=='pan') commitShape();   // v884: another tool places the piece that is still in the air
   activeTool = tool;
   document.querySelectorAll('.ct-btn').forEach(b=>b.classList.toggle('active', b.dataset.tool===tool));
   document.querySelectorAll('.td-btn[data-tool]').forEach(b=>b.classList.toggle('active', b.dataset.tool===tool));
@@ -13884,7 +13885,7 @@ function selLift(){
   selFloatBarSync();
   return true;
 }
-// ---- v881: resize, turn to any angle and warp. The lifted piece keeps its original stitches (F.src) and four corners (F.q,
+// ---- v884: resize, turn to any angle and warp. The lifted piece keeps its original stitches (F.src) and four corners (F.q,
 // relative to offC/offR); every change is worked out from the original, so going back and forth never loses anything.
 function quadMap(q){ // unit square to a four-cornered area and back; null when it is folded over or flat
   let sg=0; for(let i=0;i<4;i++){ const a=q[i], b=q[(i+1)%4], c=q[(i+2)%4], z=Math.sign((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])); if(!z||(sg&&z!==sg)) return null; sg=z; }
@@ -14006,7 +14007,7 @@ function selFromClip(C){ const m={}, f=ci=>C.brand===currentBrand?ci:(m[ci]!==un
   return {cells:C.cells.map(c=>({...c, ci:f(c.ci), st:c.st.slice()})), lines:C.lines.map(l=>({...l,ci:f(l.ci)})), knots:C.knots.map(k=>({...k,ci:f(k.ci)})), w:C.w, h:C.h, area:C.area}; }
 function selOpCopy(){
   if(!selFloat&&!selRequire()) return;
-  const cap=selFloat||selCapture();   // v881: also a piece that is not placed yet
+  const cap=selFloat||selCapture();   // v884: also a piece that is not placed yet
   if(!cap){ toast('The selection is empty — nothing to copy'); return; }
   _selClipboard=selToClip(cap);
   toast(`⧉ Copied ${cap.cells.length} stitch${cap.cells.length!==1?'es':''}`);
@@ -14102,7 +14103,7 @@ function selCommitLasso(path){
   if(any) selMask=m;
 }
 // ── input (dedicated listeners, active only for the select tool) ──
-// v881 modes: rect, ellipse, lasso, poly (click the corners), colour (touching or all stitches of a colour), object (everything stitched that touches)
+// v884 modes: rect, ellipse, lasso, poly (click the corners), colour (touching or all stitches of a colour), object (everything stitched that touches)
 let _selPointerDown=false, _selLastCell=null, _selJoin=null, _selBase=null, _selPend=null, _selXf=null, selPoly=null, _selHov=null;
 window.selHow='new'; window.selOnlyOutline=false; window.selNear=0; window.selTouching=true;
 function selJoinUp(){ // puts the new area together with the one that was there
@@ -15595,7 +15596,7 @@ function pjExplicitSave(){
   if(ok && typeof toast==='function') toast('Saved to this browser');
 }
 function saveToBrowser(){
-  if(selFloat) selFloatCommit();   // v881: the lifted stitches belong in the save
+  if(selFloat) selFloatCommit();   // v884: the lifted stitches belong in the save
   const name=document.getElementById('pattern-name').value||'pattern';
   if(typeof lySyncActive==='function') lySyncActive();
   const payload={name,brand:currentBrand,cols:COLS,rows:ROWS,grid,stitchGrid,knots,lines,workingPalette:[...workingPalette],settings:pjCollectSettings(),version:3,savedAt:Date.now()};
@@ -15690,7 +15691,7 @@ let _autosaveRunning=false;
 async function autosaveTick(force){
   if(_autosaveRunning) return;
   if(!document.body.classList.contains('app-mode')) return;
-  if(selFloat&&!force&&!document.hidden) return;   // v881: wait until the lifted piece is placed (leaving the page places and saves it)
+  if(selFloat&&!force&&!document.hidden) return;   // v884: wait until the lifted piece is placed (leaving the page places and saves it)
   if(typeof pjIsDirty!=='function' || (!force && !pjIsDirty())) return;
   // Ensure the design array is fully loaded from IndexedDB before any save, so a
   // read-modify-write can never persist an incomplete list. (pjSaveAll also
@@ -15734,7 +15735,7 @@ function showModalStep(step){
 // ═══════════════════════════════════════════════════════════
 const EXP = Object.assign({
   filetype:'pdf', layout:'multi', pagesize:'a4', units:'cm', style:'color',
-  tilemode:'cells', cells:40, cellmm:2.5, overlap:3, margins:12,
+  tilemode:'cells', cells:40, cellmm:2.5, overlap:0, margins:12,
   major:'normal', majorCol:'#26202a', minor:'normal', minorCol:'#b9adb3',
   sort:'code', usage:true, instr:true, pagekey:true
 }, (()=>{ try{ return JSON.parse(localStorage.getItem('patternly_export')||'{}'); }catch(e){ return {}; } })());
@@ -15742,6 +15743,9 @@ function expSave(){ try{ localStorage.setItem('patternly_export', JSON.stringify
 // Migration to the A4-referenced model: the old untouched defaults (30 cells,
 // or the brief fixed-2.5mm default) move to 40-on-A4; deliberate custom
 // choices are left alone.
+// v883 (Cristian 2 Jan: 3-4 repeated rows "get messy for some people"): pages no longer repeat rows unless
+// asked for. The old default (3) was saved with every other choice, so it is cleared once; 5 was a choice.
+if(!EXP.ovl){ if(+EXP.overlap===3) EXP.overlap=0; EXP.ovl=1; }
 if(EXP.tilemode==='cells' && +EXP.cells===30){ EXP.cells=40; }
 if(EXP.tilemode==='mm' && +EXP.cellmm===2.5){ EXP.tilemode='cells'; EXP.cells=40; }
 
@@ -16380,7 +16384,7 @@ function expBuildPdf(){
     ['Work from the center of the fabric outward to ensure proper positioning.',
      'Use a hoop or frame to keep fabric taut for even stitches.',
      'Complete all stitches of one color before moving to the next.',
-     'The shaded areas on chart pages indicate overlap regions between pages.',
+     ...(L.o>0?['The shaded areas on chart pages repeat the edge of the page before.']:[]),
      'Grid your fabric in 10×10 blocks to match the chart grid for easier counting.'
     ].forEach((t,i)=>{ pdf.text(`${i+1}.  ${t}`, L.m+3, y); y+=5.6; });
     y+=7;
@@ -16390,7 +16394,7 @@ function expBuildPdf(){
     [`This pattern is divided into ${L.tilesX*L.tilesY} chart page${L.tilesX*L.tilesY!==1?'s':''}.`,
      'Pages are numbered left-to-right, top-to-bottom.',
      'The minimap in the bottom-left corner shows your current position.',
-     EXP.overlap>0 ? `Overlap areas (shaded, ${L.o} cells) help you align pages when stitching.` : 'Pages tile edge-to-edge with no overlap.',
+     L.o>0 ? `The first ${L.o} shaded rows or columns are repeated to help you line up the pages.` : 'Each page starts where the one before it ends. No stitch is printed twice.',
      `Thread Key page shows skeins needed for each color (2 strands, ${fabricLabel||('Aida '+(fabricCount||14)+' count')}).`
     ].forEach(t=>{ pdf.text('• '+t, L.m+3, y); y+=5.4; });
   }
@@ -16733,7 +16737,7 @@ function xpPreviewRender(){
     ['Work from the center of the fabric outward to ensure proper positioning.',
      'Use a hoop or frame to keep fabric taut for even stitches.',
      'Complete all stitches of one color before moving to the next.',
-     'The shaded areas on chart pages indicate overlap regions between pages.',
+     ...(L.o>0?['The shaded areas on chart pages repeat the edge of the page before.']:[]),
      'Grid your fabric in 10×10 blocks to match the chart grid for easier counting.'
     ].forEach((t,i)=>{ T(`${i+1}.  ${t}`,L.m+3,y); y+=5.6; });
     y+=7;
@@ -16742,7 +16746,7 @@ function xpPreviewRender(){
     [`This pattern is divided into ${chartTotal} chart page${chartTotal!==1?'s':''}.`,
      'Pages are numbered left-to-right, top-to-bottom.',
      'The minimap in the bottom-left corner shows your current position.',
-     EXP.overlap>0 ? `Overlap areas (shaded, ${L.o} cells) help you align pages when stitching.` : 'Pages tile edge-to-edge with no overlap.',
+     L.o>0 ? `The first ${L.o} shaded rows or columns are repeated to help you line up the pages.` : 'Each page starts where the one before it ends. No stitch is printed twice.',
      `Thread Key page shows skeins needed for each color (2 strands, ${fabricLabel||('Aida '+(fabricCount||14)+' count')}).`
     ].forEach(t=>{ T('• '+t,L.m+3,y); y+=5.4; });
     title.textContent='Live preview — instructions page';
@@ -18960,7 +18964,7 @@ document.querySelectorAll('.shape-sym-btn').forEach(btn=>{
     hdr.setAttribute('aria-expanded', open);
   });
 });
-// ── v882 shapes: 30 outlines in a 0..1 box; turned, resized and mirrored like a selection (same handles) ──
+// ── v885 shapes: 30 outlines in a 0..1 box; turned, resized and mirrored like a selection (same handles) ──
 let shQ=null, _shD=null;
 window.shapeOpt=Object.assign({corner:25,ring:2,line:1,pts:{},depth:{},check:false,second:null});
 const SH_PTS={polygon:[3,12,6],star:[3,12,5],flower:[3,12,5],zigzag:[1,12,3],wave:[1,12,2]}, SH_DEPTH={star:42,flower:50}, SH_TAP={half:[1,.5],arch:[1,.55],zigzag:[1,.5],wave:[1,.5],cloud:[1,.65],drop:[.72,1],slant:[1,.65],trapezoid:[1,.65],arrow:[1,.75]}, SH_RING=['frame','ring','arch','chevron','zigzag','wave','cross'];
@@ -47913,7 +47917,7 @@ body:is(#_#_#_,.pdd-on) #pdd-pick h4 .sb{margin-left:auto;margin-right:6px}
 })();
 </script>
 <style id="pse-style">
-/* v881: selection panel and the small bar on the chart (Place, Cancel). Works on computers, phones and in the app. */
+/* v884: selection panel and the small bar on the chart (Place, Cancel). Works on computers, phones and in the app. */
 #select-panel .pse-row{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--px-ink,var(--ts-ink,inherit));margin:8px 0}
 #select-panel .pse-row>input[type=range]{flex:1;min-width:60px}
 #select-panel .pse-row output{width:20px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
@@ -47945,7 +47949,7 @@ body.dark #pse-bar button.go{background:#a8344a;color:#fff}
 body:not(.app-mode) #pse-bar{display:none!important}
 body:is(#_#_#_#_,.app-mode) #tools-drawer #select-panel .tdl-seg#pse-how{margin-top:12px!important}
 body:is(#_#_#_#_,.app-mode) #tools-drawer #select-panel #sel-count{margin-top:12px!important}
-/* v882: shapes panel */
+/* v885: shapes panel */
 #shape-panel .pse-row{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--px-ink,var(--ts-ink,inherit));margin:10px 0 0}
 #shape-panel .pse-row>input{flex:1;min-width:60px}
 #shape-panel .pse-row output{width:24px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
@@ -47969,7 +47973,7 @@ body.dark.app-mode:is(.pdd-on,.pps-on) .pse-chips i{filter:invert(1) hue-rotate(
 </style>
 <script id="pse-src">
 (function(){
-  /* v881: selection panel, the small bar on the chart (selection and shapes), 8 languages */
+  /* v884: selection panel, the small bar on the chart (selection and shapes), 8 languages */
   var S={"en":{"with":"Select with","rect":"Rectangle","ellipse":"Ellipse","lasso":"Lasso","poly":"Polygon","colour":"Colour","object":"Object","h_rect":"Drag over the stitches.","h_ellipse":"Drag over the stitches.","h_lasso":"Draw around the stitches. The shape closes when you let go.","h_poly":"Tap each corner, then the first one again to close the shape.","h_colour":"Tap a colour to select it.","h_object":"Tap stitches to select everything they touch.","keys":"Shift keeps it even, Alt starts from the middle.","near":"Similar colours","touch":"Touching only","new":"New","add":"Add","less":"Remove","none":"Nothing selected","count":"{n} stitches selected","rows":"Rows","cols":"Columns","rc_bad":"Write numbers, for example 3 or 10-14","moves":"Dragging moves","st":"Stitches","out":"Outline only","lim":"Keep edits inside the selection","limn":"Editing inside the selection","stop":"Stop","tr":"Resize and turn","rcw":"Turn right","rccw":"Turn left","fh":"Flip left to right","fv":"Flip top to bottom","small":"Smaller","big":"Bigger","warp":"Warp","n_tr":"Drag the squares to resize, the round handle to turn. Warp lets you drag each corner.","act":"Selection","copy":"Copy","cut":"Cut","paste":"Paste","fill":"Fill","erase":"Erase","invert":"Invert","grow":"Grow","shrink":"Shrink","ring":"Edge only","all":"Select all","desel":"Deselect","place":"Place","cancel":"Cancel","shape":"Shape","pick":"Pick a colour first","o_corner":"Round corners","o_sides":"Sides","o_petals":"Petals","o_points":"Points","o_waves":"Waves","o_depth":"Depth","o_ring":"Thickness","o_line":"Line width","m_fill":"Filled","m_line":"Outline","solid":"One colour","check":"Checkerboard","second":"Second colour","empty":"Empty squares","h_shape":"Drag on the chart, or tap for a ready size. Then resize, turn or move it and press Place.","s_rectangle":"Rectangle","s_rounded":"Rounded","s_frame":"Frame","s_ellipse":"Ellipse","s_ring":"Ring","s_half":"Half circle","s_quarter":"Quarter circle","s_arch":"Arch","s_crescent":"Crescent","s_triangle":"Triangle","s_right":"Right triangle","s_diamond":"Diamond","s_slant":"Slanted","s_trapezoid":"Trapezoid","s_polygon":"Polygon","s_star":"Star","s_sparkle":"Sparkle","s_cross":"Cross","s_arrow":"Arrow","s_chevron":"Chevron","s_zigzag":"Zigzag","s_wave":"Wave","s_heart":"Heart","s_flower":"Flower","s_leaf":"Leaf","s_drop":"Drop","s_snow":"Snowflake","s_cloud":"Cloud","s_tree":"Tree","s_paw":"Paw"},"fr":{"with":"Sélectionner avec","rect":"Rectangle","ellipse":"Ellipse","lasso":"Lasso","poly":"Polygone","colour":"Couleur","object":"Objet","h_rect":"Faites glisser sur les points.","h_ellipse":"Faites glisser sur les points.","h_lasso":"Dessinez autour des points. La forme se ferme quand vous relâchez.","h_poly":"Touchez chaque angle, puis de nouveau le premier pour fermer.","h_colour":"Touchez une couleur pour la sélectionner.","h_object":"Touchez des points pour sélectionner tout ce qui s’y rattache.","keys":"Maj garde des côtés égaux, Alt part du centre.","near":"Couleurs proches","touch":"Points voisins seulement","new":"Nouveau","add":"Ajouter","less":"Retirer","none":"Rien de sélectionné","count":"{n} points sélectionnés","rows":"Lignes","cols":"Colonnes","rc_bad":"Écrivez des numéros, par exemple 3 ou 10-14","moves":"Glisser déplace","st":"Les points","out":"Le contour","lim":"Modifier seulement dans la sélection","limn":"Modification dans la sélection","stop":"Arrêter","tr":"Taille et rotation","rcw":"Tourner à droite","rccw":"Tourner à gauche","fh":"Retourner gauche-droite","fv":"Retourner haut-bas","small":"Réduire","big":"Agrandir","warp":"Déformer","n_tr":"Tirez les carrés pour la taille, la poignée ronde pour tourner. Déformer permet de tirer chaque angle.","act":"Sélection","copy":"Copier","cut":"Couper","paste":"Coller","fill":"Remplir","erase":"Effacer","invert":"Inverser","grow":"Étendre","shrink":"Rétrécir","ring":"Bord seul","all":"Tout","desel":"Désélectionner","place":"Placer","cancel":"Annuler","shape":"Forme","pick":"Choisissez d’abord une couleur","o_corner":"Coins arrondis","o_sides":"Côtés","o_petals":"Pétales","o_points":"Branches","o_waves":"Vagues","o_depth":"Profondeur","o_ring":"Épaisseur","o_line":"Largeur du trait","m_fill":"Pleine","m_line":"Contour","solid":"Une couleur","check":"Damier","second":"Deuxième couleur","empty":"Cases vides","h_shape":"Faites glisser sur la grille ou touchez pour une taille toute prête. Puis ajustez, tournez, déplacez et appuyez sur Placer.","s_rectangle":"Rectangle","s_rounded":"Arrondi","s_frame":"Cadre","s_ellipse":"Ellipse","s_ring":"Anneau","s_half":"Demi-cercle","s_quarter":"Quart de cercle","s_arch":"Arche","s_crescent":"Croissant","s_triangle":"Triangle","s_right":"Triangle rectangle","s_diamond":"Losange","s_slant":"Incliné","s_trapezoid":"Trapèze","s_polygon":"Polygone","s_star":"Étoile","s_sparkle":"Éclat","s_cross":"Croix","s_arrow":"Flèche","s_chevron":"Chevron","s_zigzag":"Zigzag","s_wave":"Vague","s_heart":"Cœur","s_flower":"Fleur","s_leaf":"Feuille","s_drop":"Goutte","s_snow":"Flocon","s_cloud":"Nuage","s_tree":"Sapin","s_paw":"Patte"},"de":{"with":"Auswählen mit","rect":"Rechteck","ellipse":"Ellipse","lasso":"Lasso","poly":"Vieleck","colour":"Farbe","object":"Objekt","h_rect":"Ziehe über die Stiche.","h_ellipse":"Ziehe über die Stiche.","h_lasso":"Zeichne um die Stiche herum. Die Form schließt sich beim Loslassen.","h_poly":"Tippe jede Ecke an und zum Schließen noch einmal die erste.","h_colour":"Tippe auf eine Farbe, um sie auszuwählen.","h_object":"Tippe auf Stiche, um alles Zusammenhängende auszuwählen.","keys":"Umschalt hält gleiche Seiten, Alt beginnt in der Mitte.","near":"Ähnliche Farben","touch":"Nur zusammenhängend","new":"Neu","add":"Dazu","less":"Weg","none":"Nichts ausgewählt","count":"{n} Stiche ausgewählt","rows":"Reihen","cols":"Spalten","rc_bad":"Schreibe Zahlen, zum Beispiel 3 oder 10-14","moves":"Ziehen bewegt","st":"Stiche","out":"Nur Umriss","lim":"Nur in der Auswahl bearbeiten","limn":"Bearbeitung in der Auswahl","stop":"Beenden","tr":"Größe und Drehung","rcw":"Rechts drehen","rccw":"Links drehen","fh":"Links-rechts spiegeln","fv":"Oben-unten spiegeln","small":"Kleiner","big":"Größer","warp":"Verzerren","n_tr":"Quadrate ziehen für die Größe, runden Griff zum Drehen. Verzerren bewegt jede Ecke einzeln.","act":"Auswahl","copy":"Kopieren","cut":"Schneiden","paste":"Einfügen","fill":"Füllen","erase":"Löschen","invert":"Umkehren","grow":"Erweitern","shrink":"Verengen","ring":"Nur Rand","all":"Alles","desel":"Aufheben","place":"Ablegen","cancel":"Abbrechen","shape":"Form","pick":"Wähle zuerst eine Farbe","o_corner":"Runde Ecken","o_sides":"Seiten","o_petals":"Blütenblätter","o_points":"Zacken","o_waves":"Wellen","o_depth":"Tiefe","o_ring":"Dicke","o_line":"Linienbreite","m_fill":"Gefüllt","m_line":"Umriss","solid":"Eine Farbe","check":"Schachbrett","second":"Zweite Farbe","empty":"Leere Kästchen","h_shape":"Ziehe auf dem Muster oder tippe für eine fertige Größe. Dann anpassen, drehen, verschieben und Ablegen drücken.","s_rectangle":"Rechteck","s_rounded":"Abgerundet","s_frame":"Rahmen","s_ellipse":"Ellipse","s_ring":"Ring","s_half":"Halbkreis","s_quarter":"Viertelkreis","s_arch":"Bogen","s_crescent":"Mondsichel","s_triangle":"Dreieck","s_right":"Rechtwinkliges Dreieck","s_diamond":"Raute","s_slant":"Schräg","s_trapezoid":"Trapez","s_polygon":"Vieleck","s_star":"Stern","s_sparkle":"Funkeln","s_cross":"Kreuz","s_arrow":"Pfeil","s_chevron":"Winkel","s_zigzag":"Zickzack","s_wave":"Welle","s_heart":"Herz","s_flower":"Blume","s_leaf":"Blatt","s_drop":"Tropfen","s_snow":"Schneeflocke","s_cloud":"Wolke","s_tree":"Baum","s_paw":"Pfote"},"nl":{"with":"Selecteren met","rect":"Rechthoek","ellipse":"Ellips","lasso":"Lasso","poly":"Veelhoek","colour":"Kleur","object":"Object","h_rect":"Sleep over de steken.","h_ellipse":"Sleep over de steken.","h_lasso":"Teken om de steken heen. De vorm sluit als je loslaat.","h_poly":"Tik op elke hoek en daarna weer op de eerste om te sluiten.","h_colour":"Tik op een kleur om die te selecteren.","h_object":"Tik op steken om alles wat vastzit te selecteren.","keys":"Shift houdt de zijden gelijk, Alt begint in het midden.","near":"Gelijke kleuren","touch":"Alleen aangrenzend","new":"Nieuw","add":"Erbij","less":"Eraf","none":"Niets geselecteerd","count":"{n} steken geselecteerd","rows":"Rijen","cols":"Kolommen","rc_bad":"Schrijf cijfers, bijvoorbeeld 3 of 10-14","moves":"Slepen verplaatst","st":"Steken","out":"Alleen omtrek","lim":"Alleen binnen de selectie bewerken","limn":"Bewerken binnen de selectie","stop":"Stoppen","tr":"Formaat en draaien","rcw":"Rechtsom draaien","rccw":"Linksom draaien","fh":"Links-rechts spiegelen","fv":"Boven-onder spiegelen","small":"Kleiner","big":"Groter","warp":"Vervormen","n_tr":"Sleep de vierkantjes voor het formaat, de ronde greep om te draaien. Vervormen verplaatst elke hoek apart.","act":"Selectie","copy":"Kopiëren","cut":"Knippen","paste":"Plakken","fill":"Vullen","erase":"Wissen","invert":"Omkeren","grow":"Uitbreiden","shrink":"Inkrimpen","ring":"Alleen rand","all":"Alles","desel":"Deselecteren","place":"Plaatsen","cancel":"Annuleren","shape":"Vorm","pick":"Kies eerst een kleur","o_corner":"Ronde hoeken","o_sides":"Zijden","o_petals":"Bloemblaadjes","o_points":"Punten","o_waves":"Golven","o_depth":"Diepte","o_ring":"Dikte","o_line":"Lijndikte","m_fill":"Gevuld","m_line":"Omtrek","solid":"Eén kleur","check":"Dambord","second":"Tweede kleur","empty":"Lege vakjes","h_shape":"Sleep op het patroon of tik voor een kant-en-klaar formaat. Pas daarna aan, draai, verplaats en druk op Plaatsen.","s_rectangle":"Rechthoek","s_rounded":"Afgerond","s_frame":"Kader","s_ellipse":"Ellips","s_ring":"Ring","s_half":"Halve cirkel","s_quarter":"Kwart cirkel","s_arch":"Boog","s_crescent":"Maansikkel","s_triangle":"Driehoek","s_right":"Rechthoekige driehoek","s_diamond":"Ruit","s_slant":"Schuin","s_trapezoid":"Trapezium","s_polygon":"Veelhoek","s_star":"Ster","s_sparkle":"Schittering","s_cross":"Kruis","s_arrow":"Pijl","s_chevron":"Punthaak","s_zigzag":"Zigzag","s_wave":"Golf","s_heart":"Hart","s_flower":"Bloem","s_leaf":"Blad","s_drop":"Druppel","s_snow":"Sneeuwvlok","s_cloud":"Wolk","s_tree":"Boom","s_paw":"Pootje"},"ru":{"with":"Способ выделения","rect":"Прямоугольник","ellipse":"Эллипс","lasso":"Лассо","poly":"Многоугольник","colour":"Цвет","object":"Объект","h_rect":"Проведите по стежкам.","h_ellipse":"Проведите по стежкам.","h_lasso":"Обведите стежки. Контур замкнётся, когда отпустите.","h_poly":"Нажмите на каждый угол, затем снова на первый.","h_colour":"Нажмите на цвет, чтобы выделить его.","h_object":"Нажмите на стежки, чтобы выделить всё, что с ними соединено.","keys":"Shift: равные стороны, Alt: от центра.","near":"Похожие цвета","touch":"Только соседние","new":"Новое","add":"Добавить","less":"Убрать","none":"Ничего не выделено","count":"Выделено стежков: {n}","rows":"Ряды","cols":"Столбцы","rc_bad":"Введите номера, например 3 или 10-14","moves":"Перетаскивание двигает","st":"Стежки","out":"Только контур","lim":"Менять только внутри выделения","limn":"Правка внутри выделения","stop":"Выключить","tr":"Размер и поворот","rcw":"Повернуть вправо","rccw":"Повернуть влево","fh":"Отразить слева направо","fv":"Отразить сверху вниз","small":"Меньше","big":"Больше","warp":"Искривить","n_tr":"Квадраты меняют размер, круглая ручка поворачивает. «Искривить» двигает каждый угол отдельно.","act":"Выделение","copy":"Копия","cut":"Вырезать","paste":"Вставить","fill":"Залить","erase":"Стереть","invert":"Обратить","grow":"Расширить","shrink":"Сузить","ring":"Только край","all":"Выделить всё","desel":"Снять","place":"Поставить","cancel":"Отмена","shape":"Фигура","pick":"Сначала выберите цвет","o_corner":"Скругление углов","o_sides":"Стороны","o_petals":"Лепестки","o_points":"Лучи","o_waves":"Волны","o_depth":"Глубина","o_ring":"Толщина","o_line":"Ширина линии","m_fill":"Заливка","m_line":"Контур","solid":"Один цвет","check":"Шахматка","second":"Второй цвет","empty":"Пустые клетки","h_shape":"Проведите по схеме или нажмите для готового размера. Затем измените размер, поверните, передвиньте и нажмите «Поставить».","s_rectangle":"Прямоугольник","s_rounded":"Скруглённый","s_frame":"Рамка","s_ellipse":"Эллипс","s_ring":"Кольцо","s_half":"Полукруг","s_quarter":"Четверть круга","s_arch":"Арка","s_crescent":"Полумесяц","s_triangle":"Треугольник","s_right":"Прямоугольный треугольник","s_diamond":"Ромб","s_slant":"Наклонный","s_trapezoid":"Трапеция","s_polygon":"Многоугольник","s_star":"Звезда","s_sparkle":"Блеск","s_cross":"Крест","s_arrow":"Стрелка","s_chevron":"Уголок","s_zigzag":"Зигзаг","s_wave":"Волна","s_heart":"Сердце","s_flower":"Цветок","s_leaf":"Лист","s_drop":"Капля","s_snow":"Снежинка","s_cloud":"Облако","s_tree":"Ёлка","s_paw":"Лапка"},"uk":{"with":"Спосіб виділення","rect":"Прямокутник","ellipse":"Еліпс","lasso":"Ласо","poly":"Багатокутник","colour":"Колір","object":"Об’єкт","h_rect":"Проведіть по стібках.","h_ellipse":"Проведіть по стібках.","h_lasso":"Обведіть стібки. Контур замкнеться, коли відпустите.","h_poly":"Натисніть на кожен кут, потім знову на перший.","h_colour":"Натисніть на колір, щоб виділити його.","h_object":"Натисніть на стібки, щоб виділити все, що з ними з’єднано.","keys":"Shift: рівні сторони, Alt: від центру.","near":"Схожі кольори","touch":"Лише сусідні","new":"Нове","add":"Додати","less":"Прибрати","none":"Нічого не виділено","count":"Виділено стібків: {n}","rows":"Ряди","cols":"Стовпці","rc_bad":"Введіть номери, наприклад 3 або 10-14","moves":"Перетягування рухає","st":"Стібки","out":"Лише контур","lim":"Змінювати лише всередині виділення","limn":"Правка всередині виділення","stop":"Вимкнути","tr":"Розмір і поворот","rcw":"Повернути праворуч","rccw":"Повернути ліворуч","fh":"Віддзеркалити зліва направо","fv":"Віддзеркалити згори вниз","small":"Менше","big":"Більше","warp":"Викривити","n_tr":"Квадрати змінюють розмір, кругла ручка повертає. «Викривити» рухає кожен кут окремо.","act":"Виділення","copy":"Копія","cut":"Вирізати","paste":"Вставити","fill":"Залити","erase":"Стерти","invert":"Обернути","grow":"Розширити","shrink":"Звузити","ring":"Лише край","all":"Виділити все","desel":"Зняти","place":"Поставити","cancel":"Скасувати","shape":"Фігура","pick":"Спочатку виберіть колір","o_corner":"Заокруглення кутів","o_sides":"Сторони","o_petals":"Пелюстки","o_points":"Промені","o_waves":"Хвилі","o_depth":"Глибина","o_ring":"Товщина","o_line":"Ширина лінії","m_fill":"Заливка","m_line":"Контур","solid":"Один колір","check":"Шахівниця","second":"Другий колір","empty":"Порожні клітинки","h_shape":"Проведіть по схемі або натисніть для готового розміру. Потім змініть розмір, поверніть, пересуньте й натисніть «Поставити».","s_rectangle":"Прямокутник","s_rounded":"Заокруглений","s_frame":"Рамка","s_ellipse":"Еліпс","s_ring":"Кільце","s_half":"Півколо","s_quarter":"Чверть кола","s_arch":"Арка","s_crescent":"Півмісяць","s_triangle":"Трикутник","s_right":"Прямокутний трикутник","s_diamond":"Ромб","s_slant":"Похилий","s_trapezoid":"Трапеція","s_polygon":"Багатокутник","s_star":"Зірка","s_sparkle":"Блиск","s_cross":"Хрест","s_arrow":"Стрілка","s_chevron":"Кутик","s_zigzag":"Зигзаг","s_wave":"Хвиля","s_heart":"Серце","s_flower":"Квітка","s_leaf":"Листок","s_drop":"Крапля","s_snow":"Сніжинка","s_cloud":"Хмара","s_tree":"Ялинка","s_paw":"Лапка"},"es":{"with":"Seleccionar con","rect":"Rectángulo","ellipse":"Elipse","lasso":"Lazo","poly":"Polígono","colour":"Color","object":"Objeto","h_rect":"Arrastra sobre las puntadas.","h_ellipse":"Arrastra sobre las puntadas.","h_lasso":"Dibuja alrededor de las puntadas. La forma se cierra al soltar.","h_poly":"Toca cada esquina y otra vez la primera para cerrar.","h_colour":"Toca un color para seleccionarlo.","h_object":"Toca unas puntadas para seleccionar todo lo que esté unido.","keys":"Mayús mantiene lados iguales, Alt empieza en el centro.","near":"Colores parecidos","touch":"Solo contiguas","new":"Nueva","add":"Añadir","less":"Quitar","none":"Nada seleccionado","count":"{n} puntadas seleccionadas","rows":"Filas","cols":"Columnas","rc_bad":"Escribe números, por ejemplo 3 o 10-14","moves":"Al arrastrar se mueven","st":"Puntadas","out":"Solo contorno","lim":"Editar solo dentro de la selección","limn":"Editando dentro de la selección","stop":"Parar","tr":"Tamaño y giro","rcw":"Girar a la derecha","rccw":"Girar a la izquierda","fh":"Voltear izquierda-derecha","fv":"Voltear arriba-abajo","small":"Reducir","big":"Ampliar","warp":"Deformar","n_tr":"Arrastra los cuadrados para el tamaño y el círculo para girar. Deformar mueve cada esquina por separado.","act":"Selección","copy":"Copiar","cut":"Cortar","paste":"Pegar","fill":"Rellenar","erase":"Borrar","invert":"Invertir","grow":"Ampliar","shrink":"Encoger","ring":"Solo borde","all":"Todo","desel":"Deseleccionar","place":"Colocar","cancel":"Cancelar","shape":"Forma","pick":"Elige primero un color","o_corner":"Esquinas redondas","o_sides":"Lados","o_petals":"Pétalos","o_points":"Puntas","o_waves":"Ondas","o_depth":"Profundidad","o_ring":"Grosor","o_line":"Ancho de línea","m_fill":"Rellena","m_line":"Contorno","solid":"Un color","check":"Ajedrez","second":"Segundo color","empty":"Casillas vacías","h_shape":"Arrastra sobre el esquema o toca para un tamaño listo. Después ajusta, gira, mueve y pulsa Colocar.","s_rectangle":"Rectángulo","s_rounded":"Redondeado","s_frame":"Marco","s_ellipse":"Elipse","s_ring":"Anillo","s_half":"Semicírculo","s_quarter":"Cuarto de círculo","s_arch":"Arco","s_crescent":"Luna","s_triangle":"Triángulo","s_right":"Triángulo rectángulo","s_diamond":"Rombo","s_slant":"Inclinado","s_trapezoid":"Trapecio","s_polygon":"Polígono","s_star":"Estrella","s_sparkle":"Destello","s_cross":"Cruz","s_arrow":"Flecha","s_chevron":"Ángulo","s_zigzag":"Zigzag","s_wave":"Onda","s_heart":"Corazón","s_flower":"Flor","s_leaf":"Hoja","s_drop":"Gota","s_snow":"Copo de nieve","s_cloud":"Nube","s_tree":"Árbol","s_paw":"Huella"},"it":{"with":"Seleziona con","rect":"Rettangolo","ellipse":"Ellisse","lasso":"Lazo","poly":"Poligono","colour":"Colore","object":"Oggetto","h_rect":"Trascina sui punti.","h_ellipse":"Trascina sui punti.","h_lasso":"Disegna attorno ai punti. La forma si chiude quando lasci.","h_poly":"Tocca ogni angolo e di nuovo il primo per chiudere.","h_colour":"Tocca un colore per selezionarlo.","h_object":"Tocca dei punti per selezionare tutto ciò che è unito.","keys":"Maiusc mantiene i lati uguali, Alt parte dal centro.","near":"Colori simili","touch":"Solo vicini","new":"Nuova","add":"Aggiungi","less":"Togli","none":"Niente selezionato","count":"{n} punti selezionati","rows":"Righe","cols":"Colonne","rc_bad":"Scrivi dei numeri, per esempio 3 o 10-14","moves":"Trascinando sposti","st":"Punti","out":"Solo contorno","lim":"Modifica solo nella selezione","limn":"Modifica nella selezione","stop":"Ferma","tr":"Dimensione e rotazione","rcw":"Ruota a destra","rccw":"Ruota a sinistra","fh":"Rifletti sinistra-destra","fv":"Rifletti alto-basso","small":"Riduci","big":"Ingrandisci","warp":"Deforma","n_tr":"Trascina i quadratini per la dimensione, il cerchio per ruotare. Deforma muove ogni angolo da solo.","act":"Selezione","copy":"Copia","cut":"Taglia","paste":"Incolla","fill":"Riempi","erase":"Cancella","invert":"Inverti","grow":"Espandi","shrink":"Restringi","ring":"Solo bordo","all":"Tutto","desel":"Deseleziona","place":"Posiziona","cancel":"Annulla","shape":"Forma","pick":"Scegli prima un colore","o_corner":"Angoli tondi","o_sides":"Lati","o_petals":"Petali","o_points":"Punte","o_waves":"Onde","o_depth":"Profondità","o_ring":"Spessore","o_line":"Larghezza linea","m_fill":"Piena","m_line":"Contorno","solid":"Un colore","check":"Scacchiera","second":"Secondo colore","empty":"Quadretti vuoti","h_shape":"Trascina sullo schema o tocca per una misura pronta. Poi ridimensiona, ruota, sposta e premi Posiziona.","s_rectangle":"Rettangolo","s_rounded":"Arrotondato","s_frame":"Cornice","s_ellipse":"Ellisse","s_ring":"Anello","s_half":"Semicerchio","s_quarter":"Quarto di cerchio","s_arch":"Arco","s_crescent":"Mezzaluna","s_triangle":"Triangolo","s_right":"Triangolo rettangolo","s_diamond":"Rombo","s_slant":"Inclinato","s_trapezoid":"Trapezio","s_polygon":"Poligono","s_star":"Stella","s_sparkle":"Scintilla","s_cross":"Croce","s_arrow":"Freccia","s_chevron":"Gallone","s_zigzag":"Zigzag","s_wave":"Onda","s_heart":"Cuore","s_flower":"Fiore","s_leaf":"Foglia","s_drop":"Goccia","s_snow":"Fiocco di neve","s_cloud":"Nuvola","s_tree":"Albero","s_paw":"Zampa"}}, $=function(i){ return document.getElementById(i); };
   function lang(){ var l='en'; try{ l=String(localStorage.getItem('pl_lang')||document.documentElement.lang||'en').slice(0,2); }catch(e){} return S[l]?l:'en'; }
   function tx(k,v){ var s=S[lang()][k]||S.en[k]||k; if(v) for(var i in v) s=s.replace('{'+i+'}',v[i]); return s; }
