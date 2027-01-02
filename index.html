@@ -6273,7 +6273,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v866';
+window.PATTERNLY_BUILD='v867';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -11948,9 +11948,9 @@ function expTileKnots(knots,c0,r0,nc,nr){
   return (knots||[]).filter(k=>k&&k.ci!=null&&k.x>=c0&&k.x<=c0+nc&&k.y>=r0&&k.y<=r0+nr).map(k=>({x:k.x-c0,y:k.y-r0,ci:k.ci}));
 }
 // Backstitch / contour lines along grid edges (and diagonals)
-function drawBackstitches(context, cellSize){
+function drawBackstitches(context, cellSize, only){
   context.lineCap='round';
-  const _sets = lyMulti() ? layers.filter(L=>L.visible).map(L=>L.lines) : [lines];
+  const _sets = only ? [only] : lyMulti() ? layers.filter(L=>L.visible).map(L=>L.lines) : [lines];
   for(const _set of _sets)
   for(const l of _set){
     const col=activePalette()[l.ci];
@@ -11981,7 +11981,7 @@ function drawBackstitches(context, cellSize){
     context.stroke();
   }
   // Draw drag preview line
-  if(bsStart && bsDragCurrent && (bsDragCurrent.x!==bsStart.x||bsDragCurrent.y!==bsStart.y)){
+  if(!only && bsStart && bsDragCurrent && (bsDragCurrent.x!==bsStart.x||bsDragCurrent.y!==bsStart.y)){
     const col=activeColor!==null ? activePalette()[activeColorIdx] : {r:128,g:128,b:128};
     context.strokeStyle=`rgba(${col.r},${col.g},${col.b},0.5)`;
     context.lineWidth = activeTool==='longstitch' ? Math.max(3,cellSize*0.22) : Math.max(2,cellSize*0.14);
@@ -11995,8 +11995,8 @@ function drawBackstitches(context, cellSize){
 }
 
 // French knots — free-floating, drawn at their stored cell-fraction coords
-function drawKnots(context, cellSize){
-  const _ksets = lyMulti() ? layers.filter(L=>L.visible).map(L=>L.knots) : [knots];
+function drawKnots(context, cellSize, only){
+  const _ksets = only ? [only] : lyMulti() ? layers.filter(L=>L.visible).map(L=>L.knots) : [knots];
   for(const _kset of _ksets)
   for(const k of _kset){
     const wraps = k.wraps || 1;
@@ -13750,6 +13750,19 @@ function selMaskFromFloat(){
   });
   return m;
 }
+// v867: backstitch, long stitches, half-stitch lines and French knots that lie inside the selection belong to it: they are
+// copied, cut, moved, turned and erased with the stitches (before, they stayed behind).
+function selInside(x,y){   // a point on the grid touches a selected square
+  for(const r of [Math.ceil(y)-1,Math.floor(y)]) for(const c of [Math.ceil(x)-1,Math.floor(x)]) if(r>=0&&r<ROWS&&c>=0&&c<COLS&&selMask[r*COLS+c]) return true;
+  return false;
+}
+function selEmb(){
+  return { lines:lines.filter(l=>selInside(l.x1,l.y1)&&selInside(l.x2,l.y2)&&selInside((l.x1+l.x2)/2,(l.y1+l.y2)/2)), knots:knots.filter(k=>selInside(k.x,k.y)) };
+}
+function selTakeOut(em){ const a=new Set(em.lines), b=new Set(em.knots);
+  for(let i=lines.length-1;i>=0;i--) if(a.has(lines[i])) lines.splice(i,1);
+  for(let i=knots.length-1;i>=0;i--) if(b.has(knots[i])) knots.splice(i,1); }
+function selShiftEmb(F,dr,dc){ return { lines:F.lines.map(l=>({...l,x1:l.x1+dc,y1:l.y1+dr,x2:l.x2+dc,y2:l.y2+dr})), knots:F.knots.map(k=>({...k,x:k.x+dc,y:k.y+dr})) }; }
 // capture the selected stitches (relative to the selection's bounding box)
 function selCapture(){
   if(!selMask) return null;
@@ -13765,8 +13778,9 @@ function selCapture(){
       cells.push({dr:r-r0, dc:c-c0, ci:grid[r][c], st:st?(Array.isArray(st)?st.slice():[st]):['full']});
     }
   }
-  if(!cells.length) return null;
-  return {cells, w:c1-c0+1, h:r1-r0+1, offR:r0, offC:c0};
+  const em=selEmb();
+  if(!cells.length&&!em.lines.length&&!em.knots.length) return null;
+  return {cells, ...selShiftEmb(em,-r0,-c0), em, w:c1-c0+1, h:r1-r0+1, offR:r0, offC:c0};
 }
 // lift the current selection into a float (cut from the active layer)
 function selLift(){
@@ -13778,7 +13792,8 @@ function selLift(){
     grid[cap.offR+cl.dr][cap.offC+cl.dc]=null;
     stitchGrid[cap.offR+cl.dr][cap.offC+cl.dc]=['full'];
   });
-  selFloat={...cap, origin:{offR:cap.offR, offC:cap.offC}, pushed:true};
+  selTakeOut(cap.em);
+  selFloat={...cap, origin:{offR:cap.offR, offC:cap.offC}, pushed:true, mask0:selMask.slice()};
   selMask=null;
   selFloatBarSync();
   return true;
@@ -13791,6 +13806,11 @@ function selFloatCommit(){
     const r=selFloat.offR+cl.dr, c=selFloat.offC+cl.dc;
     if(r>=0&&r<ROWS&&c>=0&&c<COLS){ grid[r][c]=cl.ci; stitchGrid[r][c]=cl.st.slice(); }
   });
+  const em=selShiftEmb(selFloat,selFloat.offR,selFloat.offC), inP=(x,y)=>x>=0&&y>=0&&x<=COLS&&y<=ROWS;
+  em.lines.forEach(l=>{ if(inP(l.x1,l.y1)&&inP(l.x2,l.y2)&&!lines.some(o=>o.type===l.type&&sameLine(o,l))) lines.push(l); });
+  em.knots.forEach(k=>{ if(inP(k.x,k.y)) knots.push(k); });
+  let fresh=false; [...selFloat.cells,...em.lines,...em.knots].forEach(o=>{ if(o.ci!=null&&!workingPalette.has(o.ci)){ workingPalette.add(o.ci); fresh=true; } });
+  if(fresh) buildWorkingPalette();
   selMask=selMaskFromFloat();
   selFloat=null; _selFloatDrag=null;
   selFloatBarSync(); selStatus(); render();
@@ -13799,23 +13819,23 @@ function selFloatCommit(){
 function selFloatCancel(){
   if(!selFloat) return;
   if(selFloat.pushed){
-    // a lifted move: put the stitches back where they came from
-    selFloat.offR=selFloat.origin.offR; selFloat.offC=selFloat.origin.offC;
-    selFloat.cells.forEach(cl=>{
-      const r=selFloat.offR+cl.dr, c=selFloat.offC+cl.dc;
-      grid[r][c]=cl.ci; stitchGrid[r][c]=cl.st.slice();
-    });
-    undoStack.pop();  // the lift snapshot now equals reality — drop it
-    selMask=selMaskFromFloat();
+    // a lifted move: back to exactly how it was before the lift (v867: also after a turn or a flip)
+    const b=undoStack.pop();
+    if(b){ grid=b.grid; stitchGrid=b.stitchGrid; lines=b.lines; knots=b.knots; }
+    selMask=selFloat.mask0||null;
   }
   selFloat=null; _selFloatDrag=null;
   selFloatBarSync(); selStatus(); render();
 }
+function selToClip(c){ return {cells:c.cells.map(x=>({...x, st:x.st.slice()})), lines:c.lines.map(l=>({...l})), knots:c.knots.map(k=>({...k})), w:c.w, h:c.h, brand:currentBrand, rgb:activePalette().map(x=>[x.r,x.g,x.b])}; }
+// the design it is pasted into may use another thread brand: every colour becomes the closest thread there
+function selFromClip(C){ const m={}, f=ci=>C.brand===currentBrand?ci:(m[ci]!==undefined?m[ci]:(m[ci]=closestPaletteIdxP(...C.rgb[ci])));
+  return {cells:C.cells.map(c=>({...c, ci:f(c.ci), st:c.st.slice()})), lines:C.lines.map(l=>({...l,ci:f(l.ci)})), knots:C.knots.map(k=>({...k,ci:f(k.ci)})), w:C.w, h:C.h}; }
 function selOpCopy(){
   if(!selRequire()) return;
   const cap=selCapture();
   if(!cap){ toast('The selection is empty — nothing to copy'); return; }
-  _selClipboard={cells:cap.cells.map(c=>({...c, st:c.st.slice()})), w:cap.w, h:cap.h};
+  _selClipboard=selToClip(cap);
   toast(`⧉ Copied ${cap.cells.length} stitch${cap.cells.length!==1?'es':''}`);
 }
 function selOpCut(){
@@ -13823,8 +13843,9 @@ function selOpCut(){
   if(typeof lyLockedNow==='function' && lyLockedNow()){ toast('🔒 This layer is locked'); return; }
   const cap=selCapture();
   if(!cap){ toast('The selection is empty — nothing to cut'); return; }
-  _selClipboard={cells:cap.cells.map(c=>({...c, st:c.st.slice()})), w:cap.w, h:cap.h};
+  _selClipboard=selToClip(cap);
   saveState('Cut selection');
+  selTakeOut(cap.em);
   cap.cells.forEach(cl=>{
     grid[cap.offR+cl.dr][cap.offC+cl.dc]=null;
     stitchGrid[cap.offR+cl.dr][cap.offC+cl.dc]=['full'];
@@ -13846,7 +13867,7 @@ function selOpPaste(){
   }catch(e){}
   const offR=Math.max(0, Math.min(ROWS-_selClipboard.h, atR-Math.floor(_selClipboard.h/2)));
   const offC=Math.max(0, Math.min(COLS-_selClipboard.w, atC-Math.floor(_selClipboard.w/2)));
-  selFloat={cells:_selClipboard.cells.map(c=>({...c, st:c.st.slice()})), w:_selClipboard.w, h:_selClipboard.h,
+  selFloat={...selFromClip(_selClipboard),
             offR, offC, origin:{offR, offC}, pushed:false};
   selMask=null;
   selFloatBarSync(); render();
@@ -13911,6 +13932,7 @@ function selCommitLasso(path){
 let _selPointerDown=false, _selLastCell=null;
 function selFloatHit(cell){
   if(!selFloat) return false;
+  if(!selFloat.cells.length||selFloat.lines.length||selFloat.knots.length){ const y=cell.r-selFloat.offR, x=cell.c-selFloat.offC; return y>=0&&x>=0&&y<selFloat.h&&x<selFloat.w; }
   return selFloat.cells.some(cl=>selFloat.offR+cl.dr===cell.r && selFloat.offC+cl.dc===cell.c);
 }
 function selPointerDown(e){
@@ -14003,6 +14025,9 @@ function drawSelectionOverlay(){
       if(!col) return;
       cl.st.forEach(st=>drawStitch(ctx, c*CELL, r*CELL, CELL, st, col));
     });
+    const em=selShiftEmb(selFloat,selFloat.offR,selFloat.offC);
+    if(em.lines.length) drawBackstitches(ctx,CELL,em.lines);
+    if(em.knots.length) drawKnots(ctx,CELL,em.knots);
     ctx.restore();
     // ants around the float footprint
     const fm=selMaskFromFloat();
@@ -14086,6 +14111,7 @@ function selOpErase(){
   if(!selRequire()) return;
   if(typeof lyBlockIfLocked==='function' && lyLockedNow()){ toast('🔒 This layer is locked'); return; }
   saveState('Erase selection');
+  selTakeOut(selEmb());
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     if(selMask[r*COLS+c]){ grid[r][c]=null; stitchGrid[r][c]=['full']; }
   }
@@ -14147,6 +14173,10 @@ function selTransform(kind){
     cl.dr=dr; cl.dc=dc;
     cl.st=cl.st.map(mapType);
   });
+  const pt=(x,y)=>kind==='cw'?[h-y,x]:kind==='ccw'?[y,w-x]:kind==='fliph'?[w-x,y]:[x,h-y];
+  F.lines.forEach(l=>{ const a=pt(l.x1,l.y1), b=pt(l.x2,l.y2); [l.x1,l.y1]=a; [l.x2,l.y2]=b;
+    if(l.type==='halfstitch_tl'||l.type==='halfstitch_tr'){ l.type=l.type==='halfstitch_tl'?'halfstitch_tr':'halfstitch_tl'; l.x1=Math.min(a[0],b[0]); l.x2=l.x1+1; l.y1=Math.min(a[1],b[1]); l.y2=l.y1+1; } });
+  F.knots.forEach(k=>{ [k.x,k.y]=pt(k.x,k.y); });
   if(kind==='cw'||kind==='ccw'){ F.w=h; F.h=w; }
   F.offR=Math.max(0, Math.min(ROWS-F.h, F.offR));
   F.offC=Math.max(0, Math.min(COLS-F.w, F.offC));
@@ -17172,7 +17202,7 @@ document.addEventListener('keydown',e=>{
   }
   if(typeof selFloat!=='undefined' && selFloat){
     if(e.key==='Escape'){ selFloatCancel(); return; }
-    if(e.key==='Enter'){ selFloatCommit(); return; }
+    if(e.key==='Enter'){ e.preventDefault(); selFloatCommit(); return; }   // not also a click on the button that still has the focus (it turned the piece once more)
   }
   if(e.ctrlKey||e.metaKey||e.altKey) return; // plain-key tool shortcuts only
   const map={d:'draw',e:'erase',f:'fill',p:'eyedrop',k:'knot',b:'brush',g:'halfback',l:'longstitch',q:'halfstitch_tl',w:'halfstitch_tr',h:'pan',v:'select'};
