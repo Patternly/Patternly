@@ -20,6 +20,17 @@ R2={
 'es':"Pespunte|Dibuja un pespunte limpio alrededor del objeto.|Cambia las opciones de abajo y las líneas te siguen.|Alrededor|Con detalles|Tono más oscuro|Hilo elegido|1 hebra|2 hebras|Añadir pespunte|Quitar|Este objeto ya tiene su pespunte.|No hay pespunte en este objeto.",
 'it':"Punto scritto|Disegna un punto scritto pulito attorno all’oggetto.|Cambia le opzioni qui sotto e le linee seguono.|Attorno|Con dettagli|Tono più scuro|Filo scelto|1 capo|2 capi|Aggiungi punto scritto|Togli|Questo oggetto ha già il punto scritto.|Nessun punto scritto su questo oggetto."}
 for l in R: R[l]+="|"+R2[l]
+# v901 from the photo
+K+=" t6 f_n f_nop f_obj f_all f_busy f_done f_err".split()
+R3={'en': 'From the photo|Makes it again from the photo, with the threads this design already has.|Needs the photo. It is there when the design was made from one in this Editor.|Redo the object|Redo the whole design|Working on it…|{n} stitches changed|The photo could not be used. Please try again.',
+'fr': 'Depuis la photo|Refait la zone d’après la photo, avec les fils déjà dans ce motif.|Il faut la photo. Elle est là si le motif a été créé à partir d’une photo dans cet éditeur.|Refaire l’objet|Refaire tout le motif|En cours…|{n} points modifiés|La photo n’a pas pu être utilisée. Réessayez.',
+'de': 'Aus dem Foto|Erstellt es neu aus dem Foto, mit den Garnen, die das Motiv schon hat.|Dafür wird das Foto gebraucht. Es ist da, wenn das Motiv hier aus einem Foto entstanden ist.|Objekt neu erstellen|Ganzes Motiv neu erstellen|Wird erstellt…|{n} Stiche geändert|Das Foto konnte nicht verwendet werden. Bitte versuche es erneut.',
+'nl': 'Uit de foto|Maakt het opnieuw uit de foto, met de garens die dit ontwerp al heeft.|Hiervoor is de foto nodig. Die is er als het ontwerp hier uit een foto is gemaakt.|Object opnieuw maken|Hele ontwerp opnieuw maken|Bezig…|{n} steken gewijzigd|De foto kon niet worden gebruikt. Probeer het opnieuw.',
+'ru': 'Из фото|Создаёт заново по фото, нитками, которые уже есть в дизайне.|Нужно фото. Оно есть, если дизайн создан здесь из фото.|Переделать объект|Переделать весь дизайн|Обработка…|Изменено стежков: {n}|Не удалось использовать фото. Попробуйте ещё раз.',
+'uk': 'З фото|Створює заново за фото, нитками, які вже є в дизайні.|Потрібне фото. Воно є, якщо дизайн створено тут із фото.|Переробити об’єкт|Переробити весь дизайн|Обробка…|Змінено стібків: {n}|Не вдалося використати фото. Спробуйте ще раз.',
+'es': 'Desde la foto|Lo hace de nuevo desde la foto, con los hilos que ya tiene el diseño.|Necesita la foto. Está si el diseño se creó aquí a partir de una.|Rehacer el objeto|Rehacer todo el diseño|Trabajando…|{n} puntadas cambiadas|No se pudo usar la foto. Inténtalo de nuevo.',
+'it': 'Dalla foto|Lo rifà dalla foto, con i fili che il disegno ha già.|Serve la foto. C’è se il disegno è stato creato qui da una foto.|Rifai l’oggetto|Rifai tutto il disegno|Elaborazione…|{n} punti cambiati|Non è stato possibile usare la foto. Riprova.'}
+for l in R: R[l]+='|'+R3[l]
 def table():
     o={}
     for l,s in R.items():

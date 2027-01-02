@@ -47,6 +47,7 @@
   }
   function unlock(){ badge(); if(!shown()||!lock) return false; if(lockSet()) return false; enter(); return true; }
   function enter(){ mode='pick'; picLoad(COLS,ROWS); start(); adjEnd(); }
+  window.pfnPaid=paid; window.pfnAsk=ask;   // v900: the photo window asks the same question
   window.pfnPlusNow=unlock;   // called when a subscription has just started (plusCheckNow)
   // true colours: every square filled, so shading can be judged from far away
   var oc=null;
@@ -190,7 +191,7 @@
     $('pfn-info').textContent=m?tx('info',{n:selCount().toLocaleString(),k:k}):tx('hint_'+mode);
     $('pfn-shades').textContent=tx(m?'shades':'shadesall',{k:k}); $('pfn-tidyb').textContent=tx(m?'tidyin':'tidyall');
     $('pfn-bk').disabled=!m; $('pfn-bkx').disabled=!m; $('pfn-bkn').textContent=tx(!m?'first':bk?'b_live':'b_note');
-    $('pfn-size').disabled=!last||!m; $('pfn-clear').disabled=!m; $('pfn-move').disabled=!m;
+    phPaint(); $('pfn-size').disabled=!last||!m; $('pfn-clear').disabled=!m; $('pfn-move').disabled=!m;
     ['pfn-to','pfn-hue'].concat(ADJ.map(function(k){ return 'pfn-'+k; })).forEach(function(i){ $(i).disabled=!m; }); $('pfn-adjn').textContent=tx(m?'a_note':'first');
     var c=activeColor!=null?activePalette()[activeColor]:null; $('pfn-swatch').style.background=c?colourHex(activeColor):'transparent'; $('pfn-code').textContent=c?colourLabel(activeColor):tx('pick');
     document.querySelectorAll('#pfn [data-m]').forEach(function(b){ b.classList.toggle('active',b.getAttribute('data-m')===mode); b.setAttribute('aria-pressed',b.getAttribute('data-m')===mode); });
@@ -206,6 +207,7 @@
       '<label class="pfn-r"><span>'+tx('smaller')+'</span><input type="range" id="pfn-size" min="-5" max="5" step="1" value="0" aria-label="'+tx('size')+'"><span>'+tx('larger')+'</span></label><div class="pfn-2">'+b('pfn-clear','clear')+b('pfn-move','movec')+'</div><label class="pfn-k pfn-l"><span>'+tx('solid')+'</span><span class="switch"><input type="checkbox" id="pfn-solid"'+(solidOn()?' checked':'')+'><span class="slider"></span></span></label></div>'+
       '<div class="pfn-s"><h3>'+tx('t4')+'</h3><p id="pfn-adjn"></p>'+['hue'].concat(ADJ).map(function(k){
         return '<div class="pfn-a"><label for="pfn-'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+AIC[k]+'</svg>'+tx('a_'+k)+'</label>'+(k==='hue'?'<i id="pfn-hue-v"></i>':'<output id="pfn-'+k+'-v">0</output>')+'<input type="range" id="pfn-'+k+'" '+(k==='hue'?'min="0" max="359"':'min="-100" max="100"')+' step="1" value="0"></div>'; }).join('')+b('pfn-reset','a_reset')+'</div>'+
+      '<div class="pfn-s" id="pfn-ph"><h3>'+tx('t6')+'</h3><p id="pfn-phn"></p><div id="pfn-phs"></div><button type="button" id="pfn-phb" class="pfn-w"></button></div>'+
       '<div class="pfn-s"><h3>'+tx('t2')+'</h3><div class="pfn-c"><i id="pfn-swatch"></i><span id="pfn-code"></span>'+b('pfn-to','recolour')+'</div><p>'+tx('recn')+'</p>'+
       '<div class="pfn-c pfn-g"><span id="pfn-shades"></span>'+b('pfn-merge','merge')+'</div></div>'+
       '<div class="pfn-s"><h3>'+tx('t5')+'</h3><p id="pfn-bkn"></p><div class="pax-seg">'+bs('d0','b_out')+bs('d1','b_det')+'</div><label class="pfn-r" id="pfn-bnr"><span>'+tx('a_det')+'</span><input type="range" id="pfn-bn" min="1" max="10"><output id="pfn-bnv"></output></label>'+
@@ -213,6 +215,18 @@
       '<div class="pfn-s"><h3>'+tx('t3')+'</h3><label class="pfn-r"><span>'+tx('upto')+'</span><input type="range" id="pfn-max" min="1" max="8" value="2"><output id="pfn-maxv">2</output></label>'+
       '<label class="pfn-k"><span>'+tx('keep')+'</span><span class="switch"><input type="checkbox" id="pfn-keep" checked><span class="slider"></span></span></label><button type="button" id="pfn-tidyb" class="pfn-w"></button>'+
       '<div class="pfn-c pfn-g"><button type="button" data-m="brush" class="pfn-w">'+tx('m_brush')+'</button></div><label class="pfn-r"><span>'+tx('bsize')+'</span><input type="range" id="pfn-bs" min="1" max="10" value="3"><output id="pfn-bsv">3</output></label></div>';
+  }
+  // ---- v901: an object, or the whole design, once more from the photo with its own style, detail and shading (Cristian 2 Jan: "by area or whole design") ----
+  var ph={clean:1,fresh:0,dither:2}, phb=0;
+  function phPaint(){
+    var has=!!(uploadedImg&&window.plaFromPhoto), b=$('pfn-phb'); if(!b) return; $('pfn-phn').textContent=tx(has?'f_n':'f_nop'); $('pfn-phs').style.display=b.style.display=has?'':'none'; b.textContent=phb?tx('f_busy'):tx(mask()?'f_obj':'f_all'); b.disabled=!!phb;
+  }
+  function phFill(){ if(!window.plaThree) return; $('pfn-phs').innerHTML=plaThree('pfn-ph',ph); ['fresh','clean','dither'].forEach(function(k){ $('pfn-ph-'+k).onchange=function(){ ph[k]=+this.value; }; }); $('pfn-phb').onclick=phRun; }
+  function phRun(){
+    if(phb||locked()) return; var m=mask()?selMask.slice():null, g0=flat(), u=usedAll(), P=activePalette(), used=[]; u.forEach(function(k){ if(P[k]&&!P[k].blend) used.push(k); }); if(!used.length) return;
+    phb=1; phPaint();
+    plaFromPhoto(ph,used,function(g){ phb=0; phPaint(); var i, n=0, now=flat(); if(!g||now.length!==g0.length){ say(tx('f_err')); return; } for(i=0;i<now.length;i++) if(now[i]!==g0[i]){ say(tx('f_err')); return; }   // the chart was changed meanwhile
+      for(i=0;i<g.length;i++){ if(g[i]<0||(m?!m[i]:g0[i]<0)) g[i]=g0[i]; if(g[i]!==g0[i]) n++; } if(!n){ say(tx('same')); return; } saveState('From the photo'); write(g,u); adjEnd(); say(tx('f_done',{n:n.toLocaleString()})); });
   }
   function fill(){
     var p=$('pfn'); if(!p) return; var keep={}; ['pfn-max','pfn-bs'].forEach(function(i){ if($(i)) keep[i]=$(i).value; }); p.innerHTML=html(); for(var i in keep){ $(i).value=keep[i]; $(i+'v').textContent=keep[i]; } p._l=lang();
@@ -226,7 +240,7 @@
       e.onkeydown=function(v){ var z=(v.key||'').toLowerCase(); if((v.ctrlKey||v.metaKey)&&(z==='z'||z==='y')){ v.preventDefault(); v.stopPropagation(); (z==='y'||v.shiftKey?doRedo:doUndo)(); } }; });
     $('pfn-reset').onclick=function(){ $('pfn-hue').value=$('pfn-hue').dataset.at; ADJ.forEach(function(k){ $('pfn-'+k).value=0; }); adjVals(); if(adj) adjust_(true); this.disabled=true; };
     $('pfn-hue').style.setProperty('--hues','linear-gradient(90deg,'+cusp().filter(function(_,i){ return i%5===0; }).concat([cusp()[0]]).map(function(c){ return c[2]; }).join(',')+')'); adjSet();
-    $('pfn-merge').onclick=doMerge; $('pfn-tidyb').onclick=function(){ if(!locked()) doTidy(mask(),+$('pfn-max').value); };
+    phFill(); $('pfn-merge').onclick=doMerge; $('pfn-tidyb').onclick=function(){ if(!locked()) doTidy(mask(),+$('pfn-max').value); };
     ['pfn-max','pfn-bs'].forEach(function(i){ $(i).oninput=function(){ $(i+'v').textContent=this.value; }; });
     status(); lockSet();
   }

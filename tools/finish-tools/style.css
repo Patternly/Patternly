@@ -50,3 +50,7 @@ body:is(#_#_#_,.pdd-on.dark) #sidebar #pfn #pfn-bk:not(:disabled){background:#ff
 body:is(#_#_#_,.pdd-on) #sidebar #pfn #pfn-try{background:var(--px-ac)!important;color:#fff!important;border-color:transparent!important;font-weight:600}
 #pfn #pfn-plus .pfn-n{font-size:.72rem;margin:8px 0 4px}
 body.pfn-free #pdr-rail [data-g=finish]::after{content:"Plus";font-size:.56rem;font-weight:700;line-height:1;padding:2px 6px;border-radius:99px;background:#8B1A2B;color:#fff}
+/* v901: from the photo */
+#pfn #pfn-phs{display:grid;gap:8px;margin:12px 0}
+#pfn #pfn-phs label{display:grid;grid-template-columns:5.5rem 1fr;align-items:center;gap:8px;font:400 .8rem var(--px-f);color:var(--px-ink)}
+#pfn #pfn-phs select{width:100%;min-width:0}
