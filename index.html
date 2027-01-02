@@ -6338,7 +6338,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v880';
+window.PATTERNLY_BUILD='v883';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -9071,10 +9071,11 @@ document.addEventListener('DOMContentLoaded', function(){
           </div>
         </div>
         <div class="xp-desc">Pattern is sliced into tiles that each hold about this many stitches.</div>
-        <div class="xp-label">Page Overlap</div>
+        <div class="xp-label">Repeat rows between pages</div>
         <div class="xp-seg" id="xp-overlap">
-          <button data-v="0">None</button><button data-v="3" class="active">3</button><button data-v="5">5</button>
+          <button data-v="0" class="active">Off</button><button data-v="3">3</button><button data-v="5">5</button>
         </div>
+        <div class="xp-desc">Prints the last rows and columns of a page again, shaded, on the next page to help you line them up.</div>
         <div class="xp-label">Margins</div>
         <div class="xp-seg" id="xp-margins">
           <button data-v="8">Narrow</button><button data-v="12" class="active">Normal</button><button data-v="18">Wide</button>
@@ -15673,7 +15674,7 @@ function showModalStep(step){
 // ═══════════════════════════════════════════════════════════
 const EXP = Object.assign({
   filetype:'pdf', layout:'multi', pagesize:'a4', units:'cm', style:'color',
-  tilemode:'cells', cells:40, cellmm:2.5, overlap:3, margins:12,
+  tilemode:'cells', cells:40, cellmm:2.5, overlap:0, margins:12,
   major:'normal', majorCol:'#26202a', minor:'normal', minorCol:'#b9adb3',
   sort:'code', usage:true, instr:true, pagekey:true
 }, (()=>{ try{ return JSON.parse(localStorage.getItem('patternly_export')||'{}'); }catch(e){ return {}; } })());
@@ -15681,6 +15682,9 @@ function expSave(){ try{ localStorage.setItem('patternly_export', JSON.stringify
 // Migration to the A4-referenced model: the old untouched defaults (30 cells,
 // or the brief fixed-2.5mm default) move to 40-on-A4; deliberate custom
 // choices are left alone.
+// v883 (Cristian 2 Jan: 3-4 repeated rows "get messy for some people"): pages no longer repeat rows unless
+// asked for. The old default (3) was saved with every other choice, so it is cleared once; 5 was a choice.
+if(!EXP.ovl){ if(+EXP.overlap===3) EXP.overlap=0; EXP.ovl=1; }
 if(EXP.tilemode==='cells' && +EXP.cells===30){ EXP.cells=40; }
 if(EXP.tilemode==='mm' && +EXP.cellmm===2.5){ EXP.tilemode='cells'; EXP.cells=40; }
 
@@ -16318,7 +16322,7 @@ function expBuildPdf(){
     ['Work from the center of the fabric outward to ensure proper positioning.',
      'Use a hoop or frame to keep fabric taut for even stitches.',
      'Complete all stitches of one color before moving to the next.',
-     'The shaded areas on chart pages indicate overlap regions between pages.',
+     ...(L.o>0?['The shaded areas on chart pages repeat the edge of the page before.']:[]),
      'Grid your fabric in 10×10 blocks to match the chart grid for easier counting.'
     ].forEach((t,i)=>{ pdf.text(`${i+1}.  ${t}`, L.m+3, y); y+=5.6; });
     y+=7;
@@ -16328,7 +16332,7 @@ function expBuildPdf(){
     [`This pattern is divided into ${L.tilesX*L.tilesY} chart page${L.tilesX*L.tilesY!==1?'s':''}.`,
      'Pages are numbered left-to-right, top-to-bottom.',
      'The minimap in the bottom-left corner shows your current position.',
-     EXP.overlap>0 ? `Overlap areas (shaded, ${L.o} cells) help you align pages when stitching.` : 'Pages tile edge-to-edge with no overlap.',
+     L.o>0 ? `The first ${L.o} shaded rows or columns are repeated to help you line up the pages.` : 'Each page starts where the one before it ends. No stitch is printed twice.',
      `Thread Key page shows skeins needed for each color (2 strands, ${fabricLabel||('Aida '+(fabricCount||14)+' count')}).`
     ].forEach(t=>{ pdf.text('• '+t, L.m+3, y); y+=5.4; });
   }
@@ -16671,7 +16675,7 @@ function xpPreviewRender(){
     ['Work from the center of the fabric outward to ensure proper positioning.',
      'Use a hoop or frame to keep fabric taut for even stitches.',
      'Complete all stitches of one color before moving to the next.',
-     'The shaded areas on chart pages indicate overlap regions between pages.',
+     ...(L.o>0?['The shaded areas on chart pages repeat the edge of the page before.']:[]),
      'Grid your fabric in 10×10 blocks to match the chart grid for easier counting.'
     ].forEach((t,i)=>{ T(`${i+1}.  ${t}`,L.m+3,y); y+=5.6; });
     y+=7;
@@ -16680,7 +16684,7 @@ function xpPreviewRender(){
     [`This pattern is divided into ${chartTotal} chart page${chartTotal!==1?'s':''}.`,
      'Pages are numbered left-to-right, top-to-bottom.',
      'The minimap in the bottom-left corner shows your current position.',
-     EXP.overlap>0 ? `Overlap areas (shaded, ${L.o} cells) help you align pages when stitching.` : 'Pages tile edge-to-edge with no overlap.',
+     L.o>0 ? `The first ${L.o} shaded rows or columns are repeated to help you line up the pages.` : 'Each page starts where the one before it ends. No stitch is printed twice.',
      `Thread Key page shows skeins needed for each color (2 strands, ${fabricLabel||('Aida '+(fabricCount||14)+' count')}).`
     ].forEach(t=>{ T('• '+t,L.m+3,y); y+=5.4; });
     title.textContent='Live preview — instructions page';
