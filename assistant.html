@@ -67,7 +67,7 @@ button:disabled{opacity:.5;cursor:default}
     <div class="fld"><label for="pa-k">Colours</label><input id="pa-k" type="number" min="8" max="120" value="60"></div>
     <div class="fld"><label for="pa-style">Style</label><select id="pa-style"><option value="0">Natural</option><option value="1">Lighter and fresher</option></select></div>
     <div class="fld"><label for="pa-clean">Detail</label><select id="pa-clean"><option value="1">As much as possible</option><option value="2" selected>Detailed</option><option value="3">Calm, easy to stitch</option></select></div>
-    <div class="fld"><label for="pa-shade">Shading</label><select id="pa-shade"><option value="0" selected>Solid areas</option><option value="1">Checker blend</option></select></div>
+    <div class="fld"><label for="pa-shade">Shading</label><select id="pa-shade"><option value="2" selected>Smooth transitions</option><option value="0">Solid areas</option><option value="1">Checker blend</option></select></div>
     <div class="fld"><label for="pa-brand">Threads</label><select id="pa-brand"><option value="lucas">Luca-S</option><option value="dmc">DMC</option><option value="anchor">Anchor</option></select></div>
     <label class="drop" id="pa-drop" for="pa-file"><span><b>Choose pictures</b> or drop them here</span></label>
     <input id="pa-file" type="file" accept="image/*" multiple hidden>
@@ -157,14 +157,14 @@ function grad(v,W,H){ // central differences, magnitude
 function pct(v,p){ const s=Float32Array.from(v).sort(); return s[Math.min(s.length-1,Math.max(0,Math.floor(s.length*p)))]; }
 function channel(L,N,c){ const o=new Float32Array(N); for(let i=0;i<N;i++) o[i]=L[i*3+c]; return o; }
 
-// Engine v7. big: RGBA of the picture at (3W x 3H); threads: [[r,g,b],...]
+// Engine v8. big: RGBA of the picture at (3W x 3H); threads: [[r,g,b],...]
 function run(o){
   const FMIN=24, FSPR=4.5; // form pass: smallest patch (stitches) and lightness range that count as lost shading
   const {big,W,H,K,threads}=o, BW=W*3, BH=H*3, N=W*H;
   // style, detail and shading for the whole design, or different ones per area (v895): o.sets = the settings,
   // o.area = for every stitch the number of its settings. One set of threads is chosen for all of them together.
-  const sets=(o.sets&&o.sets.length?o.sets:[{fresh:o.fresh,clean:o.clean,dither:o.dither}]).map(q=>{ const c=q.clean;
-    return {fresh:!!q.fresh,dither:q.dither!==0,easy:c===3,cl:c===1?1:c===3?3:2,cd:c===3?30:26,fin:c===3?28:22,LAM:c===3?6:4,BZ:c===1?1.3:c===3?0.8:1.1,K1:7*(c===3?1.5:1),BK:c===1?1.2:0.9,BS:c===1?1.4:0.4,soft:c===1?1:c===3?0.3:0.75}; });
+  const sets=(o.sets&&o.sets.length?o.sets:[{fresh:o.fresh,clean:o.clean,dither:o.dither}]).map(q=>{ const c=q.clean, t=Math.min(1,Math.max(0,q.tidy||0)), z=1+t;   // tidy 0..1 = fewer single stitches, share = how much of the threads this area gets
+    return {share:q.share||1,fresh:!!q.fresh,dither:q.dither!==0&&q.dither!==2,smooth:q.dither===2,easy:c===3,cl:(c===1?1:c===3?3:2)+Math.round(t*2),cd:(c===3?30:26)+14*t,fin:(c===3?28:22)+20*t,LAM:(c===3?6:4)*(1+1.5*t),BZ:(c===1?1.3:c===3?0.8:1.1)*(1-0.6*t),K1:7*(c===3?1.5:1)*z*z,BK:c===1?1.2:0.9,BS:c===1?1.4:0.4,soft:c===1?1:c===3?0.3:0.75}; });
   const ar=o.area, at=i=>sets[ar?ar[i]:0]||sets[0], dither=sets.some(q=>q.dither), fresh=sets.some(q=>q.fresh);
   // 1) Lab + edge-preserving smoothing at 3x the stitch grid, then one stitch = mean of its 3x3 block
   let LB=new Float32Array(BW*BH*3);
@@ -258,13 +258,23 @@ function run(o){
     // inside the band the asked count is fine; above it more colours are needed, below it fewer would do
     return {k:at>QHI?Math.max(Kc+1,kFor(QHI)):at<QLO?Math.min(Kc-1,kFor(QLO)):Kc,curve};
   })();
+  // 5b) colour families (Cristian 2 Jan: the crabs and the beach took all the colours, nothing left for the purple shell): a small
+  //     object in its own colour counts as more than its number of stitches, so it gets its in-between shades too
+  const fam=new Float32Array(N).fill(1); {
+    const F=12, R3=rng(4242), step=Math.max(1,Math.floor(N/5000)), ids=[]; for(let i=step>>1;i<N;i+=step) ids.push(i);
+    const f=i=>[L[i*3]*0.35,L[i*3+1],L[i*3+2]], Q=ids.map(f), d=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
+    const C=[Q[Math.floor(R3()*Q.length)]]; while(C.length<F){ let b=0,bd=-1; const v=Q.map(q=>{ let m=1e9; for(const c of C) m=Math.min(m,d(q,c)); return m; }); let sum=0; for(const x of v) sum+=Math.min(x,900); let z=R3()*sum; for(let i=0;i<v.length;i++){ z-=Math.min(v[i],900); if(z<=0){ b=i; break; } } C.push(Q[b]); }
+    const near=q=>{ let b=0,m=1e9; for(let k=0;k<F;k++){ const e=d(q,C[k]); if(e<m){ m=e; b=k; } } return b; }; let n;
+    for(let it=0;it<12;it++){ const S3=C.map(()=>[0,0,0]); n=new Float32Array(F); for(const q of Q){ const k=near(q); n[k]++; for(let c=0;c<3;c++) S3[k][c]+=q[c]; } for(let k=0;k<F;k++) if(n[k]) C[k]=S3[k].map(x=>x/n[k]); }
+    const w=Array.from(n,x=>Math.min(4,Math.max(0.5,Math.pow(Q.length/F/Math.max(x,Q.length*0.005),0.6)))); for(let i=0;i<N;i++) fam[i]=w[near(f(i))];
+  }
   // 5) best K colours: k-means in Lab, detailed areas count 4x; each centre snapped to a real thread
   const TL=threads.map(t=>toLab(t[0],t[1],t[2]));
   // o.fixed: the design already has its threads (part of it is made again from the photo)
   const selSet=new Set(o.fixed||[]);
   if(!o.fixed){
   const R=rng(12345), C=new Float32Array(K*3), wt=new Float32Array(N), cum=new Float64Array(N);
-  let tot=0; for(let i=0;i<N;i++){ wt[i]=1+S[i]; tot+=wt[i]; cum[i]=tot; }
+  let tot=0; for(let i=0;i<N;i++){ wt[i]=(1+S[i])*fam[i]*at(i).share; tot+=wt[i]; cum[i]=tot; }
   const pick=()=>{ const r=R()*tot; let a=0,b=N-1; while(a<b){ const m=(a+b)>>1; if(cum[m]<r) a=m+1; else b=m; } return a*3; };
   for(let k=0;k<K;k++){ const j=pick(); C[k*3]=L[j];C[k*3+1]=L[j+1];C[k*3+2]=L[j+2]; }
   for(let it=0;it<25;it++){
@@ -285,7 +295,7 @@ function run(o){
   {
     const T=TL.length, st=Math.max(1,Math.floor(N/5000)), id=[]; for(let i=st>>1;i<N;i+=st) id.push(i);
     const M=id.length, D=new Float32Array(M*T);
-    for(let m=0;m<M;m++){ const i=id[m]*3, w=1+0.5*S[id[m]]; for(let t=0;t<T;t++) D[m*T+t]=w*Math.pow(Math.hypot(L[i]-TL[t][0],L[i+1]-TL[t][1],L[i+2]-TL[t][2]),1.4); }
+    for(let m=0;m<M;m++){ const i=id[m]*3, w=(1+0.5*S[id[m]])*fam[id[m]]*at(id[m]).share; for(let t=0;t<T;t++) D[m*T+t]=w*Math.pow(Math.hypot(L[i]-TL[t][0],L[i+1]-TL[t][1],L[i+2]-TL[t][2]),2); }
     const near2=()=>{ const ss=[...selSet], d1=new Float32Array(M).fill(1e9), d2=new Float32Array(M).fill(1e9), w1=new Int32Array(M);
       for(let m=0;m<M;m++) for(const t of ss){ const d=D[m*T+t]; if(d<d1[m]){ d2[m]=d1[m]; d1[m]=d; w1[m]=t; } else if(d<d2[m]) d2[m]=d; } return {d1,d2,w1}; };
     const add=()=>{ const {d1}=near2(), gain=new Float64Array(T); for(let m=0;m<M;m++) for(let t=0;t<T;t++){ const g=d1[m]-D[m*T+t]; if(g>0) gain[t]+=g; }
@@ -419,6 +429,21 @@ function run(o){
       if(n>=0 && dist(n,me)<fin) out[i]=n;
     }
     g=out;
+  }
+  // 7c) smooth transitions: in soft areas two close shades meet in a checker band, as the team does by hand, not in a hard step.
+  //     Only where the picture itself goes slowly from one to the other; detailed places stay solid.
+  if(sets.some(q=>q.smooth)){
+    const B=[0,1,2].map(c=>{ let v=channel(L,N,c); for(let k=0;k<3;k++) v=boxBlur1(v,W,H,1); return v; }), out=g.slice(), mark=new Uint8Array(N);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){ const i=y*W+x; if(!at(i).smooth||busy[i]>0.35||S[i]>0.75) continue;
+      const near=new Set(); for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){ const yy=y+dy,xx=x+dx; if(yy>=0&&yy<H&&xx>=0&&xx<W&&dx*dx+dy*dy<=18) near.add(g[yy*W+xx]); }
+      if(near.size<2||near.size>5) continue; let a=-1,b=-1,bd=Infinity,bt=0; const e0=B[0][i],e1=B[1][i],e2=B[2][i], ns=[...near];
+      for(let m=0;m<ns.length;m++)for(let n=m+1;n<ns.length;n++){ const p=Math.min(ns[m],ns[n]), q=Math.max(ns[m],ns[n]), dd=dist(p,q); if(dd>20) continue; const P0=PL[p],Q0=PL[q],v0=Q0[0]-P0[0],v1=Q0[1]-P0[1],v2=Q0[2]-P0[2];
+        const t=Math.min(1,Math.max(0,((e0-P0[0])*v0+(e1-P0[1])*v1+(e2-P0[2])*v2)/(dd*dd))), d=Math.hypot(e0-P0[0]-t*v0,e1-P0[1]-t*v1,e2-P0[2]-t*v2); if(d<bd){ bd=d; a=p; b=q; bt=t; } }
+      if(a<0||(g[i]!==a&&g[i]!==b)) continue;
+      if(bt>0.25&&bt<1-0.25){ out[i]=((x+y)&1)?a:b; mark[i]=1; }
+    }
+    // bands of one or two stitches are noise, not a transition
+    const c=components(mark,W,H); for(let i=0;i<N;i++) if(mark[i]&&c.sizes[c.lab[i]]>=10) g[i]=out[i];
   }
   // 8) colours used fewer than 30 times join their nearest used colour
   const used=new Int32Array(P); for(let i=0;i<N;i++) used[g[i]]++;
