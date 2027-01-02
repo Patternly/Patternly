@@ -6165,6 +6165,71 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .pwh-thr .s{stroke:rgba(30,10,10,.2
 }
 @media (prefers-reduced-motion:reduce){html.pws body:not(.ptly-appui):not(.plsx-on) .pwh-phone{animation:none}html.pws body:not(.ptly-appui):not(.plsx-on) .pwh-thr{display:none}}
 </style>
+<style id="pwl-style">
+/* v878: My Patterns on the website, layout 1 "Pick up where you left off" (Cristian 2 Jan: "layout nr 1 approved") */
+#pwl{display:none}
+html.pws body.pwl-on:not(.ptly-appui):not(.plsx-on) #pwl{display:block}
+html.pws body.pwl-on:not(.ptly-appui):not(.plsx-on) #projects-page :is(.pj-make,.pj-new,.pj-empty-hint){display:none!important}
+html.pws body.pwl-on:not(.ptly-appui):not(.plsx-on) #projects-page:not(.pwl-all) :is(.pj-head,#pj-grid){display:none!important}
+html.pws body.pwl-on:not(.ptly-appui):not(.plsx-on) #projects-page:not(.pwl-all):not([data-pwl=empty]) #pbin-link-pj{display:none!important}
+html.pws body.pwl-on:not(.ptly-appui):not(.plsx-on) .pj-container{padding-top:2.4rem!important}
+html.pws body.pwl-on:not(.ptly-appui):not(.plsx-on) .pj-head{margin-top:2.6rem!important;scroll-margin-top:90px}
+#pwl *{box-sizing:border-box}
+#pwl .hd{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 0 1.5rem}
+#pwl h1{margin:0;font:400 clamp(1.9rem,3.2vw,2.5rem)/1.1 'DM Serif Display',Georgia,serif;letter-spacing:-.01em;color:var(--pw-ink)}
+#pwl .mu{color:var(--pw-muted);font-size:.9rem;line-height:1.55}
+#pwl .gr{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);gap:16px;height:500px}
+#pwl .cd{background:var(--pw-surface);border:1px solid var(--pw-line);border-radius:22px;box-shadow:var(--pw-shadow);transition:border-color .18s,box-shadow .18s,background .18s}
+#pwl .big{display:flex;overflow:hidden;min-width:0}
+#pwl .im{position:relative;flex:none;overflow:hidden;background:#f4efe6;cursor:pointer;padding:0;border:0;display:block}
+#pwl .im canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#pwl .im.cv canvas{object-fit:cover}
+#pwl .im:not(.cv) canvas{inset:6%;width:88%;height:88%}
+#pwl .big .im{width:54%}
+#pwl .big:hover .im canvas,#pwl .o:hover .im canvas{transform:scale(1.025)}
+#pwl .tx{flex:1;min-width:0;padding:30px 30px 26px;display:flex;flex-direction:column}
+#pwl .tx em{font-style:normal;font-size:.88rem;color:var(--pw-accent-text);margin-bottom:8px}
+#pwl .tx h2{margin:0 0 12px;font:400 clamp(1.5rem,2.5vw,2.1rem)/1.14 'DM Serif Display',Georgia,serif;color:var(--pw-ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#pwl .ac{margin-top:auto;padding-top:20px;display:grid;grid-template-columns:1fr 48px;gap:8px}
+#pwl button{font-family:inherit;cursor:pointer}
+#pwl .bt{height:48px;border:0;border-radius:24px;background:var(--pw-surface2);color:var(--pw-ink);font-weight:600;font-size:.92rem;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 16px;min-width:0;transition:background .16s,transform .16s}
+#pwl .bt:hover{background:var(--pw-hover)}
+#pwl .bt:active{transform:scale(.98)}
+#pwl .bt.go{grid-column:1/-1;height:52px;border-radius:26px;background:var(--pw-accent);color:#fff;font-size:.98rem}
+#pwl .bt.go:hover{background:var(--pw-accent-h)}
+#pwl .bt.ic{padding:0}
+html.pws body.pwl-on:not(.dark):not(.ptly-appui):not(.plsx-on) #pwl .bt:not(.go){background:#f5efe7}html.pws body.pwl-on:not(.dark):not(.ptly-appui):not(.plsx-on) #pwl .bt:not(.go):hover{background:#ece3d7}
+#pwl svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#pwl .sd{display:flex;flex-direction:column;gap:16px;min-height:0;min-width:0}
+#pwl .o{flex:1;min-height:0;display:flex;align-items:center;gap:16px;padding:12px;position:relative;cursor:pointer}
+#pwl .cd.o:hover,#pwl .cd.nw:hover,#pwl .cd.al:hover{border-color:var(--pw-line2);box-shadow:var(--pw-shadow-h)}
+#pwl .o .im{width:104px;height:100%;border-radius:14px;max-height:200px}
+#pwl .o .nm{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;color:inherit}
+#pwl .o b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:1.05rem;font-weight:600;color:var(--pw-ink);overflow-wrap:anywhere;margin-bottom:3px}
+#pwl .o .mn{width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--pw-muted);display:grid;place-items:center;flex:none}
+#pwl .o .mn:hover{background:var(--pw-hover);color:var(--pw-ink)}
+#pwl .al{height:60px;flex:none;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:.95rem;color:var(--pw-ink)}
+#pwl .al svg{width:17px;height:17px;color:var(--pw-muted);transition:transform .25s}
+html.pws body.pwl-on:not(.ptly-appui):not(.plsx-on) .pwl-all #pwl .al svg{transform:rotate(180deg)}
+#pwl .nw{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:20px;text-align:center;border:1.5px dashed var(--pw-line2);background:none;box-shadow:none;color:var(--pw-muted);font-size:.88rem}
+#pwl .nw svg{width:30px;height:30px;color:var(--pw-accent-text);margin-bottom:8px;stroke-width:1.5}
+#pwl .nw b{font-size:1.05rem;font-weight:600;color:var(--pw-ink)}
+#pwl .nw.xl{width:100%;height:380px;gap:8px;font-size:1rem}
+#pwl .nw.xl svg{width:48px;height:48px;stroke-width:1.3;margin-bottom:12px}
+#pwl .nw.xl b{font:400 1.8rem/1.2 'DM Serif Display',Georgia,serif}
+#pwl .nw.xl .bt{margin-top:16px;padding:0 28px}
+#pwl.over .nw,#pwl.over .mk button:first-child{border-color:var(--pw-accent);background:var(--pw-accent-soft)}
+#pwl .mk{display:flex;gap:4px;padding:10px;margin-top:20px}
+#pwl .mk button{flex:1 1 0;min-width:0;height:72px;border:0;border-radius:14px;background:none;color:var(--pw-ink);display:flex;align-items:center;justify-content:center;gap:11px;font-weight:600;font-size:.94rem;padding:0 8px;transition:background .16s}
+#pwl .mk button:hover{background:var(--pw-hover)}
+#pwl .mk button.r{background:var(--pw-accent);color:#fff}
+#pwl .mk button.r:hover{background:var(--pw-accent-h)}
+#pwl.over .mk button.r{color:var(--pw-ink)}
+#pwl :is(button,.o):focus-visible{outline:2px solid var(--pw-accent-text);outline-offset:2px}
+@media (max-width:980px){#pwl .gr{height:auto;grid-template-columns:minmax(0,1fr)}#pwl .big{height:420px}#pwl .o{flex:none;height:128px}#pwl .nw:not(.xl){flex:none;height:150px}#pwl .mk button{flex-direction:column;gap:6px;font-size:.84rem;line-height:1.2;height:82px}}
+@media (max-width:640px){html.pws body.pwl-on:not(.ptly-appui):not(.plsx-on) .pj-container{padding:1.5rem 1rem 3rem!important}#pwl .hd{margin-bottom:1.1rem}#pwl .gr{gap:12px}#pwl .sd{gap:12px}#pwl .big{height:auto;flex-direction:column}#pwl .big .im{width:100%;height:min(88vw,380px)}#pwl .tx{padding:20px}#pwl .ac{padding-top:18px}#pwl .mk{flex-wrap:wrap;margin-top:12px}#pwl .mk button{flex:1 1 44%;height:72px}#pwl .mk button.r{flex-basis:100%;flex-direction:row;height:56px;font-size:.95rem}#pwl .nw.xl{height:300px}#pwl .nw.xl b{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){#pwl *{transition:none!important}}
+</style>
 <style id="prg-style">
 /* v780 – one slider design everywhere (Cristian, 9 Dec: "redesign the lines for all that apply"). The browser's
    own slider drew a hairline track and, on iPhone, a white thumb that vanished on white cards at the end of
@@ -6273,7 +6338,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v877';
+window.PATTERNLY_BUILD='v882';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -11778,29 +11843,8 @@ function drawLinesStitch(g,x,y,size,col,st){
   g.restore();
 }
 
-function renderPattern() {
-  ctx.clearRect(0,0,COLS*CELL+1,ROWS*CELL+1);
-  // Fill entire canvas with fabric colour first — eliminates 1px gaps between cells
-  ctx.fillStyle=fabricColorHex;
-  ctx.fillRect(0,0,COLS*CELL+1,ROWS*CELL+1);
-  for(let r=_edVR0();r<_edVR1();r++){
-    for(let c=_edVC0();c<_edVC1();c++){
-      const x=c*CELL,y=r*CELL;
-      const [ci,_sgRaw]=lyCellAt(r,c);
-      if(ci!==null){
-        const col=activePalette()[ci];
-        const cellStitches = _sgRaw ? (Array.isArray(_sgRaw) ? _sgRaw : [_sgRaw]) : ['full'];
-        const _ss = window.stitchStyle || 'flat';
-        if(_ss === 'realistic'){
-          cellStitches.forEach(st => drawRealisticStitch(x, y, CELL, col, st));
-        } else if(_ss === 'lines'){
-          cellStitches.forEach(st => drawLinesStitch(ctx, x, y, CELL, col, st));
-        } else {
-          cellStitches.forEach(st => drawStitch(ctx, x, y, CELL, st, col));
-        }
-      }
-    }
-  }
+// v880: the grid of the flat view as its own step, so B&W Symbols can draw it again on its white cells
+function edGridLines(){
   // grid lines
   if(!window._vdHideGrid){
     const gc = window._gc || {};
@@ -11827,6 +11871,31 @@ function renderPattern() {
       ctx.beginPath();ctx.moveTo(0,midR*CELL);ctx.lineTo(COLS*CELL,midR*CELL);ctx.stroke();
     }
   }
+}
+function renderPattern() {
+  ctx.clearRect(0,0,COLS*CELL+1,ROWS*CELL+1);
+  // Fill entire canvas with fabric colour first — eliminates 1px gaps between cells
+  ctx.fillStyle=fabricColorHex;
+  ctx.fillRect(0,0,COLS*CELL+1,ROWS*CELL+1);
+  for(let r=_edVR0();r<_edVR1();r++){
+    for(let c=_edVC0();c<_edVC1();c++){
+      const x=c*CELL,y=r*CELL;
+      const [ci,_sgRaw]=lyCellAt(r,c);
+      if(ci!==null){
+        const col=activePalette()[ci];
+        const cellStitches = _sgRaw ? (Array.isArray(_sgRaw) ? _sgRaw : [_sgRaw]) : ['full'];
+        const _ss = window.stitchStyle || 'flat';
+        if(_ss === 'realistic'){
+          cellStitches.forEach(st => drawRealisticStitch(x, y, CELL, col, st));
+        } else if(_ss === 'lines'){
+          cellStitches.forEach(st => drawLinesStitch(ctx, x, y, CELL, col, st));
+        } else {
+          cellStitches.forEach(st => drawStitch(ctx, x, y, CELL, st, col));
+        }
+      }
+    }
+  }
+  edGridLines();
   drawBackstitches(ctx, CELL);
   drawKnots(ctx, CELL);
   updateColourCount();
@@ -13045,7 +13114,7 @@ function _histSnap(label){
     lines:lines.map(l=>({...l}))
   };
 }
-// v876 "Keep edits inside": while it is on, whatever a tool changed outside the selection goes back to how it was before that step
+// v881 "Keep edits inside": while it is on, whatever a tool changed outside the selection goes back to how it was before that step
 let _clip=null; window.selLimit=false;
 function selClipRun(){
   const K=_clip, b=K&&undoStack[undoStack.length-1]; if(!K||b!==K.snap||K.lay!==activeLayerIdx||b.grid.length!==ROWS||grid.length!==ROWS||(b.grid[0]||[]).length!==COLS){ return; }
@@ -13078,7 +13147,7 @@ function _adoptGridDims(){
 function doUndo(){
   if(selPoly){ selPoly.pop(); if(!selPoly.length) selPoly=null; render(); return true; }
   if(shapeActive){ cancelShape(); return true; }
-  if(selFloat){ selFloatCancel(); return true; }   // v876: undo puts a lifted piece back (before, it was there twice)
+  if(selFloat){ selFloatCancel(); return true; }   // v881: undo puts a lifted piece back (before, it was there twice)
   if(!undoStack.length) return false;
   const s=undoStack.pop();
   redoStack.push(Object.assign(_histSnap(s.label), {label:s.label}));
@@ -13396,7 +13465,7 @@ window.plOnLangChange = function(){
 function setActiveTool(tool, opts){
   opts = opts || {};
   if(tool!=='select'){ selPoly=null; if(selFloat&&tool!=='pan') selFloatCommit(); }
-  if(shapeActive&&tool!=='shape'&&tool!=='pan') commitShape();   // v876: another tool places the piece that is still in the air
+  if(shapeActive&&tool!=='shape'&&tool!=='pan') commitShape();   // v881: another tool places the piece that is still in the air
   activeTool = tool;
   document.querySelectorAll('.ct-btn').forEach(b=>b.classList.toggle('active', b.dataset.tool===tool));
   document.querySelectorAll('.td-btn[data-tool]').forEach(b=>b.classList.toggle('active', b.dataset.tool===tool));
@@ -13815,7 +13884,7 @@ function selLift(){
   selFloatBarSync();
   return true;
 }
-// ---- v876: resize, turn to any angle and warp. The lifted piece keeps its original stitches (F.src) and four corners (F.q,
+// ---- v881: resize, turn to any angle and warp. The lifted piece keeps its original stitches (F.src) and four corners (F.q,
 // relative to offC/offR); every change is worked out from the original, so going back and forth never loses anything.
 function quadMap(q){ // unit square to a four-cornered area and back; null when it is folded over or flat
   let sg=0; for(let i=0;i<4;i++){ const a=q[i], b=q[(i+1)%4], c=q[(i+2)%4], z=Math.sign((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])); if(!z||(sg&&z!==sg)) return null; sg=z; }
@@ -13937,7 +14006,7 @@ function selFromClip(C){ const m={}, f=ci=>C.brand===currentBrand?ci:(m[ci]!==un
   return {cells:C.cells.map(c=>({...c, ci:f(c.ci), st:c.st.slice()})), lines:C.lines.map(l=>({...l,ci:f(l.ci)})), knots:C.knots.map(k=>({...k,ci:f(k.ci)})), w:C.w, h:C.h, area:C.area}; }
 function selOpCopy(){
   if(!selFloat&&!selRequire()) return;
-  const cap=selFloat||selCapture();   // v876: also a piece that is not placed yet
+  const cap=selFloat||selCapture();   // v881: also a piece that is not placed yet
   if(!cap){ toast('The selection is empty — nothing to copy'); return; }
   _selClipboard=selToClip(cap);
   toast(`⧉ Copied ${cap.cells.length} stitch${cap.cells.length!==1?'es':''}`);
@@ -14033,7 +14102,7 @@ function selCommitLasso(path){
   if(any) selMask=m;
 }
 // ── input (dedicated listeners, active only for the select tool) ──
-// v876 modes: rect, ellipse, lasso, poly (click the corners), colour (touching or all stitches of a colour), object (everything stitched that touches)
+// v881 modes: rect, ellipse, lasso, poly (click the corners), colour (touching or all stitches of a colour), object (everything stitched that touches)
 let _selPointerDown=false, _selLastCell=null, _selJoin=null, _selBase=null, _selPend=null, _selXf=null, selPoly=null, _selHov=null;
 window.selHow='new'; window.selOnlyOutline=false; window.selNear=0; window.selTouching=true;
 function selJoinUp(){ // puts the new area together with the one that was there
@@ -15526,7 +15595,7 @@ function pjExplicitSave(){
   if(ok && typeof toast==='function') toast('Saved to this browser');
 }
 function saveToBrowser(){
-  if(selFloat) selFloatCommit();   // v876: the lifted stitches belong in the save
+  if(selFloat) selFloatCommit();   // v881: the lifted stitches belong in the save
   const name=document.getElementById('pattern-name').value||'pattern';
   if(typeof lySyncActive==='function') lySyncActive();
   const payload={name,brand:currentBrand,cols:COLS,rows:ROWS,grid,stitchGrid,knots,lines,workingPalette:[...workingPalette],settings:pjCollectSettings(),version:3,savedAt:Date.now()};
@@ -15621,7 +15690,7 @@ let _autosaveRunning=false;
 async function autosaveTick(force){
   if(_autosaveRunning) return;
   if(!document.body.classList.contains('app-mode')) return;
-  if(selFloat&&!force&&!document.hidden) return;   // v876: wait until the lifted piece is placed (leaving the page places and saves it)
+  if(selFloat&&!force&&!document.hidden) return;   // v881: wait until the lifted piece is placed (leaving the page places and saves it)
   if(typeof pjIsDirty!=='function' || (!force && !pjIsDirty())) return;
   // Ensure the design array is fully loaded from IndexedDB before any save, so a
   // read-modify-write can never persist an incomplete list. (pjSaveAll also
@@ -16810,9 +16879,14 @@ document.getElementById('download-btn').addEventListener('click', expOpen);
     const nm=(document.getElementById('pattern-name')?.value||'My pattern').trim()||'My pattern';
     const file=new File([expBuildOxs()], nm+'.oxs', {type:'application/xml'});
     expCloseRestore();
-    openTracker();
+    await openTracker();   // v878: it may ask the server about Plus first; loading at the same time left the design hidden behind the Tracker's home
+    if(!document.body.classList.contains('tracker-mode')) return;
+    await trkChooseSource('other');   // the same door as an upload: same limits, no kit left over from before
+    const cs=document.querySelector('#trk-upload .trk-cards:not(#trk-source):not(#trk-newpat)');
+    if(!cs || cs.style.display==='none') return;   // a limit was shown
     trkPendingName=nm;
     await trkHandleChartOxs(file);
+    if(trackerGrid && document.getElementById('trk-exact-continue').style.display!=='none') await trkExactContinue();
   });
   segBind('xp-pagesize','pagesize');
   document.getElementById('xp-key-only').addEventListener('click', async ()=>{
@@ -18886,7 +18960,7 @@ document.querySelectorAll('.shape-sym-btn').forEach(btn=>{
     hdr.setAttribute('aria-expanded', open);
   });
 });
-// ── v877 shapes: 30 outlines in a 0..1 box; turned, resized and mirrored like a selection (same handles) ──
+// ── v882 shapes: 30 outlines in a 0..1 box; turned, resized and mirrored like a selection (same handles) ──
 let shQ=null, _shD=null;
 window.shapeOpt=Object.assign({corner:25,ring:2,line:1,pts:{},depth:{},check:false,second:null});
 const SH_PTS={polygon:[3,12,6],star:[3,12,5],flower:[3,12,5],zigzag:[1,12,3],wave:[1,12,2]}, SH_DEPTH={star:42,flower:50}, SH_TAP={half:[1,.5],arch:[1,.55],zigzag:[1,.5],wave:[1,.5],cloud:[1,.65],drop:[.72,1],slant:[1,.65],trapezoid:[1,.65],arrow:[1,.75]}, SH_RING=['frame','ring','arch','chevron','zigzag','wave','cross'];
@@ -19457,6 +19531,7 @@ function applySymbolOverlay(bwMode){
     ctx.fillStyle = '#fff';
     for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(grid[r][c]!==null)
       ctx.fillRect(c*CELL, r*CELL, CELL, CELL);
+    edGridLines();   // v880 (Cristian 2 Jan: "grid missing on b&W with symbols"): the white cells had covered it
     ctx.fillStyle = '#111';
   }
 
@@ -19474,6 +19549,7 @@ function applySymbolOverlay(bwMode){
       ctx.fillText(sym+'\uFE0E', cx, cy);
     }
   }
+  if(bwMode){ drawBackstitches(ctx, CELL); drawKnots(ctx, CELL); }   // covered by the white cells as well
 }
 
 document.querySelectorAll('.view-option').forEach(el => {
@@ -34374,7 +34450,7 @@ function pjExportPdf(id){
   document.addEventListener('click', e=>{
     if(!menu.classList.contains('open')) return;
     if(menu.contains(e.target)) return;
-    if(e.target.closest && e.target.closest('.pj-menu-btn')) return;
+    if(e.target.closest && e.target.closest('.pj-menu-btn,[data-g=menu]')) return;
     pjCardMenuClose();
   });
   document.addEventListener('keydown', e=>{ if(e.key==='Escape') pjCardMenuClose(); });
@@ -47415,10 +47491,10 @@ body:is(#_#_#_,.pdd-on) #pdb-pop .ys .pi rect:last-child{stroke:none}
 body:is(#_#_#_#_,.pdd-on.pdb-off) #canvas-area{padding-bottom:96px!important}
 body:is(#_#_#_#_,.pdd-on.pdb-t) #canvas-area{padding:150px 24px 64px!important}
 body:is(#_#_#_#_,.pdd-on.pdb-t) #canvas-area.rulers-on{padding:172px 24px 64px 50px!important}
-body:is(#_#_#_#_,.pdd-on.pdb-l) #canvas-area{padding:24px 24px 64px 210px!important}
-body:is(#_#_#_#_,.pdd-on.pdb-l) #canvas-area.rulers-on{padding:46px 24px 64px 236px!important}
-body:is(#_#_#_#_,.pdd-on.pdb-r) #canvas-area{padding:24px 210px 64px 24px!important}
-body:is(#_#_#_#_,.pdd-on.pdb-r) #canvas-area.rulers-on{padding:46px 210px 64px 50px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-l) #canvas-area{padding:24px 24px 64px 190px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-l) #canvas-area.rulers-on{padding:46px 24px 64px 216px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-r) #canvas-area{padding:24px 190px 64px 24px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-r) #canvas-area.rulers-on{padding:46px 190px 64px 50px!important}
 body:is(#_#_#_#_,.pdd-on.pdb-t.pdb-off) #canvas-area{padding:98px 24px 64px!important}
 body:is(#_#_#_#_,.pdd-on.pdb-t.pdb-off) #canvas-area.rulers-on{padding:120px 24px 64px 50px!important}
 body:is(#_#_#_#_,.pdd-on.pdb-l.pdb-off) #canvas-area{padding:24px 24px 64px 110px!important}
@@ -47636,6 +47712,14 @@ body:is(#_#_#_,.pdd-on) #pdd-dock button[data-t].on:not([data-t^="x-"]),body:is(
 body:is(#_#_#_,.pdd-on) #pdd-dock button[data-t].on .pti image{filter:drop-shadow(0 0 .5px #fff) drop-shadow(0 0 .5px #fff)}
 body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) button.on{--k:var(--ts);--th:var(--tk)}
 body:is(#_#_#_,.pdd-on) #pdd-dock .pti{width:26px;height:26px}
+/* v879 (Cristian 2 Jan: "on left and right make it in one line as well"): standing options are one column, as wide as the tool bar */
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb{display:flex;flex-direction:column;align-items:center;gap:3px;width:66px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .dv{width:38px;margin:4px 0}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .sg{width:66px;padding:2px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .sg button{min-width:0;font-size:.7rem;padding:0 2px;letter-spacing:-.01em}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .sy{min-width:52px;padding:0 6px;gap:3px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .sz{flex-direction:column;gap:2px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .lb{max-width:66px;overflow:hidden;text-overflow:ellipsis}
 /* v873: Grid View inside the Pattern panel */
 body.pdd-on #sidebar[data-pdr-g="pattern"]>[data-pdr="pattern"].pdr-flex{display:none!important}
 body.pdd-on #sidebar[data-pdr-g="pattern"]>#pgv{display:grid!important}
@@ -47829,7 +47913,7 @@ body:is(#_#_#_,.pdd-on) #pdd-pick h4 .sb{margin-left:auto;margin-right:6px}
 })();
 </script>
 <style id="pse-style">
-/* v876: selection panel and the small bar on the chart (Place, Cancel). Works on computers, phones and in the app. */
+/* v881: selection panel and the small bar on the chart (Place, Cancel). Works on computers, phones and in the app. */
 #select-panel .pse-row{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--px-ink,var(--ts-ink,inherit));margin:8px 0}
 #select-panel .pse-row>input[type=range]{flex:1;min-width:60px}
 #select-panel .pse-row output{width:20px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
@@ -47861,7 +47945,7 @@ body.dark #pse-bar button.go{background:#a8344a;color:#fff}
 body:not(.app-mode) #pse-bar{display:none!important}
 body:is(#_#_#_#_,.app-mode) #tools-drawer #select-panel .tdl-seg#pse-how{margin-top:12px!important}
 body:is(#_#_#_#_,.app-mode) #tools-drawer #select-panel #sel-count{margin-top:12px!important}
-/* v877: shapes panel */
+/* v882: shapes panel */
 #shape-panel .pse-row{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--px-ink,var(--ts-ink,inherit));margin:10px 0 0}
 #shape-panel .pse-row>input{flex:1;min-width:60px}
 #shape-panel .pse-row output{width:24px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
@@ -47885,7 +47969,7 @@ body.dark.app-mode:is(.pdd-on,.pps-on) .pse-chips i{filter:invert(1) hue-rotate(
 </style>
 <script id="pse-src">
 (function(){
-  /* v876: selection panel, the small bar on the chart (selection and shapes), 8 languages */
+  /* v881: selection panel, the small bar on the chart (selection and shapes), 8 languages */
   var S={"en":{"with":"Select with","rect":"Rectangle","ellipse":"Ellipse","lasso":"Lasso","poly":"Polygon","colour":"Colour","object":"Object","h_rect":"Drag over the stitches.","h_ellipse":"Drag over the stitches.","h_lasso":"Draw around the stitches. The shape closes when you let go.","h_poly":"Tap each corner, then the first one again to close the shape.","h_colour":"Tap a colour to select it.","h_object":"Tap stitches to select everything they touch.","keys":"Shift keeps it even, Alt starts from the middle.","near":"Similar colours","touch":"Touching only","new":"New","add":"Add","less":"Remove","none":"Nothing selected","count":"{n} stitches selected","rows":"Rows","cols":"Columns","rc_bad":"Write numbers, for example 3 or 10-14","moves":"Dragging moves","st":"Stitches","out":"Outline only","lim":"Keep edits inside the selection","limn":"Editing inside the selection","stop":"Stop","tr":"Resize and turn","rcw":"Turn right","rccw":"Turn left","fh":"Flip left to right","fv":"Flip top to bottom","small":"Smaller","big":"Bigger","warp":"Warp","n_tr":"Drag the squares to resize, the round handle to turn. Warp lets you drag each corner.","act":"Selection","copy":"Copy","cut":"Cut","paste":"Paste","fill":"Fill","erase":"Erase","invert":"Invert","grow":"Grow","shrink":"Shrink","ring":"Edge only","all":"Select all","desel":"Deselect","place":"Place","cancel":"Cancel","shape":"Shape","pick":"Pick a colour first","o_corner":"Round corners","o_sides":"Sides","o_petals":"Petals","o_points":"Points","o_waves":"Waves","o_depth":"Depth","o_ring":"Thickness","o_line":"Line width","m_fill":"Filled","m_line":"Outline","solid":"One colour","check":"Checkerboard","second":"Second colour","empty":"Empty squares","h_shape":"Drag on the chart, or tap for a ready size. Then resize, turn or move it and press Place.","s_rectangle":"Rectangle","s_rounded":"Rounded","s_frame":"Frame","s_ellipse":"Ellipse","s_ring":"Ring","s_half":"Half circle","s_quarter":"Quarter circle","s_arch":"Arch","s_crescent":"Crescent","s_triangle":"Triangle","s_right":"Right triangle","s_diamond":"Diamond","s_slant":"Slanted","s_trapezoid":"Trapezoid","s_polygon":"Polygon","s_star":"Star","s_sparkle":"Sparkle","s_cross":"Cross","s_arrow":"Arrow","s_chevron":"Chevron","s_zigzag":"Zigzag","s_wave":"Wave","s_heart":"Heart","s_flower":"Flower","s_leaf":"Leaf","s_drop":"Drop","s_snow":"Snowflake","s_cloud":"Cloud","s_tree":"Tree","s_paw":"Paw"},"fr":{"with":"Sélectionner avec","rect":"Rectangle","ellipse":"Ellipse","lasso":"Lasso","poly":"Polygone","colour":"Couleur","object":"Objet","h_rect":"Faites glisser sur les points.","h_ellipse":"Faites glisser sur les points.","h_lasso":"Dessinez autour des points. La forme se ferme quand vous relâchez.","h_poly":"Touchez chaque angle, puis de nouveau le premier pour fermer.","h_colour":"Touchez une couleur pour la sélectionner.","h_object":"Touchez des points pour sélectionner tout ce qui s’y rattache.","keys":"Maj garde des côtés égaux, Alt part du centre.","near":"Couleurs proches","touch":"Points voisins seulement","new":"Nouveau","add":"Ajouter","less":"Retirer","none":"Rien de sélectionné","count":"{n} points sélectionnés","rows":"Lignes","cols":"Colonnes","rc_bad":"Écrivez des numéros, par exemple 3 ou 10-14","moves":"Glisser déplace","st":"Les points","out":"Le contour","lim":"Modifier seulement dans la sélection","limn":"Modification dans la sélection","stop":"Arrêter","tr":"Taille et rotation","rcw":"Tourner à droite","rccw":"Tourner à gauche","fh":"Retourner gauche-droite","fv":"Retourner haut-bas","small":"Réduire","big":"Agrandir","warp":"Déformer","n_tr":"Tirez les carrés pour la taille, la poignée ronde pour tourner. Déformer permet de tirer chaque angle.","act":"Sélection","copy":"Copier","cut":"Couper","paste":"Coller","fill":"Remplir","erase":"Effacer","invert":"Inverser","grow":"Étendre","shrink":"Rétrécir","ring":"Bord seul","all":"Tout","desel":"Désélectionner","place":"Placer","cancel":"Annuler","shape":"Forme","pick":"Choisissez d’abord une couleur","o_corner":"Coins arrondis","o_sides":"Côtés","o_petals":"Pétales","o_points":"Branches","o_waves":"Vagues","o_depth":"Profondeur","o_ring":"Épaisseur","o_line":"Largeur du trait","m_fill":"Pleine","m_line":"Contour","solid":"Une couleur","check":"Damier","second":"Deuxième couleur","empty":"Cases vides","h_shape":"Faites glisser sur la grille ou touchez pour une taille toute prête. Puis ajustez, tournez, déplacez et appuyez sur Placer.","s_rectangle":"Rectangle","s_rounded":"Arrondi","s_frame":"Cadre","s_ellipse":"Ellipse","s_ring":"Anneau","s_half":"Demi-cercle","s_quarter":"Quart de cercle","s_arch":"Arche","s_crescent":"Croissant","s_triangle":"Triangle","s_right":"Triangle rectangle","s_diamond":"Losange","s_slant":"Incliné","s_trapezoid":"Trapèze","s_polygon":"Polygone","s_star":"Étoile","s_sparkle":"Éclat","s_cross":"Croix","s_arrow":"Flèche","s_chevron":"Chevron","s_zigzag":"Zigzag","s_wave":"Vague","s_heart":"Cœur","s_flower":"Fleur","s_leaf":"Feuille","s_drop":"Goutte","s_snow":"Flocon","s_cloud":"Nuage","s_tree":"Sapin","s_paw":"Patte"},"de":{"with":"Auswählen mit","rect":"Rechteck","ellipse":"Ellipse","lasso":"Lasso","poly":"Vieleck","colour":"Farbe","object":"Objekt","h_rect":"Ziehe über die Stiche.","h_ellipse":"Ziehe über die Stiche.","h_lasso":"Zeichne um die Stiche herum. Die Form schließt sich beim Loslassen.","h_poly":"Tippe jede Ecke an und zum Schließen noch einmal die erste.","h_colour":"Tippe auf eine Farbe, um sie auszuwählen.","h_object":"Tippe auf Stiche, um alles Zusammenhängende auszuwählen.","keys":"Umschalt hält gleiche Seiten, Alt beginnt in der Mitte.","near":"Ähnliche Farben","touch":"Nur zusammenhängend","new":"Neu","add":"Dazu","less":"Weg","none":"Nichts ausgewählt","count":"{n} Stiche ausgewählt","rows":"Reihen","cols":"Spalten","rc_bad":"Schreibe Zahlen, zum Beispiel 3 oder 10-14","moves":"Ziehen bewegt","st":"Stiche","out":"Nur Umriss","lim":"Nur in der Auswahl bearbeiten","limn":"Bearbeitung in der Auswahl","stop":"Beenden","tr":"Größe und Drehung","rcw":"Rechts drehen","rccw":"Links drehen","fh":"Links-rechts spiegeln","fv":"Oben-unten spiegeln","small":"Kleiner","big":"Größer","warp":"Verzerren","n_tr":"Quadrate ziehen für die Größe, runden Griff zum Drehen. Verzerren bewegt jede Ecke einzeln.","act":"Auswahl","copy":"Kopieren","cut":"Schneiden","paste":"Einfügen","fill":"Füllen","erase":"Löschen","invert":"Umkehren","grow":"Erweitern","shrink":"Verengen","ring":"Nur Rand","all":"Alles","desel":"Aufheben","place":"Ablegen","cancel":"Abbrechen","shape":"Form","pick":"Wähle zuerst eine Farbe","o_corner":"Runde Ecken","o_sides":"Seiten","o_petals":"Blütenblätter","o_points":"Zacken","o_waves":"Wellen","o_depth":"Tiefe","o_ring":"Dicke","o_line":"Linienbreite","m_fill":"Gefüllt","m_line":"Umriss","solid":"Eine Farbe","check":"Schachbrett","second":"Zweite Farbe","empty":"Leere Kästchen","h_shape":"Ziehe auf dem Muster oder tippe für eine fertige Größe. Dann anpassen, drehen, verschieben und Ablegen drücken.","s_rectangle":"Rechteck","s_rounded":"Abgerundet","s_frame":"Rahmen","s_ellipse":"Ellipse","s_ring":"Ring","s_half":"Halbkreis","s_quarter":"Viertelkreis","s_arch":"Bogen","s_crescent":"Mondsichel","s_triangle":"Dreieck","s_right":"Rechtwinkliges Dreieck","s_diamond":"Raute","s_slant":"Schräg","s_trapezoid":"Trapez","s_polygon":"Vieleck","s_star":"Stern","s_sparkle":"Funkeln","s_cross":"Kreuz","s_arrow":"Pfeil","s_chevron":"Winkel","s_zigzag":"Zickzack","s_wave":"Welle","s_heart":"Herz","s_flower":"Blume","s_leaf":"Blatt","s_drop":"Tropfen","s_snow":"Schneeflocke","s_cloud":"Wolke","s_tree":"Baum","s_paw":"Pfote"},"nl":{"with":"Selecteren met","rect":"Rechthoek","ellipse":"Ellips","lasso":"Lasso","poly":"Veelhoek","colour":"Kleur","object":"Object","h_rect":"Sleep over de steken.","h_ellipse":"Sleep over de steken.","h_lasso":"Teken om de steken heen. De vorm sluit als je loslaat.","h_poly":"Tik op elke hoek en daarna weer op de eerste om te sluiten.","h_colour":"Tik op een kleur om die te selecteren.","h_object":"Tik op steken om alles wat vastzit te selecteren.","keys":"Shift houdt de zijden gelijk, Alt begint in het midden.","near":"Gelijke kleuren","touch":"Alleen aangrenzend","new":"Nieuw","add":"Erbij","less":"Eraf","none":"Niets geselecteerd","count":"{n} steken geselecteerd","rows":"Rijen","cols":"Kolommen","rc_bad":"Schrijf cijfers, bijvoorbeeld 3 of 10-14","moves":"Slepen verplaatst","st":"Steken","out":"Alleen omtrek","lim":"Alleen binnen de selectie bewerken","limn":"Bewerken binnen de selectie","stop":"Stoppen","tr":"Formaat en draaien","rcw":"Rechtsom draaien","rccw":"Linksom draaien","fh":"Links-rechts spiegelen","fv":"Boven-onder spiegelen","small":"Kleiner","big":"Groter","warp":"Vervormen","n_tr":"Sleep de vierkantjes voor het formaat, de ronde greep om te draaien. Vervormen verplaatst elke hoek apart.","act":"Selectie","copy":"Kopiëren","cut":"Knippen","paste":"Plakken","fill":"Vullen","erase":"Wissen","invert":"Omkeren","grow":"Uitbreiden","shrink":"Inkrimpen","ring":"Alleen rand","all":"Alles","desel":"Deselecteren","place":"Plaatsen","cancel":"Annuleren","shape":"Vorm","pick":"Kies eerst een kleur","o_corner":"Ronde hoeken","o_sides":"Zijden","o_petals":"Bloemblaadjes","o_points":"Punten","o_waves":"Golven","o_depth":"Diepte","o_ring":"Dikte","o_line":"Lijndikte","m_fill":"Gevuld","m_line":"Omtrek","solid":"Eén kleur","check":"Dambord","second":"Tweede kleur","empty":"Lege vakjes","h_shape":"Sleep op het patroon of tik voor een kant-en-klaar formaat. Pas daarna aan, draai, verplaats en druk op Plaatsen.","s_rectangle":"Rechthoek","s_rounded":"Afgerond","s_frame":"Kader","s_ellipse":"Ellips","s_ring":"Ring","s_half":"Halve cirkel","s_quarter":"Kwart cirkel","s_arch":"Boog","s_crescent":"Maansikkel","s_triangle":"Driehoek","s_right":"Rechthoekige driehoek","s_diamond":"Ruit","s_slant":"Schuin","s_trapezoid":"Trapezium","s_polygon":"Veelhoek","s_star":"Ster","s_sparkle":"Schittering","s_cross":"Kruis","s_arrow":"Pijl","s_chevron":"Punthaak","s_zigzag":"Zigzag","s_wave":"Golf","s_heart":"Hart","s_flower":"Bloem","s_leaf":"Blad","s_drop":"Druppel","s_snow":"Sneeuwvlok","s_cloud":"Wolk","s_tree":"Boom","s_paw":"Pootje"},"ru":{"with":"Способ выделения","rect":"Прямоугольник","ellipse":"Эллипс","lasso":"Лассо","poly":"Многоугольник","colour":"Цвет","object":"Объект","h_rect":"Проведите по стежкам.","h_ellipse":"Проведите по стежкам.","h_lasso":"Обведите стежки. Контур замкнётся, когда отпустите.","h_poly":"Нажмите на каждый угол, затем снова на первый.","h_colour":"Нажмите на цвет, чтобы выделить его.","h_object":"Нажмите на стежки, чтобы выделить всё, что с ними соединено.","keys":"Shift: равные стороны, Alt: от центра.","near":"Похожие цвета","touch":"Только соседние","new":"Новое","add":"Добавить","less":"Убрать","none":"Ничего не выделено","count":"Выделено стежков: {n}","rows":"Ряды","cols":"Столбцы","rc_bad":"Введите номера, например 3 или 10-14","moves":"Перетаскивание двигает","st":"Стежки","out":"Только контур","lim":"Менять только внутри выделения","limn":"Правка внутри выделения","stop":"Выключить","tr":"Размер и поворот","rcw":"Повернуть вправо","rccw":"Повернуть влево","fh":"Отразить слева направо","fv":"Отразить сверху вниз","small":"Меньше","big":"Больше","warp":"Искривить","n_tr":"Квадраты меняют размер, круглая ручка поворачивает. «Искривить» двигает каждый угол отдельно.","act":"Выделение","copy":"Копия","cut":"Вырезать","paste":"Вставить","fill":"Залить","erase":"Стереть","invert":"Обратить","grow":"Расширить","shrink":"Сузить","ring":"Только край","all":"Выделить всё","desel":"Снять","place":"Поставить","cancel":"Отмена","shape":"Фигура","pick":"Сначала выберите цвет","o_corner":"Скругление углов","o_sides":"Стороны","o_petals":"Лепестки","o_points":"Лучи","o_waves":"Волны","o_depth":"Глубина","o_ring":"Толщина","o_line":"Ширина линии","m_fill":"Заливка","m_line":"Контур","solid":"Один цвет","check":"Шахматка","second":"Второй цвет","empty":"Пустые клетки","h_shape":"Проведите по схеме или нажмите для готового размера. Затем измените размер, поверните, передвиньте и нажмите «Поставить».","s_rectangle":"Прямоугольник","s_rounded":"Скруглённый","s_frame":"Рамка","s_ellipse":"Эллипс","s_ring":"Кольцо","s_half":"Полукруг","s_quarter":"Четверть круга","s_arch":"Арка","s_crescent":"Полумесяц","s_triangle":"Треугольник","s_right":"Прямоугольный треугольник","s_diamond":"Ромб","s_slant":"Наклонный","s_trapezoid":"Трапеция","s_polygon":"Многоугольник","s_star":"Звезда","s_sparkle":"Блеск","s_cross":"Крест","s_arrow":"Стрелка","s_chevron":"Уголок","s_zigzag":"Зигзаг","s_wave":"Волна","s_heart":"Сердце","s_flower":"Цветок","s_leaf":"Лист","s_drop":"Капля","s_snow":"Снежинка","s_cloud":"Облако","s_tree":"Ёлка","s_paw":"Лапка"},"uk":{"with":"Спосіб виділення","rect":"Прямокутник","ellipse":"Еліпс","lasso":"Ласо","poly":"Багатокутник","colour":"Колір","object":"Об’єкт","h_rect":"Проведіть по стібках.","h_ellipse":"Проведіть по стібках.","h_lasso":"Обведіть стібки. Контур замкнеться, коли відпустите.","h_poly":"Натисніть на кожен кут, потім знову на перший.","h_colour":"Натисніть на колір, щоб виділити його.","h_object":"Натисніть на стібки, щоб виділити все, що з ними з’єднано.","keys":"Shift: рівні сторони, Alt: від центру.","near":"Схожі кольори","touch":"Лише сусідні","new":"Нове","add":"Додати","less":"Прибрати","none":"Нічого не виділено","count":"Виділено стібків: {n}","rows":"Ряди","cols":"Стовпці","rc_bad":"Введіть номери, наприклад 3 або 10-14","moves":"Перетягування рухає","st":"Стібки","out":"Лише контур","lim":"Змінювати лише всередині виділення","limn":"Правка всередині виділення","stop":"Вимкнути","tr":"Розмір і поворот","rcw":"Повернути праворуч","rccw":"Повернути ліворуч","fh":"Віддзеркалити зліва направо","fv":"Віддзеркалити згори вниз","small":"Менше","big":"Більше","warp":"Викривити","n_tr":"Квадрати змінюють розмір, кругла ручка повертає. «Викривити» рухає кожен кут окремо.","act":"Виділення","copy":"Копія","cut":"Вирізати","paste":"Вставити","fill":"Залити","erase":"Стерти","invert":"Обернути","grow":"Розширити","shrink":"Звузити","ring":"Лише край","all":"Виділити все","desel":"Зняти","place":"Поставити","cancel":"Скасувати","shape":"Фігура","pick":"Спочатку виберіть колір","o_corner":"Заокруглення кутів","o_sides":"Сторони","o_petals":"Пелюстки","o_points":"Промені","o_waves":"Хвилі","o_depth":"Глибина","o_ring":"Товщина","o_line":"Ширина лінії","m_fill":"Заливка","m_line":"Контур","solid":"Один колір","check":"Шахівниця","second":"Другий колір","empty":"Порожні клітинки","h_shape":"Проведіть по схемі або натисніть для готового розміру. Потім змініть розмір, поверніть, пересуньте й натисніть «Поставити».","s_rectangle":"Прямокутник","s_rounded":"Заокруглений","s_frame":"Рамка","s_ellipse":"Еліпс","s_ring":"Кільце","s_half":"Півколо","s_quarter":"Чверть кола","s_arch":"Арка","s_crescent":"Півмісяць","s_triangle":"Трикутник","s_right":"Прямокутний трикутник","s_diamond":"Ромб","s_slant":"Похилий","s_trapezoid":"Трапеція","s_polygon":"Багатокутник","s_star":"Зірка","s_sparkle":"Блиск","s_cross":"Хрест","s_arrow":"Стрілка","s_chevron":"Кутик","s_zigzag":"Зигзаг","s_wave":"Хвиля","s_heart":"Серце","s_flower":"Квітка","s_leaf":"Листок","s_drop":"Крапля","s_snow":"Сніжинка","s_cloud":"Хмара","s_tree":"Ялинка","s_paw":"Лапка"},"es":{"with":"Seleccionar con","rect":"Rectángulo","ellipse":"Elipse","lasso":"Lazo","poly":"Polígono","colour":"Color","object":"Objeto","h_rect":"Arrastra sobre las puntadas.","h_ellipse":"Arrastra sobre las puntadas.","h_lasso":"Dibuja alrededor de las puntadas. La forma se cierra al soltar.","h_poly":"Toca cada esquina y otra vez la primera para cerrar.","h_colour":"Toca un color para seleccionarlo.","h_object":"Toca unas puntadas para seleccionar todo lo que esté unido.","keys":"Mayús mantiene lados iguales, Alt empieza en el centro.","near":"Colores parecidos","touch":"Solo contiguas","new":"Nueva","add":"Añadir","less":"Quitar","none":"Nada seleccionado","count":"{n} puntadas seleccionadas","rows":"Filas","cols":"Columnas","rc_bad":"Escribe números, por ejemplo 3 o 10-14","moves":"Al arrastrar se mueven","st":"Puntadas","out":"Solo contorno","lim":"Editar solo dentro de la selección","limn":"Editando dentro de la selección","stop":"Parar","tr":"Tamaño y giro","rcw":"Girar a la derecha","rccw":"Girar a la izquierda","fh":"Voltear izquierda-derecha","fv":"Voltear arriba-abajo","small":"Reducir","big":"Ampliar","warp":"Deformar","n_tr":"Arrastra los cuadrados para el tamaño y el círculo para girar. Deformar mueve cada esquina por separado.","act":"Selección","copy":"Copiar","cut":"Cortar","paste":"Pegar","fill":"Rellenar","erase":"Borrar","invert":"Invertir","grow":"Ampliar","shrink":"Encoger","ring":"Solo borde","all":"Todo","desel":"Deseleccionar","place":"Colocar","cancel":"Cancelar","shape":"Forma","pick":"Elige primero un color","o_corner":"Esquinas redondas","o_sides":"Lados","o_petals":"Pétalos","o_points":"Puntas","o_waves":"Ondas","o_depth":"Profundidad","o_ring":"Grosor","o_line":"Ancho de línea","m_fill":"Rellena","m_line":"Contorno","solid":"Un color","check":"Ajedrez","second":"Segundo color","empty":"Casillas vacías","h_shape":"Arrastra sobre el esquema o toca para un tamaño listo. Después ajusta, gira, mueve y pulsa Colocar.","s_rectangle":"Rectángulo","s_rounded":"Redondeado","s_frame":"Marco","s_ellipse":"Elipse","s_ring":"Anillo","s_half":"Semicírculo","s_quarter":"Cuarto de círculo","s_arch":"Arco","s_crescent":"Luna","s_triangle":"Triángulo","s_right":"Triángulo rectángulo","s_diamond":"Rombo","s_slant":"Inclinado","s_trapezoid":"Trapecio","s_polygon":"Polígono","s_star":"Estrella","s_sparkle":"Destello","s_cross":"Cruz","s_arrow":"Flecha","s_chevron":"Ángulo","s_zigzag":"Zigzag","s_wave":"Onda","s_heart":"Corazón","s_flower":"Flor","s_leaf":"Hoja","s_drop":"Gota","s_snow":"Copo de nieve","s_cloud":"Nube","s_tree":"Árbol","s_paw":"Huella"},"it":{"with":"Seleziona con","rect":"Rettangolo","ellipse":"Ellisse","lasso":"Lazo","poly":"Poligono","colour":"Colore","object":"Oggetto","h_rect":"Trascina sui punti.","h_ellipse":"Trascina sui punti.","h_lasso":"Disegna attorno ai punti. La forma si chiude quando lasci.","h_poly":"Tocca ogni angolo e di nuovo il primo per chiudere.","h_colour":"Tocca un colore per selezionarlo.","h_object":"Tocca dei punti per selezionare tutto ciò che è unito.","keys":"Maiusc mantiene i lati uguali, Alt parte dal centro.","near":"Colori simili","touch":"Solo vicini","new":"Nuova","add":"Aggiungi","less":"Togli","none":"Niente selezionato","count":"{n} punti selezionati","rows":"Righe","cols":"Colonne","rc_bad":"Scrivi dei numeri, per esempio 3 o 10-14","moves":"Trascinando sposti","st":"Punti","out":"Solo contorno","lim":"Modifica solo nella selezione","limn":"Modifica nella selezione","stop":"Ferma","tr":"Dimensione e rotazione","rcw":"Ruota a destra","rccw":"Ruota a sinistra","fh":"Rifletti sinistra-destra","fv":"Rifletti alto-basso","small":"Riduci","big":"Ingrandisci","warp":"Deforma","n_tr":"Trascina i quadratini per la dimensione, il cerchio per ruotare. Deforma muove ogni angolo da solo.","act":"Selezione","copy":"Copia","cut":"Taglia","paste":"Incolla","fill":"Riempi","erase":"Cancella","invert":"Inverti","grow":"Espandi","shrink":"Restringi","ring":"Solo bordo","all":"Tutto","desel":"Deseleziona","place":"Posiziona","cancel":"Annulla","shape":"Forma","pick":"Scegli prima un colore","o_corner":"Angoli tondi","o_sides":"Lati","o_petals":"Petali","o_points":"Punte","o_waves":"Onde","o_depth":"Profondità","o_ring":"Spessore","o_line":"Larghezza linea","m_fill":"Piena","m_line":"Contorno","solid":"Un colore","check":"Scacchiera","second":"Secondo colore","empty":"Quadretti vuoti","h_shape":"Trascina sullo schema o tocca per una misura pronta. Poi ridimensiona, ruota, sposta e premi Posiziona.","s_rectangle":"Rettangolo","s_rounded":"Arrotondato","s_frame":"Cornice","s_ellipse":"Ellisse","s_ring":"Anello","s_half":"Semicerchio","s_quarter":"Quarto di cerchio","s_arch":"Arco","s_crescent":"Mezzaluna","s_triangle":"Triangolo","s_right":"Triangolo rettangolo","s_diamond":"Rombo","s_slant":"Inclinato","s_trapezoid":"Trapezio","s_polygon":"Poligono","s_star":"Stella","s_sparkle":"Scintilla","s_cross":"Croce","s_arrow":"Freccia","s_chevron":"Gallone","s_zigzag":"Zigzag","s_wave":"Onda","s_heart":"Cuore","s_flower":"Fiore","s_leaf":"Foglia","s_drop":"Goccia","s_snow":"Fiocco di neve","s_cloud":"Nuvola","s_tree":"Albero","s_paw":"Zampa"}}, $=function(i){ return document.getElementById(i); };
   function lang(){ var l='en'; try{ l=String(localStorage.getItem('pl_lang')||document.documentElement.lang||'en').slice(0,2); }catch(e){} return S[l]?l:'en'; }
   function tx(k,v){ var s=S[lang()][k]||S.en[k]||k; if(v) for(var i in v) s=s.replace('{'+i+'}',v[i]); return s; }
@@ -49205,6 +49289,94 @@ window.PTX_I18N={"en":{"ptx.ph":"Type your text","ptx.font":"Font","ptx.fonts":"
     var al=window.plApplyLang; if(typeof al==='function'){ var w=function(){ var r=al.apply(this,arguments); label(); return r; }; for(var k in al) w[k]=al[k]; window.plApplyLang=w; }
   }
   setTimeout(init,60);
+})();
+</script>
+<script id="pwl-src">
+(function(){
+  /* v878: My Patterns on the website. The newest design big, the next two beside it, every way to start in one bar.
+     Everything presses the functions the old page already had; "All my patterns" shows the old grid (select, list view, account designs). Phone app unchanged. */
+  var S={
+    en:{hi:"Welcome back",first:"Start your first pattern",work:"You were working on",st:"{c} × {r} stitches",size:"{w} × {h} cm on {n} count",saved:"Saved {t}",go:"Carry on",track:"Track it",all:"All my patterns",hide:"Hide all patterns",ph:"From a photo",bl:"Blank canvas",fi:"Open a file",qr:"QR code",kit:"Track a kit",dt:"Turn a photo into a pattern",ds:"Drop a picture here or choose one",ch:"Choose a photo",cnt:"{n} of {c} designs",more:"More options",un:"Untitled"},
+    fr:{hi:"Bon retour",first:"Commencez votre premier modèle",work:"Vous travailliez sur",st:"{c} × {r} points",size:"{w} × {h} cm en {n} ct",saved:"Enregistré {t}",go:"Continuer",track:"Suivre",all:"Tous mes modèles",hide:"Masquer les modèles",ph:"Depuis une photo",bl:"Toile vierge",fi:"Ouvrir un fichier",qr:"Code QR",kit:"Suivre un kit",dt:"Transformer une photo en modèle",ds:"Déposez une image ici ou choisissez-en une",ch:"Choisir une photo",cnt:"{n} modèles sur {c}",more:"Plus d'options",un:"Sans titre"},
+    de:{hi:"Willkommen zurück",first:"Starte dein erstes Muster",work:"Daran hast du gearbeitet",st:"{c} × {r} Stiche",size:"{w} × {h} cm bei {n} ct",saved:"Gespeichert {t}",go:"Weitermachen",track:"Verfolgen",all:"Alle meine Muster",hide:"Muster ausblenden",ph:"Aus einem Foto",bl:"Leere Leinwand",fi:"Datei öffnen",qr:"QR-Code",kit:"Set verfolgen",dt:"Mach aus einem Foto ein Muster",ds:"Bild hierher ziehen oder auswählen",ch:"Foto auswählen",cnt:"{n} von {c} Designs",more:"Weitere Optionen",un:"Ohne Titel"},
+    nl:{hi:"Welkom terug",first:"Begin je eerste patroon",work:"Je was bezig met",st:"{c} × {r} steken",size:"{w} × {h} cm op {n} ct",saved:"{t} opgeslagen",go:"Verdergaan",track:"Volgen",all:"Al mijn patronen",hide:"Patronen verbergen",ph:"Van een foto",bl:"Leeg canvas",fi:"Bestand openen",qr:"QR-code",kit:"Pakket volgen",dt:"Maak van een foto een patroon",ds:"Sleep een foto hierheen of kies er een",ch:"Kies een foto",cnt:"{n} van {c} ontwerpen",more:"Meer opties",un:"Naamloos"},
+    ru:{hi:"С возвращением",first:"Создайте первую схему",work:"Вы работали над",st:"{c} × {r} крестиков",size:"{w} × {h} см на канве {n} ct",saved:"Сохранено {t}",go:"Продолжить",track:"Отслеживать",all:"Все мои схемы",hide:"Скрыть схемы",ph:"Из фото",bl:"Пустая канва",fi:"Открыть файл",qr:"QR-код",kit:"Отслеживать набор",dt:"Превратите фото в схему",ds:"Перетащите картинку сюда или выберите её",ch:"Выбрать фото",cnt:"{n} из {c} дизайнов",more:"Другие действия",un:"Без названия"},
+    uk:{hi:"З поверненням",first:"Створіть першу схему",work:"Ви працювали над",st:"{c} × {r} хрестиків",size:"{w} × {h} см на канві {n} ct",saved:"Збережено {t}",go:"Продовжити",track:"Відстежувати",all:"Усі мої схеми",hide:"Сховати схеми",ph:"З фото",bl:"Порожня канва",fi:"Відкрити файл",qr:"QR-код",kit:"Відстежувати набір",dt:"Перетворіть фото на схему",ds:"Перетягніть зображення сюди або виберіть його",ch:"Вибрати фото",cnt:"{n} із {c} дизайнів",more:"Інші дії",un:"Без назви"},
+    es:{hi:"Hola de nuevo",first:"Empieza tu primer patrón",work:"Estabas trabajando en",st:"{c} × {r} puntadas",size:"{w} × {h} cm en {n} ct",saved:"Guardado {t}",go:"Continuar",track:"Seguir",all:"Todos mis patrones",hide:"Ocultar patrones",ph:"Desde una foto",bl:"Lienzo en blanco",fi:"Abrir un archivo",qr:"Código QR",kit:"Seguir un kit",dt:"Convierte una foto en un patrón",ds:"Suelta una imagen aquí o elige una",ch:"Elegir una foto",cnt:"{n} de {c} diseños",more:"Más opciones",un:"Sin título"},
+    it:{hi:"Bentornato",first:"Inizia il tuo primo schema",work:"Stavi lavorando a",st:"{c} × {r} punti",size:"{w} × {h} cm su {n} ct",saved:"Salvato {t}",go:"Continua",track:"Segui",all:"Tutti i miei schemi",hide:"Nascondi gli schemi",ph:"Da una foto",bl:"Tela vuota",fi:"Apri un file",qr:"Codice QR",kit:"Segui un kit",dt:"Trasforma una foto in uno schema",ds:"Trascina qui un'immagine o scegline una",ch:"Scegli una foto",cnt:"{n} di {c} design",more:"Altre opzioni",un:"Senza titolo"}
+  };
+  var I={ph:'<rect x="3.500" y="4" width="17" height="16" rx="3"/><circle cx="9" cy="9.500" r="1.600"/><path d="m4 17 5-4.500 4 3.500 3-2.500 4.500 4"/>',bl:'<path d="m4 20 1.200-4.500L16.500 4.200a1.700 1.700 0 0 1 2.400 0l.9.9a1.700 1.700 0 0 1 0 2.400L8.500 18.800z"/>',fi:'<path d="M13.500 3.500H7A1.500 1.500 0 0 0 5.500 5v14A1.500 1.500 0 0 0 7 20.500h10a1.500 1.500 0 0 0 1.500-1.500V8.500zM13.500 3.500v5h5"/>',qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2M20 14v2M14 20h2M19 19h1v1"/>',kit:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.500 12.200 2.500 2.500 4.800-5.200"/>',dots:'<path d="M12 6v.01M12 12v.01M12 18v.01" stroke-width="2.800"/>',dn:'<path d="m6 9 6 6 6-6"/>'};
+  function $(i){ return document.getElementById(i); }
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function lang(){ var l=''; try{ l=localStorage.getItem('pl_lang')||''; }catch(e){} l=(l||document.documentElement.lang||'en').slice(0,2); return S[l]?l:'en'; }
+  function tx(k,o){ var s=S[lang()][k]; for(var x in o) s=s.replace('{'+x+'}',o[x]); return s; }
+  function ic(k){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>'; }
+  function web(){ var c=document.body.classList; return document.documentElement.classList.contains('pws')&&!c.contains('ptly-appui')&&!c.contains('plsx-on'); }
+  function ago(ts){
+    if(!ts) return ''; var d=(ts-Date.now())/1000, a=Math.abs(d), l=lang();
+    try{ if(a<604800){ var f=new Intl.RelativeTimeFormat(l,{numeric:'auto'}); return a<60?f.format(0,'second'):a<3600?f.format(Math.round(d/60),'minute'):a<86400?f.format(Math.round(d/3600),'hour'):f.format(Math.round(d/86400),'day'); }
+      return new Intl.DateTimeFormat(l==='en'?'en-GB':l,{day:'numeric',month:'long',year:new Date(ts).getFullYear()===new Date().getFullYear()?undefined:'numeric'}).format(ts); }catch(e){ return pjTimeAgo(ts); }
+  }
+  var box, page, pics={};
+  // whole-number enlargement first, so the browser only ever shrinks it: squares stay even and sharp
+  function pic(d){
+    var k=d.id+'|'+d.savedAt+'|'+d.cols+'x'+d.rows; if(pics[d.id]&&pics[d.id].k===k) return pics[d.id].c;
+    var t=pjMakeThumb(d), z=Math.max(1,Math.ceil(1000/Math.max(t.width,t.height))), c=document.createElement('canvas'), x;
+    c.width=t.width*z; c.height=t.height*z; x=c.getContext('2d'); x.imageSmoothingEnabled=false; x.drawImage(t,0,0,c.width,c.height); pics[d.id]={k:k,c:c}; return c;
+  }
+  function fill(){   // show the whole design; fill the frame only when that cuts off very little
+    box.querySelectorAll('.im canvas').forEach(function(c){ var f=c.parentNode, a=f.clientWidth/f.clientHeight, b=c.width/c.height; if(a) f.classList.toggle('cv',Math.min(a/b,b/a)>.78); });
+  }
+  function list(){ return pjLoadAll().slice().sort(function(a,b){ return (b.savedAt||0)-(a.savedAt||0); }); }
+  function cloud(){ return document.querySelectorAll('#pj-grid .pj-cloud').length; }
+  function render(){
+    if(!box) return; var v=web(); document.body.classList.toggle('pwl-on',v); if(!v||(typeof _pjReady!=='undefined'&&!_pjReady)) return;
+    var L=list(), n=L.length, cl=cloud(), d=L[0], cap=pjSlotCap(), h;
+    var st=n?'on':cl?'cloud':'empty'; page.setAttribute('data-pwl',st); if(st==='cloud') page.classList.add('pwl-all'); else if(st==='empty') page.classList.remove('pwl-all');
+    h='<div class="hd"><h1>'+esc(tx(n||cl?'hi':'first'))+'</h1>'+(n?'<span class="mu">'+esc(tx('cnt',{n:n,c:cap}))+'</span>':'')+'</div>';
+    var nw=function(x){ return '<button type="button" class="cd nw'+(x?' xl':'')+'" data-g="ph">'+ic('ph')+'<b>'+esc(tx('dt'))+'</b><span>'+esc(tx('ds'))+'</span>'+(x?'<span class="bt go">'+esc(tx('ch'))+'</span>':'')+'</button>'; };
+    if(n){
+      var fc=(d.settings&&+d.settings.fabricCount)||14, cm=function(s){ return (Math.round(s/fc*25.4)/10).toLocaleString(lang()); };
+      h+='<div class="gr"><div class="cd big"><button type="button" class="im" data-g="open" data-i="0" tabindex="-1" aria-hidden="true"></button><div class="tx"><em>'+esc(tx('work'))+'</em><h2>'+esc(d.name||tx('un'))+'</h2><div class="mu">'+esc(tx('st',{c:d.cols||'?',r:d.rows||'?'}))+'<br>'+(d.cols&&d.rows?esc(tx('size',{w:cm(d.cols),h:cm(d.rows),n:fc}))+'<br>':'')+esc(tx('saved',{t:ago(d.savedAt)}))+'</div>'
+        +'<div class="ac"><button type="button" class="bt go" data-g="open" data-i="0">'+esc(tx('go'))+'</button><button type="button" class="bt" data-g="track" data-i="0">'+esc(tx('track'))+'</button><button type="button" class="bt ic" data-g="menu" data-i="0" title="'+esc(tx('more'))+'" aria-label="'+esc(tx('more'))+'">'+ic('dots')+'</button></div></div></div><div class="sd">';
+      L.slice(1,3).forEach(function(o,i){ h+='<div class="cd o" data-g="open" data-i="'+(i+1)+'"><span class="im"></span><button type="button" class="nm" data-g="open" data-i="'+(i+1)+'"><b>'+esc(o.name||tx('un'))+'</b><span class="mu">'+(o.cols||'?')+' × '+(o.rows||'?')+'<br>'+esc(ago(o.savedAt))+'</span></button><button type="button" class="mn" data-g="menu" data-i="'+(i+1)+'" title="'+esc(tx('more'))+'" aria-label="'+esc(tx('more'))+'">'+ic('dots')+'</button></div>'; });
+      if(n<3) h+=nw();
+      h+='<button type="button" class="cd al" data-g="all" aria-expanded="false"><span></span>'+ic('dn')+'</button></div></div>';
+    } else if(!cl) h+=nw(1);
+    h+='<div class="cd mk">'+['ph','bl','fi','qr','kit'].map(function(k){ return '<button type="button" class="'+(k==='ph'?'r':'')+'" data-g="'+k+'">'+ic(k)+'<span>'+esc(tx(k))+'</span></button>'; }).join('')+'</div>';
+    box._l=L; if(box._h!==h){ box._h=h; box.innerHTML=h; }
+    box.querySelectorAll('.im').forEach(function(f,i){ var c; try{ c=pic(L[i]); }catch(e){ return; } if(f.firstChild!==c){ f.textContent=''; f.appendChild(c); } });
+    for(var k in pics) if(!L.slice(0,3).some(function(o){ return o.id===k; })) delete pics[k];
+    allText(); fill();
+  }
+  function allText(){ var b=box.querySelector('.al'); if(!b) return; var o=page.classList.contains('pwl-all'), n=(box._l||[]).length+cloud(); b.setAttribute('aria-expanded',o); b.firstChild.textContent=o?tx('hide'):tx('all')+' ('+n+')'; }
+  function track(d){
+    pjGuardedLeave(function(){ pjLoadIntoEditor(d); enterEditor(); $('xp-track').click(); });
+  }
+  function go(e){
+    var b=e.target.closest('[data-g]'); if(!b) return; var g=b.getAttribute('data-g'), d=(box._l||[])[+b.getAttribute('data-i')];
+    if(g==='open') pjOpenProject(d.id);
+    else if(g==='menu'){ e.stopPropagation(); var m=$('pj-card-menu'); if(m.classList.contains('open')&&pjMenuId===d.id) pjCardMenuClose(); else pjCardMenuOpen(d.id,b); }
+    else if(g==='track') track(d);
+    else if(g==='all'){ var o=page.classList.toggle('pwl-all'); if(!o&&pjSelectMode) pjExitSelect(); allText(); if(o) document.querySelector('#projects-page .pj-head').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'}); }
+    else ({ph:startWithPhoto,bl:pjOptScratch,fi:pjOptImport,qr:pjOptQr,kit:openTracker})[g]();
+  }
+  function init(){
+    page=$('projects-page'); var c=page&&page.querySelector('.pj-container'), g=$('pj-grid'), dz=$('pj-dropzone'); if(!c||!g) return;
+    box=document.createElement('div'); box.id='pwl'; c.insertBefore(box,c.firstChild); box.addEventListener('click',go);
+    // a file can be dropped anywhere on the page; pictures and charts go through the old drop box
+    var t=0; function files(e){ return web()&&e.dataTransfer&&[].indexOf.call(e.dataTransfer.types||[],'Files')>=0; }
+    page.addEventListener('dragover',function(e){ if(!files(e)) return; e.preventDefault(); box.classList.add('over'); clearTimeout(t); t=setTimeout(function(){ box.classList.remove('over'); },250); });
+    page.addEventListener('drop',function(e){ if(!files(e)||e.target===dz) return; e.preventDefault(); box.classList.remove('over'); var f=e.dataTransfer.files[0]; if(!f) return;
+      if(/\.(ptly|patternly)$/i.test(f.name)) pjImportPtlyFile(f); else if(dz) dz.dispatchEvent(new DragEvent('drop',{dataTransfer:e.dataTransfer,cancelable:true})); });
+    var rp=window.renderProjectsPage; window.renderProjectsPage=function(){ var r=rp.apply(this,arguments); try{ render(); }catch(e){ console.warn('[pwl]',e); } return r; };
+    new MutationObserver(function(m){ if(m.some(function(x){ return [].some.call(x.addedNodes,function(n){ return n.classList&&n.classList.contains('pj-cloud'); }); })) render(); }).observe(g,{childList:true});
+    new MutationObserver(function(){ var v=web(); if(v!==document.body.classList.contains('pwl-on')) render(); }).observe(document.body,{attributes:true,attributeFilter:['class']});
+    if(window.ResizeObserver) new ResizeObserver(fill).observe(box);
+    if(typeof window.plApplyLang==='function'){ var al=window.plApplyLang; window.plApplyLang=function(){ var r=al.apply(this,arguments); try{ render(); }catch(e){} return r; }; }
+    render();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
 </body>

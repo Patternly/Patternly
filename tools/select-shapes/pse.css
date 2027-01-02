@@ -1,4 +1,4 @@
-/* v876: selection panel and the small bar on the chart (Place, Cancel). Works on computers, phones and in the app. */
+/* v881: selection panel and the small bar on the chart (Place, Cancel). Works on computers, phones and in the app. */
 #select-panel .pse-row{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--px-ink,var(--ts-ink,inherit));margin:8px 0}
 #select-panel .pse-row>input[type=range]{flex:1;min-width:60px}
 #select-panel .pse-row output{width:20px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
@@ -30,7 +30,7 @@ body.dark #pse-bar button.go{background:#a8344a;color:#fff}
 body:not(.app-mode) #pse-bar{display:none!important}
 body:is(#_#_#_#_,.app-mode) #tools-drawer #select-panel .tdl-seg#pse-how{margin-top:12px!important}
 body:is(#_#_#_#_,.app-mode) #tools-drawer #select-panel #sel-count{margin-top:12px!important}
-/* v877: shapes panel */
+/* v882: shapes panel */
 #shape-panel .pse-row{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--px-ink,var(--ts-ink,inherit));margin:10px 0 0}
 #shape-panel .pse-row>input{flex:1;min-width:60px}
 #shape-panel .pse-row output{width:24px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}

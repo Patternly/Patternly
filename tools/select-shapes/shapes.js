@@ -1,4 +1,4 @@
-// ── v877 shapes: 30 outlines in a 0..1 box; turned, resized and mirrored like a selection (same handles) ──
+// ── v882 shapes: 30 outlines in a 0..1 box; turned, resized and mirrored like a selection (same handles) ──
 let shQ=null, _shD=null;
 window.shapeOpt=Object.assign({corner:25,ring:2,line:1,pts:{},depth:{},check:false,second:null});
 const SH_PTS={polygon:[3,12,6],star:[3,12,5],flower:[3,12,5],zigzag:[1,12,3],wave:[1,12,2]}, SH_DEPTH={star:42,flower:50}, SH_TAP={half:[1,.5],arch:[1,.55],zigzag:[1,.5],wave:[1,.5],cloud:[1,.65],drop:[.72,1],slant:[1,.65],trapezoid:[1,.65],arrow:[1,.75]}, SH_RING=['frame','ring','arch','chevron','zigzag','wave','cross'];

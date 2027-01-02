@@ -1,4 +1,4 @@
-// selection tools v876
+// selection tools v881
 const L=require('./lib.js');(async()=>{const T=await L.start(),p=await T.page(),ok=T.ok,F=(f,a)=>p.evaluate(f,a),W=t=>p.waitForTimeout(t||120);
 await p.blank('S',80,60);await F(()=>{[10,40,80,90].forEach(i=>workingPalette.add(i));buildWorkingPalette();setActiveColor(80);
  for(let r=10;r<22;r++)for(let c=10;c<26;c++)grid[r][c]=(r+c)%5?40:10; for(let r=40;r<46;r++)for(let c=50;c<56;c++)grid[r][c]=40; grid[46][56]=90; lines.push({x1:10,y1:10,x2:26,y2:10,ci:10,type:'halfback',strands:2});knots.push({x:12.5,y:12.5,ci:90,wraps:2});render();setActiveTool('select');});await W(600);

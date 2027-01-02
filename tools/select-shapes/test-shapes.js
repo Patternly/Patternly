@@ -1,4 +1,4 @@
-// shapes v877
+// shapes v882
 const L=require('./lib.js');(async()=>{const T=await L.start(),p=await T.page(),ok=T.ok,F=(f,a)=>p.evaluate(f,a),W=t=>p.waitForTimeout(t||120);
 await p.blank('S',90,70);await F(()=>{[10,40,80,90].forEach(i=>workingPalette.add(i));buildWorkingPalette();setActiveColor(40);setActiveTool('shape');});await W(600);
 const ptOf=(x,y)=>F(([x,y])=>{const r=canvas.getBoundingClientRect();return [r.left+x*r.width/COLS,r.top+y*r.height/ROWS];},[x,y]),hnd=i=>F(i=>{const h=quadHandles(shapeQuad(),selPx())[i],r=canvas.getBoundingClientRect();return [r.left+h[0]*r.width/COLS,r.top+h[1]*r.height/ROWS];},i);

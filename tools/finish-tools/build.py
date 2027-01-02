@@ -8,4 +8,4 @@ if "['finish'," not in s:
     a="    ['threads','<path d=\"M7 4h10M7 20h10\"/>"; assert s.count(a)==1
     j=s.index('\n',s.index(a)); s=s[:j]+""",\n    ['finish','<path d="m4 20 9.5-9.5M12 8l4 4"/><path d="M17.5 3.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9zM8 3.5l.6 1.4 1.4.6-1.4.6L8 7.5l-.6-1.4L6 5.5l1.4-.6zM19 14.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>']"""+s[j:]
     a='"pdr.close":"Close"}'; assert s.count(a)==1; s=s.replace(a,'"pdr.finish":"Finish",'+a)
-s=re.sub(r"window\.PATTERNLY_BUILD='v\d+'","window.PATTERNLY_BUILD='v875'",s); open(p,'w').write(s)
+s=re.sub(r"window\.PATTERNLY_BUILD='v\d+'","window.PATTERNLY_BUILD='v882'",s); open(p,'w').write(s)
