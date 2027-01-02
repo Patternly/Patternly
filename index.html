@@ -6338,7 +6338,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v879';
+window.PATTERNLY_BUILD='v880';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -11868,29 +11868,8 @@ function drawLinesStitch(g,x,y,size,col,st){
   g.restore();
 }
 
-function renderPattern() {
-  ctx.clearRect(0,0,COLS*CELL+1,ROWS*CELL+1);
-  // Fill entire canvas with fabric colour first — eliminates 1px gaps between cells
-  ctx.fillStyle=fabricColorHex;
-  ctx.fillRect(0,0,COLS*CELL+1,ROWS*CELL+1);
-  for(let r=_edVR0();r<_edVR1();r++){
-    for(let c=_edVC0();c<_edVC1();c++){
-      const x=c*CELL,y=r*CELL;
-      const [ci,_sgRaw]=lyCellAt(r,c);
-      if(ci!==null){
-        const col=activePalette()[ci];
-        const cellStitches = _sgRaw ? (Array.isArray(_sgRaw) ? _sgRaw : [_sgRaw]) : ['full'];
-        const _ss = window.stitchStyle || 'flat';
-        if(_ss === 'realistic'){
-          cellStitches.forEach(st => drawRealisticStitch(x, y, CELL, col, st));
-        } else if(_ss === 'lines'){
-          cellStitches.forEach(st => drawLinesStitch(ctx, x, y, CELL, col, st));
-        } else {
-          cellStitches.forEach(st => drawStitch(ctx, x, y, CELL, st, col));
-        }
-      }
-    }
-  }
+// v880: the grid of the flat view as its own step, so B&W Symbols can draw it again on its white cells
+function edGridLines(){
   // grid lines
   if(!window._vdHideGrid){
     const gc = window._gc || {};
@@ -11917,6 +11896,31 @@ function renderPattern() {
       ctx.beginPath();ctx.moveTo(0,midR*CELL);ctx.lineTo(COLS*CELL,midR*CELL);ctx.stroke();
     }
   }
+}
+function renderPattern() {
+  ctx.clearRect(0,0,COLS*CELL+1,ROWS*CELL+1);
+  // Fill entire canvas with fabric colour first — eliminates 1px gaps between cells
+  ctx.fillStyle=fabricColorHex;
+  ctx.fillRect(0,0,COLS*CELL+1,ROWS*CELL+1);
+  for(let r=_edVR0();r<_edVR1();r++){
+    for(let c=_edVC0();c<_edVC1();c++){
+      const x=c*CELL,y=r*CELL;
+      const [ci,_sgRaw]=lyCellAt(r,c);
+      if(ci!==null){
+        const col=activePalette()[ci];
+        const cellStitches = _sgRaw ? (Array.isArray(_sgRaw) ? _sgRaw : [_sgRaw]) : ['full'];
+        const _ss = window.stitchStyle || 'flat';
+        if(_ss === 'realistic'){
+          cellStitches.forEach(st => drawRealisticStitch(x, y, CELL, col, st));
+        } else if(_ss === 'lines'){
+          cellStitches.forEach(st => drawLinesStitch(ctx, x, y, CELL, col, st));
+        } else {
+          cellStitches.forEach(st => drawStitch(ctx, x, y, CELL, st, col));
+        }
+      }
+    }
+  }
+  edGridLines();
   drawBackstitches(ctx, CELL);
   drawKnots(ctx, CELL);
   updateColourCount();
@@ -19577,6 +19581,7 @@ function applySymbolOverlay(bwMode){
     ctx.fillStyle = '#fff';
     for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(grid[r][c]!==null)
       ctx.fillRect(c*CELL, r*CELL, CELL, CELL);
+    edGridLines();   // v880 (Cristian 2 Jan: "grid missing on b&W with symbols"): the white cells had covered it
     ctx.fillStyle = '#111';
   }
 
@@ -19594,6 +19599,7 @@ function applySymbolOverlay(bwMode){
       ctx.fillText(sym+'\uFE0E', cx, cy);
     }
   }
+  if(bwMode){ drawBackstitches(ctx, CELL); drawKnots(ctx, CELL); }   // covered by the white cells as well
 }
 
 document.querySelectorAll('.view-option').forEach(el => {
