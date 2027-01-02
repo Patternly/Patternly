@@ -25,7 +25,7 @@
     c*=rich<0?1+rich*0.19:1+rich*0.14; n*=Math.PI/180;
     return [l,c*Math.cos(n),c*Math.sin(n)];
   }
-  // v873: brightness, contrast (around the object's own middle tone) and warmth, all -5..5; white and black keep their place
+  // v874: brightness, contrast (around the object's own middle tone) and warmth, all -5..5; white and black keep their place
   function tone(p,mid,set){
     var l=p[0], b=set.bri||0, c=set.con||0, w=set.warm||0, r;
     if(c) l=Math.max(0,Math.min(100,mid+(l-mid)*(c>0?1+c*0.14:1+c*0.13)));
