@@ -6273,7 +6273,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v872';
+window.PATTERNLY_BUILD='v873';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -19647,7 +19647,7 @@ document.querySelectorAll('.ct-btn[data-tool]').forEach(btn=>{
   document.querySelectorAll('.gc-block-btn').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       document.querySelectorAll('.gc-block-btn').forEach(b=>{
-        b.style.background='#fff'; b.style.borderColor='#efe0e2'; b.style.color='var(--muted)';
+        b.style.background='#fff'; b.style.borderColor='#efe0e2'; b.style.color='var(--muted)'; b.classList.toggle('active',b===btn);
       });
       btn.style.background='#fbe3e7'; btn.style.borderColor='var(--accent)'; btn.style.color='var(--accent)';
       window._gc.blockSize = parseInt(btn.dataset.block);
@@ -42827,12 +42827,29 @@ body.pdd-on #sidebar[data-pdr-g="pattern"]>[data-pdr="pattern"].pdr-flex{display
     var x=head.querySelector('button'); x.title=tx('pdr.close'); x.setAttribute('aria-label',tx('pdr.close'));
     if(cur){ var c=cur; cur=''; open(c); }
   }
-  function sync(){ if(built && !on() && cur) open(''); }
+  /* v873 (Cristian 2 Jan: "we have plenty of space below, just add it there without pressing any button"): on computers the
+     Grid View settings live in the Pattern panel. The same elements are moved, so every switch keeps its one piece of code; phones keep the sheet. */
+  var gv=null;
+  function gridView(){
+    var v=on(), sb=$('sidebar'), vd=$('view-drawer'); if(!sb || !vd) return;
+    if(!gv){ gv=document.createElement('section'); gv.id='pgv'; gv.setAttribute('data-pdr','pattern'); gv.innerHTML='<h3></h3>'; }
+    if(v){
+      if(!gv.parentNode){ vd.classList.remove('open'); [].slice.call(vd.children).forEach(function(e){ if(e.id!=='view-drawer-header') gv.appendChild(e); }); sb.appendChild(gv); }
+      var b=$('view-btn'), t=b?b.textContent.replace(/\s+/g,' ').trim():''; if(t && gv.firstChild.textContent!==t) gv.firstChild.textContent=t;
+    } else if(gv.parentNode){ while(gv.children.length>1) vd.appendChild(gv.children[1]); gv.remove(); }
+  }
+  // anything that still presses the old Grid View button opens the panel instead
+  document.addEventListener('click',function(e){
+    if(!on() || !e.target.closest || !e.target.closest('#view-btn')) return;
+    e.stopPropagation(); e.preventDefault(); if(cur!=='pattern') open('pattern'); if(gv) gv.scrollIntoView({block:'nearest'});
+  },true);
+  function sync(){ if(built && !on() && cur) open(''); if(built) gridView(); }
   function init(){
     build(); if(!built) return;
     if(typeof window.plApplyLang==='function' && !window.plApplyLang._pdr){
-      var al=window.plApplyLang; window.plApplyLang=function(){ var r=al.apply(this,arguments); try{ render(); }catch(e){} return r; }; window.plApplyLang._pdr=1;
+      var al=window.plApplyLang; window.plApplyLang=function(){ var r=al.apply(this,arguments); try{ render(); gridView(); }catch(e){} return r; }; window.plApplyLang._pdr=1;
     }
+    gridView();
     new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
     var mo=new MutationObserver(oneAtATime); drawers().forEach(function(d){ mo.observe(d,{attributes:true,attributeFilter:['class'],attributeOldValue:true}); });
   }
@@ -47664,6 +47681,24 @@ body:is(#_#_#_,.pdd-on) #pdd-dock button[data-t].on:not([data-t^="x-"]),body:is(
 body:is(#_#_#_,.pdd-on) #pdd-dock button[data-t].on .pti image{filter:drop-shadow(0 0 .5px #fff) drop-shadow(0 0 .5px #fff)}
 body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) button.on{--k:var(--ts);--th:var(--tk)}
 body:is(#_#_#_,.pdd-on) #pdd-dock .pti{width:26px;height:26px}
+/* v873: Grid View inside the Pattern panel */
+body.pdd-on #sidebar[data-pdr-g="pattern"]>[data-pdr="pattern"].pdr-flex{display:none!important}
+body.pdd-on #sidebar[data-pdr-g="pattern"]>#pgv{display:grid!important}
+body:is(#_#_#_,.pdd-on) #pgv{grid-template-columns:1fr 1fr;gap:6px;padding:14px 16px 20px;flex:none}
+body:is(#_#_#_,.pdd-on) #pgv>*{grid-column:1/-1}
+body:is(#_#_#_,.pdd-on) #pgv>h3{margin:0 0 4px;font:600 .82rem var(--px-f);color:var(--px-ink);letter-spacing:0;text-transform:none}
+body:is(#_#_#_,.pdd-on) #pgv>.view-option{grid-column:auto;flex-direction:column;justify-content:center;gap:6px;min-height:70px;margin:0;padding:9px 6px;border:0!important;border-radius:11px;background:var(--px-tl)!important;white-space:normal;text-align:center;box-sizing:border-box}
+body:is(#_#_#_,.pdd-on) #pgv>.view-option:hover{background:var(--px-hv)!important}
+body:is(#_#_#_,.pdd-on) #pgv>.view-option.active{background:var(--px-sf)!important}
+body:is(#_#_#_,.pdd-on) #pgv>.view-option.active .view-option-name{color:var(--px-ac)}
+body:is(#_#_#_,.pdd-on) #pgv .view-option-icon{width:22px;height:22px;border:0!important;background:none!important}
+body:is(#_#_#_,.pdd-on) #pgv .view-option-text{flex:none}
+body:is(#_#_#_,.pdd-on) #pgv .view-option-name{margin:0;font-size:.74rem}
+body:is(#_#_#_,.pdd-on) #pgv :is(.view-option-desc,.view-option-check){display:none}
+body:is(#_#_#_,.pdd-on) #pgv>.vd-sep{display:none}
+body:is(#_#_#_,.pdd-on) #pgv #view-drawer-scroll{overflow:visible;flex:none}
+body:is(#_#_#_,.pdd-on) #pgv .vd-section{padding:8px 0 4px}
+body:is(#_#_#_,.pdd-on) #pgv #view-drawer-scroll .vd-sep{margin:0}
 /* v872: the whole tool bar stands on the left or right; its last button opens Position and Style */
 body:is(#_#_#_,.pdd-on) #pdd-dock button.look:not(.rc *){min-width:36px;width:36px;padding:0;flex:none}
 body:is(#_#_#_,.pdd-on) #pdd-dock button.look svg{width:21px;height:21px}
