@@ -37,6 +37,9 @@ body.dark.app-mode #pfn-swatch{filter:invert(1) hue-rotate(180deg)}
 body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)!important;color:var(--px-ac)!important;font-weight:600}
 #rp-pane-palette .pfn-new{outline:2.5px solid #ffb300!important;outline-offset:1px}
 #pfn-ring{display:none;position:fixed;z-index:6500;pointer-events:none;border:2px solid #8B1A2B;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.8);transform:translate(-50%,-50%);box-sizing:border-box}
+body:is(#_#_#_,.pdd-on) #sidebar #pfn #pfn-bk:not(:disabled){background:var(--px-fl)!important;color:#fff!important;border-color:transparent!important;font-weight:600}
+body:is(#_#_#_,.pdd-on.dark) #sidebar #pfn #pfn-bk:not(:disabled){background:#ff96ac!important;color:#000!important}
+#pfn .pfn-2 button{height:auto;min-height:32px;white-space:normal;line-height:1.2;padding:6px 8px}
 /* v871: part of Plus */
 #pfn:not(.pfn-lock) #pfn-plus,#pfn.pfn-lock>.pfn-s:not(#pfn-plus){display:none}
 #pfn-plus ul{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:10px}
