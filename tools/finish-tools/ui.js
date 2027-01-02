@@ -130,8 +130,8 @@
   // ---- pointer: only while the Finish panel is open ----
   function live(){ return on&&!lock&&activeTool==='select'&&document.body.classList.contains('pdd-on'); }
   function dab(cell){
-    var R=+$('pfn-bs').value, m=new Uint8Array(ROWS*COLS), s=mask();
-    for(var y=Math.max(0,cell.r-R);y<=Math.min(ROWS-1,cell.r+R);y++)for(var x=Math.max(0,cell.c-R);x<=Math.min(COLS-1,cell.c+R);x++){ var i=y*COLS+x; if((x-cell.c)*(x-cell.c)+(y-cell.r)*(y-cell.r)<=(R+.5)*(R+.5)&&(!s||s[i])) m[i]=1; }
+    var R=+$('pfn-bs').value, m=new Uint8Array(ROWS*COLS);   // v886 (Cristian 2 Jan: "this does not do anything"): it cleans where you paint, a selected object no longer limits it
+    for(var y=Math.max(0,cell.r-R);y<=Math.min(ROWS-1,cell.r+R);y++)for(var x=Math.max(0,cell.c-R);x<=Math.min(COLS-1,cell.c+R);x++){ var i=y*COLS+x; if((x-cell.c)*(x-cell.c)+(y-cell.r)*(y-cell.r)<=(R+.5)*(R+.5)) m[i]=1; }
     if(!brush.saved){ saveState('Tidy brush'); brush.saved=true; }
     brush.n+=doTidy(m,+$('pfn-max').value,true);
   }
@@ -151,7 +151,7 @@
   }
   function lift(e){
     if(!down) return; var d=down; down=null; stop(e);
-    if(d.brush){ if(brush.saved&&!brush.n) undoStack.pop(); brush=null; return; }
+    if(d.brush){ if(brush.saved&&!brush.n){ undoStack.pop(); say(tx('clean')); } brush=null; return; }
     var q=selDrag; selDrag=null; if(q) choose(q.a,q.b);
   }
   function ring(e){
