@@ -6339,7 +6339,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v892';
+window.PATTERNLY_BUILD='v893';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -12256,9 +12256,11 @@ let _fabTileKey='', _fabTilePat=null, _fabTiles=new Map();
 // Aida keeps its photo. The others are worked out as a height map of threads going over and under each other and lit from
 // the top left; nothing is loaded. One tile = _FAB_SPEC.B stitches, n = threads per stitch (evenweave and linen are worked
 // over two threads, tapestry canvas over one), holes always sit at the corners of a stitch.
-const _FAB_SPEC={ e:{B:6,n:2,px:96,w:.43,lift:.20,gap:.40,vary:.03,slub:.02,fib:.05},
-                  l:{B:12,n:2,px:60,w:.40,lift:.17,gap:.34,vary:.10,slub:.17,fib:.10},
-                  m:{B:6,n:1,px:96,w:.185,lift:.07,gap:.10,vary:.03,slub:.02,fib:.07} };
+// wv, wh = half thickness of the upright and the lying threads; up = how much higher the lying ones sit; tv = tone of the
+// upright ones; ao = how dark the deep parts get; ply = groove between the two strands of a thread; join = glued crossings
+const _FAB_SPEC={ e:{B:6,n:2,px:96,wv:.36,wh:.30,lv:.24,lh:.05,up:.15,tv:.92,gap:.46,ao:.50,lx:.10,ly:.50,vary:.02,slub:.06,fib:.03,ply:0,join:.06,gain:1.27,soft:3},
+                  l:{B:12,n:2,px:60,wv:.35,wh:.36,lv:.17,lh:.17,up:.02,tv:.98,gap:.40,ao:.30,lx:.40,ly:.50,vary:.07,slub:.26,fib:.09,ply:0,join:.04,gain:1.19},
+                  m:{B:6,n:1,px:96,wv:.145,wh:.135,lv:.04,lh:.04,up:0,tv:1,gap:0,ao:.30,lx:.30,ly:.45,vary:.03,slub:.07,fib:.09,ply:.55,join:.10,gain:1.10} };
 function fabricKind(){ const e=document.getElementById('aida-select'), k=e&&e.value?e.value[0]:'a'; return _FAB_SPEC[k]?k:'a'; }
 const _fabGrains={};
 function _fabGrain(kind){
@@ -12266,32 +12268,34 @@ function _fabGrain(kind){
   const S=_FAB_SPEC[kind], N=S.B*S.n, p=S.px/S.n, W=S.B*S.px, TAU=Math.PI*2;
   let seed=kind.charCodeAt(0)*7919; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
   // every thread: thickness and position wander along it (whole waves only, so the tile repeats without a seam)
-  const mk=()=>Array.from({length:N},()=>{ const a=[0,1,2,3].map(i=>[1+Math.floor(rnd()*(i<2?3:N/2)),rnd()*TAU,(rnd()-.5)*2]), t=(rnd()-.5)*2, tone=1+(rnd()-.5)*2*S.vary;
-    const wd=new Float32Array(W), sh=new Float32Array(W); for(let s=0;s<W;s++){ const u=s/W*TAU; wd[s]=S.w*(1+S.slub*(t*.5+a[0][2]*Math.sin(a[0][0]*u+a[0][1])+a[2][2]*.7*Math.sin(a[2][0]*u+a[2][1]))); sh[s]=S.slub*.35*(a[1][2]*Math.sin(a[1][0]*u+a[1][1])+a[3][2]*.5*Math.sin(a[3][0]*u+a[3][1])); } return {wd,sh,tone}; });
-  const V=mk(), H=mk(), z=new Float32Array(W*W), who=new Int16Array(W*W), fl=new Float32Array(W*W);
+  const mk=w0=>Array.from({length:N},()=>{ const a=[0,1,2,3].map(i=>[1+Math.floor(rnd()*(i<2?3:N/2)),rnd()*TAU,(rnd()-.5)*2]), t=(rnd()-.5)*2, tone=1+(rnd()-.5)*2*S.vary;
+    const wd=new Float32Array(W), sh=new Float32Array(W); for(let s=0;s<W;s++){ const u=s/W*TAU; wd[s]=(w0+S.join*Math.pow(Math.abs(Math.cos(Math.PI*((s+.5)/p-.5))),6)*.5)*(1+S.slub*(t*.5+a[0][2]*Math.sin(a[0][0]*u+a[0][1])+a[2][2]*.7*Math.sin(a[2][0]*u+a[2][1]))); sh[s]=S.slub*.35*(a[1][2]*Math.sin(a[1][0]*u+a[1][1])+a[3][2]*.5*Math.sin(a[3][0]*u+a[3][1])); } return {wd,sh,tone}; });
+  const V=mk(S.wv), H=mk(S.wh), z=new Float32Array(W*W), who=new Int16Array(W*W), fl=new Float32Array(W*W);
   const cosT=new Float32Array(W); for(let s=0;s<W;s++) cosT[s]=Math.cos(Math.PI*((s+.5)/p-.5));
   for(let y=0;y<W;y++) for(let x=0;x<W;x++){
     const i=Math.floor(x/p), j=Math.floor(y/p), q=y*W+x; let best=-1, id=0, fb=0;
     const u=(x+.5)/p-i-.5-V[i].sh[y], a=Math.abs(u)/V[i].wd[y];
-    if(a<1){ best=.5+S.w*.55*Math.sqrt(1-a*a)+S.lift*cosT[y]*(i&1?-1:1); id=i+1; fb=Math.sin(TAU*(u*2.6/S.w*.43+y/p*1.5)); }
+    if(a<1){ best=.5+S.wv*.55*Math.sqrt(1-a*a)+S.lv*cosT[y]*(i&1?-1:1); id=i+1; fb=Math.sin(TAU*(u*1.1/S.wv+y/p*1.5))*(1-S.ply)-S.ply*4*Math.exp(-Math.pow(u/(S.wv*.2),2)); }
     const v=(y+.5)/p-j-.5-H[j].sh[x], b=Math.abs(v)/H[j].wd[x];
-    if(b<1){ const h=.5+S.w*.55*Math.sqrt(1-b*b)-S.lift*cosT[x]*(j&1?-1:1); if(h>best){ best=h; id=-(j+1); fb=Math.sin(TAU*(v*2.6/S.w*.43+x/p*1.5)); } }
+    if(b<1){ const h=.5+S.up+S.wh*.55*Math.sqrt(1-b*b)-S.lh*cosT[x]*(j&1?-1:1); if(h>best){ best=h; id=-(j+1); fb=Math.sin(TAU*(v*1.1/S.wh+x/p*1.5))*(1-S.ply)-S.ply*4*Math.exp(-Math.pow(v/(S.wh*.2),2)); } }
     z[q]=best<0?0:best; who[q]=id; fl[q]=fb;
   }
   const cv=document.createElement('canvas'); cv.width=cv.height=W; const t=cv.getContext('2d'), im=t.createImageData(W,W), d=im.data;
-  const at=(x,y)=>z[((y+W)%W)*W+(x+W)%W], k=p*.5, top=.5+S.w*.55+S.lift, r=Math.max(1,Math.round(p*.09));
+  const at=(x,y)=>z[((y+W)%W)*W+(x+W)%W], k=p*.5, top=.5+S.up+S.wh*.55+S.lh, r=Math.max(1,Math.round(p*.09));
   for(let y=0;y<W;y++) for(let x=0;x<W;x++){
     const q=y*W+x, id=who[q]; let m;
     if(!id) m=S.gap;
     else {
-      const nx=(at(x-1,y)-at(x+1,y))*k, ny=(at(x,y-1)-at(x,y+1))*k, l=1/Math.sqrt(nx*nx+ny*ny+1), lit=(-nx*.45-ny*.55+.95)*l*.84;
+      const nx=(at(x-1,y)-at(x+1,y))*k, ny=(at(x,y-1)-at(x,y+1))*k, l=1/Math.sqrt(nx*nx+ny*ny+1), lit=(-nx*S.lx-ny*S.ly+.95)*l*.84;
       // a thread lying higher just up and left of here throws a soft shadow
       const sd=Math.max(0,at(x-r,y-r)-z[q]-.04)+Math.max(0,at(x-2*r,y-2*r)-z[q]-.08)*.7;
-      m=(.60+.42*Math.max(0,lit))*(1-.30*Math.min(1,(top-z[q])/(top-.5)))*(1-Math.min(.45,sd*1.5))*(1+S.fib*fl[q])*(id>0?V[id-1]:H[-id-1]).tone;
-      m=Math.max(S.gap,m*1.13);
+      m=(.60+.42*Math.max(0,lit))*(1-S.ao*Math.min(1,(top-z[q])/(top-.5)))*(1-Math.min(.45,sd*1.5))*(1+S.fib*fl[q])*(id>0?V[id-1].tone*S.tv:H[-id-1].tone);
+      m=Math.max(S.gap,m*S.gain);
     }
     const g=Math.max(0,Math.min(255,m*220)); d[q*4]=d[q*4+1]=d[q*4+2]=g; d[q*4+3]=255;
   }
+  if(S.soft){ const g=new Float32Array(W*W), b=S.soft; for(let q=0;q<W*W;q++) g[q]=d[q*4];
+    for(let y=0;y<W;y++) for(let x=0;x<W;x++){ let a=0; for(let k=-2;k<=2;k++) a+=g[((y+k*b+W)%W)*W+x]+g[y*W+(x+k*b+W)%W]; const o=(y*W+x)*4; d[o]=d[o+1]=d[o+2]=a/10; } }
   t.putImageData(im,0,0); return _fabGrains[kind]=cv;
 }
 // one repeat of the weave in a fabric colour, `cell` pixels per stitch
