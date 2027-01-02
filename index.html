@@ -6273,7 +6273,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v871';
+window.PATTERNLY_BUILD='v872';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -42184,14 +42184,14 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
 <script id="pdd-src">
 (function(){
   var S={
-    en:{"pdd.shape":"Shapes","pdd.text":"Text","pdd.add":"Add","pdd.all":"All tools","pdd.pin":"In dock","pdd.unpin":"Add to dock","pdd.colours":"Colours","pdd.opts":"options","pdd.foot":"Click a tool to use it. \"Add to dock\" keeps it at the bottom of the fabric. Shortcut keys still work.","pdd.again":"Click again for options"},
-    fr:{"pdd.shape":"Formes","pdd.text":"Texte","pdd.add":"Ajouter","pdd.all":"Tous les outils","pdd.pin":"Dans la barre","pdd.unpin":"Ajouter à la barre","pdd.colours":"Couleurs","pdd.opts":"options","pdd.foot":"Cliquez sur un outil pour l'utiliser. « Ajouter à la barre » le garde en bas de la toile. Les raccourcis clavier fonctionnent toujours.","pdd.again":"Cliquez à nouveau pour les options"},
-    de:{"pdd.shape":"Formen","pdd.text":"Text","pdd.add":"Hinzufügen","pdd.all":"Alle Werkzeuge","pdd.pin":"In der Leiste","pdd.unpin":"Zur Leiste","pdd.colours":"Farben","pdd.opts":"Optionen","pdd.foot":"Klicke ein Werkzeug an, um es zu benutzen. „Zur Leiste“ behält es unten am Stoff. Tastenkürzel funktionieren weiter.","pdd.again":"Nochmal klicken für Optionen"},
-    nl:{"pdd.shape":"Vormen","pdd.text":"Tekst","pdd.add":"Toevoegen","pdd.all":"Alle gereedschap","pdd.pin":"In de balk","pdd.unpin":"Aan balk toevoegen","pdd.colours":"Kleuren","pdd.opts":"opties","pdd.foot":"Klik op een gereedschap om het te gebruiken. \"Aan balk toevoegen\" houdt het onderaan de stof. Sneltoetsen werken nog steeds.","pdd.again":"Klik nogmaals voor opties"},
-    ru:{"pdd.shape":"Фигуры","pdd.text":"Текст","pdd.add":"Добавить","pdd.all":"Все инструменты","pdd.pin":"На панели","pdd.unpin":"На панель","pdd.colours":"Цвета","pdd.opts":"настройки","pdd.foot":"Нажмите на инструмент, чтобы выбрать его. «На панель» оставляет его внизу канвы. Горячие клавиши работают как раньше.","pdd.again":"Нажмите ещё раз для настроек"},
-    uk:{"pdd.shape":"Фігури","pdd.text":"Текст","pdd.add":"Додати","pdd.all":"Усі інструменти","pdd.pin":"На панелі","pdd.unpin":"На панель","pdd.colours":"Кольори","pdd.opts":"налаштування","pdd.foot":"Натисніть інструмент, щоб вибрати його. «На панель» залишає його внизу канви. Гарячі клавіші працюють як раніше.","pdd.again":"Натисніть ще раз для налаштувань"},
-    es:{"pdd.shape":"Formas","pdd.text":"Texto","pdd.add":"Añadir","pdd.all":"Todas las herramientas","pdd.pin":"En la barra","pdd.unpin":"Añadir a la barra","pdd.colours":"Colores","pdd.opts":"opciones","pdd.foot":"Haz clic en una herramienta para usarla. «Añadir a la barra» la deja abajo de la tela. Los atajos de teclado siguen funcionando.","pdd.again":"Haz clic otra vez para ver opciones"},
-    it:{"pdd.shape":"Forme","pdd.text":"Testo","pdd.add":"Aggiungi","pdd.all":"Tutti gli strumenti","pdd.pin":"Nella barra","pdd.unpin":"Aggiungi alla barra","pdd.colours":"Colori","pdd.opts":"opzioni","pdd.foot":"Clicca uno strumento per usarlo. \"Aggiungi alla barra\" lo tiene in fondo alla tela. Le scorciatoie da tastiera funzionano ancora.","pdd.again":"Clicca di nuovo per le opzioni"}
+    en:{"pdd.shape":"Shapes","pdd.text":"Text","pdd.add":"Add","pdd.all":"All tools","pdd.pin":"In dock","pdd.unpin":"Add to dock","pdd.colours":"Colours","pdd.opts":"options","pdd.foot":"Click a tool to use it. \"Add to dock\" keeps it in the tool bar. Shortcut keys still work.","pdd.again":"Click again for options"},
+    fr:{"pdd.shape":"Formes","pdd.text":"Texte","pdd.add":"Ajouter","pdd.all":"Tous les outils","pdd.pin":"Dans la barre","pdd.unpin":"Ajouter à la barre","pdd.colours":"Couleurs","pdd.opts":"options","pdd.foot":"Cliquez sur un outil pour l'utiliser. « Ajouter à la barre » le garde dans la barre. Les raccourcis clavier fonctionnent toujours.","pdd.again":"Cliquez à nouveau pour les options"},
+    de:{"pdd.shape":"Formen","pdd.text":"Text","pdd.add":"Hinzufügen","pdd.all":"Alle Werkzeuge","pdd.pin":"In der Leiste","pdd.unpin":"Zur Leiste","pdd.colours":"Farben","pdd.opts":"Optionen","pdd.foot":"Klicke ein Werkzeug an, um es zu benutzen. „Zur Leiste“ behält es in der Leiste. Tastenkürzel funktionieren weiter.","pdd.again":"Nochmal klicken für Optionen"},
+    nl:{"pdd.shape":"Vormen","pdd.text":"Tekst","pdd.add":"Toevoegen","pdd.all":"Alle gereedschap","pdd.pin":"In de balk","pdd.unpin":"Aan balk toevoegen","pdd.colours":"Kleuren","pdd.opts":"opties","pdd.foot":"Klik op een gereedschap om het te gebruiken. \"Aan balk toevoegen\" houdt het in de balk. Sneltoetsen werken nog steeds.","pdd.again":"Klik nogmaals voor opties"},
+    ru:{"pdd.shape":"Фигуры","pdd.text":"Текст","pdd.add":"Добавить","pdd.all":"Все инструменты","pdd.pin":"На панели","pdd.unpin":"На панель","pdd.colours":"Цвета","pdd.opts":"настройки","pdd.foot":"Нажмите на инструмент, чтобы выбрать его. «На панель» оставляет его на панели инструментов. Горячие клавиши работают как раньше.","pdd.again":"Нажмите ещё раз для настроек"},
+    uk:{"pdd.shape":"Фігури","pdd.text":"Текст","pdd.add":"Додати","pdd.all":"Усі інструменти","pdd.pin":"На панелі","pdd.unpin":"На панель","pdd.colours":"Кольори","pdd.opts":"налаштування","pdd.foot":"Натисніть інструмент, щоб вибрати його. «На панель» залишає його на панелі інструментів. Гарячі клавіші працюють як раніше.","pdd.again":"Натисніть ще раз для налаштувань"},
+    es:{"pdd.shape":"Formas","pdd.text":"Texto","pdd.add":"Añadir","pdd.all":"Todas las herramientas","pdd.pin":"En la barra","pdd.unpin":"Añadir a la barra","pdd.colours":"Colores","pdd.opts":"opciones","pdd.foot":"Haz clic en una herramienta para usarla. «Añadir a la barra» la deja en la barra de herramientas. Los atajos de teclado siguen funcionando.","pdd.again":"Haz clic otra vez para ver opciones"},
+    it:{"pdd.shape":"Forme","pdd.text":"Testo","pdd.add":"Aggiungi","pdd.all":"Tutti gli strumenti","pdd.pin":"Nella barra","pdd.unpin":"Aggiungi alla barra","pdd.colours":"Colori","pdd.opts":"opzioni","pdd.foot":"Clicca uno strumento per usarlo. \"Aggiungi alla barra\" lo tiene nella barra degli strumenti. Le scorciatoie da tastiera funzionano ancora.","pdd.again":"Clicca di nuovo per le opzioni"}
   };
   try{ var T=window.PL_I18N; if(T) for(var l in S){ T[l]=T[l]||{}; for(var k in S[l]) T[l][k]=S[l][k]; } }catch(e){}
   // v848: any number of tools, plus shortcuts to things that live elsewhere in the editor
@@ -42266,7 +42266,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
   /* v852: the bar can be closed (X) and can sit at the top, bottom, left or right (Cristian 1 Jan). Kept on this computer. */
   var barPos='b', barOff={};
   try{ var b0=JSON.parse(localStorage.getItem('ptly_bar_pos')||'{}'); if(/^[tblr]$/.test(b0.p)) barPos=b0.p; barOff=b0.off===1?{draw:true,fill:true}:(b0.off&&typeof b0.off==='object'?b0.off:{}); }catch(e){}
-  function barRoom(){ var c=document.body.classList, off=!!barOff.draw; 'tblr'.split('').forEach(function(k){ var v=!off&&barPos===k; if(c.contains('pdb-'+k)!==v) c.toggle('pdb-'+k,v); }); if(c.contains('pdb-off')!==off) c.toggle('pdb-off',off); }
+  function barRoom(){ var c=document.body.classList, off=!!barOff.draw; 'tblr'.split('').forEach(function(k){ var v=barPos===k; if(c.contains('pdb-'+k)!==v) c.toggle('pdb-'+k,v); }); if(c.contains('pdb-off')!==off) c.toggle('pdb-off',off); }
   function barSave(keep){ try{ localStorage.setItem('ptly_bar_pos',JSON.stringify({p:barPos,off:barOff,s:sty||-1})); }catch(e){} if(keep) return; popShow(''); barRoom(); if(window._paxFit && typeof fitZoomToView==='function') fitZoomToView(); }
   function posIc(p){ var a={t:'5.500" y="6.500" width="13" height="3.500',b:'5.500" y="14" width="13" height="3.500',l:'5.500" y="6.500" width="3.500" height="11',r:'15" y="6.500" width="3.500" height="11'}[p]; return '<svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700"><rect x="3" y="4" width="18" height="16" rx="3.200"/><rect x="'+a+'" rx="1.200" fill="currentColor" stroke="none"/></svg>'; }
   function stBtn(t,st,now){ return '<button class="st'+(st===now?' on':'')+'" data-st="'+st+'" aria-pressed="'+(st===now)+'" title="'+esc(stName(st))+'" aria-label="'+esc(stName(st))+'">'+stPic(t,st)+'</button>'; }
@@ -42292,7 +42292,6 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
       h+='<i class="dv"></i><button class="sy'+(y!=='none'?' on':'')+'" data-p="sy" aria-expanded="'+(popK==='sy')+'" title="'+esc(tx('tdl.sym'))+'">'+pic('#symmetry-body .sym-btn[data-sym="'+y+'"]')+'<span>'+esc(y==='none'?tx('tdl.sym'):tx('tdl.s.'+y))+'</span>'+CHEV+'</button>';
     }
     }
-    h+='<i class="dv"></i><button class="po" data-p="po" aria-expanded="'+(popK==='po')+'" title="'+esc(tx('pdb.pos')+' · '+tx('pdb.sty'))+'" aria-label="'+esc(tx('pdb.pos')+' · '+tx('pdb.sty'))+'">'+posIc(barPos)+'</button>';
     h+='<button class="cx" data-x="1" title="'+esc(tx('pdb.close'))+'" aria-label="'+esc(tx('pdb.close'))+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button>';
     setH(bar,h); if(t==='brush') sizeShow();
     if(popK) renderPop();
@@ -42332,7 +42331,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     if(b.getAttribute('data-q')){ var ob2=document.querySelector(b.getAttribute('data-q')); if(ob2) ob2.click(); sync(); return; }
     if(b.getAttribute('data-x')){ barOff[cur()]=true; barSave(); sync(); try{ toast(tx('pdb.back').replace('{t}',name(cur()))); }catch(_){} return; }
     if(b.getAttribute('data-z')){ sty=+b.getAttribute('data-z'); barSave(true); restyle(); var zb=pop.querySelector('[data-z="'+sty+'"]'); if(zb) zb.focus({preventScroll:true}); return; }   // stays open, so styles can be tried one after another
-    if(b.getAttribute('data-o')){ barPos=b.getAttribute('data-o'); barSave(); sync(); return; }
+    if(b.getAttribute('data-o')){ barPos=b.getAttribute('data-o'); barSave(true); barRoom(); if(window._paxFit && typeof fitZoomToView==='function') fitZoomToView(); renderDock(); var pb=pop.querySelector('[data-o="'+barPos+'"]'); if(pb) pb.focus({preventScroll:true}); return; }   // v872: stays open too, the bar moves while you choose
     if(p){ popShow(pop.classList.contains('open')&&popK===p?'':p); sync(); return; }
     if(st) o=document.querySelector(BAR[cur()]+'[data-stitch="'+st+'"]'); else if(m) o=$('merge-'+m+'-btn'); else if(y) o=document.querySelector('#symmetry-body .sym-btn[data-sym="'+y+'"]');
     if(o) o.click();
@@ -42354,6 +42353,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
       var t=b.getAttribute('data-t'), a=b.getAttribute('data-a'), ci=b.getAttribute('data-ci');
       if(t){ showPick(false); use(t); }
       else if(a==='add'){ e.stopPropagation(); showPick(!pick.classList.contains('open')); }
+      else if(a==='look'){ e.stopPropagation(); showPick(false); popShow(popK==='po'?'':'po'); sync(); }
       else if(a==='colours') colours();
       else if(ci!=null){ try{ setActiveColor(+ci); }catch(_){} sync(); }
     });
@@ -42377,7 +42377,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     });
     document.addEventListener('click',function(e){ if(pick.classList.contains('open') && !pick.contains(e.target) && !dock.contains(e.target)) showPick(false); });
     document.addEventListener('keydown',function(e){ if(e.key==='Escape' && pick.classList.contains('open')) showPick(false); if(e.key==='Escape' && popK){ popShow(''); sync(); } });
-    document.addEventListener('pointerdown',function(e){ if(popK && !pop.contains(e.target) && !bar.contains(e.target)){ popShow(''); sync(); } },true);
+    document.addEventListener('pointerdown',function(e){ if(popK && !pop.contains(e.target) && !bar.contains(e.target) && !(e.target.closest&&e.target.closest('#pdd-dock [data-a=look]'))){ popShow(''); sync(); } },true);
     PTI.ready=function(){ if(on()) restyle(); };
     renderDock();
   }
@@ -42401,6 +42401,7 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     pins.forEach(function(t){ h+='<button data-t="'+t+'" title="'+esc(name(t))+'" aria-label="'+esc(name(t))+'">'+icon(t)+'<span>'+esc(short(t))+'</span></button>'; });
     h+='<button data-a="add" class="add" title="'+esc(tx('pdd.all'))+'" aria-label="'+esc(tx('pdd.all'))+'">'+ADD+'<span>'+esc(tx('pdd.add'))+'</span></button>';
     h+='<span class="dv"></span><button data-a="colours" title="'+esc(tx('pdd.colours'))+'"><span class="sw" id="pdd-sw"></span><span>'+esc(tx('pdd.colours'))+'</span></button><span class="rc" id="pdd-rc"></span>';
+    h+='<button data-a="look" class="look" title="'+esc(tx('pdb.pos')+' · '+tx('pdb.sty'))+'" aria-label="'+esc(tx('pdb.pos')+' · '+tx('pdb.sty'))+'">'+posIc(barPos)+'</button>';   // v872
     dock.innerHTML=h; dock._rc=null;
     sync();
   }
@@ -42445,28 +42446,35 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
     if(!built || !on()) return;
     var ca=$('canvas-area'); if(!ca) return;
     var r=ca.getBoundingClientRect(); if(!r.width) return;
-    // v838: too little room for all names: icons only, then without the last colours; never over the side panels
-    var aw=r.width-16; dock.classList.remove('t1','t2','t3'); dock.style.maxWidth=''; if(dock.offsetWidth>aw) dock.classList.add('t1'); if(dock.offsetWidth>aw) dock.classList.add('t2'); if(dock.offsetWidth>aw) dock.classList.add('t3'); dock.style.maxWidth=aw+'px';
-    var cx=Math.round(r.left+r.width/2), bottom=Math.max(12, Math.round(window.innerHeight-r.bottom+18));
-    dock.style.left=cx+'px'; dock.style.bottom=bottom+'px';
-    var dh=dock.offsetHeight||66;
-    var isB=opts.classList.contains('bar'), pos=isB?barPos:'b', side=pos==='l'||pos==='r', O=opts.style, ru=ca.classList.contains('rulers-on'), T=r.top+(ru?22:0)+10, B=window.innerHeight-bottom-dh-10;
-    opts.classList.toggle('v',side); opts.classList.remove('s1','s2','s3','s4'); O.maxWidth=O.top=O.bottom=O.left='';
-    if(side){
-      // v852: standing bar, in the middle of the free height; the zoom box stays free on the right
-      var zb=$('pdt-zoom'), zr=zb&&zb.offsetWidth?zb.getBoundingClientRect():null; if(pos==='r'&&zr&&zr.width) B=Math.min(B,window.innerHeight-bottom-zr.height-10);
-      if(opts.offsetHeight>B-T) opts.classList.add('s2');
-      O.left=(pos==='l'?r.left+(ru?26:0)+10:r.left+ca.clientWidth-10-opts.offsetWidth)+'px'; O.top=Math.round(Math.max(T,(T+B-opts.offsetHeight)/2))+'px';
-    } else {
-      O.left=cx+'px'; if(pos==='t') O.top=T+'px'; else O.bottom=(bottom+dh+10)+'px';
+    /* v872 (Cristian 2 Jan: "it does not adapt to any one I choose"): the chosen place moves the whole tool bar, not only the options.
+       b and t lie, l and r stand; the options sit between the bar and the fabric, menus open on the same side. */
+    var pos=barPos, side=pos==='l'||pos==='r', ru=ca.classList.contains('rulers-on'), T=Math.round(r.top+(ru?22:0)+10), bottom=Math.max(12,Math.round(window.innerHeight-r.bottom+18)), B=window.innerHeight-bottom;
+    var cx=Math.round(r.left+r.width/2), aw=r.width-16, L=Math.round(r.left+(ru?26:0)+10), R=Math.round(r.left+ca.clientWidth-10), D=dock.style, O=opts.style, K=pick.style, P=pop.style;
+    var zb=$('pdt-zoom'), zh=zb&&zb.offsetWidth?zb.offsetHeight:0; if(pos==='r'&&zh) B-=zh+10;   // the zoom box keeps its corner
+    [dock,opts,pick].forEach(function(e){ e.classList.toggle('v',side); });
+    // v838: too little room for all names: icons only, then without the last colours, then two rows; never over the side panels
+    dock.classList.remove('t1','t2','t3'); D.maxWidth=D.top=D.bottom='';
+    ['t1','t2','t3'].forEach(function(k){ if(side?dock.offsetHeight>B-T:dock.offsetWidth>aw) dock.classList.add(k); });
+    if(!side) D.maxWidth=aw+'px';
+    var dw=dock.offsetWidth, dh=dock.offsetHeight||66, mid=function(h){ return Math.round(Math.max(T,(T+B-h)/2)); };
+    if(side){ D.left=(pos==='l'?L:R-dw)+'px'; D.top=mid(dh)+'px'; D.bottom='auto'; }
+    else { D.left=cx+'px'; if(pos==='t'){ D.top=T+'px'; D.bottom='auto'; } else D.bottom=bottom+'px'; }
+    var isB=opts.classList.contains('bar'); opts.classList.remove('s1','s2','s3','s4'); O.maxWidth=O.top=O.bottom=O.left='';
+    if(side){ if(opts.offsetHeight>B-T) opts.classList.add('s2'); O.left=(pos==='l'?L+dw+8:R-dw-8-opts.offsetWidth)+'px'; O.top=mid(opts.offsetHeight)+'px'; O.bottom='auto'; }
+    else {
+      O.left=cx+'px'; if(pos==='t'){ O.top=(T+dh+10)+'px'; O.bottom='auto'; } else O.bottom=(bottom+dh+10)+'px';
       if(isB) ['s1','s2','s3','s4'].forEach(function(k){ if(opts.offsetWidth>aw) opts.classList.add(k); }); O.maxWidth=aw+'px';
     }
-    if(popK){
-      var pb=isB?bar.querySelector('[data-p="'+popK+'"]'):dock.querySelector('[data-a=add]'), q=pb&&pb.getBoundingClientRect(), pw=pop.offsetWidth, ph=pop.offsetHeight, or=opts.getBoundingClientRect(), P=pop.style;
-      if(q){ var lx=side?(pos==='l'?or.right+8:or.left-8-pw):q.left+q.width/2-pw/2; P.left=Math.max(side?8:r.left+8,Math.min((side?window.innerWidth:r.right)-8-pw,lx))+'px';
-        if(pos==='b'){ P.top=''; P.bottom=(bottom+dh+10+(opts.offsetHeight?opts.offsetHeight+8:0))+'px'; } else { P.bottom='auto'; P.top=Math.max(T,Math.min(side?q.top+q.height/2-ph/2:or.bottom+8,window.innerHeight-12-ph))+'px'; } }
+    var oh=opts.offsetHeight, ow=opts.offsetWidth, H=window.innerHeight;
+    // a menu opens beside the button it belongs to, past the bar (and past the options when they belong to it)
+    function menu(S,el,q,past){
+      var w=el.offsetWidth, h=el.offsetHeight, x, y;
+      if(side){ var e=dw+8+(past&&ow?ow+8:0); x=pos==='l'?L+e:R-e-w; y=q.top+q.height/2-h/2; }
+      else { x=q.left+q.width/2-w/2; var g=dh+10+(past&&oh?oh+8:0); y=pos==='t'?T+g:H-bottom-g-h; }
+      S.left=Math.round(Math.max(8,Math.min(window.innerWidth-8-w,x)))+'px'; S.top=Math.round(Math.max(8,Math.min(H-12-h,y)))+'px'; S.bottom='auto';
     }
-    pick.style.left=cx+'px'; pick.style.bottom=(bottom+dh+10)+'px';
+    if(popK){ var pb=popK==='po'?dock.querySelector('[data-a=look]'):bar.querySelector('[data-p="'+popK+'"]'); if(pb) menu(P,pop,pb.getBoundingClientRect(),true); }
+    if(pick.classList.contains('open')) menu(K,pick,dock.querySelector('[data-a=add]').getBoundingClientRect(),false);
     if(window.pdtPlace) window.pdtPlace();
   }
   function palette(){ try{ return getSortedPaletteItems(); }catch(e){ return []; } }
@@ -42487,12 +42495,13 @@ body.dark #pdd-pick .pin.on{background:#c4475d;border-color:#c4475d;color:#fff}
       if(DRAWER[t]){
         if(!ob){ ob=document.createElement('button'); ob.className='ob'; opts.insertBefore(ob,opts.firstChild); }
         var lbl=name(t)+' '+tx('pdd.opts');
-        if(ob._l!==lbl){ ob._l=lbl; ob.innerHTML=GEAR+esc(lbl); }
+        if(ob._l!==lbl){ ob._l=lbl; ob.innerHTML=GEAR+'<span>'+esc(lbl)+'</span>'; ob.title=lbl; ob.setAttribute('aria-label',lbl); }
         ob.classList.toggle('on',drawerOpen()); ob.style.display='';
       } else if(ob) ob.style.display='none';
       var hb=renderBar(); opts.classList.toggle('bar',hb);
       opts.classList.toggle('has', (sel&&!BAR2[t]) || hb || !!DRAWER[t]);
       var cb=dock.querySelector('button[data-a="colours"]'), cs=coloursShown(); if(cb){ cb.classList.toggle('on',cs); cb.setAttribute('aria-pressed',cs?'true':'false'); }
+      var lk=dock.querySelector('[data-a=look]'); if(lk){ lk.classList.toggle('on',popK==='po'); lk.setAttribute('aria-expanded',popK==='po'?'true':'false'); }
       var sw=$('pdd-sw'), ci=(typeof activeColorIdx!=='undefined')?activeColorIdx:null, pal=palette();
       threadLook(ci!=null&&pal.indexOf(ci)>=0?colourHex(ci):'');
       if(sw){
@@ -42679,7 +42688,7 @@ body.dark #pdt-menu button.danger,body.dark #pdt-menu button.danger svg{color:#f
         var zr=Math.max(12,Math.round(window.innerWidth-r.right+16)), zb=Math.max(12,Math.round(window.innerHeight-r.bottom+18));
         // Narrow fabric (side drawers open): if the tool dock would run under the zoom box, lift the zoom box above the dock.
         var dk=$('pdd-dock');
-        if(dk && dk.offsetWidth){ var dr=dk.getBoundingClientRect(); var zl0=window.innerWidth-zr-(zoom.offsetWidth||44); if(dr.right+8 > zl0) zb=Math.round(window.innerHeight-dr.top+10);
+        if(dk && dk.offsetWidth && !/(^| )pdb-[tlr]( |$)/.test(document.body.className)){ var dr=dk.getBoundingClientRect(); var zl0=window.innerWidth-zr-(zoom.offsetWidth||44); if(dr.right+8 > zl0) zb=Math.round(window.innerHeight-dr.top+10);
           var op=$('pdd-opts'), or=op&&op.offsetWidth?op.getBoundingClientRect():null; if(or && or.right+8 > zl0 && window.innerHeight-zb > or.top-8 && or.bottom+8 > window.innerHeight-zb-zoom.offsetHeight) zb=Math.round(window.innerHeight-or.top+10); }
         zoom.style.right=zr+'px'; zoom.style.bottom=zb+'px';
       } }
@@ -47431,12 +47440,19 @@ body:is(#_#_#_,.pdd-on) #pdb :is(.po,.cx):hover,body:is(#_#_#_,.pdd-on) #pdb .po
 body:is(#_#_#_,.pdd-on) #pdb :is(.po,.cx) svg{width:20px;height:20px}
 body:is(#_#_#_,.pdd-on) #pdb .po{margin-right:-5px}
 body:is(#_#_#_,.pdd-on) #pdb-pop .ys .pi rect:last-child{stroke:none}
-body:is(#_#_#_#_,.pdd-on.pdb-off,.pdd-on.pdb-t,.pdd-on.pdb-l,.pdd-on.pdb-r) #canvas-area{padding-bottom:96px!important}
-body:is(#_#_#_#_,.pdd-on.pdb-t) #canvas-area{padding-top:80px!important}
-body:is(#_#_#_#_,.pdd-on.pdb-t) #canvas-area.rulers-on{padding-top:102px!important}
-body:is(#_#_#_#_,.pdd-on.pdb-l) #canvas-area{padding-left:126px!important}
-body:is(#_#_#_#_,.pdd-on.pdb-l) #canvas-area.rulers-on{padding-left:152px!important}
-body:is(#_#_#_#_,.pdd-on.pdb-r) #canvas-area{padding-right:126px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-off) #canvas-area{padding-bottom:96px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-t) #canvas-area{padding:150px 24px 64px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-t) #canvas-area.rulers-on{padding:172px 24px 64px 50px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-l) #canvas-area{padding:24px 24px 64px 210px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-l) #canvas-area.rulers-on{padding:46px 24px 64px 236px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-r) #canvas-area{padding:24px 210px 64px 24px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-r) #canvas-area.rulers-on{padding:46px 210px 64px 50px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-t.pdb-off) #canvas-area{padding:98px 24px 64px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-t.pdb-off) #canvas-area.rulers-on{padding:120px 24px 64px 50px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-l.pdb-off) #canvas-area{padding:24px 24px 64px 110px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-l.pdb-off) #canvas-area.rulers-on{padding:46px 24px 64px 136px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-r.pdb-off) #canvas-area{padding:24px 110px 64px 24px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-r.pdb-off) #canvas-area.rulers-on{padding:46px 110px 64px 50px!important}
 body:is(#_#_#_,.pdd-on) #pdd-opts.v{transform:none}
 body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb{display:grid;grid-template-columns:40px 40px;gap:5px}
 body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb>:is(.dv,.sg,.sy){grid-column:1/-1}
@@ -47648,6 +47664,25 @@ body:is(#_#_#_,.pdd-on) #pdd-dock button[data-t].on:not([data-t^="x-"]),body:is(
 body:is(#_#_#_,.pdd-on) #pdd-dock button[data-t].on .pti image{filter:drop-shadow(0 0 .5px #fff) drop-shadow(0 0 .5px #fff)}
 body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) button.on{--k:var(--ts);--th:var(--tk)}
 body:is(#_#_#_,.pdd-on) #pdd-dock .pti{width:26px;height:26px}
+/* v872: the whole tool bar stands on the left or right; its last button opens Position and Style */
+body:is(#_#_#_,.pdd-on) #pdd-dock button.look:not(.rc *){min-width:36px;width:36px;padding:0;flex:none}
+body:is(#_#_#_,.pdd-on) #pdd-dock button.look svg{width:21px;height:21px}
+body:is(#_#_#_,.pdd-on) :is(#pdd-dock,#pdd-pick,#pdd-opts).v{transform:none}
+body:is(#_#_#_,.pdd-on) #pdd-pick{transform:none}
+body:is(#_#_#_,.pdd-on) #pdd-dock.v{flex-direction:column;padding:8px 7px}
+body:is(#_#_#_,.pdd-on) #pdd-dock.v button:not(.rc *){width:66px;min-width:0;height:52px;padding:4px 2px;flex:none}
+body:is(#_#_#_,.pdd-on) #pdd-dock.v button>span:not(.sw){max-width:62px}
+body:is(#_#_#_,.pdd-on) #pdd-dock.v .dv{width:38px;height:1px;margin:6px 0}
+body:is(#_#_#_,.pdd-on) #pdd-dock.v .rc{flex-direction:column;margin:-9px 0 0;padding:0 0 5px}
+body:is(#_#_#_,.pdd-on) #pdd-dock.v .rc button{margin:-9px 0 0}
+body:is(#_#_#_,.pdd-on) #pdd-dock.v .rc button:first-child{margin:0}
+body:is(#_#_#_,.pdd-on) #pdd-dock.v button.look:not(.rc *){width:42px;height:36px}
+body:is(#_#_#_,.pdd-on) #pdd-dock.v.t1 button:not(.rc *){width:46px;height:42px}
+body:is(#_#_#_,.pdd-on) #pdd-dock.v.t1 button.look:not(.rc *){height:34px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .cx{grid-column:1/-1;justify-self:center}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v .ob span{display:none}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v .ob svg{width:20px;height:20px}
+body:is(#_#_#_,.pdd-on) #pdd-dock.v.t3{display:grid;grid-template-columns:auto auto;justify-items:center;align-items:center}
 body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) .st svg.pti{width:27px;height:27px}
 body:is(#_#_#_,.pdd-on) #pdd-pick .use svg.pti{width:24px;height:24px;color:var(--px-ink)}
 body:is(#_#_#_,.pdd-on) #pdb-pop h5{margin:0 2px 8px;font:600 .76rem var(--px-f);color:var(--px-mu)}
