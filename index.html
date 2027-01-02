@@ -6273,7 +6273,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v875';
+window.PATTERNLY_BUILD='v876';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -10053,56 +10053,52 @@ body.dark .ifsize-note,body.dark .ifsize-ttl{color:#9b9b9b}
     </div><!-- /confetti-panel -->
 
     <div id="select-panel" style="display:none">
-      <div class="td-group-label" style="margin-top:.5rem">Selection mode</div>
+      <div class="td-group-label" data-pse="with" style="margin-top:.5rem">Select with</div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.35rem;margin-top:.3rem;margin-bottom:.6rem">
-        <button class="sel-mode-btn active" data-selmode="rect">
-          <svg viewBox="0 0 22 16" width="22" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="19" height="13" rx="1.5" stroke-dasharray="3 2"/></svg>
-          <span>Rectangle</span>
-        </button>
-        <button class="sel-mode-btn" data-selmode="ellipse">
-          <svg viewBox="0 0 22 16" width="22" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="11" cy="8" rx="9.5" ry="6.5" stroke-dasharray="3 2"/></svg>
-          <span>Ellipse</span>
-        </button>
-        <button class="sel-mode-btn" data-selmode="lasso">
-          <svg viewBox="0 0 22 16" width="22" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 12c-3-4 1-10 8-10s10 4 7 8-7 1-9 3-4 1-6-1z" stroke-dasharray="3 2"/></svg>
-          <span>Lasso</span>
-        </button>
+        <button class="sel-mode-btn active" data-selmode="rect"><svg viewBox="0 0 22 16" width="22" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="19" height="13" rx="1.5" stroke-dasharray="3 2"/></svg><span data-pse="rect">Rectangle</span></button>
+        <button class="sel-mode-btn" data-selmode="ellipse"><svg viewBox="0 0 22 16" width="22" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="11" cy="8" rx="9.5" ry="6.5" stroke-dasharray="3 2"/></svg><span data-pse="ellipse">Ellipse</span></button>
+        <button class="sel-mode-btn" data-selmode="lasso"><svg viewBox="0 0 22 16" width="22" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 12c-3-4 1-10 8-10s10 4 7 8-7 1-9 3-4 1-6-1z" stroke-dasharray="3 2"/></svg><span data-pse="lasso">Lasso</span></button>
+        <button class="sel-mode-btn" data-selmode="poly"><svg viewBox="0 0 22 16" width="22" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 12.500 6.500 3 15 2l4 7-7 4.500z"/><g fill="currentColor" stroke="none"><circle cx="3" cy="12.500" r="1.700"/><circle cx="6.500" cy="3" r="1.700"/><circle cx="15" cy="2" r="1.700"/><circle cx="19" cy="9" r="1.700"/><circle cx="12" cy="13.500" r="1.700"/></g></svg><span data-pse="poly">Polygon</span></button>
+        <button class="sel-mode-btn" data-selmode="colour"><svg viewBox="0 0 22 16" width="22" height="16" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="m4.500 14.500 8.500-8.500M11.500 4.500l3 3"/><path d="M16 1v2.500M16 8v2.500M11.300 2.200l1 1M19.500 5.800H21M19.300 2.200l-1 1"/></svg><span data-pse="colour">Colour</span></button>
+        <button class="sel-mode-btn" data-selmode="object"><svg viewBox="0 0 22 16" width="22" height="16" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M11 14.500S3.500 10.500 3.500 5.800A3.800 3.800 0 0 1 11 4.300a3.800 3.800 0 0 1 7.500 1.500c0 4.700-7.500 8.700-7.500 8.700z" stroke-dasharray="3 2.400"/></svg><span data-pse="object">Object</span></button>
       </div>
-      <p style="font-size:.66rem;color:var(--muted);line-height:1.45;margin:.1rem 0 .55rem" id="sel-hint">Drag on the canvas to select a region of stitches.</p>
-      <div class="td-group-label">Selection</div>
-      <p id="sel-count" style="font-size:.7rem;font-weight:700;color:var(--accent);margin:.25rem 0 .45rem">Nothing selected</p>
-      <div id="sel-float-bar" style="display:none;margin:.2rem 0 .5rem;padding:.45rem .5rem;border:1.5px solid var(--accent);border-radius:8px;background:#fbe3e7">
-        <p style="font-size:.68rem;font-weight:700;color:var(--accent);margin:0 0 .35rem">✥ Floating — drag it on the canvas, then place it.</p>
-        <div style="display:flex;gap:.3rem">
-          <button class="sel-act-btn" id="sel-place" style="flex:1;border-color:var(--accent);color:var(--accent)">✓ Place</button>
-          <button class="sel-act-btn" id="sel-cancel" style="flex:1">✕ Cancel</button>
-        </div>
+      <p id="sel-hint" style="font-size:.66rem;color:var(--muted);line-height:1.45;margin:.1rem 0 .55rem">Drag over the stitches.</p>
+      <div id="pse-col" class="pse-box" style="display:none">
+        <label class="pse-row"><span data-pse="near">Similar colours</span><input type="range" id="sel-near" min="0" max="40" step="1" value="0"><output id="sel-near-v">0</output></label>
+        <label class="pse-row pse-sw"><span data-pse="touch">Touching only</span><span class="switch"><input type="checkbox" id="sel-touch" checked><span class="slider"></span></span></label>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.35rem;margin-bottom:.35rem">
-        <button class="sel-act-btn" id="sel-copy">⧉ Copy</button>
-        <button class="sel-act-btn" id="sel-cut">✂ Cut</button>
-        <button class="sel-act-btn" id="sel-paste">📌 Paste</button>
+      <div class="tdl-seg pse-seg" id="pse-how"><button data-how="new" class="active" data-pse="new">New</button><button data-how="add" data-pse="add">Add</button><button data-how="less" data-pse="less">Remove</button></div>
+      <p id="sel-count" style="font-size:.7rem;font-weight:700;color:var(--accent);margin:.5rem 0 .45rem">Nothing selected</p>
+      <div class="pse-rc"><input type="text" id="sel-rc" inputmode="text" autocomplete="off" placeholder="3, 10-14"><button class="sel-act-btn" id="sel-rows" data-pse="rows">Rows</button><button class="sel-act-btn" id="sel-cols" data-pse="cols">Columns</button></div>
+      <div class="td-group-label" data-pse="moves">Dragging moves</div>
+      <div class="tdl-seg pse-seg" id="pse-out"><button data-out="0" class="active" data-pse="st">Stitches</button><button data-out="1" data-pse="out">Outline only</button></div>
+      <label class="pse-row pse-sw" style="margin-top:12px"><span data-pse="lim">Keep edits inside the selection</span><span class="switch"><input type="checkbox" id="sel-limit"><span class="slider"></span></span></label>
+      <div class="td-group-label" data-pse="tr">Resize and turn</div>
+      <div class="pse-g4">
+        <button class="sel-act-btn" id="sel-rot-ccw" data-pset="rccw"><svg viewBox="0 0 24 24"><path d="M4 9.500A8.500 8.500 0 1 1 3.500 13M4 4v5.500h5.500"/></svg></button>
+        <button class="sel-act-btn" id="sel-rot-cw" data-pset="rcw"><svg viewBox="0 0 24 24"><path d="M20 9.500A8.500 8.500 0 1 0 20.500 13M20 4v5.500h-5.500"/></svg></button>
+        <button class="sel-act-btn" id="sel-flip-h" data-pset="fh"><svg viewBox="0 0 24 24"><path d="M12 3v18M9 7v10H3zM15 7v10h6z"/></svg></button>
+        <button class="sel-act-btn" id="sel-flip-v" data-pset="fv"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 9h10V3zM7 15h10v6z"/></svg></button>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.35rem">
-        <button class="sel-act-btn" id="sel-fill">🪣 Fill</button>
-        <button class="sel-act-btn" id="sel-erase">◻ Erase</button>
-        <button class="sel-act-btn" id="sel-invert">⇄ Invert</button>
-        <button class="sel-act-btn" id="sel-expand">⊕ Expand</button>
+      <div class="pse-g3">
+        <button class="sel-act-btn" id="sel-small" data-pse="small">Smaller</button>
+        <button class="sel-act-btn" id="sel-big" data-pse="big">Bigger</button>
+        <button class="sel-act-btn" id="sel-warp" data-pse="warp">Warp</button>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin-top:.35rem">
-        <button class="sel-act-btn" id="sel-contract">⊖ Contract</button>
-        <button class="sel-act-btn" id="sel-outline" title="Keep only the border ring of the selection">◌ Outline</button>
+      <p data-pse="n_tr" style="font-size:.62rem;color:var(--muted);line-height:1.4;margin:.3rem 0 0">Drag the squares to resize, the round handle to turn.</p>
+      <div class="td-group-label" data-pse="act" style="margin-top:.55rem">Selection</div>
+      <div class="pse-g3">
+        <button class="sel-act-btn" id="sel-copy" data-pse="copy">Copy</button>
+        <button class="sel-act-btn" id="sel-cut" data-pse="cut">Cut</button>
+        <button class="sel-act-btn" id="sel-paste" data-pse="paste">Paste</button>
+        <button class="sel-act-btn" id="sel-fill" data-pse="fill">Fill</button>
+        <button class="sel-act-btn" id="sel-erase" data-pse="erase">Erase</button>
+        <button class="sel-act-btn" id="sel-invert" data-pse="invert">Invert</button>
+        <button class="sel-act-btn" id="sel-expand" data-pse="grow">Grow</button>
+        <button class="sel-act-btn" id="sel-contract" data-pse="shrink">Shrink</button>
+        <button class="sel-act-btn" id="sel-outline" data-pse="ring">Edge only</button>
       </div>
-      <button class="sel-act-btn" id="sel-deselect" style="width:100%;margin-top:.35rem">✕ Deselect</button>
-      <div class="td-group-label" style="margin-top:.55rem">Transform</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:.35rem;margin-top:.3rem">
-        <button class="sel-act-btn" id="sel-rot-cw" title="Rotate 90° clockwise">↻</button>
-        <button class="sel-act-btn" id="sel-rot-ccw" title="Rotate 90° anti-clockwise">↺</button>
-        <button class="sel-act-btn" id="sel-flip-h" title="Flip horizontally">⇋</button>
-        <button class="sel-act-btn" id="sel-flip-v" title="Flip vertically">⇅</button>
-      </div>
-      <p style="font-size:.62rem;color:var(--muted);line-height:1.4;margin:.3rem 0 0">Transforms lift the selection automatically — move it if you like, then Place.</p>
-      <p style="font-size:.64rem;color:var(--muted);line-height:1.45;margin:.55rem 0 0">Drag <b>inside</b> a selection to move its stitches. Copy / Cut / Paste work across layers — cut here, switch layer, paste there. Fill uses the active palette colour.</p>
+      <div class="pse-g2"><button class="sel-act-btn" id="sel-all" data-pse="all">Select all</button><button class="sel-act-btn" id="sel-deselect" data-pse="desel">Deselect</button></div>
     </div>
 
   </div>
@@ -11560,6 +11556,7 @@ function edHiSoon(ms){ clearTimeout(_edHiTimer); _edHiTimer=setTimeout(()=>edHiP
 function render() {
   try{ edCapCanvas(); }catch(e){}
   try{ edSharpCanvas(); }catch(e){}
+  if(_clip) try{ selClipRun(); }catch(e){}
   if(!_edHiBusy) edHiPass(false);
   _edRenderBody();
 }
@@ -13070,8 +13067,19 @@ function _histSnap(label){
     lines:lines.map(l=>({...l}))
   };
 }
+// v876 "Keep edits inside": while it is on, whatever a tool changed outside the selection goes back to how it was before that step
+let _clip=null; window.selLimit=false;
+function selClipRun(){
+  const K=_clip, b=K&&undoStack[undoStack.length-1]; if(!K||b!==K.snap||K.lay!==activeLayerIdx||b.grid.length!==ROWS||grid.length!==ROWS||(b.grid[0]||[]).length!==COLS){ return; }
+  const m=K.mask; for(let r=0,i=0;r<ROWS;r++){ const g=grid[r], o=b.grid[r]; for(let c=0;c<COLS;c++,i++) if(!m[i]){ if(g[c]!==o[c]) g[c]=o[c]; const t=stitchGrid[r][c], u=b.stitchGrid[r][c]; if(t!==u&&(!Array.isArray(t)||t.length!==u.length||t.some((x,j)=>x!==u[j]))) stitchGrid[r][c]=u.slice(); } }
+  const keep=selMask; selMask=m; const inL=l=>selInside((l.x1+l.x2)/2,(l.y1+l.y2)/2), inK=k=>selInside(k.x,k.y);
+  const L=b.lines.filter(l=>!inL(l)).map(l=>({...l})).concat(lines.filter(inL)), N=b.knots.filter(k=>!inK(k)).map(k=>({...k})).concat(knots.filter(inK)); selMask=keep;
+  if(L.length!==lines.length||lines.some(l=>!inLq(l,m))) lines.splice(0,lines.length,...L); if(N.length!==knots.length) knots.splice(0,knots.length,...N);
+}
+function inLq(l,m){ const x=Math.floor((l.x1+l.x2)/2), y=Math.floor((l.y1+l.y2)/2); return !!m[y*COLS+x]; }
 function saveState(label){
   undoStack.push(_histSnap(label));
+  _clip=window.selLimit&&selMask&&selMask.length===ROWS*COLS&&activeTool!=='select'&&selCount()?{snap:undoStack[undoStack.length-1],mask:selMask.slice(),lay:activeLayerIdx}:null;
   if(undoStack.length>60)undoStack.shift();
   redoStack=[];
 }
@@ -13090,6 +13098,8 @@ function _adoptGridDims(){
   document.getElementById('rows-val') && (document.getElementById('rows-val').textContent=nr);
 }
 function doUndo(){
+  if(selPoly){ selPoly.pop(); if(!selPoly.length) selPoly=null; render(); return true; }
+  if(selFloat){ selFloatCancel(); return true; }   // v876: undo puts a lifted piece back (before, it was there twice)
   if(!undoStack.length) return false;
   const s=undoStack.pop();
   redoStack.push(Object.assign(_histSnap(s.label), {label:s.label}));
@@ -13098,6 +13108,7 @@ function doUndo(){
   return true;
 }
 function doRedo(){
+  if(selFloat) selFloatCommit();
   if(!redoStack.length) return false;
   const s=redoStack.pop();
   undoStack.push(Object.assign(_histSnap(s.label), {label:s.label}));
@@ -13262,6 +13273,7 @@ function endInteraction(e){
     bsDragCurrent=null;
     render();
   }
+  if(isDrawing&&_clip) render();
   isDrawing=false;
 }
 
@@ -13404,6 +13416,7 @@ window.plOnLangChange = function(){
 
 function setActiveTool(tool, opts){
   opts = opts || {};
+  if(tool!=='select'){ selPoly=null; if(selFloat&&tool!=='pan') selFloatCommit(); }   // v876: another tool places the piece that is still in the air
   activeTool = tool;
   document.querySelectorAll('.ct-btn').forEach(b=>b.classList.toggle('active', b.dataset.tool===tool));
   document.querySelectorAll('.td-btn[data-tool]').forEach(b=>b.classList.toggle('active', b.dataset.tool===tool));
@@ -13449,7 +13462,7 @@ function setActiveTool(tool, opts){
   const confettiPanel = document.getElementById('confetti-panel');
   if(confettiPanel) confettiPanel.style.display = tool==='confetti' ? 'block' : 'none';
   const selectPanel = document.getElementById('select-panel');
-  if(selectPanel){ selectPanel.style.display = tool==='select' ? 'block' : 'none'; if(tool==='select' && typeof selStatus==='function') selStatus(); }
+  if(selectPanel){ selectPanel.style.display = tool==='select' ? 'block' : 'none'; if(tool==='select' && typeof selStatus==='function') selStatus(); if(tool==='select'&&window.pseOn) pseOn(); }
   // Auto-open Check tab when confetti tool is selected
   if(tool==='confetti'){
     if(typeof ccSetMode==='function') ccSetMode(ccMode); // sync panel visibility (strength/extras) to current mode
@@ -13762,11 +13775,11 @@ function selClear(){
   if(typeof selStatus==='function') selStatus();
 }
 function selFloatBarSync(){
-  const bar=document.getElementById('sel-float-bar');
-  if(bar) bar.style.display=selFloat?'block':'none';
+  selStatus();   // the bar with Place and Cancel is #pse-bar
 }
 function selMaskFromFloat(){
-  const m=new Uint8Array(ROWS*COLS);
+  const m=new Uint8Array(ROWS*COLS), F=selFloat;
+  if(F&&F.area){ for(let y=0;y<F.h;y++) for(let x=0;x<F.w;x++) if(F.area[y*F.w+x]){ const r=F.offR+y, c=F.offC+x; if(r>=0&&r<ROWS&&c>=0&&c<COLS) m[r*COLS+c]=1; } return m; }
   if(selFloat) selFloat.cells.forEach(cl=>{
     const r=selFloat.offR+cl.dr, c=selFloat.offC+cl.dc;
     if(r>=0&&r<ROWS&&c>=0&&c<COLS) m[r*COLS+c]=1;
@@ -13803,7 +13816,8 @@ function selCapture(){
   }
   const em=selEmb();
   if(!cells.length&&!em.lines.length&&!em.knots.length) return null;
-  return {cells, ...selShiftEmb(em,-r0,-c0), em, w:c1-c0+1, h:r1-r0+1, offR:r0, offC:c0};
+  const w=c1-c0+1, h=r1-r0+1, area=new Uint8Array(w*h); for(let y=0;y<h;y++) for(let x=0;x<w;x++) area[y*w+x]=selMask[(y+r0)*COLS+x+c0];
+  return {cells, ...selShiftEmb(em,-r0,-c0), em, w, h, area, offR:r0, offC:c0};
 }
 // lift the current selection into a float (cut from the active layer)
 function selLift(){
@@ -13821,6 +13835,56 @@ function selLift(){
   selFloatBarSync();
   return true;
 }
+// ---- v876: resize, turn to any angle and warp. The lifted piece keeps its original stitches (F.src) and four corners (F.q,
+// relative to offC/offR); every change is worked out from the original, so going back and forth never loses anything.
+function quadMap(q){ // unit square to a four-cornered area and back; null when it is folded over or flat
+  let sg=0; for(let i=0;i<4;i++){ const a=q[i], b=q[(i+1)%4], c=q[(i+2)%4], z=Math.sign((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])); if(!z||(sg&&z!==sg)) return null; sg=z; }
+  const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q, X1=x1-x2, X2=x3-x2, Y1=y1-y2, Y2=y3-y2, sx=x0-x1+x2-x3, sy=y0-y1+y2-y3, D=X1*Y2-X2*Y1;
+  const g=(sx*Y2-X2*sy)/D, h=(X1*sy-sx*Y1)/D, a=x1-x0+g*x1, b=x3-x0+h*x3, c=x0, d=y1-y0+g*y1, e=y3-y0+h*y3, f=y0;
+  const I=[e-f*h,c*h-b,b*f-c*e,f*g-d,a-c*g,c*d-a*f,d*h-e*g,b*g-a*h,a*e-b*d];
+  return { to:(u,v)=>{ const w=g*u+h*v+1; return [(a*u+b*v+c)/w,(d*u+e*v+f)/w]; }, from:(x,y)=>{ const w=I[6]*x+I[7]*y+I[8]; return [(I[0]*x+I[1]*y+I[2])/w,(I[3]*x+I[4]*y+I[5])/w]; } };
+}
+const boxQuad=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]], quadMid=q=>[(q[0][0]+q[1][0]+q[2][0]+q[3][0])/4,(q[0][1]+q[1][1]+q[2][1]+q[3][1])/4];
+const quadFlat=q=>q[0][1]===q[1][1]&&q[1][0]===q[2][0]&&q[2][1]===q[3][1]&&q[3][0]===q[0][0]&&q.every(p=>Number.isInteger(p[0])&&Number.isInteger(p[1]));
+function selSrc(F){ if(!F.area){ F.area=new Uint8Array(F.w*F.h); F.cells.forEach(c=>{ F.area[c.dr*F.w+c.dc]=1; }); }
+  if(!F.src) F.src={cells:F.cells,lines:F.lines,knots:F.knots,area:F.area,w:F.w,h:F.h}; if(!F.q) F.q=boxQuad(0,0,F.w,F.h); return F.src; }
+function selQuad(){ const F=selFloat; if(!F) return null; selSrc(F); return F.q.map(p=>[p[0]+F.offC,p[1]+F.offR]); }
+function selShape(F,Q){ // puts the original stitches into the corners Q (chart squares); false = not possible
+  const S=selSrc(F), M=quadMap(Q); if(!M) return false;
+  const xs=Q.map(p=>p[0]), ys=Q.map(p=>p[1]), x0=Math.floor(Math.min(...xs)+1e-6), y0=Math.floor(Math.min(...ys)+1e-6), W=Math.max(1,Math.ceil(Math.max(...xs)-1e-6)-x0), H=Math.max(1,Math.ceil(Math.max(...ys)-1e-6)-y0);
+  if(W>3*Math.max(ROWS,COLS)||H>3*Math.max(ROWS,COLS)) return false;
+  F.q=Q.map(p=>[p[0]-x0,p[1]-y0]); F.offC=x0; F.offR=y0;
+  if(quadFlat(Q)&&W===S.w&&H===S.h&&Q[0][0]===x0&&Q[0][1]===y0){ Object.assign(F,{cells:S.cells,lines:S.lines,knots:S.knots,area:S.area,w:W,h:H}); return true; }
+  const at=new Int32Array(S.w*S.h).fill(-1); S.cells.forEach((c,i)=>{ at[c.dr*S.w+c.dc]=i; });
+  // every new square asks the original what lies under it (9 or 25 places) and takes the colour that covers most of it
+  const k=S.w*S.h>W*H*2.2?5:3, n=k*k, mid=n>>1, area=new Uint8Array(W*H), cells=[], hit=new Int32Array(n);
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    let inA=0, full=0; for(let j=0;j<n;j++){ const p=M.from(x0+x+(j%k+.5)/k,y0+y+((j/k|0)+.5)/k), u=Math.floor(p[0]*S.w+1e-7), v=Math.floor(p[1]*S.h+1e-7); hit[j]=-2; if(u<0||v<0||u>=S.w||v>=S.h||!S.area[v*S.w+u]) continue; inA++; hit[j]=at[v*S.w+u]; if(hit[j]>=0) full++; }
+    if(inA*2<=n) continue; area[y*W+x]=1; if(full*2<=inA) continue;
+    let b=-1, bv=0; for(let j=0;j<n;j++) if(hit[j]>=0){ const ci=S.cells[hit[j]].ci; let v=j===mid?.6:0; for(let i=0;i<n;i++) if(hit[i]>=0&&S.cells[hit[i]].ci===ci) v++; if(j!==mid&&hit[mid]>=0&&S.cells[hit[mid]].ci===ci) v+=.6; if(v>bv){ bv=v; b=hit[j]; } }
+    cells.push({dr:y,dc:x,ci:S.cells[b].ci,st:S.cells[b].st.slice()});
+  }
+  const put=(x,y,half)=>{ const p=M.to(x/S.w,y/S.h), z=half?2:1; return [Math.round((p[0]-x0)*z)/z,Math.round((p[1]-y0)*z)/z]; }, odd=(...a)=>a.some(v=>v%1);
+  const ls=[]; S.lines.forEach(l=>{
+    if(l.type==='halfstitch_tl'||l.type==='halfstitch_tr'){ const p=M.to((l.x1+.5)/S.w,(l.y1+.5)/S.h), x=Math.floor(p[0])-x0, y=Math.floor(p[1])-y0; ls.push({...l,x1:x,y1:y,x2:x+1,y2:y+1}); return; }
+    const a=put(l.x1,l.y1,odd(l.x1,l.y1)), b=put(l.x2,l.y2,odd(l.x2,l.y2)); if(a[0]!==b[0]||a[1]!==b[1]) ls.push({...l,x1:a[0],y1:a[1],x2:b[0],y2:b[1]}); });
+  Object.assign(F,{cells,area,w:W,h:H,lines:ls,knots:S.knots.map(q=>{ const a=put(q.x,q.y,true); return {...q,x:a[0],y:a[1]}; })}); return true;
+}
+// only the outline is moved or resized, the stitches stay where they are
+function selGhost(){
+  if(!selMask||!selCount()) return false; let r0=ROWS,c0=COLS,r1=-1,c1=-1;
+  for(let i=0;i<selMask.length;i++) if(selMask[i]){ const r=(i/COLS)|0, c=i%COLS; r0=Math.min(r0,r); r1=Math.max(r1,r); c0=Math.min(c0,c); c1=Math.max(c1,c); }
+  const w=c1-c0+1, h=r1-r0+1, area=new Uint8Array(w*h); for(let y=0;y<h;y++) for(let x=0;x<w;x++) area[y*w+x]=selMask[(y+r0)*COLS+x+c0];
+  selFloat={cells:[],lines:[],knots:[],area,w,h,offR:r0,offC:c0,ghost:true,pushed:false,mask0:selMask.slice()}; selMask=null; return true;
+}
+function selGhostEnd(){ if(!selFloat||!selFloat.ghost) return; const m=selMaskFromFloat(), o=selFloat.mask0; selFloat=null; _selFloatDrag=null; selMask=m; if(!selCount()) selMask=o; selStatus(); render(); }
+function selTake(){ return window.selOnlyOutline?selGhost():selLift(); }
+function selScale(f){ // a step bigger or smaller, around the middle
+  if(!selFloat&&!selTake()) return; const Q=selQuad(), m=quadMid(Q), w=Math.hypot(Q[1][0]-Q[0][0],Q[1][1]-Q[0][1]), h=Math.hypot(Q[3][0]-Q[0][0],Q[3][1]-Q[0][1]), flat=quadFlat(Q);
+  let fx=f, fy=f; if(flat){ const st=(v)=>Math.max(1,f>1?Math.max(v+1,Math.round(v*f)):Math.min(v-1,Math.round(v*f))); fx=st(w)/w; fy=st(h)/h; }
+  const N=Q.map(p=>[m[0]+(p[0]-m[0])*fx,m[1]+(p[1]-m[1])*fy]); if(flat){ const dx=Math.round(N[0][0])-N[0][0], dy=Math.round(N[0][1])-N[0][1]; N.forEach(p=>{ p[0]=Math.round(p[0]+dx); p[1]=Math.round(p[1]+dy); }); }
+  selShape(selFloat,N); if(selFloat.ghost) selGhostEnd(); else { selFloatBarSync(); render(); }
+}
 function edShown(){ return !!canvas.offsetParent && !document.querySelector('#export-panel.open,[role=dialog]:not([hidden]).open'); }
 let _prevColour=null;
 // v868: the keys people know from other drawing programs
@@ -13832,12 +13896,18 @@ document.addEventListener('keydown',e=>{
     const m=new Uint8Array(ROWS*COLS).fill(1); if(all) for(let i=0;i<m.length;i++) if(grid[(i/COLS)|0][i%COLS]===null) m[i]=0;
     selMask=m; if(!selCount()) selMask=null; selStatus(); render(); return;
   }
+  if(mod&&e.shiftKey&&k.toLowerCase()==='i'&&sel){ e.preventDefault(); if(!selFloat) selOpInvert(); return; }
   if(mod||e.altKey) return;
+  if(sel&&selPoly){
+    if(k==='Enter'){ e.preventDefault(); selPolyEnd(); return; } if(k==='Escape'){ selPoly=null; render(); return; }
+    if(k==='Backspace'||k==='Delete'){ e.preventDefault(); selPoly.pop(); if(!selPoly.length) selPoly=null; render(); return; }
+  }
+  if(sel&&e.shiftKey&&k==='V'){ selSet('out',!window.selOnlyOutline); return; }
   if(sel&&(k==='Delete'||k==='Backspace')&&(selFloat||selMask)){ e.preventDefault(); if(selFloat){ selFloat=null; _selFloatDrag=null; selFloatBarSync(); selStatus(); render(); } else selOpErase(); return; }
   if(sel&&k==='Escape'&&!selFloat&&selMask){ selClear(); render(); return; }
   if(sel&&k.indexOf('Arrow')===0&&(selFloat||selMask)){
-    e.preventDefault(); if(!selFloat&&!selLift()) return; const n=e.shiftKey?10:1;
-    selFloat.offR+=k==='ArrowDown'?n:k==='ArrowUp'?-n:0; selFloat.offC+=k==='ArrowRight'?n:k==='ArrowLeft'?-n:0; render(); return;
+    e.preventDefault(); if(!selFloat&&!selTake()) return; const n=e.shiftKey?10:1;
+    selFloat.offR+=k==='ArrowDown'?n:k==='ArrowUp'?-n:0; selFloat.offC+=k==='ArrowRight'?n:k==='ArrowLeft'?-n:0; if(selFloat.ghost) selGhostEnd(); render(); return;
   }
   if((k==='['||k===']')&&activeTool==='brush'){ const b=document.getElementById('bs-radius'); if(b){ b.value=+b.value+(k===']'?1:-1); b.dispatchEvent(new Event('input',{bubbles:true})); render(); } return; }
   if(k==='x'&&_prevColour!==null&&activePalette()[_prevColour]){ setActiveColor(_prevColour); return; }
@@ -13853,7 +13923,7 @@ document.addEventListener('keydown',e=>{
 function spaceUp(e){ if(e.type==='keyup'&&e.key!==' ') return; if(_spTool===null) return; if(e.preventDefault) e.preventDefault(); if(activeTool==='pan') activeTool=_spTool; _spTool=null; panState=null; updateCursor(); }
 document.addEventListener('keyup',spaceUp); window.addEventListener('blur',spaceUp);
 function selFloatCommit(){
-  if(!selFloat) return;
+  if(!selFloat) return; if(selFloat.ghost){ selGhostEnd(); return; }
   if(typeof lyLockedNow==='function' && lyLockedNow()){ toast('🔒 This layer is locked — unlock it or switch layer to place here'); return; }
   if(!selFloat.pushed) saveState('Paste');   // pasted floats snapshot on placement
   selFloat.cells.forEach(cl=>{
@@ -13877,17 +13947,17 @@ function selFloatCancel(){
     const b=undoStack.pop();
     if(b){ grid=b.grid; stitchGrid=b.stitchGrid; lines=b.lines; knots=b.knots; }
     selMask=selFloat.mask0||null;
-  }
+  } else if(selFloat.ghost) selMask=selFloat.mask0;
   selFloat=null; _selFloatDrag=null;
   selFloatBarSync(); selStatus(); render();
 }
-function selToClip(c){ return {cells:c.cells.map(x=>({...x, st:x.st.slice()})), lines:c.lines.map(l=>({...l})), knots:c.knots.map(k=>({...k})), w:c.w, h:c.h, brand:currentBrand, rgb:activePalette().map(x=>[x.r,x.g,x.b])}; }
+function selToClip(c){ return {cells:c.cells.map(x=>({...x, st:x.st.slice()})), lines:c.lines.map(l=>({...l})), knots:c.knots.map(k=>({...k})), w:c.w, h:c.h, area:c.area, brand:currentBrand, rgb:activePalette().map(x=>[x.r,x.g,x.b])}; }
 // the design it is pasted into may use another thread brand: every colour becomes the closest thread there
 function selFromClip(C){ const m={}, f=ci=>C.brand===currentBrand?ci:(m[ci]!==undefined?m[ci]:(m[ci]=closestPaletteIdxP(...C.rgb[ci])));
-  return {cells:C.cells.map(c=>({...c, ci:f(c.ci), st:c.st.slice()})), lines:C.lines.map(l=>({...l,ci:f(l.ci)})), knots:C.knots.map(k=>({...k,ci:f(k.ci)})), w:C.w, h:C.h}; }
+  return {cells:C.cells.map(c=>({...c, ci:f(c.ci), st:c.st.slice()})), lines:C.lines.map(l=>({...l,ci:f(l.ci)})), knots:C.knots.map(k=>({...k,ci:f(k.ci)})), w:C.w, h:C.h, area:C.area}; }
 function selOpCopy(){
-  if(!selRequire()) return;
-  const cap=selCapture();
+  if(!selFloat&&!selRequire()) return;
+  const cap=selFloat||selCapture();   // v876: also a piece that is not placed yet
   if(!cap){ toast('The selection is empty — nothing to copy'); return; }
   _selClipboard=selToClip(cap);
   toast(`⧉ Copied ${cap.cells.length} stitch${cap.cells.length!==1?'es':''}`);
@@ -13936,7 +14006,7 @@ function selStatus(){
   const el=document.getElementById('sel-count');
   if(!el) return;
   const n=selCount();
-  el.textContent=n?`${n.toLocaleString()} stitch${n!==1?'es':''} selected`:'Nothing selected';
+  el.textContent=window.selCountText?selCountText(n||(selFloat&&selFloat.area?selFloat.area.reduce((a,b)=>a+b,0):0)):'';
 }
 // pixel position → fractional cell coords (for the lasso path)
 function selCellFloatAt(e){
@@ -13983,63 +14053,104 @@ function selCommitLasso(path){
   if(any) selMask=m;
 }
 // ── input (dedicated listeners, active only for the select tool) ──
-let _selPointerDown=false, _selLastCell=null, _selJoin=null, _selBase=null;
+// v876 modes: rect, ellipse, lasso, poly (click the corners), colour (touching or all stitches of a colour), object (everything stitched that touches)
+let _selPointerDown=false, _selLastCell=null, _selJoin=null, _selBase=null, _selPend=null, _selXf=null, selPoly=null, _selHov=null;
+window.selHow='new'; window.selOnlyOutline=false; window.selNear=0; window.selTouching=true;
 function selJoinUp(){ // puts the new area together with the one that was there
-  if(_selJoin&&_selBase&&selMask) for(let i=0;i<selMask.length;i++) selMask[i]=_selJoin==='add'?(selMask[i]||_selBase[i]?1:0):(_selBase[i]&&!selMask[i]?1:0);
+  if(_selJoin&&!_selBase) _selBase=new Uint8Array(ROWS*COLS);
+  if(_selJoin&&selMask) for(let i=0;i<selMask.length;i++) selMask[i]=_selJoin==='add'?(selMask[i]||_selBase[i]?1:0):(_selBase[i]&&!selMask[i]?1:0);
   _selJoin=_selBase=null; if(selMask&&!selCount()) selMask=null;
 }
-function selPatch(cell){
-  const ci=grid[cell.r][cell.c]; if(ci===null||ci===undefined) return;
-  const m=new Uint8Array(ROWS*COLS), st=[[cell.r,cell.c]]; m[cell.r*COLS+cell.c]=1;
-  while(st.length){ const [r,c]=st.pop(); [[r+1,c],[r-1,c],[r,c+1],[r,c-1]].forEach(([y,x])=>{ if(y>=0&&x>=0&&y<ROWS&&x<COLS&&!m[y*COLS+x]&&grid[y][x]===ci){ m[y*COLS+x]=1; st.push([y,x]); } }); }
+let _selLabs={};
+function selLab(ci){ const P=activePalette(), c=P[ci], k=currentBrand+'_'+ci+'_'+c.r+'_'+c.g+'_'+c.b; if(_selLabs[k]) return _selLabs[k];
+  const f=v=>{ v/=255; return v>.04045?Math.pow((v+.055)/1.055,2.4):v/12.92; }, R=f(c.r), G=f(c.g), B=f(c.b), g=t=>t>.008856?Math.cbrt(t):7.787*t+16/116, x=g((.4124*R+.3576*G+.1805*B)/.95047), y=g(.2126*R+.7152*G+.0722*B), z=g((.0193*R+.1192*G+.9505*B)/1.08883);
+  return _selLabs[k]=[116*y-16,500*(x-y),200*(y-z)]; }
+function selPatch(cell,how,plain){ // how: 'colour' or 'object'; plain = exactly this colour, touching only (Ctrl + click)
+  const ci=grid[cell.r][cell.c]; if(ci===null||ci===undefined){ if(!_selJoin) selMask=null; _selJoin=_selBase=null; selStatus(); render(); return; }
+  const lim=plain?0:window.selNear, A=selLab(ci), ok={}, m=new Uint8Array(ROWS*COLS), all=how==='object';
+  const fit=v=>{ if(v===null||v===undefined) return false; if(all||v===ci) return true; if(!lim) return false; if(ok[v]===undefined){ const B=selLab(v); ok[v]=Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])<=lim; } return ok[v]; };
+  if(!all&&!plain&&!window.selTouching){ for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) if(fit(grid[r][c])) m[r*COLS+c]=1; }
+  else { const st=[cell.r*COLS+cell.c], N=all?[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]:[[1,0],[-1,0],[0,1],[0,-1]]; m[st[0]]=1;
+    while(st.length){ const i=st.pop(), r=(i/COLS)|0, c=i%COLS; for(const d of N){ const y=r+d[0], x=c+d[1]; if(y<0||x<0||y>=ROWS||x>=COLS||m[y*COLS+x]||!fit(grid[y][x])) continue; m[y*COLS+x]=1; st.push(y*COLS+x); } } }
   selMask=m; selJoinUp(); selStatus(); render();
 }
-function selFloatHit(cell){
-  if(!selFloat) return false;
-  if(!selFloat.cells.length||selFloat.lines.length||selFloat.knots.length){ const y=cell.r-selFloat.offR, x=cell.c-selFloat.offC; return y>=0&&x>=0&&y<selFloat.h&&x<selFloat.w; }
-  return selFloat.cells.some(cl=>selFloat.offR+cl.dr===cell.r && selFloat.offC+cl.dc===cell.c);
+function selPolyEnd(){ const p=selPoly; selPoly=null; _selHov=null; if(p){ _selJoin=p.how||null; _selBase=p.was||null; } if(p&&p.length>2){ const old=selMask; selMask=null; selCommitLasso(p); if(selMask) selJoinUp(); else selMask=old; } _selJoin=_selBase=null; selStatus(); render(); }
+function selRowsCols(txt,cols){ // "3, 10-14", counted from 1
+  const m=new Uint8Array(ROWS*COLS), max=cols?COLS:ROWS; let any=0;
+  String(txt).split(/[,;\s]+/).forEach(t=>{ const q=t.match(/^(\d+)(?:[-–](\d+))?$/); if(!q) return; let a=+q[1], b=+(q[2]||q[1]); if(a>b) [a,b]=[b,a]; for(let k=Math.max(1,a);k<=Math.min(max,b);k++){ any=1; for(let j=0;j<(cols?ROWS:COLS);j++) m[cols?j*COLS+k-1:(k-1)*COLS+j]=1; } });
+  if(!any) return false; if(selFloat) selFloatCommit(); _selJoin=window.selHow==='new'?null:window.selHow; _selBase=_selJoin&&selMask?selMask.slice():null; selMask=m; selJoinUp(); selStatus(); render(); return true;
 }
+function selFloatHit(cell){
+  const F=selFloat; if(!F) return false; const y=cell.r-F.offR, x=cell.c-F.offC; if(y<0||x<0||y>=F.h||x>=F.w) return false;
+  return !F.area||!!F.area[y*F.w+x]||!F.cells.length;
+}
+// where a pointer really is, in squares; not held inside the chart (handles can be dragged past the edge)
+function selFree(e){ const f=selCellFloatAt(e); return [f.c,f.r]; }
+function selPx(){ return COLS/canvas.getBoundingClientRect().width; }   // squares per screen pixel
+function selBox(){ // the corners the handles sit on
+  if(selFloat) return selQuad(); if(!selMask) return null;
+  if(selMask._b===undefined||selMask._n!==selMask.length){ let r0=ROWS,c0=COLS,r1=-1,c1=-1; for(let i=0;i<selMask.length;i++) if(selMask[i]){ const r=(i/COLS)|0, c=i%COLS; if(r<r0)r0=r; if(r>r1)r1=r; if(c<c0)c0=c; if(c>c1)c1=c; } return r1<0?null:boxQuad(c0,r0,c1-c0+1,r1-r0+1); }
+}
+// handles of a box: 0-3 corners, 4-7 sides, 8 turn. Small boxes only get corners and the turn handle.
+function quadHandles(q,px,warp){
+  const mid=quadMid(q), out=(p,d)=>{ const x=p[0]-mid[0], y=p[1]-mid[1], l=Math.hypot(x,y)||1; return [p[0]+x/l*d*px,p[1]+y/l*d*px]; }, H=q.map(p=>out(p,warp?0:3)), len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])/px;
+  for(let i=0;i<4;i++){ const a=q[i], b=q[(i+1)%4]; H.push(!warp&&len(a,b)>=46?[(a[0]+b[0])/2,(a[1]+b[1])/2]:null); }
+  if(!warp){ const t=[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2], x=q[1][0]-q[0][0], y=q[1][1]-q[0][1], l=Math.hypot(x,y)||1, s=(t[0]-mid[0])*y-(t[1]-mid[1])*x>=0?1:-1; H.push([t[0]+s*y/l*26*px,t[1]-s*x/l*26*px,t]); } else H.push(null);
+  return H;
+}
+function quadHit(q,e,warp){ const p=selFree(e), px=selPx(), R=(e.touches?20:9)*px, H=quadHandles(q,px,warp); let b=-1, bd=R; [8,0,1,2,3,4,5,6,7].forEach(i=>{ if(!H[i]) return; const d=Math.hypot(H[i][0]-p[0],H[i][1]-p[1]); if(d<bd){ bd=d; b=i; } }); return b; }
+function quadDrag(D,e){ // D = {i, q, p, warp}: the new corners for the pointer position
+  const Q=D.q, p=selFree(e), m=quadMid(Q);
+  if(D.i===8){ let a=Math.atan2(p[1]-m[1],p[0]-m[0])-Math.atan2(D.p[1]-m[1],D.p[0]-m[0]), b=Math.atan2(Q[1][1]-Q[0][1],Q[1][0]-Q[0][0]), full=a+b; const s=Math.PI/12, q=Math.PI/2;
+    if(e.shiftKey) full=Math.round(full/s)*s; else if(Math.abs(full-Math.round(full/q)*q)<.03) full=Math.round(full/q)*q; a=full-b; const c=Math.cos(a), n=Math.sin(a);
+    let N=Q.map(t=>[m[0]+(t[0]-m[0])*c-(t[1]-m[1])*n,m[1]+(t[0]-m[0])*n+(t[1]-m[1])*c]); if(Math.abs(full-Math.round(full/q)*q)<1e-6){ const dx=Math.round(N[0][0])-N[0][0], dy=Math.round(N[0][1])-N[0][1]; N=N.map(t=>[t[0]+dx,t[1]+dy].map(v=>Math.abs(v-Math.round(v))<1e-6?Math.round(v):v)); } return N; }
+  if(D.warp&&D.i<4){ const N=Q.map(t=>t.slice()); N[D.i]=[Math.round(p[0]*2)/2,Math.round(p[1]*2)/2]; return quadMap(N)?N:null; }
+  const L=Math.hypot(Q[1][0]-Q[0][0],Q[1][1]-Q[0][1])||1, U=[(Q[1][0]-Q[0][0])/L,(Q[1][1]-Q[0][1])/L], V=[-U[1],U[0]], flat=quadFlat(Q);
+  const g=D.i<4?Q[D.i]:[(Q[D.i-4][0]+Q[(D.i-3)%4][0])/2,(Q[D.i-4][1]+Q[(D.i-3)%4][1])/2], o=e.altKey?m:D.i<4?Q[(D.i+2)%4]:[(Q[(D.i-2)%4][0]+Q[(D.i-1)%4][0])/2,(Q[(D.i-2)%4][1]+Q[(D.i-1)%4][1])/2];
+  let t=[p[0]-D.p[0]+g[0],p[1]-D.p[1]+g[1]]; if(flat) t=t.map(Math.round);
+  const d=(a,w)=>(a[0]-o[0])*w[0]+(a[1]-o[1])*w[1], gu=d(g,U), gv=d(g,V); let su=D.i===4||D.i===6||Math.abs(gu)<1e-6?1:d(t,U)/gu, sv=D.i===5||D.i===7||Math.abs(gv)<1e-6?1:d(t,V)/gv;
+  if(e.shiftKey&&D.i<4) su=sv=Math.max(su,sv); su=Math.max(su,1/Math.max(1,Math.abs(gu))); sv=Math.max(sv,1/Math.max(1,Math.abs(gv)));
+  return Q.map(c=>{ const a=d(c,U)*su, b=d(c,V)*sv, n=[o[0]+U[0]*a+V[0]*b,o[1]+U[1]*a+V[1]*b]; return flat?n.map(Math.round):n; });
+}
+function selGrab(cell){ _selPointerDown=true; _selFloatDrag={grabR:cell.r-selFloat.offR, grabC:cell.c-selFloat.offC, r0:selFloat.offR, c0:selFloat.offC}; }
+function selOneTouch(e){ return e.touches&&e.touches.length>1; }
 function selPointerDown(e){
-  if(activeTool!=='select') return;
+  if(activeTool!=='select'||selOneTouch(e)||e.button>0) return;
   e.preventDefault();
-  const cell=selCellAt(e);
+  const cell=selCellAt(e), b=selPoly?null:selBox(), h=b?quadHit(b,e,selFloat&&selFloat.warp):-1;
+  if(h>=0){ if(!selFloat&&!selTake()) return; _selXf={i:h,q:selQuad(),p:selFree(e),warp:!!selFloat.warp}; _selPointerDown=true; render(); return; }
   // floating selection: drag it, or click elsewhere to place it
-  if(selFloat){
-    if(selFloatHit(cell)){
-      _selPointerDown=true;
-      _selFloatDrag={grabR:cell.r-selFloat.offR, grabC:cell.c-selFloat.offC};
-      return;
-    }
-    selFloatCommit();
-    return;
+  if(selFloat){ if(selFloatHit(cell)) selGrab(cell); else selFloatCommit(); return; }
+  // v868: Shift adds to the selection, Alt takes away (or the buttons in the panel); Ctrl or Cmd + click = the patch of one colour, with Shift it is taken away
+  const pick=(e.ctrlKey||e.metaKey)&&!e.touches; _selJoin=pick?(e.shiftKey?'less':'add'):!selMask&&!e.touches&&(e.shiftKey||e.altKey)?null:e.shiftKey?'add':e.altKey?'less':window.selHow==='new'?null:window.selHow; _selBase=_selJoin&&selMask?selMask.slice():null;
+  if(pick){ selPatch(cell,'colour',true); return; }
+  if(selMode==='poly'){
+    const f=selCellFloatAt(e), p={c:Math.round(f.c),r:Math.round(f.r)}, px=selPx();
+    if(selPoly){ const a=selPoly[0]; if(selPoly.length>2&&Math.hypot(a.c-f.c,a.r-f.r)<(e.touches?18:10)*px+.3){ selPolyEnd(); return; } const z=selPoly[selPoly.length-1]; if(z.c!==p.c||z.r!==p.r) selPoly.push(p); } else selPoly=[p];
+    if(selPoly.length===1){ selPoly.how=_selJoin; selPoly.was=_selBase; } render(); return;
   }
-  // v868: Ctrl or Cmd + click = the patch of one colour under the mouse; Shift adds to the selection, Alt takes away
-  _selJoin=e.shiftKey?'add':e.altKey?'less':null; _selBase=_selJoin&&selMask?selMask.slice():null;
-  if((e.ctrlKey||e.metaKey)&&!e.touches){ selPatch(cell); return; }
-  // drag INSIDE an existing selection lifts it into a float
-  if(!_selJoin && selMask && selMask[cell.r*COLS+cell.c]){
-    if(selLift()){
-      _selPointerDown=true;
-      _selFloatDrag={grabR:cell.r-selFloat.offR, grabC:cell.c-selFloat.offC};
-      render();
-    }
-    return;
-  }
+  // a press inside the selection: a drag moves it, a plain click chooses again
+  if(!_selJoin && selMask && selMask[cell.r*COLS+cell.c]){ _selPointerDown=true; _selPend=cell; return; }
+  if(selMode==='colour'||selMode==='object'){ selPatch(cell,selMode); return; }
   _selPointerDown=true;
-  if(selMode==='lasso'){
-    selDrag={ lasso:[selCellFloatAt(e)] };
-  }else{
-    selDrag={ a:cell, b:cell };
-    _selLastCell=cell.r+'_'+cell.c;
-  }
+  if(selMode==='lasso') selDrag={ lasso:[selCellFloatAt(e)] };
+  else { selDrag={ a:cell, b:cell, o:cell }; _selLastCell=cell.r+'_'+cell.c; }
   render();
 }
 function selPointerMove(e){
-  if(activeTool!=='select' || !_selPointerDown) return;
+  if(activeTool!=='select') return;
+  if(!_selPointerDown){
+    if(selPoly){ const f=selCellFloatAt(e); _selHov={c:Math.round(f.c),r:Math.round(f.r)}; render(); return; }
+    const b=selBox(), h=b?quadHit(b,e,selFloat&&selFloat.warp):-1, c=selCellAt(e), in_=selFloat?selFloatHit(c):selMask&&selMask[c.r*COLS+c.c];
+    const cur=h===8?'grab':h>=0?(selFloat&&selFloat.warp?'move':quadCursor(b,h)):in_?'move':'crosshair'; if(!e.touches&&canvas.style.cursor!==cur&&!(window.pfnOn&&pfnOn())) canvas.style.cursor=cur; return;
+  }
   e.preventDefault();
+  const cell=selCellAt(e);
+  if(_selXf){ const q=quadDrag(_selXf,e); if(q&&selFloat&&selShape(selFloat,q)) render(); return; }
+  if(_selPend){ if(cell.r===_selPend.r&&cell.c===_selPend.c) return; const from=_selPend; _selPend=null; if(!selTake()){ _selPointerDown=false; return; } selGrab(from); }
   if(_selFloatDrag && selFloat){
-    const cell=selCellAt(e);
-    const nr=cell.r-_selFloatDrag.grabR, nc=cell.c-_selFloatDrag.grabC;
+    const f=selCellFloatAt(e), D=_selFloatDrag; let nr=Math.floor(f.r)-D.grabR, nc=Math.floor(f.c)-D.grabC;
+    if(e.shiftKey){ if(Math.abs(nr-D.r0)>Math.abs(nc-D.c0)) nc=D.c0; else nr=D.r0; }   // straight across or straight down
     if(nr!==selFloat.offR || nc!==selFloat.offC){ selFloat.offR=nr; selFloat.offC=nc; render(); }
     return;
   }
@@ -14047,31 +14158,31 @@ function selPointerMove(e){
   if(selDrag.lasso){
     const f=selCellFloatAt(e);
     const last=selDrag.lasso[selDrag.lasso.length-1];
-    if(Math.abs(f.c-last.c)>0.25 || Math.abs(f.r-last.r)>0.25){
-      selDrag.lasso.push(f);
-      render();
-    }
+    if(Math.abs(f.c-last.c)>0.25 || Math.abs(f.r-last.r)>0.25){ selDrag.lasso.push(f); render(); }
   }else{
-    const cell=selCellAt(e);
-    const key=cell.r+'_'+cell.c;
-    if(key!==_selLastCell){ _selLastCell=key; selDrag.b=cell; render(); }
+    const key=cell.r+'_'+cell.c+(e.shiftKey?'s':'')+(e.altKey?'a':''); if(key===_selLastCell) return; _selLastCell=key;
+    const o=selDrag.o; let dr=cell.r-o.r, dc=cell.c-o.c; selDrag.mv=1;
+    if(!_selJoin&&e.shiftKey){ const n=Math.max(Math.abs(dr),Math.abs(dc)); dr=dr<0?-n:n; dc=dc<0?-n:n; }   // square or circle
+    const K=(r,c)=>({r:Math.max(0,Math.min(ROWS-1,r)),c:Math.max(0,Math.min(COLS-1,c))}); selDrag.b=K(o.r+dr,o.c+dc); selDrag.a=!_selJoin&&e.altKey?K(o.r-dr,o.c-dc):o; render();   // Alt = from the middle
   }
 }
+function quadCursor(q,h){ const m=quadMid(q), p=h<4?q[h]:[(q[h-4][0]+q[(h-3)%4][0])/2,(q[h-4][1]+q[(h-3)%4][1])/2], a=(Math.atan2(p[1]-m[1],p[0]-m[0])*180/Math.PI+360)%180; if(h<4) return (a<90)===(p[0]>m[0]===p[1]>m[1])&&a<90?'nwse-resize':'nesw-resize'; return a<30||a>150?'ew-resize':a>60&&a<120?'ns-resize':a<90?'nwse-resize':'nesw-resize'; }
 function selPointerUp(e){
   if(activeTool!=='select' || !_selPointerDown) return;
   _selPointerDown=false;
-  if(_selFloatDrag){ _selFloatDrag=null; return; }  // float stays until placed
+  if(_selXf||_selFloatDrag){ _selXf=null; _selFloatDrag=null; if(selFloat&&selFloat.ghost) selGhostEnd(); else selFloatBarSync(); return; }  // float stays until placed
+  if(_selPend){ const c=_selPend; _selPend=null; if(selMode==='colour'||selMode==='object') selPatch(c,selMode); return; }
   if(!selDrag) return;
-  if(selDrag.lasso){
-    selCommitLasso(selDrag.lasso);
-  }else{
-    selCommitRect(selDrag.a, selDrag.b, selMode==='ellipse');
-  }
+  const old=selMask; 
+  if(selDrag.lasso){ selMask=null; selCommitLasso(selDrag.lasso); if(!selMask){ selMask=_selJoin?old:null; _selJoin=null; } }
+  else if(!selDrag.mv&&!_selJoin&&old) selMask=null;   // a click beside the selection: nothing selected
+  else selCommitRect(selDrag.a, selDrag.b, selMode==='ellipse');
   selJoinUp();
   selDrag=null;
   selStatus();
   render();
 }
+canvas.addEventListener('dblclick',()=>{ if(activeTool==='select'&&selPoly) selPolyEnd(); });
 canvas.addEventListener('mousedown', selPointerDown);
 canvas.addEventListener('mousemove', selPointerMove);
 document.addEventListener('mouseup', selPointerUp);
@@ -14079,8 +14190,23 @@ canvas.addEventListener('touchstart', selPointerDown, {passive:false});
 canvas.addEventListener('touchmove', selPointerMove, {passive:false});
 document.addEventListener('touchend', selPointerUp);
 // ── overlay ──
+function selAnts(m,colour){ // white line with dashes, always the same thickness on screen
+  const k=window._edSharpK||1, W=COLS; ctx.beginPath();
+  for(let r=0,i=0;r<ROWS;r++) for(let c=0;c<W;c++,i++){ if(!m[i]) continue; const x=c*CELL, y=r*CELL;
+    if(r===0||!m[i-W]){ ctx.moveTo(x,y); ctx.lineTo(x+CELL,y); } if(r===ROWS-1||!m[i+W]){ ctx.moveTo(x,y+CELL); ctx.lineTo(x+CELL,y+CELL); }
+    if(c===0||!m[i-1]){ ctx.moveTo(x,y); ctx.lineTo(x,y+CELL); } if(c===W-1||!m[i+1]){ ctx.moveTo(x+CELL,y); ctx.lineTo(x+CELL,y+CELL); } }
+  ctx.setLineDash([]); ctx.lineWidth=2.6*k; ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.stroke(); ctx.lineWidth=1.4*k; ctx.strokeStyle=colour; if(CELL/k>=7) ctx.setLineDash([5*k,4*k]); ctx.stroke(); ctx.setLineDash([]);
+}
+function quadDraw(q,warp,colour){ // the box with its handles (selection and shapes)
+  const k=window._edSharpK||1, px=k/CELL, H=quadHandles(q,px,warp), P=(p)=>[p[0]*CELL,p[1]*CELL]; ctx.save(); ctx.setLineDash([]);
+  if(!quadFlat(q)||warp){ ctx.beginPath(); q.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](...P(p))); ctx.closePath(); ctx.lineWidth=1.2*k; ctx.strokeStyle=colour; ctx.stroke(); }
+  if(H[8]){ ctx.beginPath(); ctx.moveTo(...P(H[8][2])); ctx.lineTo(...P(H[8])); ctx.lineWidth=1.2*k; ctx.strokeStyle=colour; ctx.stroke(); }
+  H.forEach((h,i)=>{ if(!h) return; const [x,y]=P(h), s=(i<4?4.5:3.6)*k; ctx.beginPath(); if(i===8||warp) ctx.arc(x,y,5.5*k,0,7); else ctx.rect(x-s,y-s,2*s,2*s); ctx.fillStyle='#fff'; ctx.fill(); ctx.lineWidth=1.6*k; ctx.strokeStyle=colour; ctx.stroke(); });
+  ctx.restore();
+}
 function drawSelectionOverlay(){
-  if(activeTool!=='select' && !selFloat) return; // a float stays visible on any tool
+  if(window.pseBar) pseBar();
+  if(activeTool!=='select' && !selFloat){ if(window.selLimit&&selMask){ ctx.save(); selAnts(selMask,'rgba(30,90,200,.95)'); ctx.restore(); } return; } // a float stays visible on any tool
   ctx.save();
   // floating stitches ride above everything, with a soft shadow
   if(selFloat){
@@ -14097,48 +14223,15 @@ function drawSelectionOverlay(){
     if(em.lines.length) drawBackstitches(ctx,CELL,em.lines);
     if(em.knots.length) drawKnots(ctx,CELL,em.knots);
     ctx.restore();
-    // ants around the float footprint
-    const fm=selMaskFromFloat();
-    const seg=[];
-    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-      if(!fm[r*COLS+c]) continue;
-      const x=c*CELL, y=r*CELL;
-      if(r===0      || !fm[(r-1)*COLS+c]) seg.push([x,y,x+CELL,y]);
-      if(r===ROWS-1 || !fm[(r+1)*COLS+c]) seg.push([x,y+CELL,x+CELL,y+CELL]);
-      if(c===0      || !fm[r*COLS+c-1])   seg.push([x,y,x,y+CELL]);
-      if(c===COLS-1 || !fm[r*COLS+c+1])   seg.push([x+CELL,y,x+CELL,y+CELL]);
-    }
-    ctx.lineWidth=1.6;
-    ctx.strokeStyle='rgba(255,255,255,.95)'; ctx.setLineDash([]);
-    ctx.beginPath(); seg.forEach(([x1,y1,x2,y2])=>{ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);}); ctx.stroke();
-    ctx.strokeStyle='rgba(200,60,30,.95)'; ctx.setLineDash([5,5]);
-    ctx.beginPath(); seg.forEach(([x1,y1,x2,y2])=>{ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);}); ctx.stroke();
-    ctx.setLineDash([]);
+    selAnts(selMaskFromFloat(),'rgba(200,60,30,.95)');
   }
-  // committed mask boundary — white base + dark dashes ("marching ants")
-  if(selMask){
-    const seg=[];
-    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-      if(!selMask[r*COLS+c]) continue;
-      const x=c*CELL, y=r*CELL;
-      if(r===0      || !selMask[(r-1)*COLS+c]) seg.push([x,y,x+CELL,y]);
-      if(r===ROWS-1 || !selMask[(r+1)*COLS+c]) seg.push([x,y+CELL,x+CELL,y+CELL]);
-      if(c===0      || !selMask[r*COLS+c-1])   seg.push([x,y,x,y+CELL]);
-      if(c===COLS-1 || !selMask[r*COLS+c+1])   seg.push([x+CELL,y,x+CELL,y+CELL]);
-    }
-    const draw=(colour,dash,off)=>{
-      ctx.strokeStyle=colour; ctx.lineWidth=1.6;
-      ctx.setLineDash(dash); ctx.lineDashOffset=off;
-      ctx.beginPath();
-      seg.forEach(([x1,y1,x2,y2])=>{ ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); });
-      ctx.stroke();
-    };
-    draw('rgba(255,255,255,.95)',[],0);
-    draw('rgba(30,90,200,.95)',[5,5],0);
-  }
+  if(selMask) selAnts(selMask,'rgba(30,90,200,.95)');
+  if(activeTool==='select'&&!selDrag&&!(window.pfnOn&&pfnOn())){ const b=selBox(); if(b) quadDraw(b,selFloat&&selFloat.warp,selFloat&&!selFloat.ghost?'#c83c1e':'#1e5ac8'); }
+  if(selPoly){ const k=window._edSharpK||1, P=_selHov?selPoly.concat([_selHov]):selPoly; ctx.lineWidth=1.8*k; ctx.strokeStyle='#fff'; for(const dash of [[],[5*k,4*k]]){ ctx.setLineDash(dash); ctx.beginPath(); P.forEach((p,i)=>ctx[i?'lineTo':'moveTo'](p.c*CELL,p.r*CELL)); ctx.stroke(); ctx.strokeStyle='rgba(30,90,200,.95)'; }
+    ctx.setLineDash([]); selPoly.forEach((p,i)=>{ ctx.beginPath(); ctx.arc(p.c*CELL,p.r*CELL,(i?3.5:5.5)*k,0,7); ctx.fillStyle=i?'#1e5ac8':'#fff'; ctx.fill(); ctx.strokeStyle='#1e5ac8'; ctx.stroke(); }); }
   // in-progress drag preview
   if(selDrag){
-    ctx.strokeStyle='rgba(30,90,200,.9)'; ctx.lineWidth=1.4; ctx.setLineDash([5,4]);
+    const _k=window._edSharpK||1; ctx.strokeStyle='rgba(30,90,200,.9)'; ctx.lineWidth=1.8*_k; ctx.setLineDash([5*_k,4*_k]);
     if(selDrag.lasso){
       const p=selDrag.lasso;
       if(p.length>1){
@@ -14165,6 +14258,7 @@ function selRequire(){
   return true;
 }
 function selOpFill(){
+  if(selFloat) selFloatCommit();
   if(!selRequire()) return;
   if(typeof lyBlockIfLocked==='function' && lyLockedNow()){ toast('🔒 This layer is locked'); return; }
   if(activeColor===null || activeColor===undefined){ toast('Pick a colour first'); return; }
@@ -14176,6 +14270,7 @@ function selOpFill(){
   toast('🪣 Selection filled');
 }
 function selOpErase(){
+  if(selFloat) selFloatCommit();
   if(!selRequire()) return;
   if(typeof lyBlockIfLocked==='function' && lyLockedNow()){ toast('🔒 This layer is locked'); return; }
   saveState('Erase selection');
@@ -14187,11 +14282,13 @@ function selOpErase(){
   toast('◻ Selection erased');
 }
 function selOpInvert(){
+  if(selFloat) selFloatCommit();
   if(!selMask){ selMask=new Uint8Array(ROWS*COLS).fill(1); }
   else for(let i=0;i<selMask.length;i++) selMask[i]=selMask[i]?0:1;
   render(); selStatus();
 }
 function selOpExpand(){
+  if(selFloat) selFloatCommit();
   if(!selRequire()) return;
   const m=new Uint8Array(selMask);
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
@@ -14205,6 +14302,7 @@ function selOpExpand(){
   selMask=m; render(); selStatus();
 }
 function selOpContract(){
+  if(selFloat) selFloatCommit();
   if(!selRequire()) return;
   const m=new Uint8Array(selMask);
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
@@ -14222,9 +14320,9 @@ function selOpContract(){
 function selTransform(kind){
   if(!selFloat){
     if(!selMask || !selCount()){ toast('Select something first'); return; }
-    if(!selLift()) return;
+    if(!selTake()) return;
   }
-  const F=selFloat, w=F.w, h=F.h;
+  const F=selFloat, S=selSrc(F), w=S.w, h=S.h, Q=selQuad();
   const CW={tl:'tr',tr:'br',br:'bl',bl:'tl'}, CCW={tl:'bl',bl:'br',br:'tr',tr:'tl'},
         FH={tl:'tr',tr:'tl',bl:'br',br:'bl'}, FV={tl:'bl',bl:'tl',tr:'br',br:'tr'};
   const M=kind==='cw'?CW:kind==='ccw'?CCW:kind==='fliph'?FH:FV;
@@ -14232,27 +14330,20 @@ function selTransform(kind){
     const m=t.match(/^(half|quarter|three_quarter|petite)_(tl|tr|bl|br)$/);
     return m ? m[1]+'_'+M[m[2]] : t;
   };
-  F.cells.forEach(cl=>{
-    let {dr,dc}=cl;
-    if(kind==='cw'){ const t=dr; dr=dc; dc=h-1-t; }
-    else if(kind==='ccw'){ const t=dr; dr=w-1-dc; dc=t; }
-    else if(kind==='fliph'){ dc=w-1-dc; }
-    else { dr=h-1-dr; }
-    cl.dr=dr; cl.dc=dc;
-    cl.st=cl.st.map(mapType);
-  });
+  const turn=kind==='cw'||kind==='ccw', W=turn?h:w, H=turn?w:h, sq=(r,c)=>kind==='cw'?[c,h-1-r]:kind==='ccw'?[w-1-c,r]:kind==='fliph'?[r,w-1-c]:[h-1-r,c];
   const pt=(x,y)=>kind==='cw'?[h-y,x]:kind==='ccw'?[y,w-x]:kind==='fliph'?[w-x,y]:[x,h-y];
-  F.lines.forEach(l=>{ const a=pt(l.x1,l.y1), b=pt(l.x2,l.y2); [l.x1,l.y1]=a; [l.x2,l.y2]=b;
-    if(l.type==='halfstitch_tl'||l.type==='halfstitch_tr'){ l.type=l.type==='halfstitch_tl'?'halfstitch_tr':'halfstitch_tl'; l.x1=Math.min(a[0],b[0]); l.x2=l.x1+1; l.y1=Math.min(a[1],b[1]); l.y2=l.y1+1; } });
-  F.knots.forEach(k=>{ [k.x,k.y]=pt(k.x,k.y); });
-  if(kind==='cw'||kind==='ccw'){ F.w=h; F.h=w; }
-  F.offR=Math.max(0, Math.min(ROWS-F.h, F.offR));
-  F.offC=Math.max(0, Math.min(COLS-F.w, F.offC));
-  selFloatBarSync();
-  render();
+  const area=new Uint8Array(W*H); for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(S.area[y*w+x]){ const [a,b]=sq(y,x); area[a*W+b]=1; }
+  F.src={ w:W, h:H, area, cells:S.cells.map(cl=>{ const [dr,dc]=sq(cl.dr,cl.dc); return {...cl,dr,dc,st:cl.st.map(mapType)}; }),
+    lines:S.lines.map(l0=>{ const l={...l0}, a=pt(l.x1,l.y1), b=pt(l.x2,l.y2); [l.x1,l.y1]=a; [l.x2,l.y2]=b;
+      if(l.type==='halfstitch_tl'||l.type==='halfstitch_tr'){ l.type=l.type==='halfstitch_tl'?'halfstitch_tr':'halfstitch_tl'; l.x1=Math.min(a[0],b[0]); l.x2=l.x1+1; l.y1=Math.min(a[1],b[1]); l.y2=l.y1+1; } return l; }),
+    knots:S.knots.map(k=>{ const a=pt(k.x,k.y); return {...k,x:a[0],y:a[1]}; }) };
+  // around the middle; the half square lost by rounding is given back at the next turn, so four turns end where they began
+  const z=F.turned||[0,0], mid=quadMid(Q), m=[mid[0]-z[0],mid[1]-z[1]], go=p=>{ const x=p[0]-mid[0], y=p[1]-mid[1], n=kind==='cw'?[-y,x]:kind==='ccw'?[y,-x]:kind==='fliph'?[-x,y]:[x,-y]; return [n[0]+m[0],n[1]+m[1]]; }, o={cw:[3,0,1,2],ccw:[1,2,3,0],fliph:[1,0,3,2],flipv:[3,2,1,0]}[kind];
+  let N=o.map(i=>go(Q[i])); const f=v=>Math.ceil(v-.5-1e-9), d=quadFlat(Q)?[f(N[0][0])-N[0][0],f(N[0][1])-N[0][1]]:[0,0]; F.turned=d; N=N.map(p=>[p[0]+d[0],p[1]+d[1]]);
+  F.q=null; selShape(F,N); if(F.ghost) selGhostEnd(); else { selFloatBarSync(); render(); }
 }
 function selOpOutline(){
-  if(selFloat){ toast('Place the floating selection first'); return; }
+  if(selFloat) selFloatCommit();
   if(!selRequire()) return;
   const m=new Uint8Array(selMask);
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
@@ -14267,22 +14358,10 @@ function selOpOutline(){
 }
 // ── panel wiring ──
 (function(){
-  document.querySelectorAll('.sel-mode-btn').forEach(b=>{
-    b.addEventListener('click',()=>{
-      selMode=b.dataset.selmode;
-      document.querySelectorAll('.sel-mode-btn').forEach(x=>x.classList.toggle('active', x===b));
-      const hint=document.getElementById('sel-hint');
-      if(hint) hint.textContent = selMode==='lasso'
-        ? 'Draw freely around the stitches you want — the shape closes automatically when you let go.'
-        : 'Drag on the canvas to select a region of stitches.';
-    });
-  });
   const wire=(id,fn)=>document.getElementById(id)?.addEventListener('click',fn);
   wire('sel-copy', selOpCopy);
   wire('sel-cut', selOpCut);
   wire('sel-paste', selOpPaste);
-  wire('sel-place', selFloatCommit);
-  wire('sel-cancel', selFloatCancel);
   wire('sel-outline', selOpOutline);
   wire('sel-rot-cw', ()=>selTransform('cw'));
   wire('sel-rot-ccw', ()=>selTransform('ccw'));
@@ -15467,6 +15546,7 @@ function pjExplicitSave(){
   if(ok && typeof toast==='function') toast('Saved to this browser');
 }
 function saveToBrowser(){
+  if(selFloat) selFloatCommit();   // v876: the lifted stitches belong in the save
   const name=document.getElementById('pattern-name').value||'pattern';
   if(typeof lySyncActive==='function') lySyncActive();
   const payload={name,brand:currentBrand,cols:COLS,rows:ROWS,grid,stitchGrid,knots,lines,workingPalette:[...workingPalette],settings:pjCollectSettings(),version:3,savedAt:Date.now()};
@@ -15561,6 +15641,7 @@ let _autosaveRunning=false;
 async function autosaveTick(force){
   if(_autosaveRunning) return;
   if(!document.body.classList.contains('app-mode')) return;
+  if(selFloat&&!force&&!document.hidden) return;   // v876: wait until the lifted piece is placed (leaving the page places and saves it)
   if(typeof pjIsDirty!=='function' || (!force && !pjIsDirty())) return;
   // Ensure the design array is fully loaded from IndexedDB before any save, so a
   // read-modify-write can never persist an incomplete list. (pjSaveAll also
@@ -15578,7 +15659,7 @@ setInterval(()=>autosaveTick(false), 4000);
 // Leaving the tab is the moment work is most likely to be lost, and on mobile
 // it is often the only signal before the page is discarded.
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) autosaveTick(false); });
-window.addEventListener('pagehide', ()=>autosaveTick(false));
+window.addEventListener('pagehide', ()=>{ if(selFloat) selFloatCommit(); autosaveTick(false); });
 window.addEventListener('blur', ()=>autosaveTick(false));
 
 // Warn before the tab is closed/refreshed with unsaved editor changes
@@ -15650,6 +15731,7 @@ function expSymbolFor(orderIdx){ return xpSymbolAt(orderIdx); }
 
 let _expRestorePalette=false, _expRestoreDock=false;
 function expOpen(){
+  if(selFloat) selFloatCommit();
   // Desktop/tablet: collapse the docked right panel, restore it on close.
   // Mobile (v373 #6/#2): open as a centered modal over a dimmed backdrop and
   // leave the palette + other panels exactly as they were.
@@ -17268,6 +17350,7 @@ document.addEventListener('keydown',e=>{
     if(e.key==='Enter'){ e.preventDefault(); selFloatCommit(); return; }   // not also a click on the button that still has the focus (it turned the piece once more)
   }
   if(e.ctrlKey||e.metaKey||e.altKey) return; // plain-key tool shortcuts only
+  if(e.key==='f'&&activeTool==='select'&&selMask){ selOpFill(); return; }
   const map={d:'draw',e:'erase',f:'fill',p:'eyedrop',k:'knot',b:'brush',g:'halfback',l:'longstitch',q:'halfstitch_tl',w:'halfstitch_tr',h:'pan',v:'select'};
   if(map[e.key]){ setActiveTool(map[e.key]); }
 });
@@ -47878,6 +47961,108 @@ body:is(#_#_#_,.pdd-on) #pdd-pick h4 .sb{margin-left:auto;margin-right:6px}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(init,0); }); else setTimeout(init,0);
 })();
 </script>
+<style id="pse-style">
+/* v876: selection panel and the small bar on the chart (Place, Cancel). Works on computers, phones and in the app. */
+#select-panel .pse-row{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--px-ink,var(--ts-ink,inherit));margin:8px 0}
+#select-panel .pse-row>input[type=range]{flex:1;min-width:60px}
+#select-panel .pse-row output{width:20px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+#select-panel .pse-sw{justify-content:space-between;cursor:pointer}
+#select-panel .pse-sw .switch{flex:none}
+#select-panel :is(.pse-g2,.pse-g3,.pse-g4){display:grid;gap:8px;margin-top:8px;grid-template-columns:1fr 1fr 1fr}
+#select-panel .pse-g2{grid-template-columns:1fr 1fr}
+#select-panel .pse-g4{grid-template-columns:repeat(4,1fr)}
+#select-panel .sel-act-btn{min-width:0;padding-left:4px!important;padding-right:4px!important}
+#select-panel .sel-act-btn svg{width:18px!important;height:18px!important;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+#select-panel #sel-warp.active{color:var(--px-ac,var(--ts-acc,#8B1A2B))!important;background:var(--px-sf,var(--ts-soft,#fbe3e7))!important}
+#select-panel .pse-rc{display:flex;gap:8px;align-items:stretch}
+#select-panel .pse-rc input{flex:1;min-width:0;border:1px solid var(--px-ln,var(--ts-line,#e5dfe0));border-radius:9px;padding:0 10px;min-height:34px;background:var(--px-tl,var(--ts-card,#fafafa));color:var(--px-ink,var(--ts-ink,inherit));font:500 .8rem var(--px-f,inherit);box-sizing:border-box}
+#select-panel .pse-rc .sel-act-btn{padding:0 10px!important;flex:none}
+body.pps-on #select-panel .pse-rc input{min-height:44px;font-size:16px}
+body:not(.pps-on):not(.pdd-on) #select-panel .pse-seg{display:flex;gap:4px}
+body:not(.pps-on):not(.pdd-on) #select-panel .pse-seg button{flex:1;padding:.4rem;border:1.5px solid #efe0e2;border-radius:7px;background:#fafafa;font:600 .72rem inherit;cursor:pointer}
+body:not(.pps-on):not(.pdd-on) #select-panel .pse-seg button.active{border-color:var(--accent);color:var(--accent);background:#fbe3e7}
+#pse-bar{display:none;position:fixed;z-index:880;align-items:center;gap:6px;padding:5px;border-radius:14px;background:#fff;color:#1d1d1f;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 8px 26px rgba(0,0,0,.2);font:500 13px/1 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;white-space:nowrap;max-width:calc(100vw - 16px);box-sizing:border-box}
+#pse-bar.show{display:flex}
+#pse-bar span{padding:0 6px 0 9px;color:#6e6e73;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+#pse-bar button{height:32px;padding:0 13px;border:0;border-radius:10px;background:#ececee;color:#1d1d1f;font-family:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer}
+#pse-bar button.go{background:#8B1A2B;color:#fff}
+#pse-bar.touch button{height:40px;padding:0 17px;font-size:14px}
+body.dark #pse-bar{background:#2c2c2e;color:#f2f2f4;box-shadow:0 0 0 1px rgba(255,255,255,.09),0 8px 26px rgba(0,0,0,.5)}
+body.dark #pse-bar span{color:#a8a8ad}
+body.dark #pse-bar button{background:#3f3f42;color:#f2f2f4}
+body.dark #pse-bar button.go{background:#a8344a;color:#fff}
+body:not(.app-mode) #pse-bar{display:none!important}
+body:is(#_#_#_#_,.app-mode) #tools-drawer #select-panel .tdl-seg#pse-how{margin-top:12px!important}
+body:is(#_#_#_#_,.app-mode) #tools-drawer #select-panel #sel-count{margin-top:12px!important}
+</style>
+<script id="pse-src">
+(function(){
+  /* v876: selection panel, the small bar on the chart (selection and shapes), 8 languages */
+  var S={"en":{"with":"Select with","rect":"Rectangle","ellipse":"Ellipse","lasso":"Lasso","poly":"Polygon","colour":"Colour","object":"Object","h_rect":"Drag over the stitches.","h_ellipse":"Drag over the stitches.","h_lasso":"Draw around the stitches. The shape closes when you let go.","h_poly":"Tap each corner, then the first one again to close the shape.","h_colour":"Tap a colour to select it.","h_object":"Tap stitches to select everything they touch.","keys":"Shift keeps it even, Alt starts from the middle.","near":"Similar colours","touch":"Touching only","new":"New","add":"Add","less":"Remove","none":"Nothing selected","count":"{n} stitches selected","rows":"Rows","cols":"Columns","rc_bad":"Write numbers, for example 3 or 10-14","moves":"Dragging moves","st":"Stitches","out":"Outline only","lim":"Keep edits inside the selection","limn":"Editing inside the selection","stop":"Stop","tr":"Resize and turn","rcw":"Turn right","rccw":"Turn left","fh":"Flip left to right","fv":"Flip top to bottom","small":"Smaller","big":"Bigger","warp":"Warp","n_tr":"Drag the squares to resize, the round handle to turn. Warp lets you drag each corner.","act":"Selection","copy":"Copy","cut":"Cut","paste":"Paste","fill":"Fill","erase":"Erase","invert":"Invert","grow":"Grow","shrink":"Shrink","ring":"Edge only","all":"Select all","desel":"Deselect","place":"Place","cancel":"Cancel"},"fr":{"with":"Sélectionner avec","rect":"Rectangle","ellipse":"Ellipse","lasso":"Lasso","poly":"Polygone","colour":"Couleur","object":"Objet","h_rect":"Faites glisser sur les points.","h_ellipse":"Faites glisser sur les points.","h_lasso":"Dessinez autour des points. La forme se ferme quand vous relâchez.","h_poly":"Touchez chaque angle, puis de nouveau le premier pour fermer.","h_colour":"Touchez une couleur pour la sélectionner.","h_object":"Touchez des points pour sélectionner tout ce qui s’y rattache.","keys":"Maj garde des côtés égaux, Alt part du centre.","near":"Couleurs proches","touch":"Points voisins seulement","new":"Nouveau","add":"Ajouter","less":"Retirer","none":"Rien de sélectionné","count":"{n} points sélectionnés","rows":"Lignes","cols":"Colonnes","rc_bad":"Écrivez des numéros, par exemple 3 ou 10-14","moves":"Glisser déplace","st":"Les points","out":"Le contour","lim":"Modifier seulement dans la sélection","limn":"Modification dans la sélection","stop":"Arrêter","tr":"Taille et rotation","rcw":"Tourner à droite","rccw":"Tourner à gauche","fh":"Retourner gauche-droite","fv":"Retourner haut-bas","small":"Réduire","big":"Agrandir","warp":"Déformer","n_tr":"Tirez les carrés pour la taille, la poignée ronde pour tourner. Déformer permet de tirer chaque angle.","act":"Sélection","copy":"Copier","cut":"Couper","paste":"Coller","fill":"Remplir","erase":"Effacer","invert":"Inverser","grow":"Étendre","shrink":"Rétrécir","ring":"Bord seul","all":"Tout","desel":"Désélectionner","place":"Placer","cancel":"Annuler"},"de":{"with":"Auswählen mit","rect":"Rechteck","ellipse":"Ellipse","lasso":"Lasso","poly":"Vieleck","colour":"Farbe","object":"Objekt","h_rect":"Ziehe über die Stiche.","h_ellipse":"Ziehe über die Stiche.","h_lasso":"Zeichne um die Stiche herum. Die Form schließt sich beim Loslassen.","h_poly":"Tippe jede Ecke an und zum Schließen noch einmal die erste.","h_colour":"Tippe auf eine Farbe, um sie auszuwählen.","h_object":"Tippe auf Stiche, um alles Zusammenhängende auszuwählen.","keys":"Umschalt hält gleiche Seiten, Alt beginnt in der Mitte.","near":"Ähnliche Farben","touch":"Nur zusammenhängend","new":"Neu","add":"Dazu","less":"Weg","none":"Nichts ausgewählt","count":"{n} Stiche ausgewählt","rows":"Reihen","cols":"Spalten","rc_bad":"Schreibe Zahlen, zum Beispiel 3 oder 10-14","moves":"Ziehen bewegt","st":"Stiche","out":"Nur Umriss","lim":"Nur in der Auswahl bearbeiten","limn":"Bearbeitung in der Auswahl","stop":"Beenden","tr":"Größe und Drehung","rcw":"Rechts drehen","rccw":"Links drehen","fh":"Links-rechts spiegeln","fv":"Oben-unten spiegeln","small":"Kleiner","big":"Größer","warp":"Verzerren","n_tr":"Quadrate ziehen für die Größe, runden Griff zum Drehen. Verzerren bewegt jede Ecke einzeln.","act":"Auswahl","copy":"Kopieren","cut":"Schneiden","paste":"Einfügen","fill":"Füllen","erase":"Löschen","invert":"Umkehren","grow":"Erweitern","shrink":"Verengen","ring":"Nur Rand","all":"Alles","desel":"Aufheben","place":"Ablegen","cancel":"Abbrechen"},"nl":{"with":"Selecteren met","rect":"Rechthoek","ellipse":"Ellips","lasso":"Lasso","poly":"Veelhoek","colour":"Kleur","object":"Object","h_rect":"Sleep over de steken.","h_ellipse":"Sleep over de steken.","h_lasso":"Teken om de steken heen. De vorm sluit als je loslaat.","h_poly":"Tik op elke hoek en daarna weer op de eerste om te sluiten.","h_colour":"Tik op een kleur om die te selecteren.","h_object":"Tik op steken om alles wat vastzit te selecteren.","keys":"Shift houdt de zijden gelijk, Alt begint in het midden.","near":"Gelijke kleuren","touch":"Alleen aangrenzend","new":"Nieuw","add":"Erbij","less":"Eraf","none":"Niets geselecteerd","count":"{n} steken geselecteerd","rows":"Rijen","cols":"Kolommen","rc_bad":"Schrijf cijfers, bijvoorbeeld 3 of 10-14","moves":"Slepen verplaatst","st":"Steken","out":"Alleen omtrek","lim":"Alleen binnen de selectie bewerken","limn":"Bewerken binnen de selectie","stop":"Stoppen","tr":"Formaat en draaien","rcw":"Rechtsom draaien","rccw":"Linksom draaien","fh":"Links-rechts spiegelen","fv":"Boven-onder spiegelen","small":"Kleiner","big":"Groter","warp":"Vervormen","n_tr":"Sleep de vierkantjes voor het formaat, de ronde greep om te draaien. Vervormen verplaatst elke hoek apart.","act":"Selectie","copy":"Kopiëren","cut":"Knippen","paste":"Plakken","fill":"Vullen","erase":"Wissen","invert":"Omkeren","grow":"Uitbreiden","shrink":"Inkrimpen","ring":"Alleen rand","all":"Alles","desel":"Deselecteren","place":"Plaatsen","cancel":"Annuleren"},"ru":{"with":"Способ выделения","rect":"Прямоугольник","ellipse":"Эллипс","lasso":"Лассо","poly":"Многоугольник","colour":"Цвет","object":"Объект","h_rect":"Проведите по стежкам.","h_ellipse":"Проведите по стежкам.","h_lasso":"Обведите стежки. Контур замкнётся, когда отпустите.","h_poly":"Нажмите на каждый угол, затем снова на первый.","h_colour":"Нажмите на цвет, чтобы выделить его.","h_object":"Нажмите на стежки, чтобы выделить всё, что с ними соединено.","keys":"Shift: равные стороны, Alt: от центра.","near":"Похожие цвета","touch":"Только соседние","new":"Новое","add":"Добавить","less":"Убрать","none":"Ничего не выделено","count":"Выделено стежков: {n}","rows":"Ряды","cols":"Столбцы","rc_bad":"Введите номера, например 3 или 10-14","moves":"Перетаскивание двигает","st":"Стежки","out":"Только контур","lim":"Менять только внутри выделения","limn":"Правка внутри выделения","stop":"Выключить","tr":"Размер и поворот","rcw":"Повернуть вправо","rccw":"Повернуть влево","fh":"Отразить слева направо","fv":"Отразить сверху вниз","small":"Меньше","big":"Больше","warp":"Искривить","n_tr":"Квадраты меняют размер, круглая ручка поворачивает. «Искривить» двигает каждый угол отдельно.","act":"Выделение","copy":"Копия","cut":"Вырезать","paste":"Вставить","fill":"Залить","erase":"Стереть","invert":"Обратить","grow":"Расширить","shrink":"Сузить","ring":"Только край","all":"Выделить всё","desel":"Снять","place":"Поставить","cancel":"Отмена"},"uk":{"with":"Спосіб виділення","rect":"Прямокутник","ellipse":"Еліпс","lasso":"Ласо","poly":"Багатокутник","colour":"Колір","object":"Об’єкт","h_rect":"Проведіть по стібках.","h_ellipse":"Проведіть по стібках.","h_lasso":"Обведіть стібки. Контур замкнеться, коли відпустите.","h_poly":"Натисніть на кожен кут, потім знову на перший.","h_colour":"Натисніть на колір, щоб виділити його.","h_object":"Натисніть на стібки, щоб виділити все, що з ними з’єднано.","keys":"Shift: рівні сторони, Alt: від центру.","near":"Схожі кольори","touch":"Лише сусідні","new":"Нове","add":"Додати","less":"Прибрати","none":"Нічого не виділено","count":"Виділено стібків: {n}","rows":"Ряди","cols":"Стовпці","rc_bad":"Введіть номери, наприклад 3 або 10-14","moves":"Перетягування рухає","st":"Стібки","out":"Лише контур","lim":"Змінювати лише всередині виділення","limn":"Правка всередині виділення","stop":"Вимкнути","tr":"Розмір і поворот","rcw":"Повернути праворуч","rccw":"Повернути ліворуч","fh":"Віддзеркалити зліва направо","fv":"Віддзеркалити згори вниз","small":"Менше","big":"Більше","warp":"Викривити","n_tr":"Квадрати змінюють розмір, кругла ручка повертає. «Викривити» рухає кожен кут окремо.","act":"Виділення","copy":"Копія","cut":"Вирізати","paste":"Вставити","fill":"Залити","erase":"Стерти","invert":"Обернути","grow":"Розширити","shrink":"Звузити","ring":"Лише край","all":"Виділити все","desel":"Зняти","place":"Поставити","cancel":"Скасувати"},"es":{"with":"Seleccionar con","rect":"Rectángulo","ellipse":"Elipse","lasso":"Lazo","poly":"Polígono","colour":"Color","object":"Objeto","h_rect":"Arrastra sobre las puntadas.","h_ellipse":"Arrastra sobre las puntadas.","h_lasso":"Dibuja alrededor de las puntadas. La forma se cierra al soltar.","h_poly":"Toca cada esquina y otra vez la primera para cerrar.","h_colour":"Toca un color para seleccionarlo.","h_object":"Toca unas puntadas para seleccionar todo lo que esté unido.","keys":"Mayús mantiene lados iguales, Alt empieza en el centro.","near":"Colores parecidos","touch":"Solo contiguas","new":"Nueva","add":"Añadir","less":"Quitar","none":"Nada seleccionado","count":"{n} puntadas seleccionadas","rows":"Filas","cols":"Columnas","rc_bad":"Escribe números, por ejemplo 3 o 10-14","moves":"Al arrastrar se mueven","st":"Puntadas","out":"Solo contorno","lim":"Editar solo dentro de la selección","limn":"Editando dentro de la selección","stop":"Parar","tr":"Tamaño y giro","rcw":"Girar a la derecha","rccw":"Girar a la izquierda","fh":"Voltear izquierda-derecha","fv":"Voltear arriba-abajo","small":"Reducir","big":"Ampliar","warp":"Deformar","n_tr":"Arrastra los cuadrados para el tamaño y el círculo para girar. Deformar mueve cada esquina por separado.","act":"Selección","copy":"Copiar","cut":"Cortar","paste":"Pegar","fill":"Rellenar","erase":"Borrar","invert":"Invertir","grow":"Ampliar","shrink":"Encoger","ring":"Solo borde","all":"Todo","desel":"Deseleccionar","place":"Colocar","cancel":"Cancelar"},"it":{"with":"Seleziona con","rect":"Rettangolo","ellipse":"Ellisse","lasso":"Lazo","poly":"Poligono","colour":"Colore","object":"Oggetto","h_rect":"Trascina sui punti.","h_ellipse":"Trascina sui punti.","h_lasso":"Disegna attorno ai punti. La forma si chiude quando lasci.","h_poly":"Tocca ogni angolo e di nuovo il primo per chiudere.","h_colour":"Tocca un colore per selezionarlo.","h_object":"Tocca dei punti per selezionare tutto ciò che è unito.","keys":"Maiusc mantiene i lati uguali, Alt parte dal centro.","near":"Colori simili","touch":"Solo vicini","new":"Nuova","add":"Aggiungi","less":"Togli","none":"Niente selezionato","count":"{n} punti selezionati","rows":"Righe","cols":"Colonne","rc_bad":"Scrivi dei numeri, per esempio 3 o 10-14","moves":"Trascinando sposti","st":"Punti","out":"Solo contorno","lim":"Modifica solo nella selezione","limn":"Modifica nella selezione","stop":"Ferma","tr":"Dimensione e rotazione","rcw":"Ruota a destra","rccw":"Ruota a sinistra","fh":"Rifletti sinistra-destra","fv":"Rifletti alto-basso","small":"Riduci","big":"Ingrandisci","warp":"Deforma","n_tr":"Trascina i quadratini per la dimensione, il cerchio per ruotare. Deforma muove ogni angolo da solo.","act":"Selezione","copy":"Copia","cut":"Taglia","paste":"Incolla","fill":"Riempi","erase":"Cancella","invert":"Inverti","grow":"Espandi","shrink":"Restringi","ring":"Solo bordo","all":"Tutto","desel":"Deseleziona","place":"Posiziona","cancel":"Annulla"}}, $=function(i){ return document.getElementById(i); };
+  function lang(){ var l='en'; try{ l=String(localStorage.getItem('pl_lang')||document.documentElement.lang||'en').slice(0,2); }catch(e){} return S[l]?l:'en'; }
+  function tx(k,v){ var s=S[lang()][k]||S.en[k]||k; if(v) for(var i in v) s=s.replace('{'+i+'}',v[i]); return s; }
+  window.pseT=tx;
+  var mine='rect', fine=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+  function keep(){ try{ localStorage.setItem('ptly_sel',JSON.stringify({m:mine,o:!!window.selOnlyOutline,l:!!window.selLimit,n:window.selNear|0,t:!!window.selTouching})); }catch(e){} }
+  function hint(){ var h=$('sel-hint'), t=tx('h_'+mine); if(fine&&(mine==='rect'||mine==='ellipse')) t+=' '+tx('keys'); if(h&&h.textContent!==t) h.textContent=t; }
+  function sync(){
+    document.querySelectorAll('.sel-mode-btn').forEach(function(b){ b.classList.toggle('active',b.dataset.selmode===mine); });
+    document.querySelectorAll('#pse-how button').forEach(function(b){ b.classList.toggle('active',b.dataset.how===window.selHow); });
+    document.querySelectorAll('#pse-out button').forEach(function(b){ b.classList.toggle('active',(b.dataset.out==='1')===!!window.selOnlyOutline); });
+    $('sel-limit').checked=!!window.selLimit; $('sel-touch').checked=!!window.selTouching; $('sel-near').value=window.selNear; $('sel-near-v').textContent=window.selNear; $('pse-col').style.display=mine==='colour'?'':'none'; hint();
+  }
+  window.selSet=function(k,v){ if(k==='out') window.selOnlyOutline=v; else if(k==='limit') window.selLimit=v; else if(k==='how') window.selHow=v; keep(); sync(); render(); };
+  window.pseOn=function(){ selMode=mine; };   // the Selection tool was picked: back to the way of selecting used last (Finish works with a box)
+  function texts(){
+    document.querySelectorAll('[data-pse]').forEach(function(e){ var t=tx(e.dataset.pse); if(e.firstElementChild){ var n=e.lastChild; if(n.nodeType===3) n.nodeValue=t; else e.appendChild(document.createTextNode(t)); } else e.textContent=t; });
+    document.querySelectorAll('[data-pset]').forEach(function(e){ e.title=tx(e.dataset.pset); e.setAttribute('aria-label',e.title); });
+    $('sel-near').setAttribute('aria-label',tx('near')); $('sel-rc').setAttribute('aria-label',tx('rows')+', '+tx('cols')); hint(); selStatus(); texts.l=lang(); barKey='';
+  }
+  window.selCountText=function(n){ return n?tx('count',{n:n.toLocaleString()}):tx('none'); };
+  // the small bar on the chart
+  var bar, barKey='';
+  function place(){
+    if(!bar||!bar.classList.contains('show')) return; var w=$('canvas-area').getBoundingClientRect(), b=bar.getBoundingClientRect(), x, y, dock=$('pdd-dock'), lo=w.bottom-10;
+    if(barKey.charAt(0)==='f'){ var q=barQuad(); if(!q) return; var r=canvas.getBoundingClientRect(), s=r.width/COLS, xs=q.map(function(p){return p[0];}), ys=q.map(function(p){return p[1];}); x=r.left+(Math.min.apply(0,xs)+Math.max.apply(0,xs))/2*s-b.width/2; y=r.top+Math.max.apply(0,ys)*s+16; }
+    else { x=w.left+(w.width-b.width)/2; y=w.top+34; }
+    if(dock){ var d=dock.getBoundingClientRect(); if(d.width>d.height&&d.width&&d.top>w.top+w.height/2) lo=d.top-10; }
+    bar.style.left=Math.round(Math.max(w.left+8,Math.min(w.right-b.width-8,x)))+'px'; bar.style.top=Math.round(Math.max(w.top+30,Math.min(lo-b.height,y)))+'px';
+  }
+  function barQuad(){ return selFloat&&!selFloat.ghost?selQuad():window.shapeQuad?shapeQuad():null; }
+  window.pseBar=function(){
+    if(!bar) return; var F=selFloat&&!selFloat.ghost, sh=!F&&window.shapeQuad&&shapeQuad(), lim=!F&&!sh&&window.selLimit&&selMask&&activeTool!=='select'&&activeTool!=='shape', q=sh||F&&selQuad();
+    var z=q?Math.round(Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]))+' × '+Math.round(Math.hypot(q[3][0]-q[0][0],q[3][1]-q[0][1])):'', key=q?'f'+(sh?'s':'')+z:lim?'l':'';
+    if(key!==barKey){ barKey=key; bar.classList.toggle('show',!!key); bar.classList.toggle('touch',!fine);
+      if(key) bar.innerHTML=q?'<span>'+z+'</span><button id="sel-cancel">'+tx('cancel')+'</button><button class="go" id="sel-place">'+tx('place')+'</button>':'<span>'+tx('limn')+'</span><button id="pse-stop">'+tx('stop')+'</button>'; }
+    place();
+  };
+  function init(){
+    try{ var o=JSON.parse(localStorage.getItem('ptly_sel')||'{}'); if(/^(rect|ellipse|lasso|poly|colour|object)$/.test(o.m)) mine=o.m; window.selOnlyOutline=!!o.o; window.selLimit=!!o.l; window.selNear=Math.min(40,o.n|0); window.selTouching=o.t!==false; }catch(e){}
+    bar=document.createElement('div'); bar.id='pse-bar'; document.body.appendChild(bar);
+    ['mousedown','touchstart','pointerdown'].forEach(function(n){ bar.addEventListener(n,function(e){ e.stopPropagation(); }); });
+    bar.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; b.blur(); var sh=!selFloat&&window.shapeQuad&&shapeQuad();
+      if(b.id==='sel-place'){ if(sh) commitShape(); else selFloatCommit(); } else if(b.id==='sel-cancel'){ if(sh) cancelShape(); else selFloatCancel(); } else selSet('limit',false); });
+    addEventListener('scroll',place,true); addEventListener('resize',place);
+    document.querySelectorAll('.sel-mode-btn').forEach(function(b){ b.addEventListener('click',function(){ selPoly=null; selMode=mine=b.dataset.selmode; keep(); sync(); render(); }); });
+    $('pse-how').onclick=function(e){ var b=e.target.closest('button'); if(b) selSet('how',b.dataset.how); };
+    $('pse-out').onclick=function(e){ var b=e.target.closest('button'); if(b){ if(selFloat) selFloatCommit(); selSet('out',b.dataset.out==='1'); } };
+    $('sel-limit').onchange=function(){ selSet('limit',this.checked); };
+    $('sel-touch').onchange=function(){ window.selTouching=this.checked; keep(); };
+    $('sel-near').oninput=function(){ window.selNear=+this.value; $('sel-near-v').textContent=this.value; keep(); };
+    $('sel-rows').onclick=function(){ if(!selRowsCols($('sel-rc').value,false)) toast(tx('rc_bad')); };
+    $('sel-cols').onclick=function(){ if(!selRowsCols($('sel-rc').value,true)) toast(tx('rc_bad')); };
+    $('sel-rc').onkeydown=function(e){ e.stopPropagation(); if(e.key==='Enter') $('sel-rows').click(); };
+    $('sel-big').onclick=function(){ need(function(){ selScale(1.1); }); }; $('sel-small').onclick=function(){ need(function(){ selScale(1/1.1); }); };
+    $('sel-warp').onclick=function(){ need(function(){ if(!selFloat&&!selLift()) return; selSrc(selFloat); selFloat.warp=!selFloat.warp; render(); }); };
+    $('sel-all').onclick=function(){ if(selFloat) selFloatCommit(); selMask=new Uint8Array(ROWS*COLS).fill(1); selStatus(); render(); };
+    texts(); sync();
+    if(typeof window.plApplyLang==='function'){ var al=window.plApplyLang; window.plApplyLang=function(){ var v=al.apply(this,arguments); if(texts.l!==lang()) texts(); return v; }; }
+    var ss=window.selStatus; window.selStatus=function(){ ss(); var w=$('sel-warp'); if(w) w.classList.toggle('active',!!(selFloat&&selFloat.warp)); };
+  }
+  function need(f){ if(!selFloat&&(!selMask||!selCount())){ toast(tx('none')); return; } f(); selStatus(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
 <style id="pfn-style">
 /* v840: Finish panel of the computer editor (rail button "Finish"). Colours come from the --px-* set of the panel. */
 body:not(.pdd-on) #pfn{display:none!important}
@@ -48197,6 +48382,7 @@ body.pfn-free #pdr-rail [data-g=finish]::after{content:"Plus";font-size:.56rem;f
   }
   function unlock(){ badge(); if(!shown()||!lock) return false; if(lockSet()) return false; enter(); return true; }
   function enter(){ mode='pick'; picLoad(COLS,ROWS); start(); adjEnd(); }
+  window.pfnOn=function(){ return on; };
   window.pfnPlusNow=unlock;   // called when a subscription has just started (plusCheckNow)
   // true colours: every square filled, so shading can be judged from far away
   var oc=null;

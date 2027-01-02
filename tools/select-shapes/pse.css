@@ -1,0 +1,32 @@
+/* v876: selection panel and the small bar on the chart (Place, Cancel). Works on computers, phones and in the app. */
+#select-panel .pse-row{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--px-ink,var(--ts-ink,inherit));margin:8px 0}
+#select-panel .pse-row>input[type=range]{flex:1;min-width:60px}
+#select-panel .pse-row output{width:20px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+#select-panel .pse-sw{justify-content:space-between;cursor:pointer}
+#select-panel .pse-sw .switch{flex:none}
+#select-panel :is(.pse-g2,.pse-g3,.pse-g4){display:grid;gap:8px;margin-top:8px;grid-template-columns:1fr 1fr 1fr}
+#select-panel .pse-g2{grid-template-columns:1fr 1fr}
+#select-panel .pse-g4{grid-template-columns:repeat(4,1fr)}
+#select-panel .sel-act-btn{min-width:0;padding-left:4px!important;padding-right:4px!important}
+#select-panel .sel-act-btn svg{width:18px!important;height:18px!important;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+#select-panel #sel-warp.active{color:var(--px-ac,var(--ts-acc,#8B1A2B))!important;background:var(--px-sf,var(--ts-soft,#fbe3e7))!important}
+#select-panel .pse-rc{display:flex;gap:8px;align-items:stretch}
+#select-panel .pse-rc input{flex:1;min-width:0;border:1px solid var(--px-ln,var(--ts-line,#e5dfe0));border-radius:9px;padding:0 10px;min-height:34px;background:var(--px-tl,var(--ts-card,#fafafa));color:var(--px-ink,var(--ts-ink,inherit));font:500 .8rem var(--px-f,inherit);box-sizing:border-box}
+#select-panel .pse-rc .sel-act-btn{padding:0 10px!important;flex:none}
+body.pps-on #select-panel .pse-rc input{min-height:44px;font-size:16px}
+body:not(.pps-on):not(.pdd-on) #select-panel .pse-seg{display:flex;gap:4px}
+body:not(.pps-on):not(.pdd-on) #select-panel .pse-seg button{flex:1;padding:.4rem;border:1.5px solid #efe0e2;border-radius:7px;background:#fafafa;font:600 .72rem inherit;cursor:pointer}
+body:not(.pps-on):not(.pdd-on) #select-panel .pse-seg button.active{border-color:var(--accent);color:var(--accent);background:#fbe3e7}
+#pse-bar{display:none;position:fixed;z-index:880;align-items:center;gap:6px;padding:5px;border-radius:14px;background:#fff;color:#1d1d1f;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 8px 26px rgba(0,0,0,.2);font:500 13px/1 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;white-space:nowrap;max-width:calc(100vw - 16px);box-sizing:border-box}
+#pse-bar.show{display:flex}
+#pse-bar span{padding:0 6px 0 9px;color:#6e6e73;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+#pse-bar button{height:32px;padding:0 13px;border:0;border-radius:10px;background:#ececee;color:#1d1d1f;font-family:inherit;font-size:13px;font-weight:600;line-height:1;cursor:pointer}
+#pse-bar button.go{background:#8B1A2B;color:#fff}
+#pse-bar.touch button{height:40px;padding:0 17px;font-size:14px}
+body.dark #pse-bar{background:#2c2c2e;color:#f2f2f4;box-shadow:0 0 0 1px rgba(255,255,255,.09),0 8px 26px rgba(0,0,0,.5)}
+body.dark #pse-bar span{color:#a8a8ad}
+body.dark #pse-bar button{background:#3f3f42;color:#f2f2f4}
+body.dark #pse-bar button.go{background:#a8344a;color:#fff}
+body:not(.app-mode) #pse-bar{display:none!important}
+body:is(#_#_#_#_,.app-mode) #tools-drawer #select-panel .tdl-seg#pse-how{margin-top:12px!important}
+body:is(#_#_#_#_,.app-mode) #tools-drawer #select-panel #sel-count{margin-top:12px!important}

@@ -47,6 +47,7 @@
   }
   function unlock(){ badge(); if(!shown()||!lock) return false; if(lockSet()) return false; enter(); return true; }
   function enter(){ mode='pick'; picLoad(COLS,ROWS); start(); adjEnd(); }
+  window.pfnOn=function(){ return on; };
   window.pfnPlusNow=unlock;   // called when a subscription has just started (plusCheckNow)
   // true colours: every square filled, so shading can be judged from far away
   var oc=null;
