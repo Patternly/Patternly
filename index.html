@@ -6273,7 +6273,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v867';
+window.PATTERNLY_BUILD='v868';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -12715,6 +12715,7 @@ function buildPalette() {
 }
 
 function setActiveColor(ci) {
+  if(ci!==activeColorIdx&&activeColorIdx!=null) _prevColour=activeColorIdx;
   activeColorIdx=ci;
   activeColor=ci;
   buildPalette();
@@ -13112,8 +13113,19 @@ function isHalfStitch(t){ return t==='halfstitch_tl'||t==='halfstitch_tr'; }
 
 // v837: a fast mouse or finger skips squares between two events, which left gaps in the line. Free-hand tools now walk
 // the way from the last point to the new one (one step per square) and draw the picture once at the end.
-let _mvLast=null, _erWait=false;
+let _mvLast=null, _erWait=false, _shLine=null;
+// v868: Shift held when the stroke starts = a straight line (level, upright or 45 degrees), redrawn from the start as the mouse moves
+function shiftLine(e){
+  const B=_shLine, box=canvas.getBoundingClientRect(), one=box.width/COLS, dx=e.clientX-B.x, dy=e.clientY-B.y, a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*Math.PI/4;
+  let n=Math.round(Math.max(Math.abs(Math.cos(a))>0.1?Math.abs(dx):0,Math.abs(Math.sin(a))>0.1?Math.abs(dy):0)/one); const sx=Math.sign(Math.round(Math.cos(a)*2)), sy=Math.sign(Math.round(Math.sin(a)*2));
+  n=Math.min(n,Math.max(ROWS,COLS)); if(n===B.n&&a===B.a) return; B.n=n; B.a=a;
+  const b=B.snap; if(b){ grid.forEach((r,i)=>{ for(let c=0;c<r.length;c++) r[c]=b.grid[i][c]; }); stitchGrid.forEach((r,i)=>{ for(let c=0;c<r.length;c++) r[c]=b.stitchGrid[i][c].slice(); }); lines.splice(0,lines.length,...b.lines.map(l=>({...l}))); knots.splice(0,knots.length,...b.knots.map(k=>({...k}))); }
+  const draw=render; render=function(){};
+  try{ for(let i=0;i<=n;i++) moveStep({clientX:B.x+sx*i*one,clientY:B.y+sy*i*one,target:e.target}); } finally{ render=draw; }
+  render();
+}
 function moveInteraction(e){
+  if(_shLine&&isDrawing){ shiftLine(e); return; }
   const L=_mvLast, free=isDrawing && (activeTool==='draw'||activeTool==='erase'||activeTool==='brush'||activeTool==='confetti'||isHalfStitch(activeTool)||acMaskActive());
   _mvLast=free?{x:e.clientX,y:e.clientY}:null;
   if(free && L){
@@ -13268,8 +13280,11 @@ canvas.addEventListener('mousedown',e=>{
     panState={startX:e.clientX,startY:e.clientY,scrollLeft:canvasArea.scrollLeft,scrollTop:canvasArea.scrollTop};
     return;
   }
+  // v868: Alt + click picks the colour under the mouse without leaving the tool
+  if(e.altKey&&['draw','brush','fill','erase','knot','halfback','longstitch'].includes(activeTool)){ const q=cellAt(e), ci=q?lyCellAt(q.r,q.c)[0]:null; if(ci!==null&&ci!==undefined) setActiveColor(ci); return; }
   if(lyBlockIfLocked()) return;
   startInteraction(e);
+  _shLine=null; if(e.shiftKey&&isDrawing&&['draw','brush','erase'].includes(activeTool)){ const q=cellAt(e), b=canvas.getBoundingClientRect(), one=b.width/COLS; if(q) _shLine={x:b.left+(q.c+.5)*one,y:b.top+(q.r+.5)*one,snap:_erWait?null:undoStack[undoStack.length-1]}; }
 });
 canvas.addEventListener('mousemove',e=>{
   if(activeTool==='pan' && panState){
@@ -13279,7 +13294,7 @@ canvas.addEventListener('mousemove',e=>{
   }
   moveInteraction(e);
 });
-canvas.addEventListener('mouseup',e=>{panState=null;endInteraction(e);});
+canvas.addEventListener('mouseup',e=>{panState=null;endInteraction(e);_shLine=null;});
 
 // ── Right-click quick-erase: from ANY tool, the right mouse button erases
 // at the current Size (and drags like the eraser) — stitches and lines alike.
@@ -13328,7 +13343,7 @@ function drawBrushSizeOverlay(){
   ctx.stroke();
   ctx.restore();
 }
-canvas.addEventListener('mouseleave',()=>{isDrawing=false;bsStart=null;panState=null;});
+canvas.addEventListener('mouseleave',()=>{isDrawing=false;bsStart=null;panState=null;_shLine=null;});
 canvas.addEventListener('touchstart',e=>{
   if(activeTool==='pan')return;
   if(e.touches.length>1)return;
@@ -13798,6 +13813,37 @@ function selLift(){
   selFloatBarSync();
   return true;
 }
+function edShown(){ return !!canvas.offsetParent && !document.querySelector('#export-panel.open,[role=dialog]:not([hidden]).open'); }
+let _prevColour=null;
+// v868: the keys people know from other drawing programs
+document.addEventListener('keydown',e=>{
+  const t=e.target; if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable||!edShown()) return;
+  const mod=e.ctrlKey||e.metaKey, k=e.key, sel=activeTool==='select';
+  if(mod&&k.toLowerCase()==='a'&&!e.shiftKey&&!e.altKey){ // all squares; once more: only the stitched ones
+    e.preventDefault(); if(selFloat) selFloatCommit(); const all=sel&&selCount()===ROWS*COLS; if(!sel) setActiveTool('select',{noDrawer:true});
+    const m=new Uint8Array(ROWS*COLS).fill(1); if(all) for(let i=0;i<m.length;i++) if(grid[(i/COLS)|0][i%COLS]===null) m[i]=0;
+    selMask=m; if(!selCount()) selMask=null; selStatus(); render(); return;
+  }
+  if(mod||e.altKey) return;
+  if(sel&&(k==='Delete'||k==='Backspace')&&(selFloat||selMask)){ e.preventDefault(); if(selFloat){ selFloat=null; _selFloatDrag=null; selFloatBarSync(); selStatus(); render(); } else selOpErase(); return; }
+  if(sel&&k==='Escape'&&!selFloat&&selMask){ selClear(); render(); return; }
+  if(sel&&k.indexOf('Arrow')===0&&(selFloat||selMask)){
+    e.preventDefault(); if(!selFloat&&!selLift()) return; const n=e.shiftKey?10:1;
+    selFloat.offR+=k==='ArrowDown'?n:k==='ArrowUp'?-n:0; selFloat.offC+=k==='ArrowRight'?n:k==='ArrowLeft'?-n:0; render(); return;
+  }
+  if((k==='['||k===']')&&activeTool==='brush'){ const b=document.getElementById('bs-radius'); if(b){ b.value=+b.value+(k===']'?1:-1); b.dispatchEvent(new Event('input',{bubbles:true})); render(); } return; }
+  if(k==='x'&&_prevColour!==null&&activePalette()[_prevColour]){ setActiveColor(_prevColour); return; }
+  if(k==='s') setActiveTool('shape'); else if(k==='t') setActiveTool('text');
+});
+// hold Space to move the chart, let go to carry on with the same tool
+let _spTool=null;
+document.addEventListener('keydown',e=>{
+  if(e.key!==' '||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable||!edShown()) return;
+  e.preventDefault(); if(_spTool!==null||isDrawing||_selPointerDown||activeTool==='pan'||activeTool==='text'||activeTool==='shape') return;
+  _spTool=activeTool; activeTool='pan'; updateCursor();
+});
+function spaceUp(e){ if(e.type==='keyup'&&e.key!==' ') return; if(_spTool===null) return; if(e.preventDefault) e.preventDefault(); if(activeTool==='pan') activeTool=_spTool; _spTool=null; panState=null; updateCursor(); }
+document.addEventListener('keyup',spaceUp); window.addEventListener('blur',spaceUp);
 function selFloatCommit(){
   if(!selFloat) return;
   if(typeof lyLockedNow==='function' && lyLockedNow()){ toast('🔒 This layer is locked — unlock it or switch layer to place here'); return; }
@@ -13929,7 +13975,17 @@ function selCommitLasso(path){
   if(any) selMask=m;
 }
 // ── input (dedicated listeners, active only for the select tool) ──
-let _selPointerDown=false, _selLastCell=null;
+let _selPointerDown=false, _selLastCell=null, _selJoin=null, _selBase=null;
+function selJoinUp(){ // puts the new area together with the one that was there
+  if(_selJoin&&_selBase&&selMask) for(let i=0;i<selMask.length;i++) selMask[i]=_selJoin==='add'?(selMask[i]||_selBase[i]?1:0):(_selBase[i]&&!selMask[i]?1:0);
+  _selJoin=_selBase=null; if(selMask&&!selCount()) selMask=null;
+}
+function selPatch(cell){
+  const ci=grid[cell.r][cell.c]; if(ci===null||ci===undefined) return;
+  const m=new Uint8Array(ROWS*COLS), st=[[cell.r,cell.c]]; m[cell.r*COLS+cell.c]=1;
+  while(st.length){ const [r,c]=st.pop(); [[r+1,c],[r-1,c],[r,c+1],[r,c-1]].forEach(([y,x])=>{ if(y>=0&&x>=0&&y<ROWS&&x<COLS&&!m[y*COLS+x]&&grid[y][x]===ci){ m[y*COLS+x]=1; st.push([y,x]); } }); }
+  selMask=m; selJoinUp(); selStatus(); render();
+}
 function selFloatHit(cell){
   if(!selFloat) return false;
   if(!selFloat.cells.length||selFloat.lines.length||selFloat.knots.length){ const y=cell.r-selFloat.offR, x=cell.c-selFloat.offC; return y>=0&&x>=0&&y<selFloat.h&&x<selFloat.w; }
@@ -13949,8 +14005,11 @@ function selPointerDown(e){
     selFloatCommit();
     return;
   }
+  // v868: Ctrl or Cmd + click = the patch of one colour under the mouse; Shift adds to the selection, Alt takes away
+  _selJoin=e.shiftKey?'add':e.altKey?'less':null; _selBase=_selJoin&&selMask?selMask.slice():null;
+  if((e.ctrlKey||e.metaKey)&&!e.touches){ selPatch(cell); return; }
   // drag INSIDE an existing selection lifts it into a float
-  if(selMask && selMask[cell.r*COLS+cell.c]){
+  if(!_selJoin && selMask && selMask[cell.r*COLS+cell.c]){
     if(selLift()){
       _selPointerDown=true;
       _selFloatDrag={grabR:cell.r-selFloat.offR, grabC:cell.c-selFloat.offC};
@@ -14000,6 +14059,7 @@ function selPointerUp(e){
   }else{
     selCommitRect(selDrag.a, selDrag.b, selMode==='ellipse');
   }
+  selJoinUp();
   selDrag=null;
   selStatus();
   render();
@@ -17192,7 +17252,7 @@ window.addEventListener('resize', ()=>edHiSoon(200));
 // ─────────────────────────────────────────────────────────────
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA' || e.target.isContentEditable) return;
-  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();document.getElementById('undo-btn').click();}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();document.getElementById(e.shiftKey?'redo-btn':'undo-btn').click();}
   if((e.ctrlKey||e.metaKey)&&e.key==='y'){e.preventDefault();document.getElementById('redo-btn').click();}
   if((e.ctrlKey||e.metaKey) && activeTool==='select'){
     const k=e.key.toLowerCase();
