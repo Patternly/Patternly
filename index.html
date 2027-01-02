@@ -4805,6 +4805,7 @@ input[type=range]{accent-color:var(--accent)}
 .fabric-trigger.open{box-shadow:0 0 0 2px rgba(139,26,43,.15)}
 .fabric-pop{position:absolute;z-index:60;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1.5px solid #efe0e2;border-radius:10px;box-shadow:0 10px 28px rgba(43,34,38,.16);max-height:290px;overflow-y:auto;padding:.3rem}
 .fabric-group{font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--lp-muted,#7d6b72);padding:.42rem .55rem .2rem}
+.fab-sw{display:inline-block;width:26px;height:26px;border-radius:6px;overflow:hidden;margin-right:.5rem;box-shadow:0 0 0 1px rgba(128,128,128,.35)}.fab-sw canvas{display:block;width:100%;height:100%}.fabric-group{display:flex;align-items:center}
 .fabric-item{padding:.42rem .55rem;border-radius:7px;font-size:.76rem;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 .fabric-item:hover{background:#faf3f4}
 .fabric-item.sel{background:rgba(139,26,43,.08);font-weight:700;color:var(--accent)}
@@ -6338,7 +6339,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v889';
+window.PATTERNLY_BUILD='v890';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -9530,6 +9531,11 @@ body.dark .ifsize-note,body.dark .ifsize-ttl{color:#9b9b9b}
             <option value="l32" data-eff="16"   data-label="Linen 32 count (over 2)">Linen 32 ct — 6.3 st/cm</option>
             <option value="l36" data-eff="18"   data-label="Linen 36 count (over 2)">Linen 36 ct — 7.1 st/cm</option>
             <option value="l40" data-eff="20"   data-label="Linen 40 count (over 2)">Linen 40 ct — 7.9 st/cm</option>
+            <option value="m10" data-eff="10"   data-label="Tapestry canvas 10 count">Tapestry canvas 10 ct — 3.9 st/cm</option>
+            <option value="m12" data-eff="12"   data-label="Tapestry canvas 12 count">Tapestry canvas 12 ct — 4.7 st/cm</option>
+            <option value="m13" data-eff="13"   data-label="Tapestry canvas 13 count">Tapestry canvas 13 ct — 5.1 st/cm</option>
+            <option value="m14" data-eff="14"   data-label="Tapestry canvas 14 count">Tapestry canvas 14 ct — 5.5 st/cm</option>
+            <option value="m18" data-eff="18"   data-label="Tapestry canvas 18 count">Tapestry canvas 18 ct — 7.1 st/cm</option>
           </select>
           <button type="button" id="fabric-trigger" class="fabric-trigger"><span id="fabric-trigger-text">Aida 14 ct — 5.5 st/cm</span></button>
           <div id="fabric-pop" class="fabric-pop" style="display:none"></div>
@@ -12243,9 +12249,77 @@ function _fabEnsureImg(){
   }
 }
 let _fabTileKey='', _fabTilePat=null, _fabTiles=new Map();
+// ── v890: a weave of its own for every fabric type (Cristian 2 Jan: "I want different fabrics to look respectively") ──
+// Aida keeps its photo. The others are worked out as a height map of threads going over and under each other and lit from
+// the top left; nothing is loaded. One tile = _FAB_SPEC.B stitches, n = threads per stitch (evenweave and linen are worked
+// over two threads, tapestry canvas over one), holes always sit at the corners of a stitch.
+const _FAB_SPEC={ e:{B:6,n:2,px:96,w:.43,lift:.20,gap:.40,vary:.03,slub:.02,fib:.05},
+                  l:{B:12,n:2,px:60,w:.40,lift:.17,gap:.34,vary:.10,slub:.17,fib:.10},
+                  m:{B:6,n:1,px:96,w:.185,lift:.07,gap:.10,vary:.03,slub:.02,fib:.07} };
+function fabricKind(){ const e=document.getElementById('aida-select'), k=e&&e.value?e.value[0]:'a'; return _FAB_SPEC[k]?k:'a'; }
+const _fabGrains={};
+function _fabGrain(kind){
+  if(_fabGrains[kind]) return _fabGrains[kind];
+  const S=_FAB_SPEC[kind], N=S.B*S.n, p=S.px/S.n, W=S.B*S.px, TAU=Math.PI*2;
+  let seed=kind.charCodeAt(0)*7919; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+  // every thread: thickness and position wander along it (whole waves only, so the tile repeats without a seam)
+  const mk=()=>Array.from({length:N},()=>{ const a=[0,1,2,3].map(i=>[1+Math.floor(rnd()*(i<2?3:N/2)),rnd()*TAU,(rnd()-.5)*2]), t=(rnd()-.5)*2, tone=1+(rnd()-.5)*2*S.vary;
+    const wd=new Float32Array(W), sh=new Float32Array(W); for(let s=0;s<W;s++){ const u=s/W*TAU; wd[s]=S.w*(1+S.slub*(t*.5+a[0][2]*Math.sin(a[0][0]*u+a[0][1])+a[2][2]*.7*Math.sin(a[2][0]*u+a[2][1]))); sh[s]=S.slub*.35*(a[1][2]*Math.sin(a[1][0]*u+a[1][1])+a[3][2]*.5*Math.sin(a[3][0]*u+a[3][1])); } return {wd,sh,tone}; });
+  const V=mk(), H=mk(), z=new Float32Array(W*W), who=new Int16Array(W*W), fl=new Float32Array(W*W);
+  const cosT=new Float32Array(W); for(let s=0;s<W;s++) cosT[s]=Math.cos(Math.PI*((s+.5)/p-.5));
+  for(let y=0;y<W;y++) for(let x=0;x<W;x++){
+    const i=Math.floor(x/p), j=Math.floor(y/p), q=y*W+x; let best=-1, id=0, fb=0;
+    const u=(x+.5)/p-i-.5-V[i].sh[y], a=Math.abs(u)/V[i].wd[y];
+    if(a<1){ best=.5+S.w*.55*Math.sqrt(1-a*a)+S.lift*cosT[y]*(i&1?-1:1); id=i+1; fb=Math.sin(TAU*(u*2.6/S.w*.43+y/p*1.5)); }
+    const v=(y+.5)/p-j-.5-H[j].sh[x], b=Math.abs(v)/H[j].wd[x];
+    if(b<1){ const h=.5+S.w*.55*Math.sqrt(1-b*b)-S.lift*cosT[x]*(j&1?-1:1); if(h>best){ best=h; id=-(j+1); fb=Math.sin(TAU*(v*2.6/S.w*.43+x/p*1.5)); } }
+    z[q]=best<0?0:best; who[q]=id; fl[q]=fb;
+  }
+  const cv=document.createElement('canvas'); cv.width=cv.height=W; const t=cv.getContext('2d'), im=t.createImageData(W,W), d=im.data;
+  const at=(x,y)=>z[((y+W)%W)*W+(x+W)%W], k=p*.5, top=.5+S.w*.55+S.lift, r=Math.max(1,Math.round(p*.09));
+  for(let y=0;y<W;y++) for(let x=0;x<W;x++){
+    const q=y*W+x, id=who[q]; let m;
+    if(!id) m=S.gap;
+    else {
+      const nx=(at(x-1,y)-at(x+1,y))*k, ny=(at(x,y-1)-at(x,y+1))*k, l=1/Math.sqrt(nx*nx+ny*ny+1), lit=(-nx*.45-ny*.55+.95)*l*.84;
+      // a thread lying higher just up and left of here throws a soft shadow
+      const sd=Math.max(0,at(x-r,y-r)-z[q]-.04)+Math.max(0,at(x-2*r,y-2*r)-z[q]-.08)*.7;
+      m=(.60+.42*Math.max(0,lit))*(1-.30*Math.min(1,(top-z[q])/(top-.5)))*(1-Math.min(.45,sd*1.5))*(1+S.fib*fl[q])*(id>0?V[id-1]:H[-id-1]).tone;
+      m=Math.max(S.gap,m*1.13);
+    }
+    const g=Math.max(0,Math.min(255,m*220)); d[q*4]=d[q*4+1]=d[q*4+2]=g; d[q*4+3]=255;
+  }
+  t.putImageData(im,0,0); return _fabGrains[kind]=cv;
+}
+// one repeat of the weave in a fabric colour, `cell` pixels per stitch
+function _fabTileFor(kind,fr,fg,fb,cell){
+  const S=_FAB_SPEC[kind], px=Math.max(2,Math.round(cell*S.B)), tile=document.createElement('canvas'); tile.width=tile.height=px;
+  const t=tile.getContext('2d'); t.imageSmoothingEnabled=true; try{ t.imageSmoothingQuality='high'; }catch(e){}
+  let src=_fabGrain(kind), sw=src.width;
+  while(sw/2>=px*1.5){ const h=document.createElement('canvas'), n=Math.round(sw/2); h.width=h.height=n; const c=h.getContext('2d'); c.imageSmoothingEnabled=true; try{ c.imageSmoothingQuality='high'; }catch(e){} c.drawImage(src,0,0,sw,sw,0,0,n,n); src=h; sw=n; }
+  t.drawImage(src,0,0,sw,sw,0,0,px,px);
+  const id=t.getImageData(0,0,px,px), d=id.data, lum=.299*fr+.587*fg+.114*fb, add=Math.max(0,(150-lum)/150)*55;   // dark cloth shows its threads by their highlights
+  for(let i=0;i<d.length;i+=4){ const m=Math.min(1.05,d[i]/220), a=add*Math.max(0,m-.6); d[i]=Math.min(255,fr*m+a); d[i+1]=Math.min(255,fg*m+a); d[i+2]=Math.min(255,fb*m+a); }
+  t.putImageData(id,0,0); return tile;
+}
+function _fabWeave(kind,fr,fg,fb,cell){
+  const key=kind+fr+','+fg+','+fb+','+Math.round(cell*10); if(_fabTiles.has(key)) return _fabTiles.get(key);
+  const tile=_fabTileFor(kind,fr,fg,fb,cell), pat=ctx.createPattern(tile,'repeat'), k=cell*_FAB_SPEC[kind].B/tile.width;
+  if(Math.abs(k-1)>1e-4) try{ pat.setTransform(new DOMMatrix([k,0,0,k,0,0])); }catch(e){}   // holes stay on the corners of the stitches
+  if(_fabTiles.size>=4) _fabTiles.delete(_fabTiles.keys().next().value); _fabTiles.set(key,pat); return pat;
+}
+// small picture of a fabric for the list
+function fabricSwatch(kind){
+  const c=document.createElement('canvas'), n=72, cell=kind==='a'?24:24; c.width=c.height=n; const x=c.getContext('2d');
+  if(kind==='a'){ x.fillStyle='#fff'; x.fillRect(0,0,n,n); const im=new Image(); im.onload=()=>{ x.globalCompositeOperation='multiply'; x.filter='brightness(1.75) contrast(.8)'; x.drawImage(im,0,0,im.width/2,im.height/2,0,0,n,n); }; im.src=_FAB_MACRO_B64; }
+  else x.drawImage(_fabTileFor(kind,255,255,255,cell),0,0);
+  return c;
+}
+
 function _fabricPattern(fr,fg,fb,cell){
   const key=fr+','+fg+','+fb+','+Math.round(cell*10);
   if(_fabTileKey==='') _fabTiles.clear();   // photo just loaded: drop flat fallbacks
+  const _kind=fabricKind(); if(_kind!=='a') return _fabWeave(_kind,fr,fg,fb,cell);   // v890
   if(_fabTiles.has(key)){ _fabTileKey=key; return _fabTiles.get(key); }
   _fabEnsureImg();
   // close zoom → macro weave (chunky bundles); far zoom → fine weave
@@ -12346,6 +12420,11 @@ function renderRealistic() {
   // the thread shading is only texture when it is this small: softer, so it does not darken the colours
   const _thr=1-0.6*Math.max(0,Math.min(1,(10-_disp)/5));
 
+  // v890: dark block lines are lost over the open holes of tapestry canvas, so they get a light line underneath
+  if(!SMALL && _weave>0 && !window._vdNoFab && !window._vdHideGrid && fabricKind()==='m'){
+    const gc=window._gc||{}, bs=gc.blockSize||10; ctx.strokeStyle='#fff'; ctx.lineWidth=(gc.blockLineW||1)*1.6*(window._edSharpK||1); ctx.beginPath();
+    for(let c=0;c<=COLS;c+=bs){ ctx.moveTo(c*CELL,0); ctx.lineTo(c*CELL,ROWS*CELL); } for(let r=0;r<=ROWS;r+=bs){ ctx.moveTo(0,r*CELL); ctx.lineTo(COLS*CELL,r*CELL); } ctx.stroke();
+  }
   // ── STITCHES ─────────────────────────────────────────────────
   for(let r=_edVR0();r<_edVR1();r++) for(let c=_edVC0();c<_edVC1();c++){
     const [ci,_sgRaw]=lyCellAt(r,c); if(ci===null) continue;
@@ -14792,7 +14871,7 @@ document.getElementById('aida-select').addEventListener('change',function(){
   fabricCount=parseFloat(opt.dataset.eff)||14;
   fabricLabel=opt.dataset.label||('Aida '+fabricCount+' count');
   const tt=document.getElementById('fabric-trigger-text'); if(tt) tt.textContent=opt.textContent;
-  _fabricPaintSel();
+  _fabricPaintSel(); if(viewMode==='realistic') render();
   updateCartPreview();
   if(window._vdRulers && window._drawRulers) window._drawRulers();
 });
@@ -14806,23 +14885,25 @@ function _fabricPaintSel(){
   const trg=document.getElementById('fabric-trigger');
   const pop=document.getElementById('fabric-pop');
   if(!sel||!trg||!pop) return;
-  const groups={a:'Aida', e:'Evenweave', l:'Linen'};
+  const groups={a:'Aida', e:'Evenweave', l:'Linen', m:'Tapestry canvas'};
   let curG='';
   let htmlOut='';
   [...sel.options].forEach(op=>{
     const g=op.value[0];
-    if(g!==curG){ curG=g; htmlOut+=`<div class="fabric-group">${groups[g]||''}</div>`; }
+    if(g!==curG){ curG=g; htmlOut+=`<div class="fabric-group"><i class="fab-sw" data-k="${g}"></i>${groups[g]||''}</div>`; }
     const m=op.textContent.match(/^(.*?)\s+—\s+(.*)$/);
     const name=m?m[1]:op.textContent, cm=m?m[2]:'';
     htmlOut+=`<div class="fabric-item" data-v="${op.value}"><span>${name}</span><span class="fi-cm">${cm}</span></div>`;
   });
   pop.innerHTML=htmlOut;
+  // v890: a small picture of the weave, made when the list is opened for the first time
+  const pics=()=>pop.querySelectorAll('.fab-sw:empty').forEach(i=>i.appendChild(fabricSwatch(i.dataset.k)));
   const close=()=>{ pop.style.display='none'; trg.classList.remove('open'); };
   trg.addEventListener('click',e=>{
     e.stopPropagation();
     const open=pop.style.display!=='none';
     if(open){ close(); return; }
-    _fabricPaintSel();
+    _fabricPaintSel(); pics();
     pop.style.display='';
     trg.classList.add('open');
     const s=pop.querySelector('.fabric-item.sel'); if(s) s.scrollIntoView({block:'nearest'});
@@ -37989,7 +38070,7 @@ body.dark .qc-badge.good{background:#1d3a28;color:#8fe0a8}body.dark .qc-badge.ok
     }
     const cnt=CRAFTS[QC.craft].counts.find(c=>c.k===QC.countKey);
     const fs={fabricColorHex:QC.fabricHex};
-    if(QC.craft==='cross' && cnt) fs.fabricKey=cnt.k; else fs.fabricCount=Math.round(perInch());
+    if((QC.craft==='cross' || QC.craft==='needle') && cnt) fs.fabricKey=cnt.k; else fs.fabricCount=Math.round(perInch());
     try{ pjApplySettings(fs); }catch(e){}
     window.cvBorderStitches=0;
     initGrid(r.W,r.H,false);
