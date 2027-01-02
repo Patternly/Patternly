@@ -6338,7 +6338,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v878';
+window.PATTERNLY_BUILD='v879';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -47535,10 +47535,10 @@ body:is(#_#_#_,.pdd-on) #pdb-pop .ys .pi rect:last-child{stroke:none}
 body:is(#_#_#_#_,.pdd-on.pdb-off) #canvas-area{padding-bottom:96px!important}
 body:is(#_#_#_#_,.pdd-on.pdb-t) #canvas-area{padding:150px 24px 64px!important}
 body:is(#_#_#_#_,.pdd-on.pdb-t) #canvas-area.rulers-on{padding:172px 24px 64px 50px!important}
-body:is(#_#_#_#_,.pdd-on.pdb-l) #canvas-area{padding:24px 24px 64px 210px!important}
-body:is(#_#_#_#_,.pdd-on.pdb-l) #canvas-area.rulers-on{padding:46px 24px 64px 236px!important}
-body:is(#_#_#_#_,.pdd-on.pdb-r) #canvas-area{padding:24px 210px 64px 24px!important}
-body:is(#_#_#_#_,.pdd-on.pdb-r) #canvas-area.rulers-on{padding:46px 210px 64px 50px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-l) #canvas-area{padding:24px 24px 64px 190px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-l) #canvas-area.rulers-on{padding:46px 24px 64px 216px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-r) #canvas-area{padding:24px 190px 64px 24px!important}
+body:is(#_#_#_#_,.pdd-on.pdb-r) #canvas-area.rulers-on{padding:46px 190px 64px 50px!important}
 body:is(#_#_#_#_,.pdd-on.pdb-t.pdb-off) #canvas-area{padding:98px 24px 64px!important}
 body:is(#_#_#_#_,.pdd-on.pdb-t.pdb-off) #canvas-area.rulers-on{padding:120px 24px 64px 50px!important}
 body:is(#_#_#_#_,.pdd-on.pdb-l.pdb-off) #canvas-area{padding:24px 24px 64px 110px!important}
@@ -47756,6 +47756,14 @@ body:is(#_#_#_,.pdd-on) #pdd-dock button[data-t].on:not([data-t^="x-"]),body:is(
 body:is(#_#_#_,.pdd-on) #pdd-dock button[data-t].on .pti image{filter:drop-shadow(0 0 .5px #fff) drop-shadow(0 0 .5px #fff)}
 body:is(#_#_#_,.pdd-on) :is(#pdb,#pdb-pop) button.on{--k:var(--ts);--th:var(--tk)}
 body:is(#_#_#_,.pdd-on) #pdd-dock .pti{width:26px;height:26px}
+/* v879 (Cristian 2 Jan: "on left and right make it in one line as well"): standing options are one column, as wide as the tool bar */
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb{display:flex;flex-direction:column;align-items:center;gap:3px;width:66px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .dv{width:38px;margin:4px 0}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .sg{width:66px;padding:2px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .sg button{min-width:0;font-size:.7rem;padding:0 2px;letter-spacing:-.01em}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .sy{min-width:52px;padding:0 6px;gap:3px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .sz{flex-direction:column;gap:2px}
+body:is(#_#_#_,.pdd-on) #pdd-opts.v #pdb .lb{max-width:66px;overflow:hidden;text-overflow:ellipsis}
 /* v873: Grid View inside the Pattern panel */
 body.pdd-on #sidebar[data-pdr-g="pattern"]>[data-pdr="pattern"].pdr-flex{display:none!important}
 body.pdd-on #sidebar[data-pdr-g="pattern"]>#pgv{display:grid!important}
