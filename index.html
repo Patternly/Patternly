@@ -5641,8 +5641,9 @@ html.pws body:not(.ptly-appui):not(.plsx-on) #trk-newpat .trk-card>span:last-chi
 html.pws body:not(.ptly-appui):not(.plsx-on) .trk-card-icon{width:48px!important;height:48px!important;border-radius:14px!important;background:var(--pw-accent-soft)!important;color:var(--pw-accent-text)!important;display:grid!important;place-items:center!important;font-size:1.25rem!important;margin:0 0 .9rem!important;flex-shrink:0}
 html.pws body:not(.ptly-appui):not(.plsx-on) #trk-newpat .trk-card-icon{margin:0!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) .trk-card-icon svg{width:22px;height:22px}
-html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source:not([style*=none]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:1rem!important;margin-top:1.2rem!important}
-html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source .trk-card{text-align:left!important;align-items:flex-start!important;justify-content:flex-start!important;padding:1.5rem!important;min-height:0!important;grid-column:auto!important;width:auto!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source:not([style*=none]){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:1rem!important;margin-top:1.2rem!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source .trk-card{min-width:0!important;text-align:left!important;align-items:flex-start!important;justify-content:flex-start!important;padding:1.5rem!important;min-height:0!important;grid-column:auto!important;width:auto!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source .pls-beta{margin-left:0!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source .trk-card h3{font-size:1.06rem!important;font-weight:700!important;margin:0!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) #trk-streak{margin-top:1.1rem!important;padding:.95rem 1.3rem!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) .trk-sec-head{margin-top:2.4rem!important;margin-bottom:1rem!important}
@@ -5725,7 +5726,8 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .lp-footer-col-title{color:var(--pw
 html.pws body:not(.ptly-appui):not(.plsx-on) .lp-footer-links a{color:var(--pw-muted)!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) .lp-footer-links a:hover{color:var(--pw-accent-text)!important}
 
-@media (max-width:1100px){ html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source:not([style*=none]){grid-template-columns:repeat(2,minmax(0,1fr))!important} }
+@media (max-width:1180px){ html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source:not([style*=none]){grid-template-columns:repeat(3,minmax(0,1fr))!important} }
+@media (max-width:860px){ html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source:not([style*=none]){grid-template-columns:repeat(2,minmax(0,1fr))!important} }
 
 /* centred page headers where the page body is centred */
 html.pws body:not(.ptly-appui):not(.plsx-on) #account-page .calc-title,html.pws body:not(.ptly-appui):not(.plsx-on) #convert-page .calc-title,html.pws body:not(.ptly-appui):not(.plsx-on) #account-page .calc-sub,html.pws body:not(.ptly-appui):not(.plsx-on) #convert-page .calc-sub{text-align:center;margin-left:auto!important;margin-right:auto!important}
@@ -6339,7 +6341,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v892-preview';
+window.PATTERNLY_BUILD='v900-preview';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -8932,10 +8934,11 @@ document.addEventListener('DOMContentLoaded', function(){
     <div id="cv-head"><b>Convert photo to pattern</b><button id="cv-close">✕</button></div>
     <div id="cv-body">
       <div>
-        <div class="cv-stage"><canvas id="cv-canvas"></canvas></div>
+        <div class="cv-stage" id="cv-stage"><canvas id="cv-canvas"></canvas><div id="pla-ov"></div><button type="button" id="pla-photo" style="display:none"></button><div id="pla-busy" role="status"></div></div>
         <div id="cv-info"></div>
       </div>
       <div id="cv-controls">
+        <div id="pla"></div>
         <div id="cv-tabs">
           <button data-t="size" class="active">Size</button>
           <button data-t="adjust">🎨 Adjust colours</button>
@@ -8949,6 +8952,7 @@ document.addEventListener('DOMContentLoaded', function(){
         <div class="cv-slider"><button id="cv-bord-minus">−</button><input type="range" id="cv-bord-range" min="0" max="50" step="1" value="0"><button id="cv-bord-plus">+</button></div>
         <div class="cv-label" style="margin-top:1rem"><span data-i18n="adj.numcolours">Number of colours</span> — <span id="cv-col-val">30</span></div>
         <div class="cv-slider"><button id="cv-col-minus">−</button><input type="range" id="cv-col-range" min="5" max="60" step="1"><button id="cv-col-plus">+</button></div>
+        <button type="button" id="pla-need"></button>
         <div class="cv-label" style="margin-top:1rem">Thread brand</div>
         <div id="cv-brands"></div>
         <p class="cv-hint">💡 Size, colour count and brand can all be changed after conversion too — from the editor's sidebar.</p>
@@ -12231,9 +12235,11 @@ let _fabTileKey='', _fabTilePat=null, _fabTiles=new Map();
 // Aida keeps its photo. The others are worked out as a height map of threads going over and under each other and lit from
 // the top left; nothing is loaded. One tile = _FAB_SPEC.B stitches, n = threads per stitch (evenweave and linen are worked
 // over two threads, tapestry canvas over one), holes always sit at the corners of a stitch.
-const _FAB_SPEC={ e:{B:6,n:2,px:96,w:.43,lift:.20,gap:.40,vary:.03,slub:.02,fib:.05},
-                  l:{B:12,n:2,px:60,w:.40,lift:.17,gap:.34,vary:.10,slub:.17,fib:.10},
-                  m:{B:6,n:1,px:96,w:.185,lift:.07,gap:.10,vary:.03,slub:.02,fib:.07} };
+// wv, wh = half thickness of the upright and the lying threads; up = how much higher the lying ones sit; tv = tone of the
+// upright ones; ao = how dark the deep parts get; ply = groove between the two strands of a thread; join = glued crossings; cast = shadow strength
+const _FAB_SPEC={ e:{B:6,n:2,px:96,wv:.34,wh:.265,lv:.10,lh:.05,up:.12,tv:.82,gap:.40,ao:.08,lx:.10,ly:.38,vary:.03,slub:.09,fib:.13,ply:0,join:.05,gain:1.13,cast:.30,wave:.03},
+                  l:{B:12,n:2,px:60,wv:.35,wh:.36,lv:.17,lh:.17,up:.02,tv:.98,gap:.40,ao:.30,lx:.40,ly:.50,vary:.07,slub:.26,fib:.09,ply:0,join:.04,gain:1.19,cast:1},
+                  m:{B:6,n:1,px:96,wv:.145,wh:.135,lv:.04,lh:.04,up:0,tv:1,gap:0,ao:.30,lx:.30,ly:.45,vary:.03,slub:.07,fib:.09,ply:.55,join:.10,gain:1.10,cast:1} };
 function fabricKind(){ const e=document.getElementById('aida-select'), k=e&&e.value?e.value[0]:'a'; return _FAB_SPEC[k]?k:'a'; }
 const _fabGrains={};
 function _fabGrain(kind){
@@ -12241,29 +12247,29 @@ function _fabGrain(kind){
   const S=_FAB_SPEC[kind], N=S.B*S.n, p=S.px/S.n, W=S.B*S.px, TAU=Math.PI*2;
   let seed=kind.charCodeAt(0)*7919; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
   // every thread: thickness and position wander along it (whole waves only, so the tile repeats without a seam)
-  const mk=()=>Array.from({length:N},()=>{ const a=[0,1,2,3].map(i=>[1+Math.floor(rnd()*(i<2?3:N/2)),rnd()*TAU,(rnd()-.5)*2]), t=(rnd()-.5)*2, tone=1+(rnd()-.5)*2*S.vary;
-    const wd=new Float32Array(W), sh=new Float32Array(W); for(let s=0;s<W;s++){ const u=s/W*TAU; wd[s]=S.w*(1+S.slub*(t*.5+a[0][2]*Math.sin(a[0][0]*u+a[0][1])+a[2][2]*.7*Math.sin(a[2][0]*u+a[2][1]))); sh[s]=S.slub*.35*(a[1][2]*Math.sin(a[1][0]*u+a[1][1])+a[3][2]*.5*Math.sin(a[3][0]*u+a[3][1])); } return {wd,sh,tone}; });
-  const V=mk(), H=mk(), z=new Float32Array(W*W), who=new Int16Array(W*W), fl=new Float32Array(W*W);
+  const mk=w0=>Array.from({length:N},()=>{ const a=[0,1,2,3].map(i=>[1+Math.floor(rnd()*(i<2?3:N/2)),rnd()*TAU,(rnd()-.5)*2]), t=(rnd()-.5)*2, tone=1+(rnd()-.5)*2*S.vary;
+    const wd=new Float32Array(W), sh=new Float32Array(W); for(let s=0;s<W;s++){ const u=s/W*TAU; wd[s]=(w0+S.join*Math.pow(Math.abs(Math.cos(Math.PI*((s+.5)/p-.5))),6)*.5)*(1+S.slub*(t*.5+a[0][2]*Math.sin(a[0][0]*u+a[0][1])+a[2][2]*.7*Math.sin(a[2][0]*u+a[2][1]))); sh[s]=S.slub*.35*(a[1][2]*Math.sin(a[1][0]*u+a[1][1])+a[3][2]*.5*Math.sin(a[3][0]*u+a[3][1])); } return {wd,sh,tone}; });
+  const V=mk(S.wv), H=mk(S.wh), z=new Float32Array(W*W), who=new Int16Array(W*W), fl=new Float32Array(W*W);
   const cosT=new Float32Array(W); for(let s=0;s<W;s++) cosT[s]=Math.cos(Math.PI*((s+.5)/p-.5));
   for(let y=0;y<W;y++) for(let x=0;x<W;x++){
     const i=Math.floor(x/p), j=Math.floor(y/p), q=y*W+x; let best=-1, id=0, fb=0;
     const u=(x+.5)/p-i-.5-V[i].sh[y], a=Math.abs(u)/V[i].wd[y];
-    if(a<1){ best=.5+S.w*.55*Math.sqrt(1-a*a)+S.lift*cosT[y]*(i&1?-1:1); id=i+1; fb=Math.sin(TAU*(u*2.6/S.w*.43+y/p*1.5)); }
-    const v=(y+.5)/p-j-.5-H[j].sh[x], b=Math.abs(v)/H[j].wd[x];
-    if(b<1){ const h=.5+S.w*.55*Math.sqrt(1-b*b)-S.lift*cosT[x]*(j&1?-1:1); if(h>best){ best=h; id=-(j+1); fb=Math.sin(TAU*(v*2.6/S.w*.43+x/p*1.5)); } }
+    if(a<1){ best=.5+S.wv*.55*Math.sqrt(1-a*a)+S.lv*cosT[y]*(i&1?-1:1); id=i+1; fb=Math.sin(TAU*(u*1.1/S.wv+y/p*1.5))*(1-S.ply)-S.ply*4*Math.exp(-Math.pow(u/(S.wv*.2),2)); }
+    const v=(y+.5)/p-j-.5-H[j].sh[x]+(S.wave||0)*cosT[x]*(j&1?-1:1), b=Math.abs(v)/H[j].wd[x];
+    if(b<1){ const h=.5+S.up+S.wh*.55*Math.sqrt(1-b*b)-S.lh*cosT[x]*(j&1?-1:1); if(h>best){ best=h; id=-(j+1); fb=Math.sin(TAU*(v*1.1/S.wh+x/p*1.5))*(1-S.ply)-S.ply*4*Math.exp(-Math.pow(v/(S.wh*.2),2)); } }
     z[q]=best<0?0:best; who[q]=id; fl[q]=fb;
   }
   const cv=document.createElement('canvas'); cv.width=cv.height=W; const t=cv.getContext('2d'), im=t.createImageData(W,W), d=im.data;
-  const at=(x,y)=>z[((y+W)%W)*W+(x+W)%W], k=p*.5, top=.5+S.w*.55+S.lift, r=Math.max(1,Math.round(p*.09));
+  const at=(x,y)=>z[((y+W)%W)*W+(x+W)%W], k=p*.5, top=.5+S.up+S.wh*.55+S.lh, r=Math.max(1,Math.round(p*.09));
   for(let y=0;y<W;y++) for(let x=0;x<W;x++){
     const q=y*W+x, id=who[q]; let m;
     if(!id) m=S.gap;
     else {
-      const nx=(at(x-1,y)-at(x+1,y))*k, ny=(at(x,y-1)-at(x,y+1))*k, l=1/Math.sqrt(nx*nx+ny*ny+1), lit=(-nx*.45-ny*.55+.95)*l*.84;
+      const nx=(at(x-1,y)-at(x+1,y))*k, ny=(at(x,y-1)-at(x,y+1))*k, l=1/Math.sqrt(nx*nx+ny*ny+1), lit=(-nx*S.lx-ny*S.ly+.95)*l*.84;
       // a thread lying higher just up and left of here throws a soft shadow
       const sd=Math.max(0,at(x-r,y-r)-z[q]-.04)+Math.max(0,at(x-2*r,y-2*r)-z[q]-.08)*.7;
-      m=(.60+.42*Math.max(0,lit))*(1-.30*Math.min(1,(top-z[q])/(top-.5)))*(1-Math.min(.45,sd*1.5))*(1+S.fib*fl[q])*(id>0?V[id-1]:H[-id-1]).tone;
-      m=Math.max(S.gap,m*1.13);
+      m=(.60+.42*Math.max(0,lit))*(1-S.ao*Math.min(1,(top-z[q])/(top-.5)))*(1-Math.min(.45,sd*1.5)*S.cast)*(1+S.fib*fl[q])*(id>0?V[id-1].tone*(S.tv+(1-S.tv)*Math.pow(Math.max(0,cosT[y]*((id-1)&1?-1:1)),1.5)):H[-id-1].tone);
+      m=Math.max(S.gap,m*S.gain);
     }
     const g=Math.max(0,Math.min(255,m*220)); d[q*4]=d[q*4+1]=d[q*4+2]=g; d[q*4+3]=255;
   }
@@ -14881,6 +14887,7 @@ fileInput.addEventListener('change',()=>{if(fileInput.files[0])loadImage(fileInp
 // Live re-render on any convert setting change
 function liveReconvert(){
   if(!uploadedImg) return;
+  if(window._plaOn&&window.plaAgain&&plaAgain()) return;   // v900: made with the Pattern Assistant, stays with it
   try{
     convertImage();
   }catch(err){
@@ -15127,9 +15134,10 @@ function cvOpen(fname){
   });
   bsel.addEventListener('change',()=>{ cvBrand=bsel.value; cvQueue(); });
   br.appendChild(bsel);
-  cvSel();
   document.getElementById('cv-modal').classList.add('open');
   document.body.classList.add('cv-open');
+  if(window.plaOpen) plaOpen();   // v900: Pattern Assistant or quick converter
+  cvSel();
   cvRender();
 }
 function cvSel(){
@@ -15148,6 +15156,7 @@ document.getElementById('cv-col-plus').addEventListener('click',()=>{ const r=do
 function cvQueue(){ clearTimeout(cvT); cvT=setTimeout(cvRender,80); }
 function cvRender(){
   if(!uploadedImg) return;
+  if(window.plaRender&&plaRender()) return;   // v900: Pattern Assistant draws its own preview
   const W=cvW, H=Math.max(1,Math.round(W*uploadedImg.height/uploadedImg.width));
   const tmp=document.createElement('canvas'); tmp.width=W; tmp.height=H;
   const tc=tmp.getContext('2d'); tc.drawImage(uploadedImg,0,0,W,H);
@@ -15259,6 +15268,8 @@ function cvAutoCleanGrid(strength){
   return changed;
 }
 async function cvApplyCore(){
+  if(window.plaIsOn&&plaIsOn()) return plaApply();   // v900
+  window._plaOn=null;
   // bake colour adjustments into the source photo so the converter (and any
   // future re-conversion) sees exactly what the preview showed
   if(cvAdj.br||cvAdj.ct||cvAdj.sa||cvAdj.wa||cvAdj.hue||cvAdj.bw||cvAdj.style!=='balanced'){
@@ -15302,7 +15313,7 @@ async function cvApplyCore(){
   updateHeightLock();
 }
 document.getElementById('cv-apply').addEventListener('click', async ()=>{
-  await cvApplyCore();
+  if(await cvApplyCore()===false) return;
   cvClose();
   requestAnimationFrame(editorFitZoom); // open showing the whole converted pattern
 });
@@ -15310,7 +15321,7 @@ document.getElementById('cv-apply').addEventListener('click', async ()=>{
 // serialised through the .Ptly(OXS) path and fed to the tracker's own
 // importer, so the chart AND its full colour key arrive ready to stitch.
 document.getElementById('cv-apply-track')?.addEventListener('click', async ()=>{
-  await cvApplyCore();
+  if(await cvApplyCore()===false) return;
   cvClose();
   try{
     const xml=expBuildOxs();
@@ -15641,6 +15652,7 @@ function pjCollectSettings(){
   try{
     s.zoomIdx=zoomIdx;
     if(window.cvBorderStitches) s.photoBorder=window.cvBorderStitches;   // v875: where the photo sits under the stitches
+    if(window._plaOn&&uploadedImg) s.photoPla=window._plaOn;   // v900: made with the Pattern Assistant, with these settings
     s.extViewMode=extViewMode;
     s.fabricColorHex=fabricColorHex;
     s.fabricCount=fabricCount;
@@ -18581,7 +18593,7 @@ function pjResetImageState(){
   if(ul) ul.textContent='Drop image or click to upload';
   const cs=document.getElementById('clear-image-section');
   if(cs) cs.style.display='none';
-  imgOverlayShow(false); window.cvBorderStitches=0;
+  imgOverlayShow(false); window.cvBorderStitches=0; window._plaOn=null;
 }
 function pjLoadIntoEditor(d){
   pjResetImageState();
@@ -18638,7 +18650,7 @@ function pjLoadIntoEditor(d){
   try{ pjApplySettings(d.settings||{}); }catch(e){}
   // Restore the source photo (view state only — the grid already holds the conversion)
   if(d.sourceImage){
-    window.cvBorderStitches=(d.settings&&d.settings.photoBorder)|0;
+    window.cvBorderStitches=(d.settings&&d.settings.photoBorder)|0; window._plaOn=(d.settings&&d.settings.photoPla)||null;
     const im=new Image();
     im.onload=()=>{
       if(currentProjectId!==d.id) return; // v830: another design was opened meanwhile, its photo must not change
@@ -18781,7 +18793,7 @@ initGrid(50,50);
   // Style select drives filterMode
   document.getElementById('ac-style').addEventListener('change', function(){
     filterMode = this.value;
-    if(uploadedImg) liveReconvert();
+    if(uploadedImg && !window._plaOn) liveReconvert();
   });
 
   // Snapshot of grid + palette taken when drawer opens (for non-image mode)
@@ -18890,7 +18902,7 @@ initGrid(50,50);
     window._acRestored = !!(_snapGrid && _snapPalette);
   };
   document.getElementById('adjust-colors-btn').addEventListener('click', ()=>{
-    if(!uploadedImg && !window._acRestored) snapshotGrid();
+    if((!uploadedImg || window._plaOn) && !window._acRestored) snapshotGrid();
   }, true); // capture phase so it runs before the toggle
 
   // Draw-mask toggle: the current pattern becomes the baseline the moment the
@@ -18952,7 +18964,7 @@ initGrid(50,50);
     if(!el) return;
     el.addEventListener('input',()=>{
       updateVal(id);
-      if(uploadedImg && !(acMaskActive() && acMask.size>0)) liveReconvert(); else applyAdjustToGrid();
+      if(uploadedImg && !window._plaOn && !(acMaskActive() && acMask.size>0)) liveReconvert(); else applyAdjustToGrid();
     });
     updateVal(id);
   });
@@ -18965,7 +18977,7 @@ initGrid(50,50);
     });
     document.getElementById('ac-style').value = 'balanced';
     filterMode = 'balanced';
-    if(uploadedImg && !(acMaskActive() && acMask.size>0)) liveReconvert();
+    if(uploadedImg && !window._plaOn && !(acMaskActive() && acMask.size>0)) liveReconvert();
     else {
       // Restore original grid from snapshot
       if(_snapGrid){
@@ -18979,7 +18991,7 @@ initGrid(50,50);
 
   document.getElementById('ac-apply').addEventListener('click',()=>{
     // Commit — the adjustment becomes the new baseline
-    if(!uploadedImg || (acMaskActive() && acMask.size>0)){
+    if(!uploadedImg || window._plaOn || (acMaskActive() && acMask.size>0)){
       snapshotGrid();
       window._acRestored = false;
       // Sliders return to neutral: their effect is now baked in, so leaving them
@@ -42876,7 +42888,7 @@ body.pdd-on #sidebar[data-pdr-g="pattern"]>[data-pdr="pattern"].pdr-flex{display
 <script id="pdr-src">
 (function(){
   var S={
-    en:{"pdr.pattern":"Pattern","pdr.photo":"Photo","pdr.fabric":"Fabric","pdr.threads":"Threads","pdr.finish":"Finish","pdr.close":"Close"},
+    en:{"pdr.pattern":"Pattern","pdr.photo":"Photo","pdr.fabric":"Fabric","pdr.threads":"Threads","pdr.finish":"Finish","pdr.assist":"Assistant","pdr.close":"Close"},
     fr:{"pdr.pattern":"Grille","pdr.photo":"Photo","pdr.fabric":"Toile","pdr.threads":"Fils","pdr.close":"Fermer"},
     de:{"pdr.pattern":"Muster","pdr.photo":"Foto","pdr.fabric":"Stoff","pdr.threads":"Garne","pdr.close":"Schließen"},
     nl:{"pdr.pattern":"Patroon","pdr.photo":"Foto","pdr.fabric":"Stof","pdr.threads":"Garens","pdr.close":"Sluiten"},
@@ -42892,6 +42904,7 @@ body.pdd-on #sidebar[data-pdr-g="pattern"]>[data-pdr="pattern"].pdr-flex{display
   var G=[
     ['pattern','<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>'],
     ['photo','<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/>'],
+    ['assist','<rect x="3" y="8" width="13" height="13" rx="2"/><path d="M3 14.500h13M9.500 8v13"/><path d="M18.500 2.500l.9 2.600 2.600.9-2.600.9-.9 2.600-.9-2.600-2.600-.9 2.600-.9z"/>'],
     ['fabric','<path d="M4 4h16v16H4z"/><path d="M4 8h16M4 12h16M4 16h16" stroke-dasharray="2 2"/><path d="M8 4v16M12 4v16M16 4v16" stroke-dasharray="2 2"/>'],
     ['threads','<path d="M7 4h10M7 20h10"/><path d="M8 4v16M16 4v16"/><path d="M8 8l8 2M8 12l8 2M8 16l8 2"/>'],
     ['finish','<path d="m4 20 9.5-9.5M12 8l4 4"/><path d="M17.5 3.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9zM8 3.5l.6 1.4 1.4.6-1.4.6L8 7.5l-.6-1.4L6 5.5l1.4-.6zM19 14.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z"/>']
@@ -46965,11 +46978,11 @@ body.knc-on{overflow:hidden}
 #knc .kn-load{max-width:900px;margin:30px auto;text-align:center;color:var(--pap-mute,#6a626f);font-size:.88rem}
 body.dark #knc{background:#131313;color:#ebebeb}
 body.dark #knc .kn-top,body.dark #knc .kn-card,body.dark #knc .kn-chips button:not([aria-pressed=true]),body.dark #knc .kn-bk,body.dark #knc .kn-lang,body.dark #knc .kn-ctr,body.dark #knc .kn-sheet .in,body.dark #knc .kn-btn:not(.pri){background:#1d1d1d;border-color:#343434;color:#ebebeb}
-body.dark #knc .kn-card .im,body.dark #knc .kn-pill,body.dark #knc .kn-ctr button:not(.plus){background:#262626}
+body.dark #knc .kn-card .im,body.dark #knc .kn-pill,body.dark #knc .kn-ctr button:not(.plus){background-color:#262626}
 body.dark #knc .kn-pill.open{background:#1d3326;color:#8fd4a8}
 body.dark #knc .kn-pill.lock{background:transparent}
 body.dark #knc .kn-intro,body.dark #knc .kn-meta,body.dark #knc .kn-empty,body.dark #knc .kn-sheet p,body.dark #knc .kn-ctr .n small,body.dark #knc .kn-load{color:#b1b1b1}
-#trk-src-knit .trk-card-icon svg{width:1.6rem;height:1.6rem;fill:none;stroke:var(--lp-red,#8B1A2B);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#trk-src-knit .trk-card-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script id="knc-src">
 (function(){
@@ -48205,6 +48218,9 @@ body.dark.app-mode #pfn-swatch{filter:invert(1) hue-rotate(180deg)}
 body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)!important;color:var(--px-ac)!important;font-weight:600}
 #rp-pane-palette .pfn-new{outline:2.5px solid #ffb300!important;outline-offset:1px}
 #pfn-ring{display:none;position:fixed;z-index:6500;pointer-events:none;border:2px solid #8B1A2B;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.8);transform:translate(-50%,-50%);box-sizing:border-box}
+body:is(#_#_#_,.pdd-on) #sidebar #pfn #pfn-bk:not(:disabled){background:var(--px-fl)!important;color:#fff!important;border-color:transparent!important;font-weight:600}
+body:is(#_#_#_,.pdd-on.dark) #sidebar #pfn #pfn-bk:not(:disabled){background:#ff96ac!important;color:#000!important}
+#pfn .pfn-2 button{height:auto;min-height:32px;white-space:normal;line-height:1.2;padding:6px 8px}
 /* v871: part of Plus */
 #pfn:not(.pfn-lock) #pfn-plus,#pfn.pfn-lock>.pfn-s:not(#pfn-plus){display:none}
 #pfn-plus ul{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:10px}
@@ -48215,6 +48231,10 @@ body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)
 body:is(#_#_#_,.pdd-on) #sidebar #pfn #pfn-try{background:var(--px-ac)!important;color:#fff!important;border-color:transparent!important;font-weight:600}
 #pfn #pfn-plus .pfn-n{font-size:.72rem;margin:8px 0 4px}
 body.pfn-free #pdr-rail [data-g=finish]::after{content:"Plus";font-size:.56rem;font-weight:700;line-height:1;padding:2px 6px;border-radius:99px;background:#8B1A2B;color:#fff}
+/* v901: from the photo */
+#pfn #pfn-phs{display:grid;gap:8px;margin:12px 0}
+#pfn #pfn-phs label{display:grid;grid-template-columns:5.5rem 1fr;align-items:center;gap:8px;font:400 .8rem var(--px-f);color:var(--px-ink)}
+#pfn #pfn-phs select{width:100%;min-width:0}
 </style>
 <script id="pfn-src">
 (function(){
@@ -48435,7 +48455,53 @@ body.pfn-free #pdr-rail [data-g=finish]::after{content:"Plus";font-size:.56rem;f
   function picFor(g,W,H,L){ var best=null, bs=0.8; PICS.forEach(function(r){ if(r.W!==W||r.H!==H) return; var n=0,a=0,b=0,aa=0,bb=0,ab=0; for(var i=0;i<g.length;i+=3) if(g[i]>=0){ var x=L[g[i]][0],y=r.a[i]/2.55; n++; a+=x; b+=y; aa+=x*x; bb+=y*y; ab+=x*y; }
     var c=(ab-a*b/n)/Math.sqrt((aa-a*a/n)*(bb-b*b/n)+1e-9); if(c>bs){ bs=c; best=r.a; } }); return best; }
   window.pfnPicSave=picSave;
-  var S={"en":{"name":"Finish","t1":"Select an object","m_pick":"Select","m_add":"Add","m_less":"Remove","hint_pick":"Draw a box around an object, or tap it.","hint_add":"Tap or draw a box around the part to add.","hint_less":"Tap or draw a box around the part to take away.","hint_brush":"Paint over the chart. Specks under the brush go.","info":"{n} stitches, {k} shades","size":"Selection size","smaller":"Less","larger":"More","clear":"Clear","movec":"Move or copy","t2":"Colours of the object","recolour":"Recolour","recn":"Pick a thread in the palette. The object takes that colour and keeps its light and shade.","light":"Lighter","dark":"Darker","more":"Contrast","shades":"{k} shades in the object","shadesall":"{k} shades in the design","merge":"Merge closest","t3":"Stray stitches","upto":"Specks up to","keep":"Keep eyes and highlights","tidyin":"Tidy the object","tidyall":"Tidy the whole design","m_brush":"Tidy brush","bsize":"Brush size","pick":"Pick a colour","first":"Select an object first","empty":"There are no stitches in the selection","same":"These shades are already the closest threads","one":"Only one shade is left","merged":"{a} is now {b}","clean":"No stray stitches here","tidied":"{n} stitches tidied","none":"Select an object first","locked":"This layer is locked","solid":"Solid colours","t4":"Adjust the object","a_hue":"Colour","a_rich":"Saturation","a_det":"Detail","a_note":"Drag Colour to give the object another colour. Light and shade stay.","a_reset":"Reset","p_t":"Finish is part of Plus","p_s":"Turn a converted picture into a finished chart.","p_1":"Tap an object to select it","p_2":"Change its colour, light and detail","p_3":"Clean up stray stitches and merge similar shades","p_in":"I have Plus, sign in","a_bri":"Brightness","a_con":"Contrast","a_warm":"Warmth"},"fr":{"name":"Finition","t1":"Sélectionner un objet","m_pick":"Choisir","m_add":"Ajouter","m_less":"Retirer","hint_pick":"Tracez un cadre autour d’un objet, ou touchez-le.","hint_add":"Touchez ou encadrez la partie à ajouter.","hint_less":"Touchez ou encadrez la partie à retirer.","hint_brush":"Peignez sur la grille : les points isolés disparaissent.","info":"{n} points, {k} nuances","size":"Taille de la sélection","smaller":"Moins","larger":"Plus","clear":"Effacer","movec":"Déplacer, copier","t2":"Couleurs de l’objet","recolour":"Recolorer","recn":"Choisissez un fil dans la palette. L’objet prend cette couleur et garde ses ombres et lumières.","light":"Éclaircir","dark":"Foncer","more":"Contraste","shades":"{k} nuances dans l’objet","shadesall":"{k} nuances dans le motif","merge":"Fusionner","t3":"Points isolés","upto":"Taches jusqu’à","keep":"Garder yeux et reflets","tidyin":"Nettoyer l’objet","tidyall":"Nettoyer tout le motif","m_brush":"Pinceau de nettoyage","bsize":"Taille","pick":"Choisissez une couleur","first":"Sélectionnez d’abord un objet","empty":"Aucun point dans la sélection","same":"Ces nuances sont déjà les fils les plus proches","one":"Il ne reste qu’une nuance","merged":"{a} devient {b}","clean":"Aucun point isolé ici","tidied":"{n} points nettoyés","none":"Sélectionnez d’abord un objet","locked":"Ce calque est verrouillé","solid":"Couleurs pleines","t4":"Ajuster l’objet","a_hue":"Couleur","a_rich":"Saturation","a_det":"Détail","a_note":"Glissez Couleur pour changer la couleur de l’objet. Les ombres et lumières restent.","a_reset":"Réinitialiser","p_t":"Finition fait partie de Plus","p_s":"Transformez une photo convertie en grille terminée.","p_1":"Touchez un objet pour le sélectionner","p_2":"Changez sa couleur, sa force et ses détails","p_3":"Nettoyez les points isolés et fusionnez les nuances proches","p_in":"J’ai Plus, me connecter","a_bri":"Luminosité","a_con":"Contraste","a_warm":"Chaleur"},"de":{"name":"Feinschliff","t1":"Objekt auswählen","m_pick":"Wählen","m_add":"Dazu","m_less":"Weg","hint_pick":"Ziehe einen Rahmen um ein Objekt oder tippe es an.","hint_add":"Tippe auf den Teil, der dazu soll, oder rahme ihn ein.","hint_less":"Tippe auf den Teil, der weg soll, oder rahme ihn ein.","hint_brush":"Male über das Muster. Einzelne Stiche verschwinden.","info":"{n} Stiche, {k} Farbtöne","size":"Größe der Auswahl","smaller":"Weniger","larger":"Mehr","clear":"Aufheben","movec":"Verschieben","t2":"Farben des Objekts","recolour":"Umfärben","recn":"Wähle ein Garn in der Palette. Das Objekt nimmt die Farbe an und behält Licht und Schatten.","light":"Heller","dark":"Dunkler","more":"Kontrast","shades":"{k} Farbtöne im Objekt","shadesall":"{k} Farbtöne im Muster","merge":"Verbinden","t3":"Einzelne Stiche","upto":"Flecken bis","keep":"Augen und Glanz behalten","tidyin":"Objekt aufräumen","tidyall":"Ganzes Muster aufräumen","m_brush":"Aufräumpinsel","bsize":"Pinselgröße","pick":"Farbe wählen","first":"Wähle zuerst ein Objekt","empty":"Keine Stiche in der Auswahl","same":"Das sind schon die nächsten Garne","one":"Nur ein Farbton übrig","merged":"{a} ist jetzt {b}","clean":"Hier sind keine einzelnen Stiche","tidied":"{n} Stiche aufgeräumt","none":"Wähle zuerst ein Objekt","locked":"Diese Ebene ist gesperrt","solid":"Volle Farben","t4":"Objekt anpassen","a_hue":"Farbe","a_rich":"Sättigung","a_det":"Details","a_note":"Ziehe Farbe, um dem Objekt eine andere Farbe zu geben. Licht und Schatten bleiben.","a_reset":"Zurücksetzen","p_t":"Feinschliff gehört zu Plus","p_s":"Mach aus einem umgewandelten Bild ein fertiges Muster.","p_1":"Tippe ein Objekt an, um es auszuwählen","p_2":"Ändere Farbe, Stärke und Details","p_3":"Entferne einzelne Stiche und fasse ähnliche Farbtöne zusammen","p_in":"Ich habe Plus, anmelden","a_bri":"Helligkeit","a_con":"Kontrast","a_warm":"Wärme"},"nl":{"name":"Afwerken","t1":"Object selecteren","m_pick":"Kiezen","m_add":"Erbij","m_less":"Eraf","hint_pick":"Trek een kader om een object of tik erop.","hint_add":"Tik op het deel dat erbij moet of trek er een kader om.","hint_less":"Tik op het deel dat eraf moet of trek er een kader om.","hint_brush":"Schilder over het patroon. Losse steekjes verdwijnen.","info":"{n} steken, {k} tinten","size":"Grootte van de selectie","smaller":"Minder","larger":"Meer","clear":"Wissen","movec":"Verplaats, kopieer","t2":"Kleuren van het object","recolour":"Herkleuren","recn":"Kies een garen in het palet. Het object krijgt die kleur en houdt licht en schaduw.","light":"Lichter","dark":"Donkerder","more":"Contrast","shades":"{k} tinten in het object","shadesall":"{k} tinten in het patroon","merge":"Samenvoegen","t3":"Losse steekjes","upto":"Vlekjes tot","keep":"Ogen en glans houden","tidyin":"Object opruimen","tidyall":"Hele patroon opruimen","m_brush":"Opruimkwast","bsize":"Kwastgrootte","pick":"Kies een kleur","first":"Selecteer eerst een object","empty":"Geen steken in de selectie","same":"Dit zijn al de dichtstbijzijnde garens","one":"Er is nog maar één tint","merged":"{a} is nu {b}","clean":"Hier zijn geen losse steekjes","tidied":"{n} steken opgeruimd","none":"Selecteer eerst een object","locked":"Deze laag is vergrendeld","solid":"Volle kleuren","t4":"Object aanpassen","a_hue":"Kleur","a_rich":"Verzadiging","a_det":"Detail","a_note":"Sleep Kleur om het object een andere kleur te geven. Licht en schaduw blijven.","a_reset":"Herstellen","p_t":"Afwerken hoort bij Plus","p_s":"Maak van een omgezette foto een afgewerkt patroon.","p_1":"Tik op een object om het te selecteren","p_2":"Verander kleur, sterkte en detail","p_3":"Ruim losse steekjes op en voeg gelijke tinten samen","p_in":"Ik heb Plus, inloggen","a_bri":"Helderheid","a_con":"Contrast","a_warm":"Warmte"},"ru":{"name":"Доводка","t1":"Выбрать объект","m_pick":"Выбрать","m_add":"Добавить","m_less":"Убрать","hint_pick":"Обведите объект рамкой или нажмите на него.","hint_add":"Нажмите на часть, которую нужно добавить, или обведите её.","hint_less":"Нажмите на часть, которую нужно убрать, или обведите её.","hint_brush":"Проведите по схеме: одиночные крестики исчезнут.","info":"Крестиков: {n}, оттенков: {k}","size":"Размер выделения","smaller":"Меньше","larger":"Больше","clear":"Сбросить","movec":"Сдвинуть, копия","t2":"Цвета объекта","recolour":"Перекрасить","recn":"Выберите нитку в палитре. Объект примет этот цвет и сохранит свет и тень.","light":"Светлее","dark":"Темнее","more":"Контраст","shades":"Оттенков в объекте: {k}","shadesall":"Оттенков в схеме: {k}","merge":"Объединить","t3":"Одиночные крестики","upto":"Пятна до","keep":"Сохранять глаза и блики","tidyin":"Почистить объект","tidyall":"Почистить всю схему","m_brush":"Кисть для чистки","bsize":"Размер кисти","pick":"Выберите цвет","first":"Сначала выберите объект","empty":"В выделении нет крестиков","same":"Это уже самые близкие нитки","one":"Остался один оттенок","merged":"{a} теперь {b}","clean":"Здесь нет одиночных крестиков","tidied":"Исправлено крестиков: {n}","none":"Сначала выберите объект","locked":"Этот слой заблокирован","solid":"Сплошные цвета","t4":"Настроить объект","a_hue":"Цвет","a_rich":"Насыщенность","a_det":"Детали","a_note":"Сдвиньте «Цвет», чтобы изменить цвет объекта. Свет и тень сохранятся.","a_reset":"Сбросить","p_t":"Доводка входит в Plus","p_s":"Превратите схему из фото в готовую схему.","p_1":"Нажмите на объект, чтобы выбрать его","p_2":"Меняйте его цвет, насыщенность и детали","p_3":"Убирайте одиночные крестики и объединяйте похожие оттенки","p_in":"У меня есть Plus, войти","a_bri":"Яркость","a_con":"Контраст","a_warm":"Теплота"},"uk":{"name":"Доведення","t1":"Вибрати об’єкт","m_pick":"Вибрати","m_add":"Додати","m_less":"Прибрати","hint_pick":"Обведіть об’єкт рамкою або натисніть на нього.","hint_add":"Натисніть на частину, яку треба додати, або обведіть її.","hint_less":"Натисніть на частину, яку треба прибрати, або обведіть її.","hint_brush":"Проведіть по схемі: поодинокі хрестики зникнуть.","info":"Хрестиків: {n}, відтінків: {k}","size":"Розмір виділення","smaller":"Менше","larger":"Більше","clear":"Скинути","movec":"Зсунути, копія","t2":"Кольори об’єкта","recolour":"Перефарбувати","recn":"Виберіть нитку в палітрі. Об’єкт набуде цього кольору і збереже світло й тінь.","light":"Світліше","dark":"Темніше","more":"Контраст","shades":"Відтінків в об’єкті: {k}","shadesall":"Відтінків у схемі: {k}","merge":"Об’єднати","t3":"Поодинокі хрестики","upto":"Плями до","keep":"Зберігати очі й відблиски","tidyin":"Почистити об’єкт","tidyall":"Почистити всю схему","m_brush":"Пензель для чищення","bsize":"Розмір пензля","pick":"Виберіть колір","first":"Спочатку виберіть об’єкт","empty":"У виділенні немає хрестиків","same":"Це вже найближчі нитки","one":"Залишився один відтінок","merged":"{a} тепер {b}","clean":"Тут немає поодиноких хрестиків","tidied":"Виправлено хрестиків: {n}","none":"Спочатку виберіть об’єкт","locked":"Цей шар заблоковано","solid":"Суцільні кольори","t4":"Налаштувати об’єкт","a_hue":"Колір","a_rich":"Насиченість","a_det":"Деталі","a_note":"Пересуньте «Колір», щоб змінити колір об’єкта. Світло й тінь залишаться.","a_reset":"Скинути","p_t":"Доведення входить до Plus","p_s":"Перетворіть схему з фото на готову схему.","p_1":"Натисніть на об’єкт, щоб вибрати його","p_2":"Змінюйте його колір, насиченість і деталі","p_3":"Прибирайте поодинокі хрестики й об’єднуйте схожі відтінки","p_in":"У мене є Plus, увійти","a_bri":"Яскравість","a_con":"Контраст","a_warm":"Теплота"},"es":{"name":"Acabado","t1":"Seleccionar un objeto","m_pick":"Elegir","m_add":"Añadir","m_less":"Quitar","hint_pick":"Dibuja un recuadro alrededor de un objeto o tócalo.","hint_add":"Toca o recuadra la parte que quieres añadir.","hint_less":"Toca o recuadra la parte que quieres quitar.","hint_brush":"Pinta sobre el esquema. Los puntos sueltos desaparecen.","info":"{n} puntadas, {k} tonos","size":"Tamaño de la selección","smaller":"Menos","larger":"Más","clear":"Borrar","movec":"Mover o copiar","t2":"Colores del objeto","recolour":"Recolorear","recn":"Elige un hilo en la paleta. El objeto toma ese color y conserva luces y sombras.","light":"Aclarar","dark":"Oscurecer","more":"Contraste","shades":"{k} tonos en el objeto","shadesall":"{k} tonos en el diseño","merge":"Unir similares","t3":"Puntos sueltos","upto":"Motas de hasta","keep":"Conservar ojos y brillos","tidyin":"Limpiar el objeto","tidyall":"Limpiar todo el diseño","m_brush":"Pincel de limpieza","bsize":"Tamaño","pick":"Elige un color","first":"Selecciona primero un objeto","empty":"No hay puntadas en la selección","same":"Estos tonos ya son los hilos más cercanos","one":"Solo queda un tono","merged":"{a} ahora es {b}","clean":"Aquí no hay puntos sueltos","tidied":"{n} puntadas limpiadas","none":"Selecciona primero un objeto","locked":"Esta capa está bloqueada","solid":"Colores sólidos","t4":"Ajustar el objeto","a_hue":"Color","a_rich":"Saturación","a_det":"Detalle","a_note":"Arrastra Color para dar otro color al objeto. Las luces y sombras se conservan.","a_reset":"Restablecer","p_t":"Acabado forma parte de Plus","p_s":"Convierte una foto transformada en un esquema terminado.","p_1":"Toca un objeto para seleccionarlo","p_2":"Cambia su color, intensidad y detalle","p_3":"Limpia los puntos sueltos y une los tonos parecidos","p_in":"Tengo Plus, iniciar sesión","a_bri":"Brillo","a_con":"Contraste","a_warm":"Calidez"},"it":{"name":"Rifinitura","t1":"Seleziona un oggetto","m_pick":"Scegli","m_add":"Aggiungi","m_less":"Togli","hint_pick":"Disegna un riquadro attorno a un oggetto o toccalo.","hint_add":"Tocca o riquadra la parte da aggiungere.","hint_less":"Tocca o riquadra la parte da togliere.","hint_brush":"Passa sullo schema: i punti isolati spariscono.","info":"{n} punti, {k} tonalità","size":"Dimensione della selezione","smaller":"Meno","larger":"Più","clear":"Annulla","movec":"Sposta o copia","t2":"Colori dell’oggetto","recolour":"Ricolora","recn":"Scegli un filo nella tavolozza. L’oggetto prende quel colore e mantiene luci e ombre.","light":"Più chiaro","dark":"Più scuro","more":"Contrasto","shades":"{k} tonalità nell’oggetto","shadesall":"{k} tonalità nello schema","merge":"Unisci simili","t3":"Punti isolati","upto":"Macchie fino a","keep":"Conserva occhi e riflessi","tidyin":"Pulisci l’oggetto","tidyall":"Pulisci tutto lo schema","m_brush":"Pennello di pulizia","bsize":"Dimensione","pick":"Scegli un colore","first":"Seleziona prima un oggetto","empty":"Nessun punto nella selezione","same":"Queste tonalità sono già i fili più vicini","one":"Resta una sola tonalità","merged":"{a} ora è {b}","clean":"Qui non ci sono punti isolati","tidied":"{n} punti puliti","none":"Seleziona prima un oggetto","locked":"Questo livello è bloccato","solid":"Colori pieni","t4":"Regola l’oggetto","a_hue":"Colore","a_rich":"Saturazione","a_det":"Dettaglio","a_note":"Trascina Colore per cambiare colore all’oggetto. Luci e ombre restano.","a_reset":"Ripristina","p_t":"Rifinitura fa parte di Plus","p_s":"Trasforma una foto convertita in uno schema finito.","p_1":"Tocca un oggetto per selezionarlo","p_2":"Cambia colore, intensità e dettaglio","p_3":"Elimina i punti isolati e unisci le tonalità simili","p_in":"Ho Plus, accedi","a_bri":"Luminosità","a_con":"Contrasto","a_warm":"Calore"}};
+  // ---- v894: automatic backstitch. Finds the border of an object (and of its clear light and dark parts) and draws it as
+  // smooth backstitch: straight runs stay straight, steps become diagonals, real corners stay corners. ----
+  // g = chart, m = object, L = Lab of every thread, det = 0 (only around) or 1..10. Returns [x1,y1,x2,y2] in grid points.
+  function backLines(g,m,W,H,L,det){
+    var n=W*H, M=new Uint8Array(n), i, j, k, N4=function(i){ var x=i%W, o=[]; if(x) o.push(i-1); if(x<W-1) o.push(i+1); if(i>=W) o.push(i-W); if(i<n-W) o.push(i+W); return o; };
+    for(i=0;i<n;i++) M[i]=m[i]?1:0;
+    function parts(a,test,f){ var s=new Uint8Array(n); for(var i=0;i<n;i++){ if(s[i]||!test(i)) continue; var q=[i], v=a[i]; s[i]=1; for(var h=0;h<q.length;h++) N4(q[h]).forEach(function(j){ if(!s[j]&&test(j)&&a[j]===v){ s[j]=1; q.push(j); } }); f(q,v); } }
+    parts(M,function(i){ return !M[i]; },function(q){ if(q.length<=9&&q.every(function(i){ return i>=W&&i<n-W&&i%W&&i%W<W-1; })) q.forEach(function(i){ M[i]=1; }); });   // tiny holes belong to the object
+    parts(M,function(i){ return M[i]; },function(q){ if(q.length<6) q.forEach(function(i){ M[i]=0; }); });
+    for(k=0;k<2;k++){ var c=M.slice(); for(i=0;i<n;i++){ var nb=N4(i), t=0; nb.forEach(function(j){ t+=c[j]; }); if(nb.length===4){ if(c[i]&&t<=1) M[i]=0; else if(!c[i]&&t===4) M[i]=1; } } }   // no single stitch sticking out
+    var lab=new Int32Array(n), ids=[]; for(i=0;i<n;i++) if(M[i]){ lab[i]=1; ids.push(i); } if(!ids.length) return [];
+    if(det>0&&ids.length>24){
+      // soft picture of the object, sorted into a few groups of light and colour
+      var A=new Float32Array(n*3), B, q; ids.forEach(function(i){ var p=g[i]>=0?L[g[i]]:[95,0,0]; A[i*3]=p[0]*1.25; A[i*3+1]=p[1]; A[i*3+2]=p[2]; });
+      for(k=0;k<2;k++){ B=A.slice(); ids.forEach(function(i){ var x=i%W, s=[0,0,0], c=0; for(var dy=-W;dy<=W;dy+=W)for(var dx=-1;dx<=1;dx++){ var j=i+dy+dx; if(j<0||j>=n||x+dx<0||x+dx>=W||!M[j]) continue; c++; for(var q=0;q<3;q++) s[q]+=A[j*3+q]; } for(q=0;q<3;q++) B[i*3+q]=s[q]/c; }); A=B; }
+      var K=2+Math.round(det/3), so=ids.slice().sort(function(a,b){ return A[a*3]-A[b*3]; }), C=[]; for(k=0;k<K;k++){ j=so[Math.floor((k+.5)/K*so.length)]; C.push([A[j*3],A[j*3+1],A[j*3+2]]); }
+      for(var it=0;it<12;it++){ var S=C.map(function(){ return [0,0,0,0]; }); ids.forEach(function(i){ var b=0, bd=1e9; for(var k=0;k<K;k++){ var d=Math.pow(A[i*3]-C[k][0],2)+Math.pow(A[i*3+1]-C[k][1],2)+Math.pow(A[i*3+2]-C[k][2],2); if(d<bd){ bd=d; b=k; } } lab[i]=b+1; for(var q=0;q<3;q++) S[b][q]+=A[i*3+q]; S[b][3]++; }); S.forEach(function(s,k){ if(s[3]) C[k]=[s[0]/s[3],s[1]/s[3],s[2]/s[3]]; }); }
+      for(k=0;k<3;k++){ var o=lab.slice(); ids.forEach(function(i){ var x=i%W, t={}, b=o[i], bn=0; for(var dy=-W;dy<=W;dy+=W)for(var dx=-1;dx<=1;dx++){ var j=i+dy+dx; if(j<0||j>=n||x+dx<0||x+dx>=W||!o[j]) continue; t[o[j]]=(t[o[j]]||0)+(j===i?1.5:1); } for(var z in t) if(t[z]>bn){ bn=t[z]; b=+z; } lab[i]=b; }); }
+      // small parts and parts that hardly differ join the neighbour they touch most
+      var min=Math.max(7,ids.length*(.05-.0042*det)), gap=19-det*1.1;
+      for(it=0;it<60;it++){
+        var R=new Int32Array(n), P=[null]; parts(lab,function(i){ return M[i]; },function(q,v){ var s=[0,0,0]; q.forEach(function(i){ R[i]=P.length; for(var z=0;z<3;z++) s[z]+=A[i*3+z]; }); P.push({q:q,c:s.map(function(v){ return v/q.length; }),t:{}}); });
+        ids.forEach(function(i){ N4(i).forEach(function(j){ if(R[j]&&R[j]!==R[i]) P[R[i]].t[R[j]]=(P[R[i]].t[R[j]]||0)+1; }); });
+        var best=null; for(k=1;k<P.length;k++){ var p=P[k], to=0, tb=-1, small=p.q.length<min; for(var z in p.t){ var d=Math.hypot(p.c[0]-P[z].c[0],p.c[1]-P[z].c[1],p.c[2]-P[z].c[2]), sc=small?p.t[z]/(6+d):d<gap?100-d:-1; if(sc>tb){ tb=sc; to=+z; } } if(to&&tb>0){ var w=small?p.q.length:1e6-tb; if(!best||w<best.w) best={w:w,k:k,to:to}; } }
+        ids.forEach(function(i){ lab[i]=R[i]; }); if(!best) break; P[best.k].q.forEach(function(i){ lab[i]=best.to; });
+      }
+    }
+    // the borders as a net of grid points; where more than two meet, a line starts or ends
+    var V=W+1, net={}, add=function(a,b){ (net[a]=net[a]||[]).push(b); (net[b]=net[b]||[]).push(a); };
+    for(i=0;i<n;i++){ var x=i%W, y=(i-x)/W; if(x<W-1&&lab[i]!==lab[i+1]) add(y*V+x+1,(y+1)*V+x+1); if(y<H-1&&lab[i]!==lab[i+W]) add((y+1)*V+x,(y+1)*V+x+1); }
+    var seen={}, key=function(a,b){ return a<b?a+'_'+b:b+'_'+a; }, out=[], walk=function(a,b){ var c=[a,b]; seen[key(a,b)]=1; while(net[b].length===2&&b!==c[0]){ var t=net[b][0]===a&&!(net[b][0]===net[b][1])?net[b][1]:net[b][0]; if(seen[key(b,t)]) break; seen[key(b,t)]=1; a=b; b=t; c.push(b); } return c; };
+    var all=Object.keys(net).map(Number); all.forEach(function(a){ if(net[a].length!==2) net[a].forEach(function(b){ if(!seen[key(a,b)]) line(walk(a,b)); }); });
+    all.forEach(function(a){ net[a].forEach(function(b){ if(!seen[key(a,b)]){ // a closed line starts at its sharpest corner
+      var c=walk(a,b); if(c[0]===c[c.length-1]&&c.length>9){ c.pop(); var z=0, zs=-1, l=c.length; for(var i=0;i<l;i++){ var p=c[i], u=c[(i+l-4)%l], v=c[(i+4)%l], s=Math.abs(((u%V)-(p%V))*(Math.floor(v/V)-Math.floor(p/V))-((v%V)-(p%V))*(Math.floor(u/V)-Math.floor(p/V))); if(s>zs){ zs=s; z=i; } } c=c.slice(z).concat(c.slice(0,z+1)); } line(c); } }); });
+    function line(c){
+      if(c.length<5||(c[0]===c[c.length-1]&&c.length<9)) return; var p=c.map(function(v){ return [v%V,Math.floor(v/V)]; }), T=[[{i:-1,c:0,a:null}]], e, j, i;
+      for(j=1;j<p.length;j++){ T[j]=[]; for(i=Math.max(0,j-4);i<j;i++){
+        var dx=p[j][0]-p[i][0], dy=p[j][1]-p[i][1], ax=Math.abs(dx), ay=Math.abs(dy); if(!(ax+ay)||ax>2||ay>2||(ax===2&&ay!==1)||(ay===2&&ax!==1)) continue;
+        var l=Math.hypot(dx,dy), s=.5; for(e=i+1;e<j;e++){ var d=((p[e][0]-p[i][0])*dy-(p[e][1]-p[i][1])*dx)/l; s+=1.25*d*d; }
+        var a=Math.atan2(dy,dx), bc=1e9, bf=0; T[i].forEach(function(t,f){ var q=0; if(t.a!==null){ q=Math.abs(a-t.a); if(q>Math.PI) q=2*Math.PI-q; } var v=t.c+q*.8; if(v<bc){ bc=v; bf=f; } }); if(bc<1e9) T[j].push({i:i,f:bf,c:bc+s,a:a}); } }
+      j=p.length-1; var b=0; T[j].forEach(function(t,f){ if(t.c<T[j][b].c) b=f; }); while(j>0){ var t=T[j][b]; out.push([p[t.i][0],p[t.i][1],p[j][0],p[j][1]]); j=t.i; b=t.f; }
+    }
+    return out;
+  }
+  // the thread for the lines: the darkest shade the object really has
+  function darkest(h,L){ var t=0, b=null, k; for(k in h) t+=h[k]; for(k in h) if(h[k]>=t*.02&&(b===null||L[k][0]<L[b][0])) b=+k; return b; }
+  var S={"en":{"name":"Finish","t1":"Select an object","m_pick":"Select","m_add":"Add","m_less":"Remove","hint_pick":"Draw a box around an object, or tap it.","hint_add":"Tap or draw a box around the part to add.","hint_less":"Tap or draw a box around the part to take away.","hint_brush":"Paint over the chart. Specks under the brush go.","info":"{n} stitches, {k} shades","size":"Selection size","smaller":"Less","larger":"More","clear":"Clear","movec":"Move or copy","t2":"Colours of the object","recolour":"Recolour","recn":"Pick a thread in the palette. The object takes that colour and keeps its light and shade.","light":"Lighter","dark":"Darker","more":"Contrast","shades":"{k} shades in the object","shadesall":"{k} shades in the design","merge":"Merge closest","t3":"Stray stitches","upto":"Specks up to","keep":"Keep eyes and highlights","tidyin":"Tidy the object","tidyall":"Tidy the whole design","m_brush":"Tidy brush","bsize":"Brush size","pick":"Pick a colour","first":"Select an object first","empty":"There are no stitches in the selection","same":"These shades are already the closest threads","one":"Only one shade is left","merged":"{a} is now {b}","clean":"No stray stitches here","tidied":"{n} stitches tidied","none":"Select an object first","locked":"This layer is locked","solid":"Solid colours","t4":"Adjust the object","a_hue":"Colour","a_rich":"Saturation","a_det":"Detail","a_note":"Drag Colour to give the object another colour. Light and shade stay.","a_reset":"Reset","p_t":"Finish is part of Plus","p_s":"Turn a converted picture into a finished chart.","p_1":"Tap an object to select it","p_2":"Change its colour, light and detail","p_3":"Clean up stray stitches and merge similar shades","p_in":"I have Plus, sign in","a_bri":"Brightness","a_con":"Contrast","a_warm":"Warmth","t5":"Backstitch","b_note":"Draws smooth backstitch around the object.","b_live":"Change the options below and the lines follow.","b_out":"Around it","b_det":"With details","b_auto":"Darkest shade","b_own":"Chosen thread","b_s1":"1 strand","b_s2":"2 strands","b_add":"Add backstitch","b_rem":"Remove","b_same":"This object already has its backstitch.","b_none":"No backstitch on this object.","t6":"From the photo","f_n":"Makes it again from the photo, with the threads this design already has.","f_nop":"Needs the photo. It is there when the design was made from one in this Editor.","f_obj":"Redo the object","f_all":"Redo the whole design","f_busy":"Working on it…","f_done":"{n} stitches changed","f_err":"The photo could not be used. Please try again.","h_box":"Tap or box","h_draw":"Draw around","hand_pick":"Draw a line around the object. What is inside it is selected.","hand_add":"Draw a line around the part to add.","hand_less":"Draw a line around the part to take away."},"fr":{"name":"Finition","t1":"Sélectionner un objet","m_pick":"Choisir","m_add":"Ajouter","m_less":"Retirer","hint_pick":"Tracez un cadre autour d’un objet, ou touchez-le.","hint_add":"Touchez ou encadrez la partie à ajouter.","hint_less":"Touchez ou encadrez la partie à retirer.","hint_brush":"Peignez sur la grille : les points isolés disparaissent.","info":"{n} points, {k} nuances","size":"Taille de la sélection","smaller":"Moins","larger":"Plus","clear":"Effacer","movec":"Déplacer, copier","t2":"Couleurs de l’objet","recolour":"Recolorer","recn":"Choisissez un fil dans la palette. L’objet prend cette couleur et garde ses ombres et lumières.","light":"Éclaircir","dark":"Foncer","more":"Contraste","shades":"{k} nuances dans l’objet","shadesall":"{k} nuances dans le motif","merge":"Fusionner","t3":"Points isolés","upto":"Taches jusqu’à","keep":"Garder yeux et reflets","tidyin":"Nettoyer l’objet","tidyall":"Nettoyer tout le motif","m_brush":"Pinceau de nettoyage","bsize":"Taille","pick":"Choisissez une couleur","first":"Sélectionnez d’abord un objet","empty":"Aucun point dans la sélection","same":"Ces nuances sont déjà les fils les plus proches","one":"Il ne reste qu’une nuance","merged":"{a} devient {b}","clean":"Aucun point isolé ici","tidied":"{n} points nettoyés","none":"Sélectionnez d’abord un objet","locked":"Ce calque est verrouillé","solid":"Couleurs pleines","t4":"Ajuster l’objet","a_hue":"Couleur","a_rich":"Saturation","a_det":"Détail","a_note":"Glissez Couleur pour changer la couleur de l’objet. Les ombres et lumières restent.","a_reset":"Réinitialiser","p_t":"Finition fait partie de Plus","p_s":"Transformez une photo convertie en grille terminée.","p_1":"Touchez un objet pour le sélectionner","p_2":"Changez sa couleur, sa force et ses détails","p_3":"Nettoyez les points isolés et fusionnez les nuances proches","p_in":"J’ai Plus, me connecter","a_bri":"Luminosité","a_con":"Contraste","a_warm":"Chaleur","t5":"Point arrière","b_note":"Trace un point arrière régulier autour de l’objet.","b_live":"Changez les options ci-dessous, les lignes suivent.","b_out":"Le contour","b_det":"Avec détails","b_auto":"Teinte foncée","b_own":"Fil choisi","b_s1":"1 brin","b_s2":"2 brins","b_add":"Ajouter le point arrière","b_rem":"Retirer","b_same":"Cet objet a déjà son point arrière.","b_none":"Pas de point arrière sur cet objet.","t6":"Depuis la photo","f_n":"Refait la zone d’après la photo, avec les fils déjà dans ce motif.","f_nop":"Il faut la photo. Elle est là si le motif a été créé à partir d’une photo dans cet éditeur.","f_obj":"Refaire l’objet","f_all":"Refaire tout le motif","f_busy":"En cours…","f_done":"{n} points modifiés","f_err":"La photo n’a pas pu être utilisée. Réessayez.","h_box":"Toucher ou cadre","h_draw":"Dessiner autour","hand_pick":"Tracez une ligne autour de l’objet. Tout ce qui est dedans est sélectionné.","hand_add":"Tracez une ligne autour de la partie à ajouter.","hand_less":"Tracez une ligne autour de la partie à retirer."},"de":{"name":"Feinschliff","t1":"Objekt auswählen","m_pick":"Wählen","m_add":"Dazu","m_less":"Weg","hint_pick":"Ziehe einen Rahmen um ein Objekt oder tippe es an.","hint_add":"Tippe auf den Teil, der dazu soll, oder rahme ihn ein.","hint_less":"Tippe auf den Teil, der weg soll, oder rahme ihn ein.","hint_brush":"Male über das Muster. Einzelne Stiche verschwinden.","info":"{n} Stiche, {k} Farbtöne","size":"Größe der Auswahl","smaller":"Weniger","larger":"Mehr","clear":"Aufheben","movec":"Verschieben","t2":"Farben des Objekts","recolour":"Umfärben","recn":"Wähle ein Garn in der Palette. Das Objekt nimmt die Farbe an und behält Licht und Schatten.","light":"Heller","dark":"Dunkler","more":"Kontrast","shades":"{k} Farbtöne im Objekt","shadesall":"{k} Farbtöne im Muster","merge":"Verbinden","t3":"Einzelne Stiche","upto":"Flecken bis","keep":"Augen und Glanz behalten","tidyin":"Objekt aufräumen","tidyall":"Ganzes Muster aufräumen","m_brush":"Aufräumpinsel","bsize":"Pinselgröße","pick":"Farbe wählen","first":"Wähle zuerst ein Objekt","empty":"Keine Stiche in der Auswahl","same":"Das sind schon die nächsten Garne","one":"Nur ein Farbton übrig","merged":"{a} ist jetzt {b}","clean":"Hier sind keine einzelnen Stiche","tidied":"{n} Stiche aufgeräumt","none":"Wähle zuerst ein Objekt","locked":"Diese Ebene ist gesperrt","solid":"Volle Farben","t4":"Objekt anpassen","a_hue":"Farbe","a_rich":"Sättigung","a_det":"Details","a_note":"Ziehe Farbe, um dem Objekt eine andere Farbe zu geben. Licht und Schatten bleiben.","a_reset":"Zurücksetzen","p_t":"Feinschliff gehört zu Plus","p_s":"Mach aus einem umgewandelten Bild ein fertiges Muster.","p_1":"Tippe ein Objekt an, um es auszuwählen","p_2":"Ändere Farbe, Stärke und Details","p_3":"Entferne einzelne Stiche und fasse ähnliche Farbtöne zusammen","p_in":"Ich habe Plus, anmelden","a_bri":"Helligkeit","a_con":"Kontrast","a_warm":"Wärme","t5":"Rückstich","b_note":"Zeichnet saubere Rückstiche um das Objekt.","b_live":"Ändere die Optionen unten, die Linien folgen.","b_out":"Außen herum","b_det":"Mit Details","b_auto":"Dunkelster Ton","b_own":"Gewähltes Garn","b_s1":"1 Faden","b_s2":"2 Fäden","b_add":"Rückstich hinzufügen","b_rem":"Entfernen","b_same":"Dieses Objekt hat schon Rückstiche.","b_none":"Keine Rückstiche an diesem Objekt.","t6":"Aus dem Foto","f_n":"Erstellt es neu aus dem Foto, mit den Garnen, die das Motiv schon hat.","f_nop":"Dafür wird das Foto gebraucht. Es ist da, wenn das Motiv hier aus einem Foto entstanden ist.","f_obj":"Objekt neu erstellen","f_all":"Ganzes Motiv neu erstellen","f_busy":"Wird erstellt…","f_done":"{n} Stiche geändert","f_err":"Das Foto konnte nicht verwendet werden. Bitte versuche es erneut.","h_box":"Tippen, Rahmen","h_draw":"Umfahren","hand_pick":"Ziehe eine Linie um das Objekt. Alles darin wird ausgewählt.","hand_add":"Ziehe eine Linie um den Teil, der dazu soll.","hand_less":"Ziehe eine Linie um den Teil, der weg soll."},"nl":{"name":"Afwerken","t1":"Object selecteren","m_pick":"Kiezen","m_add":"Erbij","m_less":"Eraf","hint_pick":"Trek een kader om een object of tik erop.","hint_add":"Tik op het deel dat erbij moet of trek er een kader om.","hint_less":"Tik op het deel dat eraf moet of trek er een kader om.","hint_brush":"Schilder over het patroon. Losse steekjes verdwijnen.","info":"{n} steken, {k} tinten","size":"Grootte van de selectie","smaller":"Minder","larger":"Meer","clear":"Wissen","movec":"Verplaats, kopieer","t2":"Kleuren van het object","recolour":"Herkleuren","recn":"Kies een garen in het palet. Het object krijgt die kleur en houdt licht en schaduw.","light":"Lichter","dark":"Donkerder","more":"Contrast","shades":"{k} tinten in het object","shadesall":"{k} tinten in het patroon","merge":"Samenvoegen","t3":"Losse steekjes","upto":"Vlekjes tot","keep":"Ogen en glans houden","tidyin":"Object opruimen","tidyall":"Hele patroon opruimen","m_brush":"Opruimkwast","bsize":"Kwastgrootte","pick":"Kies een kleur","first":"Selecteer eerst een object","empty":"Geen steken in de selectie","same":"Dit zijn al de dichtstbijzijnde garens","one":"Er is nog maar één tint","merged":"{a} is nu {b}","clean":"Hier zijn geen losse steekjes","tidied":"{n} steken opgeruimd","none":"Selecteer eerst een object","locked":"Deze laag is vergrendeld","solid":"Volle kleuren","t4":"Object aanpassen","a_hue":"Kleur","a_rich":"Verzadiging","a_det":"Detail","a_note":"Sleep Kleur om het object een andere kleur te geven. Licht en schaduw blijven.","a_reset":"Herstellen","p_t":"Afwerken hoort bij Plus","p_s":"Maak van een omgezette foto een afgewerkt patroon.","p_1":"Tik op een object om het te selecteren","p_2":"Verander kleur, sterkte en detail","p_3":"Ruim losse steekjes op en voeg gelijke tinten samen","p_in":"Ik heb Plus, inloggen","a_bri":"Helderheid","a_con":"Contrast","a_warm":"Warmte","t5":"Stiksteek","b_note":"Tekent vloeiende stiksteken om het object.","b_live":"Verander de opties hieronder, de lijnen volgen.","b_out":"Eromheen","b_det":"Met details","b_auto":"Donkerste tint","b_own":"Gekozen garen","b_s1":"1 draad","b_s2":"2 draden","b_add":"Stiksteek toevoegen","b_rem":"Verwijderen","b_same":"Dit object heeft al stiksteken.","b_none":"Geen stiksteken op dit object.","t6":"Uit de foto","f_n":"Maakt het opnieuw uit de foto, met de garens die dit ontwerp al heeft.","f_nop":"Hiervoor is de foto nodig. Die is er als het ontwerp hier uit een foto is gemaakt.","f_obj":"Object opnieuw maken","f_all":"Hele ontwerp opnieuw maken","f_busy":"Bezig…","f_done":"{n} steken gewijzigd","f_err":"De foto kon niet worden gebruikt. Probeer het opnieuw.","h_box":"Tik of kader","h_draw":"Eromheen tekenen","hand_pick":"Trek een lijn om het object. Alles erbinnen wordt gekozen.","hand_add":"Trek een lijn om het deel dat erbij moet.","hand_less":"Trek een lijn om het deel dat eraf moet."},"ru":{"name":"Доводка","t1":"Выбрать объект","m_pick":"Выбрать","m_add":"Добавить","m_less":"Убрать","hint_pick":"Обведите объект рамкой или нажмите на него.","hint_add":"Нажмите на часть, которую нужно добавить, или обведите её.","hint_less":"Нажмите на часть, которую нужно убрать, или обведите её.","hint_brush":"Проведите по схеме: одиночные крестики исчезнут.","info":"Крестиков: {n}, оттенков: {k}","size":"Размер выделения","smaller":"Меньше","larger":"Больше","clear":"Сбросить","movec":"Сдвинуть, копия","t2":"Цвета объекта","recolour":"Перекрасить","recn":"Выберите нитку в палитре. Объект примет этот цвет и сохранит свет и тень.","light":"Светлее","dark":"Темнее","more":"Контраст","shades":"Оттенков в объекте: {k}","shadesall":"Оттенков в схеме: {k}","merge":"Объединить","t3":"Одиночные крестики","upto":"Пятна до","keep":"Сохранять глаза и блики","tidyin":"Почистить объект","tidyall":"Почистить всю схему","m_brush":"Кисть для чистки","bsize":"Размер кисти","pick":"Выберите цвет","first":"Сначала выберите объект","empty":"В выделении нет крестиков","same":"Это уже самые близкие нитки","one":"Остался один оттенок","merged":"{a} теперь {b}","clean":"Здесь нет одиночных крестиков","tidied":"Исправлено крестиков: {n}","none":"Сначала выберите объект","locked":"Этот слой заблокирован","solid":"Сплошные цвета","t4":"Настроить объект","a_hue":"Цвет","a_rich":"Насыщенность","a_det":"Детали","a_note":"Сдвиньте «Цвет», чтобы изменить цвет объекта. Свет и тень сохранятся.","a_reset":"Сбросить","p_t":"Доводка входит в Plus","p_s":"Превратите схему из фото в готовую схему.","p_1":"Нажмите на объект, чтобы выбрать его","p_2":"Меняйте его цвет, насыщенность и детали","p_3":"Убирайте одиночные крестики и объединяйте похожие оттенки","p_in":"У меня есть Plus, войти","a_bri":"Яркость","a_con":"Контраст","a_warm":"Теплота","t5":"Бэкстич","b_note":"Рисует ровный бэкстич вокруг объекта.","b_live":"Меняйте настройки ниже, линии меняются сразу.","b_out":"По контуру","b_det":"С деталями","b_auto":"Самый тёмный","b_own":"Выбранная нить","b_s1":"1 нить","b_s2":"2 нити","b_add":"Добавить бэкстич","b_rem":"Убрать","b_same":"У этого объекта уже есть бэкстич.","b_none":"На этом объекте нет бэкстича.","t6":"Из фото","f_n":"Создаёт заново по фото, нитками, которые уже есть в дизайне.","f_nop":"Нужно фото. Оно есть, если дизайн создан здесь из фото.","f_obj":"Переделать объект","f_all":"Переделать весь дизайн","f_busy":"Обработка…","f_done":"Изменено стежков: {n}","f_err":"Не удалось использовать фото. Попробуйте ещё раз.","h_box":"Нажать, рамка","h_draw":"Обвести","hand_pick":"Обведите объект линией. Всё внутри будет выбрано.","hand_add":"Обведите линией часть, которую нужно добавить.","hand_less":"Обведите линией часть, которую нужно убрать."},"uk":{"name":"Доведення","t1":"Вибрати об’єкт","m_pick":"Вибрати","m_add":"Додати","m_less":"Прибрати","hint_pick":"Обведіть об’єкт рамкою або натисніть на нього.","hint_add":"Натисніть на частину, яку треба додати, або обведіть її.","hint_less":"Натисніть на частину, яку треба прибрати, або обведіть її.","hint_brush":"Проведіть по схемі: поодинокі хрестики зникнуть.","info":"Хрестиків: {n}, відтінків: {k}","size":"Розмір виділення","smaller":"Менше","larger":"Більше","clear":"Скинути","movec":"Зсунути, копія","t2":"Кольори об’єкта","recolour":"Перефарбувати","recn":"Виберіть нитку в палітрі. Об’єкт набуде цього кольору і збереже світло й тінь.","light":"Світліше","dark":"Темніше","more":"Контраст","shades":"Відтінків в об’єкті: {k}","shadesall":"Відтінків у схемі: {k}","merge":"Об’єднати","t3":"Поодинокі хрестики","upto":"Плями до","keep":"Зберігати очі й відблиски","tidyin":"Почистити об’єкт","tidyall":"Почистити всю схему","m_brush":"Пензель для чищення","bsize":"Розмір пензля","pick":"Виберіть колір","first":"Спочатку виберіть об’єкт","empty":"У виділенні немає хрестиків","same":"Це вже найближчі нитки","one":"Залишився один відтінок","merged":"{a} тепер {b}","clean":"Тут немає поодиноких хрестиків","tidied":"Виправлено хрестиків: {n}","none":"Спочатку виберіть об’єкт","locked":"Цей шар заблоковано","solid":"Суцільні кольори","t4":"Налаштувати об’єкт","a_hue":"Колір","a_rich":"Насиченість","a_det":"Деталі","a_note":"Пересуньте «Колір», щоб змінити колір об’єкта. Світло й тінь залишаться.","a_reset":"Скинути","p_t":"Доведення входить до Plus","p_s":"Перетворіть схему з фото на готову схему.","p_1":"Натисніть на об’єкт, щоб вибрати його","p_2":"Змінюйте його колір, насиченість і деталі","p_3":"Прибирайте поодинокі хрестики й об’єднуйте схожі відтінки","p_in":"У мене є Plus, увійти","a_bri":"Яскравість","a_con":"Контраст","a_warm":"Теплота","t5":"Бекстіч","b_note":"Малює рівний бекстіч навколо об’єкта.","b_live":"Змінюйте налаштування нижче, лінії змінюються одразу.","b_out":"По контуру","b_det":"З деталями","b_auto":"Найтемніший","b_own":"Вибрана нитка","b_s1":"1 нитка","b_s2":"2 нитки","b_add":"Додати бекстіч","b_rem":"Прибрати","b_same":"Цей об’єкт уже має бекстіч.","b_none":"На цьому об’єкті немає бекстіча.","t6":"З фото","f_n":"Створює заново за фото, нитками, які вже є в дизайні.","f_nop":"Потрібне фото. Воно є, якщо дизайн створено тут із фото.","f_obj":"Переробити об’єкт","f_all":"Переробити весь дизайн","f_busy":"Обробка…","f_done":"Змінено стібків: {n}","f_err":"Не вдалося використати фото. Спробуйте ще раз.","h_box":"Торкнутись, рамка","h_draw":"Обвести","hand_pick":"Обведіть об’єкт лінією. Усе всередині буде вибрано.","hand_add":"Обведіть лінією частину, яку треба додати.","hand_less":"Обведіть лінією частину, яку треба прибрати."},"es":{"name":"Acabado","t1":"Seleccionar un objeto","m_pick":"Elegir","m_add":"Añadir","m_less":"Quitar","hint_pick":"Dibuja un recuadro alrededor de un objeto o tócalo.","hint_add":"Toca o recuadra la parte que quieres añadir.","hint_less":"Toca o recuadra la parte que quieres quitar.","hint_brush":"Pinta sobre el esquema. Los puntos sueltos desaparecen.","info":"{n} puntadas, {k} tonos","size":"Tamaño de la selección","smaller":"Menos","larger":"Más","clear":"Borrar","movec":"Mover o copiar","t2":"Colores del objeto","recolour":"Recolorear","recn":"Elige un hilo en la paleta. El objeto toma ese color y conserva luces y sombras.","light":"Aclarar","dark":"Oscurecer","more":"Contraste","shades":"{k} tonos en el objeto","shadesall":"{k} tonos en el diseño","merge":"Unir similares","t3":"Puntos sueltos","upto":"Motas de hasta","keep":"Conservar ojos y brillos","tidyin":"Limpiar el objeto","tidyall":"Limpiar todo el diseño","m_brush":"Pincel de limpieza","bsize":"Tamaño","pick":"Elige un color","first":"Selecciona primero un objeto","empty":"No hay puntadas en la selección","same":"Estos tonos ya son los hilos más cercanos","one":"Solo queda un tono","merged":"{a} ahora es {b}","clean":"Aquí no hay puntos sueltos","tidied":"{n} puntadas limpiadas","none":"Selecciona primero un objeto","locked":"Esta capa está bloqueada","solid":"Colores sólidos","t4":"Ajustar el objeto","a_hue":"Color","a_rich":"Saturación","a_det":"Detalle","a_note":"Arrastra Color para dar otro color al objeto. Las luces y sombras se conservan.","a_reset":"Restablecer","p_t":"Acabado forma parte de Plus","p_s":"Convierte una foto transformada en un esquema terminado.","p_1":"Toca un objeto para seleccionarlo","p_2":"Cambia su color, intensidad y detalle","p_3":"Limpia los puntos sueltos y une los tonos parecidos","p_in":"Tengo Plus, iniciar sesión","a_bri":"Brillo","a_con":"Contraste","a_warm":"Calidez","t5":"Pespunte","b_note":"Dibuja un pespunte limpio alrededor del objeto.","b_live":"Cambia las opciones de abajo y las líneas te siguen.","b_out":"Alrededor","b_det":"Con detalles","b_auto":"Tono más oscuro","b_own":"Hilo elegido","b_s1":"1 hebra","b_s2":"2 hebras","b_add":"Añadir pespunte","b_rem":"Quitar","b_same":"Este objeto ya tiene su pespunte.","b_none":"No hay pespunte en este objeto.","t6":"Desde la foto","f_n":"Lo hace de nuevo desde la foto, con los hilos que ya tiene el diseño.","f_nop":"Necesita la foto. Está si el diseño se creó aquí a partir de una.","f_obj":"Rehacer el objeto","f_all":"Rehacer todo el diseño","f_busy":"Trabajando…","f_done":"{n} puntadas cambiadas","f_err":"No se pudo usar la foto. Inténtalo de nuevo.","h_box":"Tocar o recuadro","h_draw":"Dibujar alrededor","hand_pick":"Traza una línea alrededor del objeto. Se selecciona lo que queda dentro.","hand_add":"Traza una línea alrededor de la parte que quieres añadir.","hand_less":"Traza una línea alrededor de la parte que quieres quitar."},"it":{"name":"Rifinitura","t1":"Seleziona un oggetto","m_pick":"Scegli","m_add":"Aggiungi","m_less":"Togli","hint_pick":"Disegna un riquadro attorno a un oggetto o toccalo.","hint_add":"Tocca o riquadra la parte da aggiungere.","hint_less":"Tocca o riquadra la parte da togliere.","hint_brush":"Passa sullo schema: i punti isolati spariscono.","info":"{n} punti, {k} tonalità","size":"Dimensione della selezione","smaller":"Meno","larger":"Più","clear":"Annulla","movec":"Sposta o copia","t2":"Colori dell’oggetto","recolour":"Ricolora","recn":"Scegli un filo nella tavolozza. L’oggetto prende quel colore e mantiene luci e ombre.","light":"Più chiaro","dark":"Più scuro","more":"Contrasto","shades":"{k} tonalità nell’oggetto","shadesall":"{k} tonalità nello schema","merge":"Unisci simili","t3":"Punti isolati","upto":"Macchie fino a","keep":"Conserva occhi e riflessi","tidyin":"Pulisci l’oggetto","tidyall":"Pulisci tutto lo schema","m_brush":"Pennello di pulizia","bsize":"Dimensione","pick":"Scegli un colore","first":"Seleziona prima un oggetto","empty":"Nessun punto nella selezione","same":"Queste tonalità sono già i fili più vicini","one":"Resta una sola tonalità","merged":"{a} ora è {b}","clean":"Qui non ci sono punti isolati","tidied":"{n} punti puliti","none":"Seleziona prima un oggetto","locked":"Questo livello è bloccato","solid":"Colori pieni","t4":"Regola l’oggetto","a_hue":"Colore","a_rich":"Saturazione","a_det":"Dettaglio","a_note":"Trascina Colore per cambiare colore all’oggetto. Luci e ombre restano.","a_reset":"Ripristina","p_t":"Rifinitura fa parte di Plus","p_s":"Trasforma una foto convertita in uno schema finito.","p_1":"Tocca un oggetto per selezionarlo","p_2":"Cambia colore, intensità e dettaglio","p_3":"Elimina i punti isolati e unisci le tonalità simili","p_in":"Ho Plus, accedi","a_bri":"Luminosità","a_con":"Contrasto","a_warm":"Calore","t5":"Punto scritto","b_note":"Disegna un punto scritto pulito attorno all’oggetto.","b_live":"Cambia le opzioni qui sotto e le linee seguono.","b_out":"Attorno","b_det":"Con dettagli","b_auto":"Tono più scuro","b_own":"Filo scelto","b_s1":"1 capo","b_s2":"2 capi","b_add":"Aggiungi punto scritto","b_rem":"Togli","b_same":"Questo oggetto ha già il punto scritto.","b_none":"Nessun punto scritto su questo oggetto.","t6":"Dalla foto","f_n":"Lo rifà dalla foto, con i fili che il disegno ha già.","f_nop":"Serve la foto. C’è se il disegno è stato creato qui da una foto.","f_obj":"Rifai l’oggetto","f_all":"Rifai tutto il disegno","f_busy":"Elaborazione…","f_done":"{n} punti cambiati","f_err":"Non è stato possibile usare la foto. Riprova.","h_box":"Tocca o riquadro","h_draw":"Disegna attorno","hand_pick":"Traccia una linea attorno all’oggetto. Ciò che sta dentro viene selezionato.","hand_add":"Traccia una linea attorno alla parte da aggiungere.","hand_less":"Traccia una linea attorno alla parte da togliere."}};
   function lang(){ var l='en'; try{ l=String(localStorage.getItem('pl_lang')||document.documentElement.lang||'en').slice(0,2); }catch(e){} return S[l]?l:'en'; }
   try{ var T0=window.PL_I18N; if(T0) for(var l0 in S){ T0[l0]=T0[l0]||{}; T0[l0]['pdr.finish']=S[l0].name; } }catch(e){}
   function tx(k,v){ var s=S[lang()][k]||S.en[k]||k; if(v) for(var i in v) s=s.replace('{'+i+'}',v[i]); return s; }
@@ -48485,6 +48551,7 @@ body.pfn-free #pdr-rail [data-g=finish]::after{content:"Plus";font-size:.56rem;f
   function unlock(){ badge(); if(!shown()||!lock) return false; if(lockSet()) return false; enter(); return true; }
   function enter(){ mode='pick'; picLoad(COLS,ROWS); start(); adjEnd(); }
   window.pfnOn=function(){ return on; };
+  window.pfnPaid=paid; window.pfnAsk=ask;   // v900: the photo window asks the same question
   window.pfnPlusNow=unlock;   // called when a subscription has just started (plusCheckNow)
   // true colours: every square filled, so shading can be judged from far away
   var oc=null;
@@ -48505,8 +48572,21 @@ body.pfn-free #pdr-rail [data-g=finish]::after{content:"Plus";font-size:.56rem;f
     for(i=0;i<o.length;i++) o[i]=how==='add'?((b&&b[i])||m[i]?1:0):how==='less'?(b&&b[i]&&!m[i]?1:0):m[i];
     selMask=o; if(!selCount()) selMask=null; adjEnd(); render(); status();
   }
+  // ---- v899: draw around the object by hand (Cristian 2 Jan: "i want option here to draw around the object"); exactly what is inside the line is selected ----
+  var hand=false; try{ hand=localStorage.getItem('ptly_hand')==='1'; }catch(e){}
+  function handPaint(){ document.querySelectorAll('#pfn [data-h]').forEach(function(b){ var o=(b.getAttribute('data-h')==='1')===hand; b.classList.toggle('active',o); b.setAttribute('aria-pressed',o); }); }
+  function cellF(e){ var t=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e, b=canvas.getBoundingClientRect(); return [(t.clientX-b.left)/b.width*COLS,(t.clientY-b.top)/b.height*ROWS]; }
+  function loopMask(P){ // squares whose middle lies inside the closed line
+    var m=new Uint8Array(ROWS*COLS), n=P.length; for(var r=0;r<ROWS;r++){ var y=r+.5, X=[]; for(var i=0,j=n-1;i<n;j=i++){ var a=P[i], b=P[j]; if((a[1]>y)!==(b[1]>y)) X.push((b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]); } X.sort(function(a,b){ return a-b; });
+      for(i=0;i+1<X.length;i+=2) for(var c=Math.max(0,Math.ceil(X[i]-.5));c<=Math.min(COLS-1,Math.floor(X[i+1]-.5));c++) m[r*COLS+c]=1; } return m;
+  }
+  function grow(m,v){ for(var k=Math.abs(v);k>0;k--){ var o=m.slice(); for(var i=0;i<m.length;i++){ var x=i%COLS, t=v>0?1:0; if(!!m[i]===!!t) continue; if((x&&!!m[i-1]===!!t)||(x<COLS-1&&!!m[i+1]===!!t)||(i>=COLS&&!!m[i-COLS]===!!t)||(i<m.length-COLS&&!!m[i+COLS]===!!t)) o[i]=t; } m=o; } return m; }
+  function loopLine(){ // the line while it is being drawn
+    var P=down&&down.loop; if(!P||P.length<2) return; var px=canvas.getBoundingClientRect().width/(COLS*CELL); ctx.save(); ctx.lineJoin=ctx.lineCap='round'; [['rgba(255,255,255,.95)',4.5],['#8B1A2B',2.2]].forEach(function(q){ ctx.strokeStyle=q[0]; ctx.lineWidth=q[1]/px; ctx.beginPath(); P.forEach(function(a,i){ ctx[i?'lineTo':'moveTo'](a[0]*CELL,a[1]*CELL); }); ctx.stroke(); }); ctx.restore();
+  }
   function run(){
     if(!last) return; var v=+$('pfn-size').value;
+    if(last.loop){ apply(grow(last.loop,v),last.how); return; }
     if(last.box) apply(boxObject(last.g,COLS,ROWS,labs(),last.box[0],last.box[1],last.box[2],last.box[3],v*0.45),last.how);
     else apply(tapMask(last.t,COLS,ROWS,last.lim*Math.pow(1.16,v)),last.how);
   }
@@ -48526,20 +48606,44 @@ body.pfn-free #pdr-rail [data-g=finish]::after{content:"Plus";font-size:.56rem;f
   function adjVals(){ // the number (or the colour) at the end of every row
     ADJ.forEach(function(k){ var v=+$('pfn-'+k).value; $('pfn-'+k+'-v').textContent=(v>0?'+':'')+v; }); $('pfn-hue-v').style.background=mask()?cusp()[Math.floor($('pfn-hue').value/3)%120][2]:'transparent';
   }
-  function adjEnd(){ adj=null; if($('pfn-hue')) adjSet(); }
+  function adjEnd(){ adj=null; bk=null; if($('pfn-hue')) adjSet(); }
   function adjSet(){ // sliders back to where the object is now
     var m=mask(), h=m?mainHue(counts(flat(),m),labs()):{h:0}; $('pfn-hue').value=Math.round(h.h); ADJ.forEach(function(k){ $('pfn-'+k).value=0; }); adjVals(); $('pfn-hue').dataset.at=$('pfn-hue').value; $('pfn-reset').disabled=true;
   }
   function adjRun(done){
     var m=mask(); if(!m) return; if(!adj&&locked()){ adjSet(); return; }
     var hv=+$('pfn-hue').value, set={hue:Math.abs(hv-$('pfn-hue').dataset.at)<4?null:hv,det:0}; ADJ.forEach(function(k){ set[k]=$('pfn-'+k).value/20; }); adjVals();
-    if(!adj){ var g0=flat(); adj={g:g0,u:usedAll(),m:m.slice(),pic:picFor(g0,COLS,ROWS,labs())}; saveState('Adjust object'); }
+    if(!adj){ bk=null; var g0=flat(); adj={g:g0,u:usedAll(),m:m.slice(),pic:picFor(g0,COLS,ROWS,labs())}; saveState('Adjust object'); }
     var inC={}; adj.u.forEach(function(k){ inC[k]=1; });
     var g=adjust(adj.g,adj.m,COLS,ROWS,labs(),inC,set,adj.pic), i=0; for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){ var v=g[i++]; if(v>=0) grid[r][c]=v; }
     $('pfn-reset').disabled=false;
     if(done){ var a=adj; write(g,a.u); prune(); adj=a; } else render();
   }
   function adjust_(done){ cancelAnimationFrame(due); if(done) adjRun(true); else due=requestAnimationFrame(function(){ adjRun(false); }); }
+
+  // ---- v894: automatic backstitch (Cristian 2 Jan: "choose area and add backstitch automatically") ----
+  // the lines stay adjustable while the same object is selected: detail, thread and strands redraw them, all one undo step
+  var bk=null, BO={d:false,n:4,c:'auto',s:1}, bdue=0; try{ var b0=JSON.parse(localStorage.getItem('ptly_bk')||'{}'); BO={d:!!b0.d,n:Math.min(10,Math.max(1,b0.n|0||4)),c:b0.c==='own'?'own':'auto',s:b0.s===2?2:1}; }catch(e){}
+  function bkRun(){
+    var m=mask(), L=labs(), g=flat(); if(!m){ say(tx('first')); return; }
+    if(!bk){ if(locked()) return; }
+    var ci=BO.c==='own'?activeColor:darkest(counts(g,m),L); if(ci===null||ci===undefined){ say(tx(BO.c==='own'?'pick':'empty')); return; }
+    var N=backLines(g,m,COLS,ROWS,L,BO.d?BO.n:0), base=bk?bk.base:lines.slice(), k=function(l){ return [Math.min(l.x1,l.x2),Math.min(l.y1,l.y2),Math.max(l.x1,l.x2),Math.max(l.y1,l.y2),(l.x2-l.x1)*(l.y2-l.y1)<0].join(); }, had={};
+    base.forEach(function(l){ if(l.type==='halfback') had[k(l)]=1; }); N=N.map(function(q){ return {x1:q[0],y1:q[1],x2:q[2],y2:q[3],ci:ci,type:'halfback',strands:BO.s}; }).filter(function(l){ return !had[k(l)]; });
+    if(!bk){ if(!N.length){ say(tx('b_same')); return; } saveState('Backstitch'); bk={base:base}; }
+    lines.splice.apply(lines,[0,lines.length].concat(base)); N.forEach(function(l){ lines.push(l); });
+    if(!workingPalette.has(ci)){ workingPalette.add(ci); buildWorkingPalette(); } render(); status();
+  }
+  function bkLive(){ bkPaint(); try{ localStorage.setItem('ptly_bk',JSON.stringify(BO)); }catch(e){} if(bk){ cancelAnimationFrame(bdue); bdue=requestAnimationFrame(bkRun); } }
+  function bkMine(m){ var t=function(x,y){ for(var r=Math.ceil(y)-1;r<=Math.floor(y);r++)for(var c=Math.ceil(x)-1;c<=Math.floor(x);c++) if(r>=0&&c>=0&&r<ROWS&&c<COLS&&m[r*COLS+c]) return true; return false; }; return lines.filter(function(l){ return l.type==='halfback'&&t(l.x1,l.y1)&&t(l.x2,l.y2); }); }
+  function bkOff(){
+    var m=mask(); if(!m){ say(tx('first')); return; } if(locked()) return; var s=new Set(bkMine(m)); if(!s.size){ say(tx('b_none')); return; }
+    bk=null; saveState('Remove backstitch'); var k=lines.filter(function(l){ return !s.has(l); }); lines.length=0; k.forEach(function(l){ lines.push(l); }); render(); status();
+  }
+  function bkPaint(){
+    document.querySelectorAll('#pfn [data-b]').forEach(function(b){ var v=b.getAttribute('data-b'), o=v==='d0'?!BO.d:v==='d1'?BO.d:v==='auto'||v==='own'?BO.c===v:BO.s===+v.slice(1); b.classList.toggle('active',o); b.setAttribute('aria-pressed',o); });
+    $('pfn-bn').value=BO.n; $('pfn-bnv').textContent=BO.n; $('pfn-bnr').style.display=BO.d?'':'none';
+  }
 
   // ---- actions ----
   function doTidy(m,max,quiet){
@@ -48581,16 +48685,20 @@ body.pfn-free #pdr-rail [data-g=finish]::after{content:"Plus";font-size:.56rem;f
     if(e.touches?e.touches.length>1:e.button!==0){ return; }
     stop(e); var c=pt(e);
     if(mode==='brush'){ if(locked()) return; brush={saved:false,n:0}; down={brush:1}; dab(c); return; }
+    if(hand){ down={a:c,loop:[cellF(e)]}; return; }
     down={a:c}; selMode='rect'; selDrag={a:c,b:c}; render();
   }
   function move(e){
-    ring(e); if(!down||!live()) return; stop(e); var c=pt(e);
+    ring(e); if(!down||!live()) return; stop(e); if(down.loop){ var q=cellF(e), l=down.loop[down.loop.length-1]; if(Math.abs(q[0]-l[0])+Math.abs(q[1]-l[1])>.4){ down.loop.push(q); cancelAnimationFrame(down.f); down.f=requestAnimationFrame(render); } return; }
+    var c=pt(e);
     if(down.brush){ if(down.k!==c.r+'_'+c.c){ down.k=c.r+'_'+c.c; dab(c); } return; }
     if(selDrag&&(selDrag.b.r!==c.r||selDrag.b.c!==c.c)){ selDrag.b=c; render(); }
   }
   function lift(e){
     if(!down) return; var d=down; down=null; stop(e);
     if(d.brush){ if(brush.saved&&!brush.n){ undoStack.pop(); say(tx('clean')); } brush=null; return; }
+    if(d.loop){ cancelAnimationFrame(d.f); var M=loopMask(d.loop), n=0; M.forEach(function(v){ n+=v; }); if(n<6){ choose(d.a,d.a); return; }   // hardly moved: a tap
+      var how=mode==='pick'?'new':mode; base=mask()?selMask.slice():null; if(how==='less'&&!base){ render(); say(tx('none')); return; } $('pfn-size').value=0; last={loop:M,how:how}; run(); return; }
     var q=selDrag; selDrag=null; if(q) choose(q.a,q.b);
   }
   function ring(e){
@@ -48601,9 +48709,10 @@ body.pfn-free #pdr-rail [data-g=finish]::after{content:"Plus";font-size:.56rem;f
   // ---- panel ----
   function status(){
     if(!$('pfn-info')) return; var m=mask(), g=m?flat():null, k=Object.keys(counts(g||flat(),m)).length;
-    $('pfn-info').textContent=m?tx('info',{n:selCount().toLocaleString(),k:k}):tx('hint_'+mode);
+    $('pfn-info').textContent=m?tx('info',{n:selCount().toLocaleString(),k:k}):tx((hand&&mode!=='brush'?'hand_':'hint_')+mode);
     $('pfn-shades').textContent=tx(m?'shades':'shadesall',{k:k}); $('pfn-tidyb').textContent=tx(m?'tidyin':'tidyall');
-    $('pfn-size').disabled=!last||!m; $('pfn-clear').disabled=!m; $('pfn-move').disabled=!m;
+    $('pfn-bk').disabled=!m; $('pfn-bkx').disabled=!m; $('pfn-bkn').textContent=tx(!m?'first':bk?'b_live':'b_note');
+    phPaint(); $('pfn-size').disabled=!last||!m; $('pfn-clear').disabled=!m; $('pfn-move').disabled=!m;
     ['pfn-to','pfn-hue'].concat(ADJ.map(function(k){ return 'pfn-'+k; })).forEach(function(i){ $(i).disabled=!m; }); $('pfn-adjn').textContent=tx(m?'a_note':'first');
     var c=activeColor!=null?activePalette()[activeColor]:null; $('pfn-swatch').style.background=c?colourHex(activeColor):'transparent'; $('pfn-code').textContent=c?colourLabel(activeColor):tx('pick');
     document.querySelectorAll('#pfn [data-m]').forEach(function(b){ b.classList.toggle('active',b.getAttribute('data-m')===mode); b.setAttribute('aria-pressed',b.getAttribute('data-m')===mode); });
@@ -48614,28 +48723,46 @@ body.pfn-free #pdr-rail [data-g=finish]::after{content:"Plus";font-size:.56rem;f
   var AIC={hue:'<path d="M12 3a9 9 0 1 0 0 18c1.400 0 2-.9 2-1.900 0-1.300-1-1.600-1-2.700 0-.8.700-1.400 1.600-1.400H17a4 4 0 0 0 4-4c0-4.500-4-8-9-8z"/><path d="M7.500 12h.01M9.500 7.800h.01M14.500 7.500h.01"/>',bri:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',
     rich:'<path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0c0-4.300 6-10.500 6-10.500z"/>',con:'<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/>',warm:'<path d="M14 14.500V5a2 2 0 1 0-4 0v9.500a4 4 0 1 0 4 0z"/><path d="M12 9v8"/>',det:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/>'};
   function html(){
-    var b=function(i,k){ return '<button type="button" id="'+i+'">'+tx(k)+'</button>'; }, seg=function(k){ return '<button type="button" data-m="'+k+'">'+tx('m_'+k)+'</button>'; };
-    return '<div class="pfn-s" id="pfn-plus"></div><div class="pfn-s"><h3>'+tx('t1')+'</h3><div class="pax-seg">'+seg('pick')+seg('add')+seg('less')+'</div><p id="pfn-info" aria-live="polite"></p>'+
+    var b=function(i,k){ return '<button type="button" id="'+i+'">'+tx(k)+'</button>'; }, bs=function(v,k){ return '<button type="button" data-b="'+v+'">'+tx(k)+'</button>'; }, seg=function(k){ return '<button type="button" data-m="'+k+'">'+tx('m_'+k)+'</button>'; };
+    return '<div class="pfn-s" id="pfn-plus"></div><div class="pfn-s"><h3>'+tx('t1')+'</h3><div class="pax-seg">'+seg('pick')+seg('add')+seg('less')+'</div><div class="pax-seg pfn-g"><button type="button" data-h="0">'+tx('h_box')+'</button><button type="button" data-h="1">'+tx('h_draw')+'</button></div><p id="pfn-info" aria-live="polite"></p>'+
       '<label class="pfn-r"><span>'+tx('smaller')+'</span><input type="range" id="pfn-size" min="-5" max="5" step="1" value="0" aria-label="'+tx('size')+'"><span>'+tx('larger')+'</span></label><div class="pfn-2">'+b('pfn-clear','clear')+b('pfn-move','movec')+'</div><label class="pfn-k pfn-l"><span>'+tx('solid')+'</span><span class="switch"><input type="checkbox" id="pfn-solid"'+(solidOn()?' checked':'')+'><span class="slider"></span></span></label></div>'+
       '<div class="pfn-s"><h3>'+tx('t4')+'</h3><p id="pfn-adjn"></p>'+['hue'].concat(ADJ).map(function(k){
         return '<div class="pfn-a"><label for="pfn-'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+AIC[k]+'</svg>'+tx('a_'+k)+'</label>'+(k==='hue'?'<i id="pfn-hue-v"></i>':'<output id="pfn-'+k+'-v">0</output>')+'<input type="range" id="pfn-'+k+'" '+(k==='hue'?'min="0" max="359"':'min="-100" max="100"')+' step="1" value="0"></div>'; }).join('')+b('pfn-reset','a_reset')+'</div>'+
+      '<div class="pfn-s" id="pfn-ph"><h3>'+tx('t6')+'</h3><p id="pfn-phn"></p><div id="pfn-phs"></div><button type="button" id="pfn-phb" class="pfn-w"></button></div>'+
       '<div class="pfn-s"><h3>'+tx('t2')+'</h3><div class="pfn-c"><i id="pfn-swatch"></i><span id="pfn-code"></span>'+b('pfn-to','recolour')+'</div><p>'+tx('recn')+'</p>'+
       '<div class="pfn-c pfn-g"><span id="pfn-shades"></span>'+b('pfn-merge','merge')+'</div></div>'+
+      '<div class="pfn-s"><h3>'+tx('t5')+'</h3><p id="pfn-bkn"></p><div class="pax-seg">'+bs('d0','b_out')+bs('d1','b_det')+'</div><label class="pfn-r" id="pfn-bnr"><span>'+tx('a_det')+'</span><input type="range" id="pfn-bn" min="1" max="10"><output id="pfn-bnv"></output></label>'+
+      '<div class="pax-seg pfn-g">'+bs('auto','b_auto')+bs('own','b_own')+'</div><div class="pax-seg pfn-g">'+bs('s1','b_s1')+bs('s2','b_s2')+'</div><div class="pfn-2 pfn-g">'+b('pfn-bk','b_add')+b('pfn-bkx','b_rem')+'</div></div>'+
       '<div class="pfn-s"><h3>'+tx('t3')+'</h3><label class="pfn-r"><span>'+tx('upto')+'</span><input type="range" id="pfn-max" min="1" max="8" value="2"><output id="pfn-maxv">2</output></label>'+
       '<label class="pfn-k"><span>'+tx('keep')+'</span><span class="switch"><input type="checkbox" id="pfn-keep" checked><span class="slider"></span></span></label><button type="button" id="pfn-tidyb" class="pfn-w"></button>'+
       '<div class="pfn-c pfn-g"><button type="button" data-m="brush" class="pfn-w">'+tx('m_brush')+'</button></div><label class="pfn-r"><span>'+tx('bsize')+'</span><input type="range" id="pfn-bs" min="1" max="10" value="3"><output id="pfn-bsv">3</output></label></div>';
   }
+  // ---- v901: an object, or the whole design, once more from the photo with its own style, detail and shading (Cristian 2 Jan: "by area or whole design") ----
+  var ph={clean:1,fresh:0,dither:2}, phb=0;
+  function phPaint(){
+    var has=!!(uploadedImg&&window.plaFromPhoto), b=$('pfn-phb'); if(!b) return; $('pfn-phn').textContent=tx(has?'f_n':'f_nop'); $('pfn-phs').style.display=b.style.display=has?'':'none'; b.textContent=phb?tx('f_busy'):tx(mask()?'f_obj':'f_all'); b.disabled=!!phb;
+  }
+  function phFill(){ if(!window.plaThree) return; $('pfn-phs').innerHTML=plaThree('pfn-ph',ph); ['fresh','clean','dither'].forEach(function(k){ $('pfn-ph-'+k).onchange=function(){ ph[k]=+this.value; }; }); $('pfn-phb').onclick=phRun; }
+  function phRun(){
+    if(phb||locked()) return; var m=mask()?selMask.slice():null, g0=flat(), u=usedAll(), P=activePalette(), used=[]; u.forEach(function(k){ if(P[k]&&!P[k].blend) used.push(k); }); if(!used.length) return;
+    phb=1; phPaint();
+    plaFromPhoto(ph,used,function(g){ phb=0; phPaint(); var i, n=0, now=flat(); if(!g||now.length!==g0.length){ say(tx('f_err')); return; } for(i=0;i<now.length;i++) if(now[i]!==g0[i]){ say(tx('f_err')); return; }   // the chart was changed meanwhile
+      for(i=0;i<g.length;i++){ if(g[i]<0||(m?!m[i]:g0[i]<0)) g[i]=g0[i]; if(g[i]!==g0[i]) n++; } if(!n){ say(tx('same')); return; } saveState('From the photo'); write(g,u); adjEnd(); say(tx('f_done',{n:n.toLocaleString()})); });
+  }
   function fill(){
     var p=$('pfn'); if(!p) return; var keep={}; ['pfn-max','pfn-bs'].forEach(function(i){ if($(i)) keep[i]=$(i).value; }); p.innerHTML=html(); for(var i in keep){ $(i).value=keep[i]; $(i+'v').textContent=keep[i]; } p._l=lang();
     p.querySelectorAll('[data-m]').forEach(function(b){ b.onclick=function(){ var k=b.getAttribute('data-m'); set(k==='brush'&&mode==='brush'?'pick':k); }; });
+    p.querySelectorAll('[data-h]').forEach(function(b){ b.onclick=function(){ hand=b.getAttribute('data-h')==='1'; try{ localStorage.setItem('ptly_hand',hand?'1':''); }catch(e){} if(mode==='brush') set('pick'); handPaint(); status(); }; }); handPaint();
     $('pfn-size').oninput=run; $('pfn-solid').onchange=function(){ try{ localStorage.setItem('ptly_solid',this.checked?'1':''); }catch(e){} render(); }; $('pfn-clear').onclick=function(){ last=null; base=null; selMask=null; adjEnd(); render(); status(); };
     $('pfn-move').onclick=function(){ var m=selMask; on=false; if(window.pdrOpen) pdrOpen(''); setActiveTool('select'); selMask=m; selStatus(); render(); };
+    $('pfn-bk').onclick=bkRun; $('pfn-bkx').onclick=bkOff; $('pfn-bn').oninput=function(){ BO.n=+this.value; bkLive(); };
+    p.querySelectorAll('[data-b]').forEach(function(b){ b.onclick=function(){ var v=b.getAttribute('data-b'); if(v==='d0'||v==='d1') BO.d=v==='d1'; else if(v==='auto'||v==='own') BO.c=v; else BO.s=+v.slice(1); bkLive(); }; }); bkPaint();
     $('pfn-to').onclick=function(){ doMap('to'); };
     ['hue'].concat(ADJ).forEach(function(k){ var e=$('pfn-'+k); e.oninput=function(){ adjust_(false); }; e.onchange=function(){ adjust_(true); };
       e.onkeydown=function(v){ var z=(v.key||'').toLowerCase(); if((v.ctrlKey||v.metaKey)&&(z==='z'||z==='y')){ v.preventDefault(); v.stopPropagation(); (z==='y'||v.shiftKey?doRedo:doUndo)(); } }; });
     $('pfn-reset').onclick=function(){ $('pfn-hue').value=$('pfn-hue').dataset.at; ADJ.forEach(function(k){ $('pfn-'+k).value=0; }); adjVals(); if(adj) adjust_(true); this.disabled=true; };
     $('pfn-hue').style.setProperty('--hues','linear-gradient(90deg,'+cusp().filter(function(_,i){ return i%5===0; }).concat([cusp()[0]]).map(function(c){ return c[2]; }).join(',')+')'); adjSet();
-    $('pfn-merge').onclick=doMerge; $('pfn-tidyb').onclick=function(){ if(!locked()) doTidy(mask(),+$('pfn-max').value); };
+    phFill(); $('pfn-merge').onclick=doMerge; $('pfn-tidyb').onclick=function(){ if(!locked()) doTidy(mask(),+$('pfn-max').value); };
     ['pfn-max','pfn-bs'].forEach(function(i){ $(i).oninput=function(){ $(i+'v').textContent=this.value; }; });
     status(); lockSet();
   }
@@ -48649,9 +48776,9 @@ body.pfn-free #pdr-rail [data-g=finish]::after{content:"Plus";font-size:.56rem;f
     window.addEventListener('focus',function(){ if(lock&&shown()) ask(); }); setInterval(unlock,1500);
     var o=new MutationObserver(watch); o.observe(document.body,{attributes:true,attributeFilter:['class']}); o.observe(sb,{attributes:true,attributeFilter:['data-pdr-g']});
     [['mousedown',press],['touchstart',press],['mousemove',move],['touchmove',move],['mouseup',lift],['touchend',lift]].forEach(function(x){ document.addEventListener(x[0],x[1],{capture:true,passive:false}); });
-    var dr=window.drawSelectionOverlay; window.drawSelectionOverlay=function(){ try{ solid(); }catch(e){} return dr.apply(this,arguments); };
+    var dr=window.drawSelectionOverlay; window.drawSelectionOverlay=function(){ try{ solid(); }catch(e){} if(down&&down.loop&&on){ var z=dr.apply(this,arguments); loopLine(); return z; } if(bk&&on&&!selDrag) return; /* new backstitch: the blue line would hide it */ return dr.apply(this,arguments); };
     var st=window.setActiveTool; window.setActiveTool=function(t,o){ if(on&&!own&&t!=='pan'){ on=false; down=null; $('pfn-ring').style.display='none'; if(shown()&&window.pdrOpen) pdrOpen(''); } return st.apply(this,arguments); };
-    var ac=window.setActiveColor; window.setActiveColor=function(){ var v=ac.apply(this,arguments); if(on) status(); return v; };
+    var ac=window.setActiveColor; window.setActiveColor=function(){ var v=ac.apply(this,arguments); if(on){ status(); if(bk&&BO.c==='own') bkLive(); } return v; };
     ['doUndo','doRedo','pjLoadIntoEditor'].forEach(function(n){ var f=window[n]; if(typeof f==='function') window[n]=function(){ var v=f.apply(this,arguments); if(n==='pjLoadIntoEditor'){ last=null; base=null; } if((n==='doUndo'||n==='doRedo')&&mine.size) setTimeout(prune,0); if(on) setTimeout(function(){ adjEnd(); status(); },0); return v; }; });
     if(typeof window.plApplyLang==='function'){ var al=window.plApplyLang; window.plApplyLang=function(){ var v=al.apply(this,arguments); if($('pfn')._l!==lang()) fill(); return v; }; }
   }
@@ -49476,6 +49603,709 @@ window.PTX_I18N={"en":{"ptx.ph":"Type your text","ptx.font":"Font","ptx.fonts":"
     if(window.ResizeObserver) new ResizeObserver(fill).observe(box);
     if(typeof window.plApplyLang==='function'){ var al=window.plApplyLang; window.plApplyLang=function(){ var r=al.apply(this,arguments); try{ render(); }catch(e){} return r; }; }
     render();
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+<style id="pla-style">
+/* v900: Pattern Assistant in the photo window */
+#pla{margin-bottom:.9rem}
+#pla .cv-tabs{display:flex;gap:.3rem;margin-bottom:.6rem;background:#f6edef;border-radius:9px;padding:3px}
+#pla .cv-tabs button{flex:1;border:0;background:transparent;border-radius:7px;padding:.45rem .3rem;font-size:.74rem;font-weight:700;color:var(--lp-muted,#7d6b72);cursor:pointer;font-family:inherit;line-height:1.2}
+#pla .cv-tabs button.active{background:#fff;color:var(--lp-red,#8B1A2B);box-shadow:0 1px 4px rgba(43,34,38,.12)}
+#pla .cv-tabs small{font-size:.56rem;font-weight:700;padding:2px 6px;border-radius:99px;background:#8B1A2B;color:#fff;margin-left:3px}
+#pla-set{display:grid;gap:.55rem}
+#pla-set label{display:grid;grid-template-columns:5.2rem 1fr;align-items:center;gap:.5rem;font-size:.75rem;font-weight:700;color:#2b2226}
+#pla-set select{width:100%;min-width:0;padding:.42rem .5rem;border:1.5px solid #eadde1;border-radius:9px;font-size:.78rem;font-weight:600;font-family:inherit;background:#fafafa;color:#2b2226;cursor:pointer}
+#pla-rows{display:grid;gap:.6rem;margin-top:.85rem}
+#pla-rows label{display:grid;grid-template-columns:1fr auto;gap:.1rem .5rem;font-size:.75rem;font-weight:700;color:#2b2226}
+#pla-rows output{color:#8B1A2B;font-variant-numeric:tabular-nums}
+#pla-rows input{grid-column:1/-1;width:100%;margin:0;accent-color:#8B1A2B}
+#pla-zero{min-height:32px;border:1.5px solid #eadde1;border-radius:9px;background:#fff;color:#7d6b72;font:700 .74rem inherit;font-family:inherit;cursor:pointer}
+#pla .cv-hint{margin:.1rem 0 .6rem}
+#pla-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.65rem}
+#pla-chips span{display:inline-flex;align-items:center;border:1.5px solid #eadde1;border-radius:99px;background:#fff}
+#pla-chips span.on{border-color:#8B1A2B;background:#fdf4f6}
+#pla-chips button{border:0;background:none;font:700 .72rem inherit;font-family:inherit;color:#7d6b72;cursor:pointer;padding:.32rem .2rem .32rem .65rem;min-height:28px}
+#pla-chips span.on button{color:#8B1A2B}
+#pla-chips button+button{padding:.2rem .5rem .2rem .2rem;display:inline-flex;align-items:center}
+#pla-chips svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#pla-lock p{font-size:.78rem;line-height:1.5;color:#2b2226;margin:0 0 .7rem}
+#pla-lock button{display:block;width:100%;min-height:36px;margin-top:.45rem;border-radius:9px;border:1.5px solid #eadde1;background:#fff;color:#2b2226;font:700 .78rem inherit;font-family:inherit;cursor:pointer}
+#pla-lock #pla-try{background:#8B1A2B;border-color:#8B1A2B;color:#fff}
+#pla-need{display:none;width:100%;text-align:left;border:0;background:none;padding:.35rem 0 0;font:700 .72rem inherit;font-family:inherit;color:#8a5a00;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+#pla-need:disabled{color:#2E7D32;text-decoration:none;cursor:default}
+.cv-stage{position:relative}
+#cv-stage.pla-draw{cursor:crosshair;touch-action:none}
+#pla-ov{position:absolute;inset:0;pointer-events:none}
+#pla-ov svg{position:absolute;inset:0;width:100%;height:100%}
+#pla-ov polygon{fill:none;stroke-linejoin:round}
+#pla-ov .o{stroke:rgba(43,34,38,.7);stroke-width:4}
+#pla-ov .o.on{stroke:#8B1A2B;stroke-width:5}
+#pla-ov .i{stroke:#fff;stroke-width:1.8}
+#pla-ov b{position:absolute;min-width:18px;height:18px;border-radius:99px;background:#8B1A2B;color:#fff;font:700 11px/18px inherit;font-family:inherit;text-align:center}
+#pla-busy{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;padding:.4rem .85rem;border-radius:99px;background:rgba(30,24,27,.86);color:#fff;font-size:.74rem;font-weight:700;pointer-events:none}
+#pla-busy.on{display:block}
+#pla-photo{position:absolute;right:10px;top:10px;border:0;border-radius:99px;padding:.4rem .8rem;background:rgba(30,24,27,.78);color:#fff;font:700 .72rem inherit;font-family:inherit;cursor:pointer}
+body.dark.app-mode #pla .cv-tabs small,body.dark.app-mode #pla-lock #pla-try{filter:invert(1) hue-rotate(180deg);background:#a8344a!important;border-color:#a8344a!important;color:#fff!important}
+body.dark.app-mode #cv-card :is(#pla-set select,#pla-lock #pla-plans,#pla-zero,#pla-chips span){background:var(--dk-ctl)!important;border-color:var(--dk-line2)!important;color:var(--dk-ink)!important}
+body.dark.app-mode #cv-card :is(#pla-set label,#pla-rows label,#pla-lock p){color:var(--dk-ink)}
+body.dark.app-mode #cv-card #pla-chips button{color:var(--dk-ink)}
+body.dark.app-mode #cv-card #pla-chips span.on{border-color:var(--dk-acc)!important}
+@media(min-width:761px){#cv-body>div:first-child{position:sticky;top:0;align-self:flex-start}#cv-stage{height:min(66vh,620px)}#cv-card{max-width:min(1120px,100%)}#cv-controls{flex-basis:300px}}
+/* its own button and card in the left menu */
+body:not(.pdd-on) #pas{display:none!important}
+body.pdd-on #sidebar[data-pdr-g="assist"]>[data-pdr="assist"]{display:block!important}
+body.pfn-free #pdr-rail [data-g=assist]::after{content:"Plus";font-size:.56rem;font-weight:700;line-height:1;padding:2px 6px;border-radius:99px;background:#8B1A2B;color:#fff}
+#pas .pas-s{padding:12px 16px 18px}
+#pas h3{font:600 .92rem var(--px-f);color:var(--px-ink);margin:0 0 6px}
+#pas h3 small{font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:99px;background:#8B1A2B;color:#fff;vertical-align:2px;margin-left:4px}
+#pas p{font:400 .8rem/1.45 var(--px-f);color:var(--px-mu);margin:0 0 12px}
+#pas ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px}
+#pas li{display:flex;gap:10px;font:400 .8rem/1.4 var(--px-f);color:var(--px-ink)}
+#pas li svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--px-ac);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pas button{width:100%;min-height:38px;padding:8px 10px;margin:0 0 8px;border-radius:9px;font:600 .82rem var(--px-f);cursor:pointer;white-space:normal}
+#pas #pas-up{display:grid;justify-items:center;gap:4px;padding:26px 14px;border:1.5px dashed var(--px-ac)!important;background:var(--px-sf)!important;color:var(--px-ac)!important;border-radius:12px;height:auto;margin-bottom:12px}
+#pas #pas-up.over{border-style:solid!important}
+#pas #pas-up svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#pas #pas-up b{font:600 .88rem var(--px-f)}
+#pas #pas-up span{font:400 .74rem var(--px-f);color:var(--px-mu)}
+body:is(#_#_#_,.pdd-on) #sidebar #pas .pas-go{background:var(--px-ac)!important;color:#fff!important;border-color:transparent!important}
+body.dark.app-mode #pas h3 small{filter:invert(1) hue-rotate(180deg)}
+</style>
+<script id="pla-engine" type="text/plain">
+function toLab(r,g,b){
+  const f=v=>{v/=255;return v>0.04045?Math.pow((v+0.055)/1.055,2.4):v/12.92};
+  const R=f(r),G=f(g),B=f(b);
+  const X=(R*.4124+G*.3576+B*.1805)/.95047,Y=R*.2126+G*.7152+B*.0722,Z=(R*.0193+G*.1192+B*.9505)/1.08883;
+  const h=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116;
+  return [116*h(Y)-16,500*(h(X)-h(Y)),200*(h(Y)-h(Z))];
+}
+function boxBlur1(v,W,H,r){
+  const o=new Float32Array(v.length), n=(2*r+1)*(2*r+1);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    let s=0;
+    for(let dy=-r;dy<=r;dy++){ let yy=Math.min(H-1,Math.max(0,y+dy));
+      for(let dx=-r;dx<=r;dx++){ let xx=Math.min(W-1,Math.max(0,x+dx)); s+=v[yy*W+xx]; } }
+    o[y*W+x]=s/n;
+  }
+  return o;
+}
+// follow the drawing: average along the direction of each edge or brush stroke, so petal edges, veins and
+// rails become clean unbroken lines, then sharpen across them
+function flow(LB,W,H,n,sh){
+  const N=W*H, v=channel(LB,N,0), a=new Float32Array(N), b=new Float32Array(N), c=new Float32Array(N);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+    const i=y*W+x, gx=(v[i+1]-v[i-1])*2+v[i-W+1]-v[i-W-1]+v[i+W+1]-v[i+W-1], gy=(v[i+W]-v[i-W])*2+v[i+W-1]-v[i-W-1]+v[i+W+1]-v[i-W+1];
+    a[i]=gx*gx; b[i]=gx*gy; c[i]=gy*gy;
+  }
+  const A=boxBlur1(boxBlur1(a,W,H,1),W,H,2), B=boxBlur1(boxBlur1(b,W,H,1),W,H,2), C=boxBlur1(boxBlur1(c,W,H,1),W,H,2), out=new Float32Array(N*3);
+  const tx=new Float32Array(N), ty=new Float32Array(N), co=new Float32Array(N);
+  for(let i=0;i<N;i++){ const th=0.5*Math.atan2(2*B[i],A[i]-C[i]); tx[i]=-Math.sin(th); ty[i]=Math.cos(th);
+    const t=A[i]+C[i]; co[i]=t>20?Math.sqrt((A[i]-C[i])*(A[i]-C[i])+4*B[i]*B[i])/t:0; }
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=y*W+x; let s0=LB[i*3],s1=LB[i*3+1],s2=LB[i*3+2],w=1;
+    if(co[i]>0.15) for(const dir of [1,-1]){
+      let px=x,py=y,dx=tx[i]*dir,dy=ty[i]*dir;
+      for(let k=1;k<=n;k++){
+        px+=dx; py+=dy; const xx=Math.round(px),yy=Math.round(py); if(xx<0||yy<0||xx>=W||yy>=H) break;
+        const j=yy*W+xx, ww=co[i]*(1-k/(n+1)); s0+=ww*LB[j*3]; s1+=ww*LB[j*3+1]; s2+=ww*LB[j*3+2]; w+=ww;
+        const f=tx[j]*dx+ty[j]*dy>=0?1:-1; dx=tx[j]*f; dy=ty[j]*f;
+      }
+    }
+    out[i*3]=s0/w; out[i*3+1]=s1/w; out[i*3+2]=s2/w;
+  }
+  if(sh) for(let k=0;k<3;k++){ const q=channel(out,N,k), bl=boxBlur1(q,W,H,2); for(let i=0;i<N;i++) out[i*3+k]+=sh*(k?0.5:1)*(q[i]-bl[i]); }
+  return out;
+}
+function components(g,W,H){
+  const lab=new Int32Array(W*H).fill(-1), sizes=[], q=new Int32Array(W*H);
+  for(let s=0;s<W*H;s++){
+    if(lab[s]>=0) continue;
+    const id=sizes.length, c=g[s]; let h=0,t=0; q[t++]=s; lab[s]=id;
+    while(h<t){
+      const p=q[h++], x=p%W, y=(p-x)/W;
+      if(x>0&&lab[p-1]<0&&g[p-1]===c){lab[p-1]=id;q[t++]=p-1;}
+      if(x<W-1&&lab[p+1]<0&&g[p+1]===c){lab[p+1]=id;q[t++]=p+1;}
+      if(y>0&&lab[p-W]<0&&g[p-W]===c){lab[p-W]=id;q[t++]=p-W;}
+      if(y<H-1&&lab[p+W]<0&&g[p+W]===c){lab[p+W]=id;q[t++]=p+W;}
+    }
+    sizes.push(t);
+  }
+  return {lab,sizes};
+}
+function singles(g,W,H){ const {lab,sizes}=components(g,W,H); let n=0; for(let i=0;i<W*H;i++) if(sizes[lab[i]]===1) n++; return n; }
+function rng(seed){ let s=seed>>>0||1; return ()=>{ s^=s<<13; s>>>=0; s^=s>>>17; s^=s<<5; s>>>=0; return s/4294967296; }; }
+
+function grad(v,W,H){ // central differences, magnitude
+  const o=new Float32Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const xl=x>0?x-1:x, xr=x<W-1?x+1:x, yu=y>0?y-1:y, yd=y<H-1?y+1:y;
+    const gx=(v[y*W+xr]-v[y*W+xl])/(xr-xl||1), gy=(v[yd*W+x]-v[yu*W+x])/(yd-yu||1);
+    o[y*W+x]=Math.hypot(gx,gy);
+  }
+  return o;
+}
+function pct(v,p){ const s=Float32Array.from(v).sort(); return s[Math.min(s.length-1,Math.max(0,Math.floor(s.length*p)))]; }
+function channel(L,N,c){ const o=new Float32Array(N); for(let i=0;i<N;i++) o[i]=L[i*3+c]; return o; }
+
+// Engine v9. big: RGBA of the picture at (3W x 3H); threads: [[r,g,b],...]
+function run(o){
+  const FMIN=24, FSPR=4.5; // form pass: smallest patch (stitches) and lightness range that count as lost shading
+  const {big,W,H,K,threads}=o, BW=W*3, BH=H*3, N=W*H;
+  // style, detail and shading for the whole design, or different ones per area (v895): o.sets = the settings,
+  // o.area = for every stitch the number of its settings. One set of threads is chosen for all of them together.
+  const sets=(o.sets&&o.sets.length?o.sets:[{fresh:o.fresh,clean:o.clean,dither:o.dither}]).map(q=>{ const c=q.clean, t=Math.min(1,Math.max(0,q.tidy||0)), z=1+t;   // tidy 0..1 = fewer single stitches, share = how much of the threads this area gets
+    return {share:q.share||1,fresh:!!q.fresh,dither:q.dither!==0&&q.dither!==2,smooth:q.dither===2,easy:c===3,cl:(c===1?1:c===3?3:2)+Math.round(t*2),cd:(c===3?30:26)+14*t,fin:(c===3?28:22)+20*t,LAM:(c===3?6:4)*(1+1.5*t),BZ:(c===1?1.3:c===3?0.8:1.1)*(1-0.6*t),K1:7*(c===3?1.5:1)*z*z,BK:c===1?1.2:0.9,BS:c===1?1.4:0.4,soft:c===1?1:c===3?0.3:0.75}; });
+  const ar=o.area, at=i=>sets[ar?ar[i]:0]||sets[0], dither=sets.some(q=>q.dither), fresh=sets.some(q=>q.fresh);
+  // 1) Lab + edge-preserving smoothing at 3x the stitch grid, then one stitch = mean of its 3x3 block
+  let LB=new Float32Array(BW*BH*3);
+  for(let i=0;i<BW*BH;i++){ const l=toLab(big[i*4],big[i*4+1],big[i*4+2]); LB[i*3]=l[0];LB[i*3+1]=l[1];LB[i*3+2]=l[2]; }
+  const plain=boxBlur1(channel(LB,BW*BH,0),BW,BH,1);   // light and dark of the picture itself, before sharpening
+  LB=flow(LB,BW,BH,5,2);
+  const L=new Float32Array(N*3);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    let a=0,b=0,c=0;
+    for(let dy=0;dy<3;dy++)for(let dx=0;dx<3;dx++){ const j=((y*3+dy)*BW+x*3+dx)*3; a+=LB[j];b+=LB[j+1];c+=LB[j+2]; }
+    const i=(y*W+x)*3; L[i]=a/9;L[i+1]=b/9;L[i+2]=c/9;
+    // the part of the block that stands out counts more, so a line thinner than one stitch is not averaged away
+    { const m0=a/9,m1=b/9,m2=c/9,tp=0.3; let w=0; a=b=c=0;
+      for(let dy=0;dy<3;dy++)for(let dx=0;dx<3;dx++){ const j=((y*3+dy)*BW+x*3+dx)*3, e=1+tp*Math.hypot(LB[j]-m0,LB[j+1]-m1,LB[j+2]-m2); w+=e; a+=e*LB[j];b+=e*LB[j+1];c+=e*LB[j+2]; }
+      L[i]=a/w;L[i+1]=b/w;L[i+2]=c/w; }
+  }
+  // 2) detail map -> S: 1 = detailed subject, 0 = calm background
+  let c0=channel(L,N,0), c1c=channel(L,N,1), c2c=channel(L,N,2);
+  const g0=grad(boxBlur1(c0,W,H,1),W,H), g1=grad(boxBlur1(c1c,W,H,1),W,H), g2=grad(boxBlur1(c2c,W,H,1),W,H);
+  const G=new Float32Array(N); for(let i=0;i<N;i++) G[i]=g0[i]+0.5*(g1[i]+g2[i]);
+  const D=boxBlur1(boxBlur1(G,W,H,4),W,H,4), d90=pct(D,0.9)||1, S=new Float32Array(N);
+  for(let i=0;i<N;i++){ const t=Math.min(1,Math.max(0,(D[i]/d90-0.08)/0.22)); S[i]=t*t*(3-2*t); }
+  // 3) the background is no longer blurred (that wiped out birds, masts and clouds); step 6c calms it instead
+  // 4) tone: stretch lightness a little, bring out faint detail, a little clarity, richer strong colours
+  const lo=pct(plain,0.005), hi=pct(plain,0.998), t0=Math.max(4,lo-4), t1=Math.min(98,hi+4), span=Math.max(1,hi-lo);
+  for(let i=0;i<N;i++) c0[i]=(c0[i]-lo)/span*(t1-t0)+t0;
+  const lb=boxBlur1(c0,W,H,2), lc=boxBlur1(boxBlur1(c0,W,H,4),W,H,4);
+  // faint but real detail (veins, folds, rails) is lifted until it can be seen in stitches; strong detail is left
+  // as it is, and nothing goes beyond the light and dark of its own surroundings (no halos)
+  const lift=new Float32Array(N); {
+    const q=new Float32Array(N); for(let i=0;i<N;i++) q[i]=(c0[i]-lb[i])*(c0[i]-lb[i]); const sd=boxBlur1(q,W,H,2);
+    const tgt=12, mx=3.5, ov=8;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){ const i=y*W+x, e=Math.sqrt(sd[i]), k=Math.min(mx,Math.max(1.15,tgt/(e+0.01)))-1, on=Math.min(1,Math.max(0,(e-0.8)/1.2));
+      let a=Infinity,b=-Infinity; for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){ const yy=Math.min(H-1,Math.max(0,y+dy)),xx=Math.min(W-1,Math.max(0,x+dx)),t=c0[yy*W+xx]; if(t<a)a=t; if(t>b)b=t; }
+      lift[i]=Math.min(b+ov*0.4,Math.max(a-ov,c0[i]+on*k*(c0[i]-lb[i])))-c0[i]; }
+  }
+  let ma=0,mb=0,mw=0;
+  if(fresh){ for(let i=0;i<N;i++){ const w=1-S[i]; ma+=c1c[i]*w; mb+=c2c[i]*w; mw+=w; } ma/=mw||1; mb/=mw||1; }
+  for(let i=0;i<N;i++){
+    const s=S[i], fr=fresh&&at(i).fresh; let a=c1c[i], b=c2c[i]; const cs=Math.min(1,Math.max(0,(Math.hypot(a,b)-15)/25));
+    let l=c0[i]+lift[i]+0.1*(c0[i]-lc[i]), ch=1+0.1*cs*cs*(3-2*cs)+0.3*at(i).soft*(1-s)*(1-cs);
+    ch*=Math.min(1.35,Math.max(0.85,1-0.02*lift[i]));   // shadows get a richer colour, not a greyer one
+    if(fr){
+      l+=(1-s)*6*Math.sin(Math.PI*Math.min(1,Math.max(0,l/100)));   // lighter calm background
+      ch+=0.15*s; a-=0.4*(1-s)*(a-ma); b-=0.4*(1-s)*(b-mb);         // background colours pulled together
+    }
+    L[i*3]=Math.min(100,Math.max(0,l)); L[i*3+1]=a*ch; L[i*3+2]=b*ch;
+  }
+  // 4b) soft areas (sky, water, skin) have shades too, only weaker: their own light, dark and colour are brought out until
+  //     the next thread is reached, so they do not end up as one flat colour (Cristian 2 Jan 2027)
+  {
+    const box=(v,r)=>{ const o=new Float32Array(N), t=new Float32Array(N); // quick wide blur: rows, then columns
+      for(let y=0;y<H;y++){ let q=0; for(let x=-r;x<=r;x++) q+=v[y*W+Math.min(W-1,Math.max(0,x))]; for(let x=0;x<W;x++){ t[y*W+x]=q/(2*r+1); q+=v[y*W+Math.min(W-1,x+r+1)]-v[y*W+Math.max(0,x-r)]; } }
+      for(let x=0;x<W;x++){ let q=0; for(let y=-r;y<=r;y++) q+=t[Math.min(H-1,Math.max(0,y))*W+x]; for(let y=0;y<H;y++){ o[y*W+x]=q/(2*r+1); q+=t[Math.min(H-1,y+r+1)*W+x]-t[Math.max(0,y-r)*W+x]; } } return o; };
+    const E2=new Float32Array(N), dv=[0,1,2].map(c=>{ const v=channel(L,N,c), a=boxBlur1(v,W,H,1), b=box(box(v,9),9), q=a.map((z,i)=>z-b[i]); for(let i=0;i<N;i++) E2[i]+=q[i]*q[i]; return q; }), sd=box(box(E2,9),9);
+    for(let i=0;i<N;i++){ const e=Math.sqrt(sd[i]), k=Math.min(3,Math.max(1,7/(e+0.01)))-1, on=at(i).soft*(1-S[i])*Math.min(1,Math.max(0,(e-0.5)/0.7)); if(k<=0||on<=0) continue;
+      L[i*3]=Math.min(100,Math.max(0,L[i*3]+on*k*dv[0][i])); L[i*3+1]+=on*k*dv[1][i]; L[i*3+2]+=on*k*dv[2][i]; }
+  }
+  // 5a) how many colours does this design need? Quick k-means on a sample of the stitches for a ladder of
+  //     colour counts, giving the average colour error (Lab, detailed areas count 4x). The band QLO..QHI is
+  //     what the team accepted: 4 finished kits, each about 60 colours, measured 4.4 (calm) to 7.06 (busiest).
+  //     2 Jan 2027, Cristian: suggest what the design needs ("we will reduce them based on our wants").
+  //     Tune it as more picture / final chart pairs arrive. Chart size hardly matters: 60 % of the width
+  //     lowered the error by only 1-8 %, so no smaller size is suggested.
+  const QHI=7.1, QLO=4.2, need=o.fixed?{k:0,curve:[]}:(()=>{
+    const step=Math.max(1,Math.floor(N/6000)), ids=[]; for(let i=(step>>1);i<N;i+=step) ids.push(i);
+    const M=ids.length, err=Kt=>{
+      const R2=rng(777+Kt), Cc=new Float32Array(Kt*3);
+      for(let k=0;k<Kt;k++){ const j=ids[Math.floor(R2()*M)]*3; Cc[k*3]=L[j];Cc[k*3+1]=L[j+1];Cc[k*3+2]=L[j+2]; }
+      let e=0;
+      for(let it=0;it<10;it++){
+        const sum=new Float64Array(Kt*3), cnt=new Float64Array(Kt); let es=0,ws=0;
+        for(let m=0;m<M;m++){
+          const i=ids[m], a=L[i*3],b=L[i*3+1],c=L[i*3+2]; let best=0,bd=Infinity;
+          for(let k=0;k<Kt;k++){ const d0=a-Cc[k*3],d1=b-Cc[k*3+1],d2=c-Cc[k*3+2], d=d0*d0+d1*d1+d2*d2; if(d<bd){bd=d;best=k;} }
+          const w=1+3*S[i]; cnt[best]+=w; sum[best*3]+=a*w; sum[best*3+1]+=b*w; sum[best*3+2]+=c*w; es+=w*Math.sqrt(bd); ws+=w;
+        }
+        e=es/ws;
+        for(let k=0;k<Kt;k++){ if(cnt[k]){ Cc[k*3]=sum[k*3]/cnt[k]; Cc[k*3+1]=sum[k*3+1]/cnt[k]; Cc[k*3+2]=sum[k*3+2]/cnt[k]; }
+          else { const j=ids[Math.floor(R2()*M)]*3; Cc[k*3]=L[j];Cc[k*3+1]=L[j+1];Cc[k*3+2]=L[j+2]; } }
+      }
+      return e;
+    };
+    const ks=[...new Set([0.5,0.65,0.8,0.9,1,1.1,1.2,1.35,1.5,1.75,2].map(f=>Math.max(8,Math.min(150,Math.round(K*f)))))].sort((a,b)=>a-b);
+    const curve=ks.map(k=>[k,err(k)]);
+    // error falls smoothly with the colour count: read the count for a level between two ladder steps
+    const kFor=T=>{ if(curve[0][1]<=T) return curve[0][0];
+      for(let i=1;i<curve.length;i++) if(curve[i][1]<=T){ const [k0,e0]=curve[i-1],[k1,e1]=curve[i]; return Math.round(k0+(k1-k0)*(e0-T)/Math.max(1e-6,e0-e1)); }
+      return curve[curve.length-1][0]; };
+    const Kc=Math.max(8,Math.min(150,K)), at=(curve.find(c=>c[0]===Kc)||[0,(QHI+QLO)/2])[1];
+    // inside the band the asked count is fine; above it more colours are needed, below it fewer would do
+    return {k:at>QHI?Math.max(Kc+1,kFor(QHI)):at<QLO?Math.min(Kc-1,kFor(QLO)):Kc,curve};
+  })();
+  // 5b) colour families (Cristian 2 Jan: the crabs and the beach took all the colours, nothing left for the purple shell): a small
+  //     object in its own colour counts as more than its number of stitches, so it gets its in-between shades too
+  const fam=new Float32Array(N).fill(1); {
+    const F=12, R3=rng(4242), step=Math.max(1,Math.floor(N/5000)), ids=[]; for(let i=step>>1;i<N;i+=step) ids.push(i);
+    const f=i=>[L[i*3]*0.35,L[i*3+1],L[i*3+2],(i%W)/W*0,Math.floor(i/W)/W*0], Q=ids.map(f), d=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2+(a[3]-b[3])**2+(a[4]-b[4])**2;
+    const C=[Q[Math.floor(R3()*Q.length)]]; while(C.length<F){ let b=0,bd=-1; const v=Q.map(q=>{ let m=1e9; for(const c of C) m=Math.min(m,d(q,c)); return m; }); let sum=0; for(const x of v) sum+=Math.min(x,900); let z=R3()*sum; for(let i=0;i<v.length;i++){ z-=Math.min(v[i],900); if(z<=0){ b=i; break; } } C.push(Q[b]); }
+    const near=q=>{ let b=0,m=1e9; for(let k=0;k<F;k++){ const e=d(q,C[k]); if(e<m){ m=e; b=k; } } return b; }; let n;
+    for(let it=0;it<12;it++){ const S3=C.map(()=>[0,0,0,0,0]); n=new Float32Array(F); for(const q of Q){ const k=near(q); n[k]++; for(let c=0;c<5;c++) S3[k][c]+=q[c]; } for(let k=0;k<F;k++) if(n[k]) C[k]=S3[k].map(x=>x/n[k]); }
+    const w=Array.from(n,x=>Math.min(4,Math.max(0.5,Math.pow(Q.length/F/Math.max(x,Q.length*0.005),0.6)))); for(let i=0;i<N;i++) fam[i]=w[near(f(i))];
+  }
+  // 5) best K colours: k-means in Lab, detailed areas count 4x; each centre snapped to a real thread
+  const TL=threads.map(t=>toLab(t[0],t[1],t[2]));
+  // o.fixed: the design already has its threads (part of it is made again from the photo)
+  const selSet=new Set(o.fixed||[]);
+  if(!o.fixed){
+  const R=rng(12345), C=new Float32Array(K*3), wt=new Float32Array(N), cum=new Float64Array(N);
+  let tot=0; for(let i=0;i<N;i++){ wt[i]=(1+S[i])*fam[i]*at(i).share; tot+=wt[i]; cum[i]=tot; }
+  const pick=()=>{ const r=R()*tot; let a=0,b=N-1; while(a<b){ const m=(a+b)>>1; if(cum[m]<r) a=m+1; else b=m; } return a*3; };
+  for(let k=0;k<K;k++){ const j=pick(); C[k*3]=L[j];C[k*3+1]=L[j+1];C[k*3+2]=L[j+2]; }
+  for(let it=0;it<25;it++){
+    const sum=new Float64Array(K*3), cnt=new Float64Array(K);
+    for(let i=0;i<N;i++){
+      let best=0,bd=Infinity; const a=L[i*3],b=L[i*3+1],c=L[i*3+2];
+      for(let k=0;k<K;k++){ const d0=a-C[k*3],d1=b-C[k*3+1],d2=c-C[k*3+2], d=d0*d0+d1*d1+d2*d2; if(d<bd){bd=d;best=k;} }
+      const w=wt[i]; cnt[best]+=w; sum[best*3]+=a*w; sum[best*3+1]+=b*w; sum[best*3+2]+=c*w;
+    }
+    for(let k=0;k<K;k++){
+      if(cnt[k]){ C[k*3]=sum[k*3]/cnt[k]; C[k*3+1]=sum[k*3+1]/cnt[k]; C[k*3+2]=sum[k*3+2]/cnt[k]; }
+      else { const j=pick(); C[k*3]=L[j];C[k*3+1]=L[j+1];C[k*3+2]=L[j+2]; }
+    }
+  }
+  for(let k=0;k<K;k++){ let best=0,bd=Infinity; for(let t=0;t<TL.length;t++){ const d0=C[k*3]-TL[t][0],d1=C[k*3+1]-TL[t][1],d2=C[k*3+2]-TL[t][2],d=d0*d0+d1*d1+d2*d2; if(d<bd){bd=d;best=t;} } selSet.add(best); }
+  // two centres can land on the same thread: fill up to K, then keep swapping the least useful thread for the one
+  // that helps most. Small colour errors count too, so pale petals and skies get their own close shades.
+  {
+    const T=TL.length, st=Math.max(1,Math.floor(N/5000)), id=[]; for(let i=st>>1;i<N;i+=st) id.push(i);
+    const M=id.length, D=new Float32Array(M*T);
+    for(let m=0;m<M;m++){ const i=id[m]*3, w=(1+0.5*S[id[m]])*fam[id[m]]*at(id[m]).share; for(let t=0;t<T;t++) D[m*T+t]=w*Math.pow(Math.hypot(L[i]-TL[t][0],L[i+1]-TL[t][1],L[i+2]-TL[t][2]),2); }
+    const near2=()=>{ const ss=[...selSet], d1=new Float32Array(M).fill(1e9), d2=new Float32Array(M).fill(1e9), w1=new Int32Array(M);
+      for(let m=0;m<M;m++) for(const t of ss){ const d=D[m*T+t]; if(d<d1[m]){ d2[m]=d1[m]; d1[m]=d; w1[m]=t; } else if(d<d2[m]) d2[m]=d; } return {d1,d2,w1}; };
+    const add=()=>{ const {d1}=near2(), gain=new Float64Array(T); for(let m=0;m<M;m++) for(let t=0;t<T;t++){ const g=d1[m]-D[m*T+t]; if(g>0) gain[t]+=g; }
+      let b=-1; for(let t=0;t<T;t++) if(!selSet.has(t)&&(b<0||gain[t]>gain[b])) b=t; if(b>=0) selSet.add(b); return b; };
+    while(selSet.size<Math.min(K,T)) add();
+    for(let it=0;it<30;it++){ const {d1,d2,w1}=near2(), loss=new Map([...selSet].map(t=>[t,0])); for(let m=0;m<M;m++) loss.set(w1[m],loss.get(w1[m])+d2[m]-d1[m]);
+      let b=-1; loss.forEach((v,t)=>{ if(b<0||v<loss.get(b)) b=t; }); selSet.delete(b); if(add()===b) break; }
+  }
+  }
+  const sel=[...selSet].sort((a,b)=>a-b), PL=sel.map(t=>TL[t]), P=sel.length;
+  const dist=(p,q)=>Math.hypot(PL[p][0]-PL[q][0],PL[p][1]-PL[q][1],PL[p][2]-PL[q][2]);
+  // 6) nearest thread per stitch; where the picture is smooth and sits between two close shades,
+  //    a narrow checker band joins them (the hand-made look) instead of a hard step
+  const n1=new Int32Array(N), n2=new Int32Array(N), bt=new Float32Array(N);
+  const closeTo=[]; for(let p=0;p<P;p++){ const a=[]; for(let q=0;q<P;q++) if(q!==p&&dist(p,q)<13) a.push(q); closeTo.push(a); }
+  for(let i=0;i<N;i++){
+    const a=L[i*3],b=L[i*3+1],c=L[i*3+2]; let best=0,bd=Infinity;
+    for(let p=0;p<P;p++){ const d0=a-PL[p][0],d1=b-PL[p][1],d2=c-PL[p][2],d=d0*d0+d1*d1+d2*d2; if(d<bd){bd=d;best=p;} }
+    n1[i]=best; n2[i]=best;
+    if(!at(i).dither) continue;
+    const A=PL[best];
+    for(const q of closeTo[best]){
+      const B=PL[q], e0=B[0]-A[0],e1=B[1]-A[1],e2=B[2]-A[2];
+      let t=((a-A[0])*e0+(b-A[1])*e1+(c-A[2])*e2)/(e0*e0+e1*e1+e2*e2); t=Math.min(0.5,Math.max(0,t));
+      const d0=a-(A[0]+t*e0),d1=b-(A[1]+t*e1),d2=c-(A[2]+t*e2),d=d0*d0+d1*d1+d2*d2;
+      if(d<bd-1e-9){ bd=d; n2[i]=q; bt[i]=t; }
+    }
+  }
+  let g=n1.slice(); const prot=new Uint8Array(N);
+  if(dither){
+    const g60=pct(G,0.6);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const i=y*W+x; if(!(bt[i]>0.25)||G[i]>=g60) continue;
+      let near=false; const q=n2[i];
+      for(let dy=-1;dy<=1&&!near;dy++)for(let dx=-1;dx<=1;dx++){ const yy=y+dy,xx=x+dx; if(yy<0||yy>=H||xx<0||xx>=W) continue; if(n1[yy*W+xx]===q){ near=true; break; } }
+      if(!near) continue;
+      g[i]=((x+y)&1)===0?Math.min(n1[i],q):Math.max(n1[i],q); prot[i]=1;
+    }
+    const diag=i=>{ const x=i%W,y=(i-x)/W,v=g[i];
+      return (x>0&&y>0&&g[i-W-1]===v)||(x<W-1&&y>0&&g[i-W+1]===v)||(x>0&&y<H-1&&g[i+W-1]===v)||(x<W-1&&y<H-1&&g[i+W+1]===v); };
+    for(let pass=0;pass<2;pass++){ const lone=[]; for(let i=0;i<N;i++) if(prot[i]&&!diag(i)) lone.push(i); for(const i of lone){ g[i]=n1[i]; prot[i]=0; } }
+  }
+  // 6b) form: a patch of one colour on an object (face, fruit, petal) whose picture has light and shade gets
+  //     that light and shade back: the patch's own shading is stretched until it reaches the next threads.
+  //     Calm background (low S) and patches that are really flat in the picture are left alone.
+  {
+    const SM=[0,1,2].map(c=>boxBlur1(channel(L,N,c),W,H,1)), cur=n1.slice();
+    for(let round=0;round<4;round++){
+    const {lab,sizes}=components(cur,W,H), cells=new Map(), nx=cur.slice();
+    for(let i=0;i<N;i++) if(sizes[lab[i]]>=FMIN){ let a=cells.get(lab[i]); if(!a) cells.set(lab[i],a=[]); a.push(i); }
+    cells.forEach(a=>{
+      let sS=0; const m=[0,0,0]; for(const i of a){ sS+=S[i]; for(let c=0;c<3;c++) m[c]+=SM[c][i]; }
+      if(sS/a.length<0.4) return;
+      const ls=a.map(i=>SM[0][i]).sort((x,y)=>x-y), spread=ls[Math.floor(ls.length*0.92)]-ls[Math.floor(ls.length*0.08)];
+      if(spread<FSPR) return;
+      for(let c=0;c<3;c++) m[c]/=a.length;
+      const gain=Math.min(1.2,Math.max(1,28/spread)), base=PL[cur[a[0]]];
+      for(const i of a){
+        const l=base[0]+gain*(SM[0][i]-m[0]), aa=base[1]+(SM[1][i]-m[1]), bb=base[2]+(SM[2][i]-m[2]); let best=0,bd=Infinity;
+        // hue counts double, so a shadow on an apple stays apple-coloured
+        for(let p=0;p<P;p++){ const d0=l-PL[p][0],d1=aa-PL[p][1],d2=bb-PL[p][2],d=d0*d0+5*(d1*d1+d2*d2); if(d<bd){bd=d;best=p;} }
+        const A=PL[best], Z=PL[n1[i]], e1=Math.hypot(L[i*3]-A[0],L[i*3+1]-A[1],L[i*3+2]-A[2]), e0=Math.hypot(L[i*3]-Z[0],L[i*3+1]-Z[1],L[i*3+2]-Z[2]);   // never far from the picture's own colour (pale petals turned brown)
+        if(best!==cur[i]&&e1<e0+4){ nx[i]=best; g[i]=best; prot[i]=0; }
+      }
+    });
+    cur.set(nx);
+    }
+  }
+  // 6b2) single stitches are cleaned where the picture is calm; where it is busy (faces, petals, rails) they stay
+  const busy=new Float32Array(N); { const q=new Float32Array(N), l0=channel(L,N,0), l1=boxBlur1(l0,W,H,1); for(let i=0;i<N;i++) q[i]=(l0[i]-l1[i])*(l0[i]-l1[i]);
+    const e=boxBlur1(q,W,H,2); for(let i=0;i<N;i++) busy[i]=Math.min(1,Math.max(0,(Math.sqrt(e[i])-1)/2.5)); }
+  // 6c) easy to stitch (v5): every stitch weighs its own colour against the stitches around it, so runs and
+  //     blocks grow where the picture does not ask for a change, and edges, eyes and highlights stay.
+  {
+    const E=new Float32Array(N*P), V=new Float32Array(P*P);
+    for(let p=0;p<P;p++) for(let q=0;q<P;q++) V[p*P+q]=p===q?0:0.1+0.9*Math.min(1,dist(p,q)/30);
+    for(let i=0;i<N;i++){
+      const A=PL[g[i]], k=g[i]!==n1[i]?0.7:0, a=L[i*3]*(1-k)+A[0]*k, b=L[i*3+1]*(1-k)+A[1]*k, c=L[i*3+2]*(1-k)+A[2]*k;
+      for(let p=0;p<P;p++) E[i*P+p]=Math.hypot(a-PL[p][0],b-PL[p][1],c-PL[p][2]);
+    }
+    // neighbours pull only where the picture itself is calm between the two stitches
+    const sg=9, ni=[-1,1,-W,W,-W-1,-W+1,W-1,W+1], pull=new Float32Array(N*8);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++) for(let k=0;k<8;k++){ const i=y*W+x,dx=[-1,1,0,0,-1,1,-1,1][k],dy=[0,0,-1,1,-1,-1,1,1][k]; if(x+dx<0||x+dx>=W||y+dy<0||y+dy>=H) continue;
+      const j=i+ni[k], d=Math.hypot(L[i*3]-L[j*3],L[i*3+1]-L[j*3+1],L[i*3+2]-L[j*3+2]); pull[i*8+k]=0.15+0.85*Math.exp(-d*d/(2*sg*sg)); }
+    const near=new Int32Array(8), gl=new Float32Array(N).fill(1); { // soft areas that change slowly (a glowing sky) keep their steps
+      const R=6, b3=[0,1,2].map(c=>boxBlur1(channel(L,N,c),W,H,2));
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++){ const i=y*W+x,l=Math.max(0,x-R),rr=Math.min(W-1,x+R),u=Math.max(0,y-R),d=Math.min(H-1,y+R); let q=0; for(const v of b3){ const a=v[y*W+rr]-v[y*W+l], b=v[d*W+x]-v[u*W+x]; q+=a*a+b*b; } gl[i]=1-0.65*at(i).soft*Math.min(1,Math.max(0,(Math.sqrt(q)-1)/4)); } }
+    for(let pass=0;pass<8;pass++){ let moved=0;
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+        const i=y*W+x, {easy,LAM,BZ}=at(i); if(prot[i]&&!easy) continue;
+        const l=x>0, r=x<W-1, u=y>0, d=y<H-1, me=g[i];
+        near[0]=l?g[i-1]:-1; near[1]=r?g[i+1]:-1; near[2]=u?g[i-W]:-1; near[3]=d?g[i+W]:-1;
+        near[4]=l&&u?g[i-W-1]:-1; near[5]=r&&u?g[i-W+1]:-1; near[6]=l&&d?g[i+W-1]:-1; near[7]=r&&d?g[i+W+1]:-1;
+        const cost=p=>{ let s=0,t=0; for(let k=0;k<8;k++){ const q=near[k]; if(q<0) continue; const z=V[p*P+q]*pull[i*8+k]; if(k<4) s+=z; else t+=z; } return E[i*P+p]+LAM*(1.6-BZ*busy[i])*gl[i]*(s+t*0.5); };
+        let best=me, bc=cost(me); for(let k=0;k<8;k++){ const q=near[k]; if(q<0||q===me) continue; const v=cost(q); if(v<bc-1e-4){ bc=v; best=q; } }
+        if(best!==me){ g[i]=best; prot[i]=0; moved++; }
+      }
+      if(moved<N*0.0005) break;
+    }
+  }
+  const off=(i,p)=>Math.hypot(L[i*3]-PL[p][0],L[i*3+1]-PL[p][1],L[i*3+2]-PL[p][2]);
+  // 7) clean: stray specks of 1..cl stitches take the main neighbouring colour when it is close
+  for(let pass=0;pass<3;pass++){
+    const {lab,sizes}=components(g,W,H), out=g.slice();
+    for(let i=0;i<N;i++){
+      const {cl,cd,K1,BK}=at(i); if(prot[i]||sizes[lab[i]]>cl) continue;
+      const x=i%W,y=(i-x)/W, me=g[i], cnt=new Map();
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        if(!dy&&!dx) continue; const yy=y+dy,xx=x+dx; if(yy<0||yy>=H||xx<0||xx>=W) continue;
+        const v=g[yy*W+xx]; if(v!==me) cnt.set(v,(cnt.get(v)||0)+1);
+      }
+      let n=-1,bn=0; cnt.forEach((c,v)=>{ if(c>bn){bn=c;n=v;} });
+      if(n>=0 && off(i,n)-off(i,me)>K1*(1.5-BK*busy[i])) continue;
+      if(n>=0 && bn>=3 && (dist(n,me)<cd || bn>=6)) out[i]=n;
+    }
+    g=out;
+  }
+  // 7b) last pass: a stray single stitch (no same colour around it, also not diagonally) joins the
+  //     closest neighbouring colour, unless it is a strong accent (eye glint, highlight)
+  for(let pass=0;pass<2;pass++){
+    const out=g.slice();
+    for(let i=0;i<N;i++){
+      const x=i%W,y=(i-x)/W, me=g[i], cnt=new Map(); let same=false;
+      for(let dy=-1;dy<=1&&!same;dy++)for(let dx=-1;dx<=1;dx++){
+        if(!dy&&!dx) continue; const yy=y+dy,xx=x+dx; if(yy<0||yy>=H||xx<0||xx>=W) continue;
+        const v=g[yy*W+xx]; if(v===me){ same=true; break; } cnt.set(v,(cnt.get(v)||0)+1);
+      }
+      if(same) continue;
+      let n=-1,bd=Infinity; cnt.forEach((c,v)=>{ const d=dist(v,me); const sc=d*d-0.01*c; if(sc<bd){bd=sc;n=v;} });
+      const {fin,K1,BS}=at(i);
+      if(n>=0 && off(i,n)-off(i,me)>K1*(2-BS*busy[i])) continue;
+      if(n>=0 && dist(n,me)<fin) out[i]=n;
+    }
+    g=out;
+  }
+  // 7c) smooth transitions: in soft areas two close shades meet in a soft edge of little strokes, not in a hard step and not in a
+  //     chessboard (Cristian: "not ideal"). Only where the picture itself goes slowly from one to the other; detailed places stay solid.
+  if(sets.some(q=>q.smooth)){
+    // little strokes of 3 to 8 stitches, mostly along the row: the edge becomes soft like brushwork, never a chessboard (Cristian 2 Jan)
+    const R4=rng(991), ns0=new Float32Array(N); for(let i=0;i<N;i++) ns0[i]=R4()-0.5; const br=new Float32Array(N);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){ let q=0,n=0; for(let dy=-1;dy<=1;dy++)for(let dx=-3;dx<=3;dx++){ const yy=y+dy,xx=x+dx; if(yy<0||yy>=H||xx<0||xx>=W) continue; const w=(dy?0.5:1)*(1-Math.abs(dx)/4); q+=w*ns0[yy*W+xx]; n+=w*w; } br[y*W+x]=q/Math.sqrt(n)*3.46; }
+    const B=[0,1,2].map(c=>{ let v=channel(L,N,c); for(let k=0;k<3;k++) v=boxBlur1(v,W,H,1); return v; }), out=g.slice(), mark=new Uint8Array(N);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){ const i=y*W+x; if(!at(i).smooth||busy[i]>0.35||S[i]>0.75) continue;
+      const near=new Set(); for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){ const yy=y+dy,xx=x+dx; if(yy>=0&&yy<H&&xx>=0&&xx<W&&dx*dx+dy*dy<=18) near.add(g[yy*W+xx]); }
+      if(near.size<2||near.size>5) continue; let a=-1,b=-1,bd=Infinity,bt=0; const e0=B[0][i],e1=B[1][i],e2=B[2][i], ns=[...near];
+      for(let m=0;m<ns.length;m++)for(let n=m+1;n<ns.length;n++){ const p=Math.min(ns[m],ns[n]), q=Math.max(ns[m],ns[n]), dd=dist(p,q); if(dd>20) continue; const P0=PL[p],Q0=PL[q],v0=Q0[0]-P0[0],v1=Q0[1]-P0[1],v2=Q0[2]-P0[2];
+        const t=Math.min(1,Math.max(0,((e0-P0[0])*v0+(e1-P0[1])*v1+(e2-P0[2])*v2)/(dd*dd))), d=Math.hypot(e0-P0[0]-t*v0,e1-P0[1]-t*v1,e2-P0[2]-t*v2); if(d<bd){ bd=d; a=p; b=q; bt=t; } }
+      if(a<0||(g[i]!==a&&g[i]!==b)) continue;
+      if(bt>0.15&&bt<1-0.15){ out[i]=bt+0.35*0.5*br[i]>0.5?b:a; mark[i]=1; }
+    }
+    // bands of one or two stitches are noise, not a transition
+    const c=components(mark,W,H); for(let i=0;i<N;i++) if(mark[i]&&c.sizes[c.lab[i]]>=10) g[i]=out[i];
+    for(let p=0;p<2;p++){ const k=components(g,W,H), o2=g.slice(); for(let i=0;i<N;i++){ if(!mark[i]||k.sizes[k.lab[i]]>2) continue; const x=i%W,y=(i-x)/W; const c4=[x?g[i-1]:-1,x<W-1?g[i+1]:-1,y?g[i-W]:-1,y<H-1?g[i+W]:-1].filter(v=>v>=0&&v!==g[i]); if(c4.length>=2){ c4.sort((u,v)=>c4.filter(z=>z===v).length-c4.filter(z=>z===u).length); o2[i]=c4[0]; } } g.set(o2); }
+  }
+  // 8) colours used fewer than 30 times join their nearest used colour
+  const used=new Int32Array(P); for(let i=0;i<N;i++) used[g[i]]++;
+  const order=[...Array(P).keys()].sort((a,b)=>used[a]-used[b]);
+  for(const p of order){
+    if(!used[p]||used[p]>=30||o.fixed) continue;
+    let q=-1,bd=Infinity; for(let r=0;r<P;r++){ if(r===p||used[r]<30) continue; const d=dist(p,r); if(d<bd){bd=d;q=r;} }
+    if(q<0) continue; for(let i=0;i<N;i++) if(g[i]===p) g[i]=q; used[q]+=used[p]; used[p]=0;
+  }
+  const keep=[...Array(P).keys()].filter(p=>used[p]>0), remap=new Int32Array(P).fill(-1); keep.forEach((p,i)=>remap[p]=i);
+  const idx=new Int32Array(N); for(let i=0;i<N;i++) idx[i]=remap[g[i]];
+  // numbers for the card: stray = single stitches that are not part of a checker blend
+  const cc=components(idx,W,H); let single=0, stray=0;
+  for(let i=0;i<N;i++){
+    if(cc.sizes[cc.lab[i]]!==1) continue; single++;
+    const x=i%W,y=(i-x)/W,v=idx[i];
+    if(!((x>0&&y>0&&idx[i-W-1]===v)||(x<W-1&&y>0&&idx[i-W+1]===v)||(x>0&&y<H-1&&idx[i+W-1]===v)||(x<W-1&&y<H-1&&idx[i+W+1]===v))) stray++;
+  }
+  const pic=new Uint8Array(N); for(let i=0;i<N;i++) pic[i]=Math.round(L[i*3]*2.55);   // for the detail slider in the Editor
+  return {W,H,idx,pic,threadIdx:keep.map(p=>sel[p]),counts:keep.map(p=>used[p]),singles:single,stray,need:need.k,needCurve:need.curve,asked:K,dbg:o.dbg?{L,S}:undefined};
+}
+self.onmessage=e=>{ try{ const r=run(e.data); self.postMessage({ok:true,id:e.data.id,r},[r.idx.buffer]); }catch(err){ self.postMessage({ok:false,id:e.data.id,error:String(err&&err.message||err)}); } };
+</script>
+<script id="pla-src">
+(function(){
+  /* v900: Pattern Assistant in the Editor's "Convert photo to pattern" window (Cristian 2 Jan 2027: "added here in Patternly because
+     thats where we will work", "also can be a Plus Feature", style / detail / shading "by area or whole design").
+     Sources: tools/photo-assistant/. The engine is copied from assistant.html by build.py (one source for both). */
+  var S={"en":{"quick":"Quick convert","assist":"Pattern Assistant","style":"Style","s0":"Natural","s1":"Lighter and fresher","detail":"Detail","d1":"As much as possible","d2":"Detailed","d3":"Calm, easy to stitch","shading":"Shading","h0":"Solid areas","h1":"Checker blend","whole":"Whole design","area":"Chosen area","hint":"Draw a box on the preview, then choose the settings for that area.","an":"Area {n}","rm":"Remove area","busy":"Working on it…","photo":"Show photo","chart":"Show chart","st":"stitches","co":"colours","stray":"single stitches","need":"Needs about {n} colours. Use {n}","enough":"{n} colours would be enough. Use {n}","fits":"The number of colours fits","err":"The chart could not be made. Please try again.","done":"Pattern ready: {n} {b} colours","p_s":"Keeps the fine details, shades objects properly and leaves fewer single stitches. Part of Patternly Plus.","a_br":"Brightness","a_ct":"Contrast","a_sa":"Colour strength","a_wa":"Warmth","a_hue":"Hue","a_bw":"Black and white","a_sh":"Sharpness","a_share":"More colours here","a_tidy":"Fewer single stitches","a_soft":"Soft edge","zero":"Reset this area","box":"Box","hand":"Draw by hand","hint2":"Draw around the area on the preview, then choose its settings.","h2":"Smooth transitions","rail":"Assistant","p_t":"Turns a design picture into a chart that is almost ready, the Luca-S way.","l1":"Fine details stay, with fewer single stitches","l2":"Every object gets its own shades and soft transitions","l3":"Different settings for any area you draw","up":"Upload a picture","drop":"or drop it here. JPG or PNG","same":"Use this design’s photo","same2":"Makes this design again from its photo. You can undo it.","badpic":"This picture could not be opened. Try a JPG or PNG."},"fr":{"quick":"Conversion rapide","assist":"Assistant de grille","style":"Style","s0":"Naturel","s1":"Plus clair et frais","detail":"Détail","d1":"Le plus possible","d2":"Détaillé","d3":"Calme, facile à broder","shading":"Ombrage","h0":"Aplats","h1":"Fondu en damier","whole":"Tout le motif","area":"Zone choisie","hint":"Tracez un cadre sur l’aperçu, puis choisissez les réglages de cette zone.","an":"Zone {n}","rm":"Retirer la zone","busy":"En cours…","photo":"Voir la photo","chart":"Voir la grille","st":"points","co":"couleurs","stray":"points isolés","need":"Il faut environ {n} couleurs. Utiliser {n}","enough":"{n} couleurs suffiraient. Utiliser {n}","fits":"Le nombre de couleurs convient","err":"La grille n’a pas pu être créée. Réessayez.","done":"Motif prêt : {n} couleurs {b}","p_s":"Garde les détails fins, ombre bien les objets et laisse moins de points isolés. Inclus dans Patternly Plus.","a_br":"Luminosité","a_ct":"Contraste","a_sa":"Intensité des couleurs","a_wa":"Chaleur","a_hue":"Teinte","a_bw":"Noir et blanc","a_sh":"Netteté","a_share":"Plus de couleurs ici","a_tidy":"Moins de points isolés","a_soft":"Bord doux","zero":"Réinitialiser la zone","box":"Cadre","hand":"À main levée","hint2":"Tracez le contour de la zone sur l’aperçu, puis choisissez ses réglages.","h2":"Transitions douces","rail":"Assistant","p_t":"Transforme une image en une grille presque prête, à la façon Luca-S.","l1":"Les détails fins restent, avec moins de points isolés","l2":"Chaque objet a ses nuances et des transitions douces","l3":"Des réglages différents pour chaque zone dessinée","up":"Importer une image","drop":"ou déposez-la ici. JPG ou PNG","same":"Utiliser la photo de ce motif","same2":"Refait ce motif à partir de sa photo. Vous pouvez annuler.","badpic":"Cette image n’a pas pu être ouverte. Essayez un JPG ou un PNG."},"de":{"quick":"Schnell umwandeln","assist":"Muster-Assistent","style":"Stil","s0":"Natürlich","s1":"Heller und frischer","detail":"Details","d1":"So viel wie möglich","d2":"Detailliert","d3":"Ruhig, leicht zu sticken","shading":"Schattierung","h0":"Flächen","h1":"Schachbrett-Übergang","whole":"Ganzes Motiv","area":"Gewählter Bereich","hint":"Ziehe einen Rahmen in der Vorschau und wähle dann die Einstellungen für diesen Bereich.","an":"Bereich {n}","rm":"Bereich entfernen","busy":"Wird erstellt…","photo":"Foto zeigen","chart":"Muster zeigen","st":"Stiche","co":"Farben","stray":"Einzelstiche","need":"Braucht etwa {n} Farben. {n} nehmen","enough":"{n} Farben würden reichen. {n} nehmen","fits":"Die Farbanzahl passt","err":"Das Muster konnte nicht erstellt werden. Bitte versuche es erneut.","done":"Muster fertig: {n} {b} Farben","p_s":"Behält feine Details, schattiert Objekte richtig und lässt weniger Einzelstiche. Teil von Patternly Plus.","a_br":"Helligkeit","a_ct":"Kontrast","a_sa":"Farbkraft","a_wa":"Wärme","a_hue":"Farbton","a_bw":"Schwarzweiß","a_sh":"Schärfe","a_share":"Mehr Farben hier","a_tidy":"Weniger Einzelstiche","a_soft":"Weicher Rand","zero":"Bereich zurücksetzen","box":"Rahmen","hand":"Frei zeichnen","hint2":"Umfahre den Bereich in der Vorschau und wähle dann die Einstellungen.","h2":"Weiche Übergänge","rail":"Assistent","p_t":"Macht aus einem Bild ein fast fertiges Muster, nach Luca-S Art.","l1":"Feine Details bleiben, mit weniger Einzelstichen","l2":"Jedes Objekt bekommt eigene Farbtöne und weiche Übergänge","l3":"Eigene Einstellungen für jeden gezeichneten Bereich","up":"Bild hochladen","drop":"oder hier ablegen. JPG oder PNG","same":"Foto dieses Motivs verwenden","same2":"Erstellt dieses Motiv neu aus seinem Foto. Du kannst es rückgängig machen.","badpic":"Dieses Bild konnte nicht geöffnet werden. Versuche JPG oder PNG."},"nl":{"quick":"Snel omzetten","assist":"Patroonassistent","style":"Stijl","s0":"Natuurlijk","s1":"Lichter en frisser","detail":"Detail","d1":"Zo veel mogelijk","d2":"Gedetailleerd","d3":"Rustig, makkelijk te borduren","shading":"Schaduw","h0":"Effen vlakken","h1":"Dambordovergang","whole":"Hele ontwerp","area":"Gekozen gebied","hint":"Trek een kader op het voorbeeld en kies de instellingen voor dat gebied.","an":"Gebied {n}","rm":"Gebied verwijderen","busy":"Bezig…","photo":"Foto tonen","chart":"Patroon tonen","st":"steken","co":"kleuren","stray":"losse steken","need":"Ongeveer {n} kleuren nodig. Gebruik {n}","enough":"{n} kleuren zijn genoeg. Gebruik {n}","fits":"Het aantal kleuren past","err":"Het patroon kon niet worden gemaakt. Probeer het opnieuw.","done":"Patroon klaar: {n} {b} kleuren","p_s":"Houdt fijne details, geeft objecten goede schaduw en laat minder losse steken over. Onderdeel van Patternly Plus.","a_br":"Helderheid","a_ct":"Contrast","a_sa":"Kleursterkte","a_wa":"Warmte","a_hue":"Kleurtoon","a_bw":"Zwart-wit","a_sh":"Scherpte","a_share":"Meer kleuren hier","a_tidy":"Minder losse steken","a_soft":"Zachte rand","zero":"Gebied herstellen","box":"Kader","hand":"Vrij tekenen","hint2":"Teken om het gebied op het voorbeeld en kies de instellingen.","h2":"Zachte overgangen","rail":"Assistent","p_t":"Maakt van een afbeelding een bijna klaar patroon, op de Luca-S manier.","l1":"Fijne details blijven, met minder losse steken","l2":"Elk object krijgt eigen tinten en zachte overgangen","l3":"Andere instellingen voor elk gebied dat je tekent","up":"Afbeelding uploaden","drop":"of sleep hem hierheen. JPG of PNG","same":"Foto van dit ontwerp gebruiken","same2":"Maakt dit ontwerp opnieuw uit de foto. Je kunt het ongedaan maken.","badpic":"Deze afbeelding kon niet worden geopend. Probeer JPG of PNG."},"ru":{"quick":"Быстро","assist":"Помощник по схемам","style":"Стиль","s0":"Естественный","s1":"Светлее и свежее","detail":"Детали","d1":"Как можно больше","d2":"Подробно","d3":"Спокойно, легко вышивать","shading":"Тени","h0":"Сплошные участки","h1":"Шахматный переход","whole":"Весь дизайн","area":"Выбранная область","hint":"Обведите область рамкой на просмотре и выберите для неё настройки.","an":"Область {n}","rm":"Убрать область","busy":"Обработка…","photo":"Показать фото","chart":"Показать схему","st":"стежков","co":"цветов","stray":"одиночные стежки","need":"Нужно около {n} цветов. Взять {n}","enough":"Хватит {n} цветов. Взять {n}","fits":"Количество цветов подходит","err":"Не удалось создать схему. Попробуйте ещё раз.","done":"Схема готова: {n} цветов {b}","p_s":"Сохраняет мелкие детали, правильно передаёт тени и оставляет меньше одиночных стежков. Входит в Patternly Plus.","a_br":"Яркость","a_ct":"Контраст","a_sa":"Насыщенность","a_wa":"Теплота","a_hue":"Оттенок","a_bw":"Чёрно-белый","a_sh":"Резкость","a_share":"Больше цветов здесь","a_tidy":"Меньше одиночных стежков","a_soft":"Мягкий край","zero":"Сбросить область","box":"Рамка","hand":"От руки","hint2":"Обведите область на просмотре и выберите для неё настройки.","h2":"Плавные переходы","rail":"Помощник","p_t":"Превращает картинку в почти готовую схему в стиле Luca-S.","l1":"Мелкие детали остаются, одиночных стежков меньше","l2":"У каждого объекта свои оттенки и плавные переходы","l3":"Свои настройки для любой обведённой области","up":"Загрузить картинку","drop":"или перетащите сюда. JPG или PNG","same":"Взять фото этого дизайна","same2":"Создаёт дизайн заново по фото. Это можно отменить.","badpic":"Не удалось открыть картинку. Попробуйте JPG или PNG."},"uk":{"quick":"Швидко","assist":"Помічник зі схем","style":"Стиль","s0":"Природний","s1":"Світліше й свіжіше","detail":"Деталі","d1":"Якомога більше","d2":"Детально","d3":"Спокійно, легко вишивати","shading":"Тіні","h0":"Суцільні ділянки","h1":"Шаховий перехід","whole":"Увесь дизайн","area":"Вибрана область","hint":"Обведіть область рамкою на перегляді та виберіть для неї налаштування.","an":"Область {n}","rm":"Прибрати область","busy":"Обробка…","photo":"Показати фото","chart":"Показати схему","st":"стібків","co":"кольорів","stray":"поодинокі стібки","need":"Потрібно близько {n} кольорів. Взяти {n}","enough":"Вистачить {n} кольорів. Взяти {n}","fits":"Кількість кольорів підходить","err":"Не вдалося створити схему. Спробуйте ще раз.","done":"Схема готова: {n} кольорів {b}","p_s":"Зберігає дрібні деталі, правильно передає тіні й лишає менше поодиноких стібків. Входить у Patternly Plus.","a_br":"Яскравість","a_ct":"Контраст","a_sa":"Насиченість","a_wa":"Теплота","a_hue":"Відтінок","a_bw":"Чорно-білий","a_sh":"Різкість","a_share":"Більше кольорів тут","a_tidy":"Менше поодиноких стібків","a_soft":"М’який край","zero":"Скинути область","box":"Рамка","hand":"Від руки","hint2":"Обведіть область на перегляді та виберіть для неї налаштування.","h2":"Плавні переходи","rail":"Помічник","p_t":"Перетворює картинку на майже готову схему в стилі Luca-S.","l1":"Дрібні деталі лишаються, поодиноких стібків менше","l2":"Кожен об’єкт має свої відтінки й плавні переходи","l3":"Свої налаштування для будь-якої обведеної області","up":"Завантажити картинку","drop":"або перетягніть сюди. JPG або PNG","same":"Взяти фото цього дизайну","same2":"Створює дизайн заново за фото. Це можна скасувати.","badpic":"Не вдалося відкрити картинку. Спробуйте JPG або PNG."},"es":{"quick":"Conversión rápida","assist":"Asistente de patrones","style":"Estilo","s0":"Natural","s1":"Más claro y fresco","detail":"Detalle","d1":"El máximo posible","d2":"Detallado","d3":"Tranquilo, fácil de bordar","shading":"Sombreado","h0":"Zonas lisas","h1":"Transición en damero","whole":"Todo el diseño","area":"Zona elegida","hint":"Dibuja un recuadro en la vista previa y elige los ajustes de esa zona.","an":"Zona {n}","rm":"Quitar zona","busy":"Trabajando…","photo":"Ver foto","chart":"Ver esquema","st":"puntadas","co":"colores","stray":"puntadas sueltas","need":"Necesita unos {n} colores. Usar {n}","enough":"Bastarían {n} colores. Usar {n}","fits":"El número de colores es adecuado","err":"No se pudo crear el esquema. Inténtalo de nuevo.","done":"Patrón listo: {n} colores {b}","p_s":"Conserva los detalles finos, sombrea bien los objetos y deja menos puntadas sueltas. Incluido en Patternly Plus.","a_br":"Brillo","a_ct":"Contraste","a_sa":"Intensidad del color","a_wa":"Calidez","a_hue":"Tono","a_bw":"Blanco y negro","a_sh":"Nitidez","a_share":"Más colores aquí","a_tidy":"Menos puntadas sueltas","a_soft":"Borde suave","zero":"Restablecer zona","box":"Recuadro","hand":"A mano alzada","hint2":"Dibuja el contorno de la zona en la vista previa y elige sus ajustes.","h2":"Transiciones suaves","rail":"Asistente","p_t":"Convierte una imagen en un esquema casi listo, al estilo Luca-S.","l1":"Se conservan los detalles finos, con menos puntadas sueltas","l2":"Cada objeto tiene sus tonos y transiciones suaves","l3":"Ajustes distintos para cada zona que dibujes","up":"Subir una imagen","drop":"o suéltala aquí. JPG o PNG","same":"Usar la foto de este diseño","same2":"Rehace este diseño desde su foto. Puedes deshacerlo.","badpic":"No se pudo abrir la imagen. Prueba con JPG o PNG."},"it":{"quick":"Conversione rapida","assist":"Assistente schemi","style":"Stile","s0":"Naturale","s1":"Più chiaro e fresco","detail":"Dettaglio","d1":"Il più possibile","d2":"Dettagliato","d3":"Calmo, facile da ricamare","shading":"Ombreggiatura","h0":"Zone piene","h1":"Sfumatura a scacchi","whole":"Tutto il disegno","area":"Zona scelta","hint":"Disegna un riquadro sull’anteprima, poi scegli le impostazioni per quella zona.","an":"Zona {n}","rm":"Togli zona","busy":"Elaborazione…","photo":"Mostra foto","chart":"Mostra schema","st":"punti","co":"colori","stray":"punti isolati","need":"Servono circa {n} colori. Usa {n}","enough":"Basterebbero {n} colori. Usa {n}","fits":"Il numero di colori va bene","err":"Non è stato possibile creare lo schema. Riprova.","done":"Schema pronto: {n} colori {b}","p_s":"Mantiene i dettagli fini, ombreggia bene gli oggetti e lascia meno punti isolati. Incluso in Patternly Plus.","a_br":"Luminosità","a_ct":"Contrasto","a_sa":"Intensità dei colori","a_wa":"Calore","a_hue":"Tonalità","a_bw":"Bianco e nero","a_sh":"Nitidezza","a_share":"Più colori qui","a_tidy":"Meno punti isolati","a_soft":"Bordo morbido","zero":"Ripristina zona","box":"Riquadro","hand":"A mano libera","hint2":"Disegna il contorno della zona sull’anteprima, poi scegli le impostazioni.","h2":"Passaggi morbidi","rail":"Assistente","p_t":"Trasforma un’immagine in uno schema quasi pronto, alla maniera Luca-S.","l1":"I dettagli fini restano, con meno punti isolati","l2":"Ogni oggetto ha le sue sfumature e passaggi morbidi","l3":"Impostazioni diverse per ogni zona che disegni","up":"Carica un’immagine","drop":"o trascinala qui. JPG o PNG","same":"Usa la foto di questo disegno","same2":"Rifà questo disegno dalla sua foto. Puoi annullare.","badpic":"Non è stato possibile aprire l’immagine. Prova JPG o PNG."}};
+  function lang(){ var l='en'; try{ l=String(localStorage.getItem('pl_lang')||document.documentElement.lang||'en').slice(0,2); }catch(e){} return S[l]?l:'en'; }
+  function tx(k,v){ var s=S[lang()][k]||S.en[k]||k; if(v) for(var i in v) s=s.split('{'+i+'}').join(v[i]); return s; }
+  function $(i){ return document.getElementById(i); }
+  function paid(){ return window.pfnPaid?pfnPaid():true; }
+  function pg(k,d){ var v=window.plT?plT('pg.'+k):''; return v&&v!=='pg.'+k?v:d; }
+
+  // ---- what is chosen ----
+  var auto=false, on=false, whole=null, hand=false, areas=[], cur=-1, byArea=false, box=null, res=null, photo=false, KEY='ptly_pa';
+  function clean(q){ q=q||{}; return {clean:[1,2,3].indexOf(+q.clean)<0?2:+q.clean,fresh:+q.fresh?1:0,dither:q.dither===undefined?2:[0,1,2].indexOf(+q.dither)<0?2:+q.dither}; }
+  // v900: every area has its own filters as well. [key, text, from, to, neutral]
+  var ROWS_=[['br','a_br',-100,100,0],['ct','a_ct',-100,100,0],['sa','a_sa',-100,100,0],['wa','a_wa',-100,100,0],['hue','a_hue',-180,180,0],['bw','a_bw',0,100,0],['sh','a_sh',0,100,0],['share','a_share',-100,100,0],['tidy','a_tidy',0,100,0],['soft','a_soft',0,10,2]], BOTH=['sh','tidy'];
+  function full(q){ var o=clean(q); ROWS_.forEach(function(k){ var v=+(q||{})[k[0]]; o[k[0]]=q&&isFinite(v)&&q[k[0]]!==undefined?Math.min(k[3],Math.max(k[2],v)):k[4]; }); return o; }
+  function engineSet(q){ return {clean:q.clean,fresh:q.fresh,dither:q.dither,tidy:(q.tidy||0)/100,share:Math.pow(4,(q.share||0)/100)}; }
+  function inside(a,x,y){ // x, y from 0 to 1
+    if(x<a.x0||x>a.x1||y<a.y0||y>a.y1) return false; if(!a.p) return true; var c=false; for(var i=0,j=a.p.length-1;i<a.p.length;j=i++){ var p=a.p[i], q=a.p[j]; if((p[1]>y)!==(q[1]>y)&&x<(q[0]-p[0])*(y-p[1])/(q[1]-p[1])+p[0]) c=!c; } return c;
+  }
+  function maskOf(a,W,H){ var m=new Float32Array(W*H); for(var y=0;y<H;y++)for(var x=0;x<W;x++) if(inside(a,(x+.5)/W,(y+.5)/H)) m[y*W+x]=1; return m; }
+  function blur(m,W,H,r){ var t=new Float32Array(W*H), o=new Float32Array(W*H), x, y, q, n=2*r+1;
+    for(y=0;y<H;y++){ q=0; for(x=-r;x<=r;x++) q+=m[y*W+Math.min(W-1,Math.max(0,x))]; for(x=0;x<W;x++){ t[y*W+x]=q/n; q+=m[y*W+Math.min(W-1,x+r+1)]-m[y*W+Math.max(0,x-r)]; } }
+    for(x=0;x<W;x++){ q=0; for(y=-r;y<=r;y++) q+=t[Math.min(H-1,Math.max(0,y))*W+x]; for(y=0;y<H;y++){ o[y*W+x]=q/n; q+=t[Math.min(H-1,y+r+1)*W+x]-t[Math.max(0,y-r)*W+x]; } } return o; }
+  function sharpen(d,w,h,v,m){ var k=v/100*2.2, c, i, n=w*h; for(c=0;c<3;c++){ var a=new Float32Array(n); for(i=0;i<n;i++) a[i]=d[i*4+c]; var b=blur(a,w,h,2); for(i=0;i<n;i++){ var z=m?m[(((i/w)|0)/3|0)*(w/3)+((i%w)/3|0)]:1; if(z) d[i*4+c]=a[i]+k*z*(a[i]-b[i]); } } }   // d is a clamped array
+  function filters(d,W,H,a){ // the area's own filters, with a soft edge so no hard line shows; d is the picture at 3 x the stitches
+    var q=a.set, any=q.br||q.ct||q.sa||q.wa||q.hue||q.bw; if(!any&&!q.sh) return; var m=maskOf(a,W,H); if(q.soft) m=blur(m,W,H,q.soft); if(q.sh) sharpen(d,W*3,H*3,q.sh,m); if(!any) return;
+    var e=new Uint8ClampedArray(d), was=cvAdj; cvAdj={br:q.br,ct:q.ct,sa:q.sa,wa:q.wa,hue:q.hue,bw:q.bw,style:'balanced'}; try{ cvApplyAdjust(e); }finally{ cvAdj=was; }
+    for(var y=0;y<H*3;y++)for(var x=0;x<W*3;x++){ var w=m[(y/3|0)*W+(x/3|0)]; if(w<=0) continue; var i=(y*W*3+x)*4; for(var c=0;c<3;c++) d[i+c]+=(e[i+c]-d[i+c])*w; }
+  }
+  function saved(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
+  function keep(){ try{ localStorage.setItem(KEY,JSON.stringify({set:whole})); }catch(e){} }
+
+  // ---- the engine, one picture at a time; only the newest wish counts ----
+  var worker=null, running=null, next=null;
+  function engine(job,cb){ next={job:job,cb:cb}; pump(); }
+  function pump(){
+    if(running||!next) return; running=next; next=null;
+    try{
+      if(!worker){ worker=new Worker(URL.createObjectURL(new Blob([$('pla-engine').textContent],{type:'text/javascript'})));
+        worker.onmessage=function(e){ var r=running; running=null; if(!next) r.cb(e.data.ok?e.data.r:null,e.data.error); pump(); };
+        worker.onerror=function(e){ var r=running; running=null; worker=null; if(r&&!next) r.cb(null,e.message||'error'); pump(); }; }
+      var j=running.job(); worker.postMessage(j,[j.big.buffer]);
+    }catch(err){ var r=running; running=null; r.cb(null,err.message); }
+  }
+  // a plain border around the picture (white paper, one colour) stays out of the chart
+  function trim(img){
+    var nw=img.naturalWidth||img.width, nh=img.naturalHeight||img.height, k=Math.max(4,Math.ceil(Math.max(nw,nh)/400)), w=Math.max(1,Math.floor(nw/k)), h=Math.max(1,Math.floor(nh/k)), full={x:0,y:0,w:nw,h:nh};
+    if(w<16||h<16) return full;
+    var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.imageSmoothingQuality='high'; g.drawImage(img,0,0,w,h);
+    var d=g.getImageData(0,0,w,h).data, x, y, m=[0,1,2].map(function(ch){ var v=[]; for(x=0;x<w;x++) v.push(d[x*4+ch],d[((h-1)*w+x)*4+ch]); for(y=0;y<h;y++) v.push(d[y*w*4+ch],d[(y*w+w-1)*4+ch]); v.sort(function(a,b){ return a-b; }); return v[v.length>>1]; });
+    function plain(x,y){ var i=(y*w+x)*4; return Math.abs(d[i]-m[0])<12&&Math.abs(d[i+1]-m[1])<12&&Math.abs(d[i+2]-m[2])<12; }
+    function row(y){ var n=0; for(var x=0;x<w;x++) if(plain(x,y)) n++; return n/w>0.97; } function col(x){ var n=0; for(var y=0;y<h;y++) if(plain(x,y)) n++; return n/h>0.97; }
+    var t=0,b=0,l=0,r=0; while(t<h/4&&row(t)) t++; while(b<h/4&&row(h-1-b)) b++; while(l<w/4&&col(l)) l++; while(r<w/4&&col(w-1-r)) r++;
+    if(Math.max(t,b,l,r)<2) return full; function e(n){ return n?(n+1)*k:0; } return {x:e(l),y:e(t),w:nw-e(l)-e(r),h:nh-e(t)-e(b)};
+  }
+  function small(img,b,w,h,adjust){ // clean area average; see-through parts become white and are left empty later
+    var c=document.createElement('canvas'), sw=b.w, sh=b.h, src=c, t, q; c.width=b.w; c.height=b.h; q=c.getContext('2d'); q.drawImage(img,b.x,b.y,b.w,b.h,0,0,b.w,b.h);
+    while(sw/2>w*1.5){ t=document.createElement('canvas'); t.width=Math.round(sw/2); t.height=Math.round(sh/2); q=t.getContext('2d'); q.imageSmoothingQuality='high'; q.drawImage(src,0,0,t.width,t.height); src=t; sw=t.width; sh=t.height; }
+    t=document.createElement('canvas'); t.width=w; t.height=h; q=t.getContext('2d'); q.imageSmoothingQuality='high'; q.drawImage(src,0,0,w,h);
+    var d=q.getImageData(0,0,w,h).data; if(adjust) cvApplyAdjust(d);
+    for(var i=0;i<d.length;i+=4){ var a=d[i+3]; if(a<255) for(var k=0;k<3;k++) d[i+k]=d[i+k]*a/255+255-a; } return d;
+  }
+  function threads(brand){ var ids=[], rgb=[]; PALETTES[brand].colours.forEach(function(c,i){ if(!c.blend){ ids.push(i); rgb.push([c.r,c.g,c.b]); } }); return {ids:ids,rgb:rgb}; }
+  // q = {img,box,W,H,K,brand,set,areas,adjust,fixed (palette numbers),area+sets}. cb gets {W,H,g: palette number per stitch or -1, pic, n, need, asked, stray}
+  function make(q,cb){
+    var T=threads(q.brand), W=q.W, H=q.H, hole=null;
+    engine(function(){
+      var big=small(q.img,q.box,W*3,H*3,q.adjust), j, i, x, y;
+      for(y=0;y<H;y++)for(x=0;x<W;x++){ i=((y*3+1)*W*3+x*3+1)*4; if(big[i+3]<128){ hole=hole||new Uint8Array(W*H); hole[y*W+x]=1; } }
+      if(q.set.sh) sharpen(big,W*3,H*3,q.set.sh); (q.areas||[]).forEach(function(a){ filters(big,W,H,a); });
+      j={big:big,W:W,H:H,K:Math.min(q.K,T.ids.length,MAX_COLOURS),threads:T.rgb,sets:[engineSet(q.set)].concat((q.areas||[]).map(function(a){ return engineSet(a.set); }))};
+      if(q.areas&&q.areas.length){ j.area=new Uint8Array(W*H); q.areas.forEach(function(a,k){ maskOf(a,W,H).forEach(function(v,i){ if(v) j.area[i]=k+1; }); }); }
+      if(q.fixed){ j.fixed=q.fixed.map(function(p){ return T.ids.indexOf(p); }).filter(function(p){ return p>=0; }); if(!j.fixed.length) throw new Error('no threads'); }
+      return j;
+    },function(r,err){ if(!r){ cb(null,err); return; } var g=new Int16Array(W*H), u={}; for(var i=0;i<g.length;i++){ g[i]=hole&&hole[i]?-1:T.ids[r.threadIdx[r.idx[i]]]; if(g[i]>=0) u[g[i]]=1; }
+      cb({W:W,H:H,g:g,pic:r.pic,n:Object.keys(u).length,need:r.need,asked:r.asked,stray:r.stray/(W*H)}); });
+  }
+
+  // ---- the photo window ----
+  function sizeNow(){ var W=Math.max(40,cvW); return {W:W,H:Math.max(10,Math.round(W*box.h/box.w))}; }
+  function wish(){ var z=sizeNow(); return {img:uploadedImg,box:box,W:z.W,H:z.H,K:cvColors,brand:cvBrand,set:full(whole),areas:areas.map(function(a){ return {x0:a.x0,y0:a.y0,x1:a.x1,y1:a.y1,p:a.p,set:full(a.set)}; }),adjust:true}; }
+  function key(q){ return JSON.stringify([q.W,q.H,q.K,q.brand,q.set,q.areas,cvAdj]); }
+  var wanted='', waiters=[];
+  function request(){ // starts the engine when the picture shown is not what is asked for
+    var q=wish(), k=key(q); if(res&&res.key===k&&res.img===uploadedImg){ busy(false); return true; }
+    if(wanted!==k){ wanted=k; busy(true); var im=uploadedImg; make(q,function(r,err){ wanted=''; busy(false); if(im!==uploadedImg) return;
+      if(!r){ toast('⚠ '+tx('err')); console.error('Pattern Assistant:',err); waiters.splice(0).forEach(function(f){ f(false); }); return; } r.key=k; r.img=im; r.brand=q.brand; r.q=q; res=r; if(auto&&r.need){ auto=false; var n=Math.min(120,MAX_COLOURS,r.need); if(Math.abs(n-cvColors)>=2){ cvColors=n; $('cv-col-range').value=n; $('cv-col-val').textContent=n; cvQueue(); return; } } draw(); waiters.splice(0).forEach(function(f){ f(true); }); }); }
+    return false;
+  }
+  function busy(b){ $('pla-busy').classList.toggle('on',!!b); }
+  function render(){ // called by cvRender; true = this window is ours
+    frame(); if(!on||!uploadedImg) return false; if(!box) box=trim(uploadedImg); request(); draw(); return true;
+  }
+  function draw(){
+    if(!on) return; var cv=$('cv-canvas'), z=sizeNow(), b=cvBorder|0, TW=z.W+2*b, TH=z.H+2*b, x=cv.getContext('2d'), t=document.createElement('canvas');
+    cv.width=TW; cv.height=TH; if(b){ x.fillStyle='#f2ebe2'; x.fillRect(0,0,TW,TH); }
+    if(photo||!res||res.img!==uploadedImg){ var s=Math.max(1,Math.min(4,Math.floor(900/TW))); cv.width=TW*s; cv.height=TH*s; x.fillStyle='#f2ebe2'; if(b) x.fillRect(0,0,TW*s,TH*s); x.drawImage(uploadedImg,box.x,box.y,box.w,box.h,b*s,b*s,z.W*s,z.H*s); }
+    else { var P=PALETTES[res.brand].colours, im, d, i; t.width=res.W; t.height=res.H; im=t.getContext('2d').createImageData(res.W,res.H); d=im.data; for(i=0;i<res.g.length;i++){ var c=P[res.g[i]]; if(c){ d[i*4]=c.r; d[i*4+1]=c.g; d[i*4+2]=c.b; d[i*4+3]=255; } }
+      t.getContext('2d').putImageData(im,0,0); x.imageSmoothingEnabled=false; x.drawImage(t,b,b,z.W,z.H); }
+    var st=cv.parentElement, sc=Math.min((st.clientWidth-16)/TW,(st.clientHeight-16)/TH); cv.style.width=Math.round(TW*sc)+'px'; cv.style.height=Math.round(TH*sc)+'px';
+    $('cv-info').textContent=TW+' × '+TH+' '+tx('st')+' · ~'+(TW/5.5).toFixed(0)+' × '+(TH/5.5).toFixed(0)+' cm / 14ct'+(res?' · '+res.n+' '+PALETTES[res.brand].name+' '+tx('co')+' · '+tx('stray')+' '+(res.stray*100).toFixed(1)+'%':'');
+    need(); marks();
+  }
+  // suggested number of colours: one tap uses it
+  function need(){
+    var e=$('pla-need'), d=res&&res.need?res.need-res.asked:0; e.style.display=on&&res&&res.need?'':'none'; if(!on||!res) return;
+    var n=Math.min(120,res.need), go=d>=3||d<=-5; e.disabled=!go; e.textContent=go?tx(d>0?'need':'enough',{n:n}):tx('fits'); e.onclick=function(){ cvColors=n; $('cv-col-range').value=n; $('cv-col-val').textContent=n; cvQueue(); };
+  }
+
+  // ---- areas: a box on the preview with its own style, detail and shading ----
+  var drag=null;
+  function spot(e){ var r=$('cv-canvas').getBoundingClientRect(), z=sizeNow(), b=cvBorder|0, k=r.width/(z.W+2*b); var f=function(v){ return Math.min(1,Math.max(0,v)); }; return [f(((e.clientX-r.left)/k-b)/z.W),f(((e.clientY-r.top)/k-b)/z.H)]; }
+  function around(d){ var P=d.p||[d.a,d.b||d.a], X=P.map(function(q){ return q[0]; }), Y=P.map(function(q){ return q[1]; }), o={x0:Math.min.apply(0,X),x1:Math.max.apply(0,X),y0:Math.min.apply(0,Y),y1:Math.max.apply(0,Y)}; if(d.p) o.p=d.p; return o; }
+  function marks(){
+    var o=$('pla-ov'); o.style.display=on&&byArea?'':'none'; if(!on||!byArea) return; var cv=$('cv-canvas'), z=sizeNow(), b=cvBorder|0, k=cv.offsetWidth/(z.W+2*b), L=areas.slice(); if(drag&&drag.b) L=L.concat(around(drag));
+    var X=function(v){ return (cv.offsetLeft+(b+v*z.W)*k).toFixed(1); }, Y=function(v){ return (cv.offsetTop+(b+v*z.H)*k).toFixed(1); }, h='', t='';
+    L.forEach(function(a,i){ var P=a.p||[[a.x0,a.y0],[a.x1,a.y0],[a.x1,a.y1],[a.x0,a.y1]], pts=P.map(function(q){ return X(q[0])+','+Y(q[1]); }).join(' '), on=i===cur&&!drag||i>=areas.length; h+='<polygon class="o'+(on?' on':'')+'" points="'+pts+'"/><polygon class="i" points="'+pts+'"/>'; if(i<areas.length) t+='<b style="left:'+(+X(a.p?P[0][0]:a.x0)+4)+'px;top:'+(+Y(a.p?P[0][1]:a.y0)+4)+'px">'+(i+1)+'</b>'; });
+    o.innerHTML='<svg aria-hidden="true">'+h+'</svg>'+t;
+  }
+  function press(e){ if(!on||!byArea||!paid()||e.button>0) return; e.preventDefault(); drag={a:spot(e),id:e.pointerId}; if(hand) drag.p=[drag.a]; try{ $('cv-stage').setPointerCapture(e.pointerId); }catch(x){} }
+  function move(e){ if(!drag||e.pointerId!==drag.id) return; drag.b=spot(e); if(drag.p){ var l=drag.p[drag.p.length-1]; if(Math.hypot(l[0]-drag.b[0],l[1]-drag.b[1])>0.006) drag.p.push(drag.b.map(function(v){ return Math.round(v*1000)/1000; })); } marks(); }
+  function lift(e){
+    if(!drag||e.pointerId!==drag.id) return; var d=drag, z=sizeNow(), o=around(d), q=d.b||d.a; drag=null;
+    if((o.x1-o.x0)*z.W<4||(o.y1-o.y0)*z.H<4){ for(var i=areas.length-1;i>=0;i--) if(inside(areas[i],q[0],q[1])){ cur=i; break; } }
+    else if(areas.length<12){ o.set=full(clean(whole)); areas.push(o); cur=areas.length-1; }
+    fill(); marks();
+  }
+
+  // ---- the controls ----
+  function sel(id,k,opts,v,dis){ return '<label for="'+id+'"><span>'+tx(k)+'</span><select id="'+id+'"'+(dis?' disabled':'')+'>'+opts.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+tx(o[1])+'</option>'; }).join('')+'</select></label>'; }
+  function three(p,s,dis){ return sel(p+'-fresh','style',[[0,'s0'],[1,'s1']],s.fresh,dis)+sel(p+'-clean','detail',[[1,'d1'],[2,'d2'],[3,'d3']],s.clean,dis)+sel(p+'-dither','shading',[[2,'h2'],[0,'h0'],[1,'h1']],s.dither,dis); }
+  function seg(a,v,l,x){ return '<button type="button" data-'+a+'="'+v+'"'+(x?' class="active"':'')+' aria-pressed="'+!!x+'">'+l+'</button>'; }
+  function num(k,s){ var v=s[k[0]]; return (k[2]<0&&v>0?'+':'')+v+(k[0]==='hue'?'°':''); }
+  function fill(){
+    var p=$('pla'), free=!paid(), s=byArea?(areas[cur]?areas[cur].set:null):whole, h='';
+    if(on&&free){ var a=lucasAuth()||{}; h+='<div id="pla-lock"><p>'+tx('p_s')+'</p>'+(a.trialUsed?'':'<button type="button" id="pla-try">'+pg('trial','Start your 2-week free trial')+'</button>')+'<button type="button" id="pla-plans">'+pg('plans','See plans')+'</button></div>'; }
+    else if(on) h+='<div class="cv-tabs">'+seg('by',0,tx('whole'),!byArea)+seg('by',1,tx('area'),byArea)+'</div>'+
+      (byArea?'<div class="cv-tabs">'+seg('sh',0,tx('box'),!hand)+seg('sh',1,tx('hand'),hand)+'</div><p class="cv-hint">'+tx(hand?'hint2':'hint')+'</p>'+(areas.length?'<div id="pla-chips">'+areas.map(function(_,i){ return '<span class="'+(i===cur?'on':'')+'"><button type="button" data-ar="'+i+'">'+tx('an',{n:i+1})+'</button><button type="button" data-rm="'+i+'" aria-label="'+tx('rm')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></span>'; }).join('')+'</div>':''):'')+
+      (byArea&&!s?'':'<div id="pla-set">'+three('pla',s||whole)+'</div><div id="pla-rows">'+ROWS_.filter(function(k){ return byArea||BOTH.indexOf(k[0])>=0; }).map(function(k){ return '<label><span>'+tx(k[1])+'</span><output>'+num(k,s)+'</output><input type="range" data-r="'+k[0]+'" min="'+k[2]+'" max="'+k[3]+'" value="'+s[k[0]]+'"></label>'; }).join('')+(byArea?'<button type="button" id="pla-zero">'+tx('zero')+'</button>':'')+'</div>');
+    p.innerHTML=h;
+    p.querySelectorAll('[data-by]').forEach(function(b){ b.onclick=function(){ byArea=b.dataset.by==='1'; if(byArea&&!areas[cur]) cur=areas.length-1; fill(); marks(); }; });
+    p.querySelectorAll('[data-ar]').forEach(function(b){ b.onclick=function(){ cur=+b.dataset.ar; fill(); marks(); }; });
+    p.querySelectorAll('[data-rm]').forEach(function(b){ b.onclick=function(){ areas.splice(+b.dataset.rm,1); cur=areas.length-1; fill(); cvQueue(); }; });
+    ['fresh','clean','dither'].forEach(function(k){ var e=$('pla-'+k); if(e) e.onchange=function(){ s[k]=+e.value; if(s===whole) keep(); cvQueue(); }; });
+    p.querySelectorAll('[data-sh]').forEach(function(b){ b.onclick=function(){ hand=b.dataset.sh==='1'; fill(); }; });
+    p.querySelectorAll('[data-r]').forEach(function(e){ var k=ROWS_.filter(function(q){ return q[0]===e.dataset.r; })[0]; e.oninput=function(){ s[k[0]]=+e.value; e.parentNode.querySelector('output').textContent=num(k,s); if(s===whole) keep(); cvQueue(); }; });
+    if($('pla-zero')) $('pla-zero').onclick=function(){ areas[cur].set=full(clean(whole)); fill(); cvQueue(); };
+    if($('pla-try')) $('pla-try').onclick=function(){ prStartTrial(); }; if($('pla-plans')) $('pla-plans').onclick=function(){ openPricing(); };
+    $('cv-stage').classList.toggle('pla-draw',on&&byArea&&!free);
+  }
+  function frame(){ // things around our controls that depend on the method
+    var c=$('cv-tabs').querySelector('[data-t=confetti]'); c.style.display=on?'none':''; $('pla-photo').style.display=on?'':'none'; $('pla-photo').textContent=tx(photo?'chart':'photo');
+    $('cv-rec-hint').style.display=on?'none':'';
+    if(!on){ $('pla-need').style.display='none'; busy(false); $('pla-ov').style.display='none'; }
+  }
+  function limits(){ var w=$('cv-w-range'), c=$('cv-col-range'); w.max=on?600:400; w.min=on?40:20; c.max=on?120:60; cvW=Math.min(+w.max,Math.max(+w.min,cvW)); cvColors=Math.min(+c.max,cvColors); w.value=cvW; c.value=cvColors; $('cv-w-val').textContent=cvW; $('cv-col-val').textContent=cvColors; }
+  var waiting=0, go=false, hd0='', before=null, used_=false;
+  window.plaOpen=function(){ // a new photo
+    res=null; box=null; areas=[]; cur=-1; byArea=false; hand=false; photo=false; wanted=''; waiters=[]; var s=saved(); whole=full(s&&s.set); on=go; go=false; if(on&&cvCcOn){ var cc=$('cv-cc-on'); cc.checked=false; cc.dispatchEvent(new Event('change')); }
+    var hd=document.querySelector('#cv-head b'); hd0=hd0||hd.textContent; hd.textContent=on?tx('assist'):hd0;
+    if(on){ var w=uploadedImg.naturalWidth||uploadedImg.width; cvW=Math.round(Math.min(250,Math.max(80,w/3))/5)*5; cvColors=60; auto=true; }   // the number of colours starts at what the design needs; people take it down from there
+    limits(); fill(); frame();
+    clearInterval(waiting); waiting=setInterval(function(){ if(!$('cv-modal').classList.contains('open')){ clearInterval(waiting); if(before&&!used_){ uploadedImg=before.im; } before=null; return; } if($('pla-lock')&&paid()){ fill(); cvQueue(); } },400);   // Plus just started
+  };
+  window.plaRender=render;
+  window.plaIsOn=function(){ return on; };
+
+  // ---- onto the canvas ----
+  function put(r,brand,b,full){ // full = a new pattern of this size; otherwise the canvas is already the right size
+    var W=r.W+2*b, H=r.H+2*b, P=PALETTES[brand].colours, u=new Set(), cnt={}, x, y, k;
+    if(full){ [['cols',W],['rows',H]].forEach(function(q){ var e=$(q[0]+'-range'); if(q[1]>+e.max) e.max=q[1]; e.value=q[1]; if($(q[0]+'-val')) $(q[0]+'-val').textContent=q[1]; }); initGrid(W,H,false); }
+    saveState('Pattern Assistant');
+    var back=null; if(backgroundRGB){ var c=document.createElement('canvas'); c.width=r.W; c.height=r.H; c=c.getContext('2d'); c.drawImage(uploadedImg,0,0,r.W,r.H); back=c.getImageData(0,0,r.W,r.H).data; }
+    grid=Array.from({length:H},function(){ return Array(W).fill(null); });
+    for(y=0;y<r.H;y++)for(x=0;x<r.W;x++){ k=r.g[y*r.W+x]; if(k<0) continue; if(back){ var i=(y*r.W+x)*4; if(colorDist({r:back[i],g:back[i+1],b:back[i+2]},backgroundRGB)<625) continue; } grid[y+b][x+b]=k; cnt[k]=(cnt[k]||0)+1; }
+    knots=[]; lines=[]; var top=Object.keys(cnt).map(Number).sort(function(a,c){ return cnt[c]-cnt[a]; }); workingPalette=new Set(top); if(top.length) setActiveColor(top[0]); buildWorkingPalette(); buildPalette();
+    var flat=[]; grid.forEach(function(q){ q.forEach(function(v){ flat.push(v===null?-1:v); }); }); lastRender={w:W,h:H,finalIndices:flat,reducedPalette:top.map(function(i){ return Object.assign({},P[i],{idx:i}); }),topColorIndices:top};
+    render_(); updateCartPreview(); if(typeof updateColourCount==='function') updateColourCount();
+    if(window.pfnPicSave){ var a=new Uint8Array(W*H).fill(255), s=''; for(y=0;y<r.H;y++)for(x=0;x<r.W;x++) a[(y+b)*W+x+b]=r.pic[y*r.W+x]; for(y=0;y<a.length;y+=8192) s+=String.fromCharCode.apply(null,a.subarray(y,y+8192)); try{ pfnPicSave(W,H,btoa(s)); }catch(e){} }
+    toast(tx('done',{n:top.length,b:PALETTES[brand].name}));
+  }
+  function render_(){ window.render(); }
+  function setBrand(k){ if(k===currentBrand) return; currentBrand=k; var e=$('brand-select'); if(e) e.value=k; e=$('img-brand-select'); if(e) e.value=k; $('brand-label').textContent=PALETTES[k].name; workingPalette.clear(); libSelection.clear(); updateLibAddBar(); }
+  // the photo is kept cut and adjusted exactly as it was charted, so "Show photo over pattern" lines up
+  function bake(){
+    var full=box.x===0&&box.y===0&&box.w===uploadedImg.naturalWidth&&box.h===uploadedImg.naturalHeight, adj=cvAdj.br||cvAdj.ct||cvAdj.sa||cvAdj.wa||cvAdj.hue||cvAdj.bw||cvAdj.style!=='balanced'; if(full&&!adj) return Promise.resolve();
+    var k=Math.min(1,2400/Math.max(box.w,box.h)), c=document.createElement('canvas'), g; c.width=Math.round(box.w*k); c.height=Math.round(box.h*k); g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(uploadedImg,box.x,box.y,box.w,box.h,0,0,c.width,c.height);
+    if(adj){ var d=g.getImageData(0,0,c.width,c.height); cvApplyAdjust(d.data); g.putImageData(d,0,0); }
+    return new Promise(function(ok){ var im=new Image(); im.onload=function(){ uploadedImg=im; ok(); }; im.src=c.toDataURL('image/png'); });
+  }
+  window.plaApply=async function(){ // Convert: false = not done, the window stays open
+    if(!paid()){ openPricing(); return false; }
+    if(!request()){ var good=await new Promise(function(f){ waiters.push(f); }); if(!good) return false; }
+    used_=true; var r=res, q=r.q; await bake(); setBrand(q.brand); cvAdj={br:0,ct:0,sa:0,wa:0,hue:0,bw:0,style:'balanced'};
+    colorLimitEl.value=Math.min(60,cvColors); if(cvColors>60) colorLimitEl.dataset.customValue=cvColors; else delete colorLimitEl.dataset.customValue; $('color-limit-val').textContent=cvColors;
+    window.cvBorderStitches=cvBorder|0; window._plaOn={set:q.set,areas:q.areas}; $('upload-label').textContent='✅ '+cvFileName; backgroundRGB=null; if($('bg-toggle').checked) detectBackground(uploadedImg);
+    put(r,q.brand,cvBorder|0,true); if(typeof fitZoomToView==='function') fitZoomToView(); statsBump('photos'); updateHeightLock(); return true;
+  };
+  // size, number of colours or threads changed afterwards: made again the same way, not with the quick converter
+  var later=0;
+  window.plaAgain=function(){
+    if(!window._plaOn||!uploadedImg) return false; clearTimeout(later);
+    later=setTimeout(function(){ var o=window._plaOn, im=uploadedImg, C=COLS, R=ROWS, br=currentBrand, b=Math.max(0,Math.min(Math.floor((Math.min(C,R)-1)/2),window.cvBorderStitches|0)); if(!o||!im||C-2*b<10||R-2*b<10) return;
+      make({img:im,box:{x:0,y:0,w:im.naturalWidth,h:im.naturalHeight},W:C-2*b,H:R-2*b,K:parseInt(colorLimitEl.dataset.customValue||colorLimitEl.value)||40,brand:br,set:full(o.set),areas:o.areas},function(r){ if(r&&im===uploadedImg&&C===COLS&&R===ROWS&&br===currentBrand) put(r,br,b,false); });
+    },250); return true;
+  };
+  // Finish: an object, or the whole design, once more from the photo with the threads the design already has. cb(stitches) or cb(null)
+  window.plaFromPhoto=function(set,used,cb){
+    var b=window.cvBorderStitches|0, W=COLS-2*b, H=ROWS-2*b, im=uploadedImg, C=COLS, R=ROWS; if(!im||W<10||H<10){ cb(null); return; }
+    make({img:im,box:{x:0,y:0,w:im.naturalWidth,h:im.naturalHeight},W:W,H:H,K:Math.max(8,used.length),brand:currentBrand,set:full(set),fixed:used},function(r){ if(!r||C!==COLS||R!==ROWS||im!==uploadedImg){ cb(null); return; } var g=new Int16Array(C*R).fill(-1); for(var y=0;y<H;y++)for(var x=0;x<W;x++) g[(y+b)*C+x+b]=r.g[y*W+x]; cb(g); });
+  };
+  window.plaThree=three;
+
+  // ---- its own button in the left menu (Cristian 2 Jan: "should be added as separate Plus option, where we will upload photo from there") ----
+  function start(img,name){ before={im:uploadedImg}; used_=false; uploadedImg=img; go=true; cvOpen(name); }
+  function take(file){
+    if(!file||!/^image\//.test(file.type)){ if(file) toast(tx('badpic')); return; }
+    var im=new Image(), rd=new FileReader(), nm=file.name.replace(/\.[^.]+$/,'').slice(0,40)||'My Pattern'; im.onerror=function(){ toast(tx('badpic')); };
+    im.onload=function(){ var some=grid.some(function(r){ return r.some(function(v){ return v!==null&&v!==undefined; }); }); if(some) pjGuardedLeave(function(){ pjNewPattern(nm); start(im,file.name); }); else { $('pattern-name').value=nm; $('pattern-name').dispatchEvent(new Event('input',{bubbles:true})); start(im,file.name); } };
+    rd.onload=function(){ im.src=rd.result; }; rd.readAsDataURL(file);
+  }
+  function panel(){
+    var p=$('pas'); if(!p) return; var free=!paid(), a=lucasAuth()||{}, ok='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>', li='<ul>'+['l1','l2','l3'].map(function(k){ return '<li>'+ok+'<span>'+tx(k)+'</span></li>'; }).join('')+'</ul>';
+    p._k=lang()+free+!!uploadedImg;
+    p.innerHTML='<div class="pas-s"><h3>'+tx('assist')+(free?' <small>Plus</small>':'')+'</h3><p>'+tx('p_t')+'</p>'+li+(free?
+      (a.trialUsed?'':'<button type="button" id="pas-try" class="pas-go">'+pg('trial','Start your 2-week free trial')+'</button>')+'<button type="button" id="pas-plans">'+pg('plans','See plans')+'</button>':
+      '<button type="button" id="pas-up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7.500 9.500 12 5l4.500 4.500M5 19h14"/></svg><b>'+tx('up')+'</b><span>'+tx('drop')+'</span></button><input type="file" id="pas-file" accept="image/*" hidden>'+(uploadedImg?'<button type="button" id="pas-same">'+tx('same')+'</button><p>'+tx('same2')+'</p>':''))+'</div>';
+    if(free){ if($('pas-try')) $('pas-try').onclick=function(){ prStartTrial(); }; $('pas-plans').onclick=function(){ openPricing(); }; return; }
+    var u=$('pas-up'), f=$('pas-file'); u.onclick=function(){ f.click(); }; f.onchange=function(){ var x=f.files[0]; f.value=''; take(x); };
+    ['dragenter','dragover'].forEach(function(t){ u.addEventListener(t,function(e){ e.preventDefault(); u.classList.add('over'); }); }); ['dragleave','drop'].forEach(function(t){ u.addEventListener(t,function(e){ e.preventDefault(); u.classList.remove('over'); }); }); u.addEventListener('drop',function(e){ take(e.dataTransfer.files[0]); });
+    if($('pas-same')) $('pas-same').onclick=function(){ start(uploadedImg,$('pattern-name').value||'photo'); };
+  }
+  function shown(){ var s=$('sidebar'); return s&&s.getAttribute('data-pdr-g')==='assist'&&document.body.classList.contains('pdr-open'); }
+  var was=false; function watch(){ var s=shown(); if(s&&(!was||$('pas')._k!==lang()+!paid()+!!uploadedImg)){ panel(); if(!was&&!paid()&&window.pfnAsk) pfnAsk(); } was=s; }
+  try{ var T0=window.PL_I18N; if(T0) for(var l0 in S){ T0[l0]=T0[l0]||{}; T0[l0]['pdr.assist']=S[l0].rail; } }catch(e){}
+  function init(){
+    var sb=$('sidebar'); if(sb){ var pn=document.createElement('div'); pn.id='pas'; pn.setAttribute('data-pdr','assist'); sb.appendChild(pn); new MutationObserver(watch).observe(document.body,{attributes:true,attributeFilter:['class']}); new MutationObserver(watch).observe(sb,{attributes:true,attributeFilter:['data-pdr-g']}); setInterval(watch,1200); }
+    var st=$('cv-stage'); if(!st) return; ['cv-col-range','cv-col-minus','cv-col-plus'].forEach(function(i){ ['input','click'].forEach(function(e){ $(i).addEventListener(e,function(){ auto=false; }); }); }); st.addEventListener('pointerdown',press); st.addEventListener('pointermove',move); st.addEventListener('pointerup',lift); st.addEventListener('pointercancel',function(){ drag=null; marks(); });
+    $('pla-photo').onpointerdown=function(e){ e.stopPropagation(); }; $('pla-photo').onclick=function(){ photo=!photo; frame(); draw(); }; $('pla-busy').textContent=tx('busy'); window.addEventListener('resize',function(){ if(on&&$('cv-modal').classList.contains('open')) draw(); });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();

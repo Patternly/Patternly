@@ -1,0 +1,64 @@
+/* v900: Pattern Assistant in the photo window */
+#pla{margin-bottom:.9rem}
+#pla .cv-tabs{display:flex;gap:.3rem;margin-bottom:.6rem;background:#f6edef;border-radius:9px;padding:3px}
+#pla .cv-tabs button{flex:1;border:0;background:transparent;border-radius:7px;padding:.45rem .3rem;font-size:.74rem;font-weight:700;color:var(--lp-muted,#7d6b72);cursor:pointer;font-family:inherit;line-height:1.2}
+#pla .cv-tabs button.active{background:#fff;color:var(--lp-red,#8B1A2B);box-shadow:0 1px 4px rgba(43,34,38,.12)}
+#pla .cv-tabs small{font-size:.56rem;font-weight:700;padding:2px 6px;border-radius:99px;background:#8B1A2B;color:#fff;margin-left:3px}
+#pla-set{display:grid;gap:.55rem}
+#pla-set label{display:grid;grid-template-columns:5.2rem 1fr;align-items:center;gap:.5rem;font-size:.75rem;font-weight:700;color:#2b2226}
+#pla-set select{width:100%;min-width:0;padding:.42rem .5rem;border:1.5px solid #eadde1;border-radius:9px;font-size:.78rem;font-weight:600;font-family:inherit;background:#fafafa;color:#2b2226;cursor:pointer}
+#pla-rows{display:grid;gap:.6rem;margin-top:.85rem}
+#pla-rows label{display:grid;grid-template-columns:1fr auto;gap:.1rem .5rem;font-size:.75rem;font-weight:700;color:#2b2226}
+#pla-rows output{color:#8B1A2B;font-variant-numeric:tabular-nums}
+#pla-rows input{grid-column:1/-1;width:100%;margin:0;accent-color:#8B1A2B}
+#pla-zero{min-height:32px;border:1.5px solid #eadde1;border-radius:9px;background:#fff;color:#7d6b72;font:700 .74rem inherit;font-family:inherit;cursor:pointer}
+#pla .cv-hint{margin:.1rem 0 .6rem}
+#pla-chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.65rem}
+#pla-chips span{display:inline-flex;align-items:center;border:1.5px solid #eadde1;border-radius:99px;background:#fff}
+#pla-chips span.on{border-color:#8B1A2B;background:#fdf4f6}
+#pla-chips button{border:0;background:none;font:700 .72rem inherit;font-family:inherit;color:#7d6b72;cursor:pointer;padding:.32rem .2rem .32rem .65rem;min-height:28px}
+#pla-chips span.on button{color:#8B1A2B}
+#pla-chips button+button{padding:.2rem .5rem .2rem .2rem;display:inline-flex;align-items:center}
+#pla-chips svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#pla-lock p{font-size:.78rem;line-height:1.5;color:#2b2226;margin:0 0 .7rem}
+#pla-lock button{display:block;width:100%;min-height:36px;margin-top:.45rem;border-radius:9px;border:1.5px solid #eadde1;background:#fff;color:#2b2226;font:700 .78rem inherit;font-family:inherit;cursor:pointer}
+#pla-lock #pla-try{background:#8B1A2B;border-color:#8B1A2B;color:#fff}
+#pla-need{display:none;width:100%;text-align:left;border:0;background:none;padding:.35rem 0 0;font:700 .72rem inherit;font-family:inherit;color:#8a5a00;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+#pla-need:disabled{color:#2E7D32;text-decoration:none;cursor:default}
+.cv-stage{position:relative}
+#cv-stage.pla-draw{cursor:crosshair;touch-action:none}
+#pla-ov{position:absolute;inset:0;pointer-events:none}
+#pla-ov svg{position:absolute;inset:0;width:100%;height:100%}
+#pla-ov polygon{fill:none;stroke-linejoin:round}
+#pla-ov .o{stroke:rgba(43,34,38,.7);stroke-width:4}
+#pla-ov .o.on{stroke:#8B1A2B;stroke-width:5}
+#pla-ov .i{stroke:#fff;stroke-width:1.8}
+#pla-ov b{position:absolute;min-width:18px;height:18px;border-radius:99px;background:#8B1A2B;color:#fff;font:700 11px/18px inherit;font-family:inherit;text-align:center}
+#pla-busy{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;padding:.4rem .85rem;border-radius:99px;background:rgba(30,24,27,.86);color:#fff;font-size:.74rem;font-weight:700;pointer-events:none}
+#pla-busy.on{display:block}
+#pla-photo{position:absolute;right:10px;top:10px;border:0;border-radius:99px;padding:.4rem .8rem;background:rgba(30,24,27,.78);color:#fff;font:700 .72rem inherit;font-family:inherit;cursor:pointer}
+body.dark.app-mode #pla .cv-tabs small,body.dark.app-mode #pla-lock #pla-try{filter:invert(1) hue-rotate(180deg);background:#a8344a!important;border-color:#a8344a!important;color:#fff!important}
+body.dark.app-mode #cv-card :is(#pla-set select,#pla-lock #pla-plans,#pla-zero,#pla-chips span){background:var(--dk-ctl)!important;border-color:var(--dk-line2)!important;color:var(--dk-ink)!important}
+body.dark.app-mode #cv-card :is(#pla-set label,#pla-rows label,#pla-lock p){color:var(--dk-ink)}
+body.dark.app-mode #cv-card #pla-chips button{color:var(--dk-ink)}
+body.dark.app-mode #cv-card #pla-chips span.on{border-color:var(--dk-acc)!important}
+@media(min-width:761px){#cv-body>div:first-child{position:sticky;top:0;align-self:flex-start}#cv-stage{height:min(66vh,620px)}#cv-card{max-width:min(1120px,100%)}#cv-controls{flex-basis:300px}}
+/* its own button and card in the left menu */
+body:not(.pdd-on) #pas{display:none!important}
+body.pdd-on #sidebar[data-pdr-g="assist"]>[data-pdr="assist"]{display:block!important}
+body.pfn-free #pdr-rail [data-g=assist]::after{content:"Plus";font-size:.56rem;font-weight:700;line-height:1;padding:2px 6px;border-radius:99px;background:#8B1A2B;color:#fff}
+#pas .pas-s{padding:12px 16px 18px}
+#pas h3{font:600 .92rem var(--px-f);color:var(--px-ink);margin:0 0 6px}
+#pas h3 small{font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:99px;background:#8B1A2B;color:#fff;vertical-align:2px;margin-left:4px}
+#pas p{font:400 .8rem/1.45 var(--px-f);color:var(--px-mu);margin:0 0 12px}
+#pas ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px}
+#pas li{display:flex;gap:10px;font:400 .8rem/1.4 var(--px-f);color:var(--px-ink)}
+#pas li svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--px-ac);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pas button{width:100%;min-height:38px;padding:8px 10px;margin:0 0 8px;border-radius:9px;font:600 .82rem var(--px-f);cursor:pointer;white-space:normal}
+#pas #pas-up{display:grid;justify-items:center;gap:4px;padding:26px 14px;border:1.5px dashed var(--px-ac)!important;background:var(--px-sf)!important;color:var(--px-ac)!important;border-radius:12px;height:auto;margin-bottom:12px}
+#pas #pas-up.over{border-style:solid!important}
+#pas #pas-up svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#pas #pas-up b{font:600 .88rem var(--px-f)}
+#pas #pas-up span{font:400 .74rem var(--px-f);color:var(--px-mu)}
+body:is(#_#_#_,.pdd-on) #sidebar #pas .pas-go{background:var(--px-ac)!important;color:#fff!important;border-color:transparent!important}
+body.dark.app-mode #pas h3 small{filter:invert(1) hue-rotate(180deg)}

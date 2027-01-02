@@ -37,6 +37,9 @@ body.dark.app-mode #pfn-swatch{filter:invert(1) hue-rotate(180deg)}
 body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)!important;color:var(--px-ac)!important;font-weight:600}
 #rp-pane-palette .pfn-new{outline:2.5px solid #ffb300!important;outline-offset:1px}
 #pfn-ring{display:none;position:fixed;z-index:6500;pointer-events:none;border:2px solid #8B1A2B;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.8);transform:translate(-50%,-50%);box-sizing:border-box}
+body:is(#_#_#_,.pdd-on) #sidebar #pfn #pfn-bk:not(:disabled){background:var(--px-fl)!important;color:#fff!important;border-color:transparent!important;font-weight:600}
+body:is(#_#_#_,.pdd-on.dark) #sidebar #pfn #pfn-bk:not(:disabled){background:#ff96ac!important;color:#000!important}
+#pfn .pfn-2 button{height:auto;min-height:32px;white-space:normal;line-height:1.2;padding:6px 8px}
 /* v871: part of Plus */
 #pfn:not(.pfn-lock) #pfn-plus,#pfn.pfn-lock>.pfn-s:not(#pfn-plus){display:none}
 #pfn-plus ul{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:10px}
@@ -47,3 +50,7 @@ body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)
 body:is(#_#_#_,.pdd-on) #sidebar #pfn #pfn-try{background:var(--px-ac)!important;color:#fff!important;border-color:transparent!important;font-weight:600}
 #pfn #pfn-plus .pfn-n{font-size:.72rem;margin:8px 0 4px}
 body.pfn-free #pdr-rail [data-g=finish]::after{content:"Plus";font-size:.56rem;font-weight:700;line-height:1;padding:2px 6px;border-radius:99px;background:#8B1A2B;color:#fff}
+/* v901: from the photo */
+#pfn #pfn-phs{display:grid;gap:8px;margin:12px 0}
+#pfn #pfn-phs label{display:grid;grid-template-columns:5.5rem 1fr;align-items:center;gap:8px;font:400 .8rem var(--px-f);color:var(--px-ink)}
+#pfn #pfn-phs select{width:100%;min-width:0}
