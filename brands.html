@@ -4,7 +4,7 @@
   Proprietary software: no part of this code may be copied, modified, reused or
   redistributed without written permission from UK Luca-S LTD.
   Third-party parts keep their own licences (noted where they appear).
-  Studio v99
+  Studio v100
 -->
 <html lang="en">
 <head>
@@ -3832,6 +3832,8 @@ function enterWorkspace(){
   CUST_LOADED=false; ABRANDS_LOADED=false; APAT_LOADED=false; ACUST_LOADED=false; AUSERS_LOADED=false;
   // v37: an admin session saved before team users existed is the owner key.
   if(SESSION.admin && SESSION.master==null){ SESSION.master=true; SESSION.scopes=ALL_SCOPES.slice(); }
+  // v100: the Luca-S design team keeps the editor's Finish tools (Plus for everyone else, editor v871) on this computer as soon as they are in the Studio
+  if(hasScope('assistant')){ try{ localStorage.setItem('patternly_team','1'); }catch(e){} }
   buildTabbar();
   show('ws');
   if(SESSION.admin){

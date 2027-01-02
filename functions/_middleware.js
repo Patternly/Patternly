@@ -15,7 +15,7 @@
 
 // Bump on every edit. /whoami reports it, so you can see at a glance whether
 // the deploy that is actually running is the file you think you pushed.
-const MW_VERSION = "v160";
+const MW_VERSION = "v161";
 
 // v107: the help sheet the in-app AI assistant answers from (/help/chat). Keep it
 // to facts that are true in the live app; update it when a feature changes.
@@ -56,8 +56,8 @@ Tracker, New Pattern, Scan Your Pattern. First photograph the colour key and tap
 
 Account, Plus and prices
 - Sign in with a Luca-S account (email) or with Apple. Signing in keeps designs and tracker progress synced.
-- Free: full editor, photo to pattern, thread tools and calculators, unlimited downloads and PDF export, the Stitch Tracker for kits and for up to 3 of their own patterns at a time, progress synced across devices, a limited number of saved designs.
-- Patternly Plus: track as many of their own patterns as they like, and priority support. The free trial lasts 14 days, then Plus is billed unless it is cancelled. Patternly itself (editor, photo to pattern, thread tools) stays free with no time limit: if someone asks whether the app only works for 14 days, say no, only the Plus trial is 14 days. Prices depend on country and store; the Pricing page in the app shows the current price.
+- Free: the editor (all tools except Finish), photo to pattern, thread tools and calculators, unlimited downloads and PDF export, the Stitch Tracker for kits and for up to 3 of their own patterns at a time, progress synced across devices, a limited number of saved designs.
+- Patternly Plus: track as many of their own patterns as they like, the Finish tools in the editor on a computer (select one object and change its colour, strength and detail, tidy stray stitches, merge similar shades; not on phones), and priority support. The free trial lasts 14 days, then Plus is billed unless it is cancelled. Patternly itself (the editor apart from Finish, photo to pattern, thread tools) stays free with no time limit: if someone asks whether the app only works for 14 days, say no, only the Plus trial is 14 days. Prices depend on country and store; the Pricing page in the app shows the current price.
 - In the apps Plus is bought and managed through the App Store or Google Play (manage or cancel in the phone's subscription settings; "Restore purchases" is on the subscription page). On the website it is managed through the Luca-S account.
 - Patternly cannot see, change, cancel or refund App Store or Google Play subscriptions; only the customer can, in their phone. Give these steps:
   iPhone/iPad: Settings, tap your name, Subscriptions, Patternly: change plan (for example monthly to yearly) or cancel there. Refunds: reportaproblem.apple.com.

@@ -30,3 +30,13 @@ body.dark.app-mode #pfn-swatch{filter:invert(1) hue-rotate(180deg)}
 body:is(#_#_#_,.pdd-on) #pfn button[data-m=brush].active{background:var(--px-sf)!important;color:var(--px-ac)!important;font-weight:600}
 #rp-pane-palette .pfn-new{outline:2.5px solid #ffb300!important;outline-offset:1px}
 #pfn-ring{display:none;position:fixed;z-index:6500;pointer-events:none;border:2px solid #8B1A2B;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.8);transform:translate(-50%,-50%);box-sizing:border-box}
+/* v871: part of Plus */
+#pfn:not(.pfn-lock) #pfn-plus,#pfn.pfn-lock>.pfn-s:not(#pfn-plus){display:none}
+#pfn-plus ul{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:10px}
+#pfn-plus li{display:flex;gap:10px;font:400 .8rem/1.4 var(--px-f);color:var(--px-ink)}
+#pfn-plus li svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--px-ac);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#pfn #pfn-plus h3{font-size:1rem;margin-bottom:6px}
+#pfn #pfn-plus button{width:100%;height:auto;min-height:36px;padding:8px 10px;margin-top:8px;white-space:normal}
+body:is(#_#_#_,.pdd-on) #sidebar #pfn #pfn-try{background:var(--px-ac)!important;color:#fff!important;border-color:transparent!important;font-weight:600}
+#pfn #pfn-plus .pfn-n{font-size:.72rem;margin:8px 0 4px}
+body.pfn-free #pdr-rail [data-g=finish]::after{content:"Plus";font-size:.56rem;font-weight:700;line-height:1;padding:2px 6px;border-radius:99px;background:#8B1A2B;color:#fff}

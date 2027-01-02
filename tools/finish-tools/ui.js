@@ -28,10 +28,30 @@
 
   // after an undo the threads these tools had added leave the palette again
   function prune(){ var now=usedAll(), c=0; mine.forEach(function(k){ if(!now.has(k)&&workingPalette.has(k)&&k!==activeColor){ workingPalette.delete(k); c++; } }); now.forEach(function(k){ if(!workingPalette.has(k)){ workingPalette.add(k); c++; } }); if(c){ buildWorkingPalette(); if(typeof updateColourCount==='function') updateColourCount(); } }
+  // ---- v871: Finish is part of Plus (Cristian 2 Jan 2027). The Luca-S design team (Studio users with the Pattern Assistant) keeps it. ----
+  var lock=false, asked=0, open_=false;
+  function paid(){ if(open_||pjIsTeam()) return true; var a=lucasAuth()||{}; return !!(a.plus||window.__PL_STORE_PLUS__); }
+  function badge(){ document.body.classList.toggle('pfn-free',!paid()); }
+  function lockSet(){ lock=!paid(); badge(); $('pfn').classList.toggle('pfn-lock',lock); if(lock) lockFill(); return lock; }
+  function pg(k){ var v=window.plT?plT('pg.'+k):''; return v&&v!=='pg.'+k?v:{trial:'Start your 2-week free trial',plans:'See plans',plansOnly:'See plans'}[k]||''; }
+  function lockFill(){
+    var a=lucasAuth()||{}, ok='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>';
+    $('pfn-plus').innerHTML='<h3>'+tx('p_t')+'</h3><p>'+tx('p_s')+'</p><ul>'+['p_1','p_2','p_3'].map(function(k){ return '<li>'+ok+'<span>'+tx(k)+'</span></li>'; }).join('')+'</ul>'+
+      (a.trialUsed?'':'<button type="button" id="pfn-try">'+pg('trial')+'</button><p class="pfn-n">'+pg('note')+'</p>')+'<button type="button" id="pfn-plans">'+pg(a.trialUsed?'plansOnly':'plans')+'</button>'+(a.loggedIn?'':'<button type="button" id="pfn-in">'+tx('p_in')+'</button>');
+    if($('pfn-try')) $('pfn-try').onclick=function(){ prStartTrial(); }; $('pfn-plans').onclick=function(){ openPricing(); }; if($('pfn-in')) $('pfn-in').onclick=function(){ acctOpenLogin(); };
+  }
+  // the page may not know yet that this person has Plus: ask the server before believing "no"; if it cannot be reached, do not block a payer
+  function ask(){
+    if(Date.now()-asked<4000) return; asked=Date.now();
+    fetch(TRK_KITS_BASE.replace(/\/patterns$/,'')+'/whoami'+plSessQS(),{credentials:'include',cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(a){ if(a) window.__LUCAS_AUTH__=a; },function(){ open_=true; }).then(unlock);
+  }
+  function unlock(){ badge(); if(!shown()||!lock) return false; if(lockSet()) return false; enter(); return true; }
+  function enter(){ mode='pick'; picLoad(COLS,ROWS); start(); adjEnd(); }
+  window.pfnPlusNow=unlock;   // called when a subscription has just started (plusCheckNow)
   // true colours: every square filled, so shading can be judged from far away
   var oc=null;
   function solid(){
-    if(!shown()||!$('pfn-solid').checked) return;
+    if(lock||!shown()||!$('pfn-solid').checked) return;
     var P=activePalette(); oc=oc||document.createElement('canvas'); oc.width=COLS; oc.height=ROWS; var x=oc.getContext('2d'), im=x.createImageData(COLS,ROWS), d=im.data, i=0;
     for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++,i+=4){ var k=lyCellAt(r,c)[0], p=k===null||k===undefined?null:P[k]; if(p){ d[i]=p.r; d[i+1]=p.g; d[i+2]=p.b; d[i+3]=255; } }
     x.putImageData(im,0,0); ctx.save(); ctx.imageSmoothingEnabled=false; ctx.drawImage(oc,0,0,COLS*CELL,ROWS*CELL);
@@ -105,7 +125,7 @@
   }
 
   // ---- pointer: only while the Finish panel is open ----
-  function live(){ return on&&activeTool==='select'&&document.body.classList.contains('pdd-on'); }
+  function live(){ return on&&!lock&&activeTool==='select'&&document.body.classList.contains('pdd-on'); }
   function dab(cell){
     var R=+$('pfn-bs').value, m=new Uint8Array(ROWS*COLS), s=mask();
     for(var y=Math.max(0,cell.r-R);y<=Math.min(ROWS-1,cell.r+R);y++)for(var x=Math.max(0,cell.c-R);x<=Math.min(COLS-1,cell.c+R);x++){ var i=y*COLS+x; if((x-cell.c)*(x-cell.c)+(y-cell.r)*(y-cell.r)<=(R+.5)*(R+.5)&&(!s||s[i])) m[i]=1; }
@@ -151,7 +171,7 @@
   function quit(){ if(!on) return; on=false; mode='pick'; down=null; last=null; adj=null; var r=$('pfn-ring'); if(r) r.style.display='none'; if(activeTool==='select'){ selClear(); setActiveTool('draw',{noDrawer:true}); render(); } }
   function html(){
     var b=function(i,k){ return '<button type="button" id="'+i+'">'+tx(k)+'</button>'; }, seg=function(k){ return '<button type="button" data-m="'+k+'">'+tx('m_'+k)+'</button>'; };
-    return '<div class="pfn-s"><h3>'+tx('t1')+'</h3><div class="pax-seg">'+seg('pick')+seg('add')+seg('less')+'</div><p id="pfn-info" aria-live="polite"></p>'+
+    return '<div class="pfn-s" id="pfn-plus"></div><div class="pfn-s"><h3>'+tx('t1')+'</h3><div class="pax-seg">'+seg('pick')+seg('add')+seg('less')+'</div><p id="pfn-info" aria-live="polite"></p>'+
       '<label class="pfn-r"><span>'+tx('smaller')+'</span><input type="range" id="pfn-size" min="-5" max="5" step="1" value="0" aria-label="'+tx('size')+'"><span>'+tx('larger')+'</span></label><div class="pfn-2">'+b('pfn-clear','clear')+b('pfn-move','movec')+'</div><label class="pfn-k pfn-l"><span>'+tx('solid')+'</span><span class="switch"><input type="checkbox" id="pfn-solid" checked><span class="slider"></span></span></label></div>'+
       '<div class="pfn-s"><h3>'+tx('t4')+'</h3><label class="pfn-r pfn-a"><span>'+tx('a_hue')+'</span><input type="range" id="pfn-hue" min="0" max="359" step="1" value="0"></label>'+
       ['rich','det'].map(function(k){ return '<label class="pfn-r pfn-a"><span>'+tx('a_'+k)+'</span><input type="range" id="pfn-'+k+'" min="-5" max="5" step="1" value="0"></label>'; }).join('')+'<p>'+tx('a_note')+'</p>'+b('pfn-reset','a_reset')+'</div>'+
@@ -173,15 +193,16 @@
     $('pfn-hue').style.setProperty('--hues','linear-gradient(90deg,'+cusp().filter(function(_,i){ return i%5===0; }).concat([cusp()[0]]).map(function(c){ return c[2]; }).join(',')+')'); adjSet();
     $('pfn-merge').onclick=doMerge; $('pfn-tidyb').onclick=function(){ if(!locked()) doTidy(mask(),+$('pfn-max').value); };
     ['pfn-max','pfn-bs'].forEach(function(i){ $(i).oninput=function(){ $(i+'v').textContent=this.value; }; });
-    status();
+    status(); lockSet();
   }
   function shown(){ var sb=$('sidebar'); return document.body.classList.contains('pdd-on')&&document.body.classList.contains('pdr-open')&&sb&&sb.getAttribute('data-pdr-g')==='finish'; }
   var was=false;
-  function watch(){ var s=shown(); if(s===was) return; was=s; if(s){ if($('pfn')._l!==lang()) fill(); mode='pick'; picLoad(COLS,ROWS); start(); adjEnd(); } else { quit(); render(); } }
+  function watch(){ var s=shown(); if(s===was) return; was=s; if(s){ if($('pfn')._l!==lang()) fill(); if(lockSet()) ask(); else enter(); } else { quit(); render(); } }
   function init(){
     var sb=$('sidebar'); if(!sb) return;
     var p=document.createElement('div'); p.id='pfn'; p.setAttribute('data-pdr','finish'); sb.appendChild(p); fill();
     var r=document.createElement('div'); r.id='pfn-ring'; document.body.appendChild(r);
+    window.addEventListener('focus',function(){ if(lock&&shown()) ask(); }); setInterval(unlock,1500);
     var o=new MutationObserver(watch); o.observe(document.body,{attributes:true,attributeFilter:['class']}); o.observe(sb,{attributes:true,attributeFilter:['data-pdr-g']});
     [['mousedown',press],['touchstart',press],['mousemove',move],['touchmove',move],['mouseup',lift],['touchend',lift]].forEach(function(x){ document.addEventListener(x[0],x[1],{capture:true,passive:false}); });
     var dr=window.drawSelectionOverlay; window.drawSelectionOverlay=function(){ try{ solid(); }catch(e){} return dr.apply(this,arguments); };
