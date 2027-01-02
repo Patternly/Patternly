@@ -6273,7 +6273,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v873';
+window.PATTERNLY_BUILD='v874';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -13713,6 +13713,13 @@ document.addEventListener('keydown', e=>{
 });
 // ── PHOTO OVERLAY: ghost the original photo over the stitches ──
 window._imgOvOn=false; window._imgOvOp=0.5;
+// v874: has = this design has its photo. The button shows with it; the overlay itself always starts switched off.
+function imgOverlayShow(has){
+  window._imgOvOn=false;
+  const os=document.getElementById('img-overlay-section'), ob=document.getElementById('img-overlay-btn'), oo=document.getElementById('img-overlay-opts');
+  if(os) os.style.display=has?'':'none'; if(oo) oo.style.display='none';
+  if(ob){ ob.style.background='#fafafa'; ob.style.borderColor='#efe0e2'; ob.textContent='👁 Show photo over pattern'; }
+}
 function drawImageOverlay(){
   if(!window._imgOvOn) return;
   if(typeof uploadedImg==='undefined' || !uploadedImg || !uploadedImg.naturalWidth) return;
@@ -15172,13 +15179,7 @@ function clearAll(){
 
 document.getElementById('clear-image-btn').addEventListener('click',()=>{
   clearAll();
-  // photo gone → overlay off and its controls hidden
-  window._imgOvOn=false;
-  const os=document.getElementById('img-overlay-section');
-  if(os){ os.style.display='none'; }
-  const ob=document.getElementById('img-overlay-btn'), oo=document.getElementById('img-overlay-opts');
-  if(ob){ ob.style.background='#fafafa'; ob.style.borderColor='#efe0e2'; ob.textContent='👁 Show photo over pattern'; }
-  if(oo) oo.style.display='none';
+  imgOverlayShow(false);   // photo gone → overlay off and its controls hidden
   updateHeightLock();
   toast('Image cleared');
 });
@@ -15425,6 +15426,7 @@ function pjCollectSettings(){
   const s={};
   try{
     s.zoomIdx=zoomIdx;
+    if(window.cvBorderStitches) s.photoBorder=window.cvBorderStitches;   // v874: where the photo sits under the stitches
     s.extViewMode=extViewMode;
     s.fabricColorHex=fabricColorHex;
     s.fabricCount=fabricCount;
@@ -18352,6 +18354,7 @@ function pjResetImageState(){
   if(ul) ul.textContent='Drop image or click to upload';
   const cs=document.getElementById('clear-image-section');
   if(cs) cs.style.display='none';
+  imgOverlayShow(false); window.cvBorderStitches=0;
 }
 function pjLoadIntoEditor(d){
   pjResetImageState();
@@ -18408,12 +18411,14 @@ function pjLoadIntoEditor(d){
   try{ pjApplySettings(d.settings||{}); }catch(e){}
   // Restore the source photo (view state only — the grid already holds the conversion)
   if(d.sourceImage){
+    window.cvBorderStitches=(d.settings&&d.settings.photoBorder)|0;
     const im=new Image();
     im.onload=()=>{
       if(currentProjectId!==d.id) return; // v830: another design was opened meanwhile, its photo must not change
       uploadedImg=im;
       const ul=document.getElementById('upload-label'); if(ul) ul.textContent='✅ photo (from save)';
       const cs=document.getElementById('clear-image-section'); if(cs) cs.style.display='';
+      imgOverlayShow(true);   // v874: the photo came back with the design, but "Show photo over pattern" stayed hidden
       // Image-mode adjust sliders are absolute vs the source — restore their values
       const ai=d.settings&&d.settings.adjustImg&&d.settings.adjustImg.values;
       if(ai){
