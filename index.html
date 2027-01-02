@@ -6339,7 +6339,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v891';
+window.PATTERNLY_BUILD='v892';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -11629,7 +11629,10 @@ function edHiPass(keep){
 }
 let _edHiTimer=0;
 function edHiSoon(ms){ clearTimeout(_edHiTimer); _edHiTimer=setTimeout(()=>edHiPass(true), ms||120); }
+// v892: the size sliders always show the real size (after opening a saved design they kept 70 x 70, and + or - would have cut the design)
+function szSync(){ if(+colsRange.value===COLS&&+rowsRange.value===ROWS) return; if(COLS>+colsRange.max) colsRange.max=COLS; if(ROWS>+rowsRange.max) rowsRange.max=ROWS; colsRange.value=COLS; rowsRange.value=ROWS; updateSizeLabels(); }
 function render() {
+  try{ szSync(); }catch(e){}
   try{ edCapCanvas(); }catch(e){}
   try{ edSharpCanvas(); }catch(e){}
   if(!_edHiBusy) edHiPass(false);
