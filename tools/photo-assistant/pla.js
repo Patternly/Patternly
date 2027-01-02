@@ -9,7 +9,7 @@
   function pg(k,d){ var v=window.plT?plT('pg.'+k):''; return v&&v!=='pg.'+k?v:d; }
 
   // ---- what is chosen ----
-  var on=false, whole=null, hand=false, areas=[], cur=-1, byArea=false, box=null, res=null, photo=false, KEY='ptly_pa';
+  var auto=false, on=false, whole=null, hand=false, areas=[], cur=-1, byArea=false, box=null, res=null, photo=false, KEY='ptly_pa';
   function clean(q){ q=q||{}; return {clean:[1,2,3].indexOf(+q.clean)<0?2:+q.clean,fresh:+q.fresh?1:0,dither:q.dither===undefined?2:[0,1,2].indexOf(+q.dither)<0?2:+q.dither}; }
   // v900: every area has its own filters as well. [key, text, from, to, neutral]
   var ROWS_=[['br','a_br',-100,100,0],['ct','a_ct',-100,100,0],['sa','a_sa',-100,100,0],['wa','a_wa',-100,100,0],['hue','a_hue',-180,180,0],['bw','a_bw',0,100,0],['sh','a_sh',0,100,0],['share','a_share',-100,100,0],['tidy','a_tidy',0,100,0],['soft','a_soft',0,10,2]], BOTH=['sh','tidy'];
@@ -85,7 +85,7 @@
   function request(){ // starts the engine when the picture shown is not what is asked for
     var q=wish(), k=key(q); if(res&&res.key===k&&res.img===uploadedImg){ busy(false); return true; }
     if(wanted!==k){ wanted=k; busy(true); var im=uploadedImg; make(q,function(r,err){ wanted=''; busy(false); if(im!==uploadedImg) return;
-      if(!r){ toast('⚠ '+tx('err')); console.error('Pattern Assistant:',err); waiters.splice(0).forEach(function(f){ f(false); }); return; } r.key=k; r.img=im; r.brand=q.brand; r.q=q; res=r; draw(); waiters.splice(0).forEach(function(f){ f(true); }); }); }
+      if(!r){ toast('⚠ '+tx('err')); console.error('Pattern Assistant:',err); waiters.splice(0).forEach(function(f){ f(false); }); return; } r.key=k; r.img=im; r.brand=q.brand; r.q=q; res=r; if(auto&&r.need){ auto=false; var n=Math.min(120,MAX_COLOURS,r.need); if(Math.abs(n-cvColors)>=2){ cvColors=n; $('cv-col-range').value=n; $('cv-col-val').textContent=n; cvQueue(); return; } } draw(); waiters.splice(0).forEach(function(f){ f(true); }); }); }
     return false;
   }
   function busy(b){ $('pla-busy').classList.toggle('on',!!b); }
@@ -152,14 +152,15 @@
   }
   function frame(){ // things around our controls that depend on the method
     var c=$('cv-tabs').querySelector('[data-t=confetti]'); c.style.display=on?'none':''; $('pla-photo').style.display=on?'':'none'; $('pla-photo').textContent=tx(photo?'chart':'photo');
+    $('cv-rec-hint').style.display=on?'none':'';
     if(!on){ $('pla-need').style.display='none'; busy(false); $('pla-ov').style.display='none'; }
   }
   function limits(){ var w=$('cv-w-range'), c=$('cv-col-range'); w.max=on?600:400; w.min=on?40:20; c.max=on?120:60; cvW=Math.min(+w.max,Math.max(+w.min,cvW)); cvColors=Math.min(+c.max,cvColors); w.value=cvW; c.value=cvColors; $('cv-w-val').textContent=cvW; $('cv-col-val').textContent=cvColors; }
-  function turn(v){ on=v; limits(); if(on&&cvActiveTab==='confetti') cvSetTab('size'); if(on&&cvCcOn){ var e=$('cv-cc-on'); e.checked=false; e.dispatchEvent(new Event('change')); } if(!paid()&&on&&window.pfnAsk) pfnAsk(); fill(); cvQueue(); }
+  function turn(v){ on=v; auto=v; if(v) cvColors=60; limits(); if(on&&cvActiveTab==='confetti') cvSetTab('size'); if(on&&cvCcOn){ var e=$('cv-cc-on'); e.checked=false; e.dispatchEvent(new Event('change')); } if(!paid()&&on&&window.pfnAsk) pfnAsk(); fill(); cvQueue(); }
   var waiting=0;
   window.plaOpen=function(){ // a new photo
     res=null; box=null; areas=[]; cur=-1; byArea=false; hand=false; photo=false; wanted=''; waiters=[]; var s=saved(); whole=full(s&&s.set); on=s?!!s.on:pjIsTeam(); if(!paid()&&!window.__PLA_KEEP__) on=false;
-    if(on){ var w=uploadedImg.naturalWidth||uploadedImg.width; cvW=Math.round(Math.min(250,Math.max(80,w/3))/5)*5; if(pjIsTeam()) cvColors=40; }
+    if(on){ var w=uploadedImg.naturalWidth||uploadedImg.width; cvW=Math.round(Math.min(250,Math.max(80,w/3))/5)*5; cvColors=60; auto=true; }   // the number of colours starts at what the design needs; people take it down from there
     limits(); fill(); frame();
     clearInterval(waiting); waiting=setInterval(function(){ if(!$('cv-modal').classList.contains('open')){ clearInterval(waiting); return; } if($('pla-lock')&&paid()){ fill(); cvQueue(); } },1200);   // Plus just started
   };
@@ -213,7 +214,7 @@
   window.plaThree=three;
 
   function init(){
-    var st=$('cv-stage'); if(!st) return; st.addEventListener('pointerdown',press); st.addEventListener('pointermove',move); st.addEventListener('pointerup',lift); st.addEventListener('pointercancel',function(){ drag=null; marks(); });
+    var st=$('cv-stage'); if(!st) return; ['cv-col-range','cv-col-minus','cv-col-plus'].forEach(function(i){ ['input','click'].forEach(function(e){ $(i).addEventListener(e,function(){ auto=false; }); }); }); st.addEventListener('pointerdown',press); st.addEventListener('pointermove',move); st.addEventListener('pointerup',lift); st.addEventListener('pointercancel',function(){ drag=null; marks(); });
     $('pla-photo').onpointerdown=function(e){ e.stopPropagation(); }; $('pla-photo').onclick=function(){ photo=!photo; frame(); draw(); }; $('pla-busy').textContent=tx('busy'); window.addEventListener('resize',function(){ if(on&&$('cv-modal').classList.contains('open')) draw(); });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();

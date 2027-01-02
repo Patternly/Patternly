@@ -49547,6 +49547,7 @@ body.dark.app-mode #cv-card :is(#pla-set select,#pla-lock #pla-plans,#pla-zero,#
 body.dark.app-mode #cv-card :is(#pla-set label,#pla-rows label,#pla-lock p){color:var(--dk-ink)}
 body.dark.app-mode #cv-card #pla-chips button{color:var(--dk-ink)}
 body.dark.app-mode #cv-card #pla-chips span.on{border-color:var(--dk-acc)!important}
+@media(min-width:761px){#cv-body>div:first-child{position:sticky;top:0;align-self:flex-start}#cv-stage{height:min(66vh,620px)}#cv-card{max-width:min(1120px,100%)}#cv-controls{flex-basis:300px}}
 </style>
 <script id="pla-engine" type="text/plain">
 function toLab(r,g,b){
@@ -49624,7 +49625,7 @@ function grad(v,W,H){ // central differences, magnitude
 function pct(v,p){ const s=Float32Array.from(v).sort(); return s[Math.min(s.length-1,Math.max(0,Math.floor(s.length*p)))]; }
 function channel(L,N,c){ const o=new Float32Array(N); for(let i=0;i<N;i++) o[i]=L[i*3+c]; return o; }
 
-// Engine v8. big: RGBA of the picture at (3W x 3H); threads: [[r,g,b],...]
+// Engine v9. big: RGBA of the picture at (3W x 3H); threads: [[r,g,b],...]
 function run(o){
   const FMIN=24, FSPR=4.5; // form pass: smallest patch (stitches) and lightness range that count as lost shading
   const {big,W,H,K,threads}=o, BW=W*3, BH=H*3, N=W*H;
@@ -49693,10 +49694,10 @@ function run(o){
   // 5a) how many colours does this design need? Quick k-means on a sample of the stitches for a ladder of
   //     colour counts, giving the average colour error (Lab, detailed areas count 4x). The band QLO..QHI is
   //     what the team accepted: 4 finished kits, each about 60 colours, measured 4.4 (calm) to 7.06 (busiest).
-  //     2 Jan 2027: 59 was too many for a busy picture where 38-42 is wanted (error 8.4 at 40), so QHI went from 7.1 to 8.5.
+  //     2 Jan 2027, Cristian: suggest what the design needs ("we will reduce them based on our wants").
   //     Tune it as more picture / final chart pairs arrive. Chart size hardly matters: 60 % of the width
   //     lowered the error by only 1-8 %, so no smaller size is suggested.
-  const QHI=8.5, QLO=4.2, need=o.fixed?{k:0,curve:[]}:(()=>{
+  const QHI=7.1, QLO=4.2, need=o.fixed?{k:0,curve:[]}:(()=>{
     const step=Math.max(1,Math.floor(N/6000)), ids=[]; for(let i=(step>>1);i<N;i+=step) ids.push(i);
     const M=ids.length, err=Kt=>{
       const R2=rng(777+Kt), Cc=new Float32Array(Kt*3);
@@ -49729,10 +49730,10 @@ function run(o){
   //     object in its own colour counts as more than its number of stitches, so it gets its in-between shades too
   const fam=new Float32Array(N).fill(1); {
     const F=12, R3=rng(4242), step=Math.max(1,Math.floor(N/5000)), ids=[]; for(let i=step>>1;i<N;i+=step) ids.push(i);
-    const f=i=>[L[i*3]*0.35,L[i*3+1],L[i*3+2]], Q=ids.map(f), d=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
+    const f=i=>[L[i*3]*0.35,L[i*3+1],L[i*3+2],(i%W)/W*0,Math.floor(i/W)/W*0], Q=ids.map(f), d=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2+(a[3]-b[3])**2+(a[4]-b[4])**2;
     const C=[Q[Math.floor(R3()*Q.length)]]; while(C.length<F){ let b=0,bd=-1; const v=Q.map(q=>{ let m=1e9; for(const c of C) m=Math.min(m,d(q,c)); return m; }); let sum=0; for(const x of v) sum+=Math.min(x,900); let z=R3()*sum; for(let i=0;i<v.length;i++){ z-=Math.min(v[i],900); if(z<=0){ b=i; break; } } C.push(Q[b]); }
     const near=q=>{ let b=0,m=1e9; for(let k=0;k<F;k++){ const e=d(q,C[k]); if(e<m){ m=e; b=k; } } return b; }; let n;
-    for(let it=0;it<12;it++){ const S3=C.map(()=>[0,0,0]); n=new Float32Array(F); for(const q of Q){ const k=near(q); n[k]++; for(let c=0;c<3;c++) S3[k][c]+=q[c]; } for(let k=0;k<F;k++) if(n[k]) C[k]=S3[k].map(x=>x/n[k]); }
+    for(let it=0;it<12;it++){ const S3=C.map(()=>[0,0,0,0,0]); n=new Float32Array(F); for(const q of Q){ const k=near(q); n[k]++; for(let c=0;c<5;c++) S3[k][c]+=q[c]; } for(let k=0;k<F;k++) if(n[k]) C[k]=S3[k].map(x=>x/n[k]); }
     const w=Array.from(n,x=>Math.min(4,Math.max(0.5,Math.pow(Q.length/F/Math.max(x,Q.length*0.005),0.6)))); for(let i=0;i<N;i++) fam[i]=w[near(f(i))];
   }
   // 5) best K colours: k-means in Lab, detailed areas count 4x; each centre snapped to a real thread
@@ -49819,12 +49820,13 @@ function run(o){
       const ls=a.map(i=>SM[0][i]).sort((x,y)=>x-y), spread=ls[Math.floor(ls.length*0.92)]-ls[Math.floor(ls.length*0.08)];
       if(spread<FSPR) return;
       for(let c=0;c<3;c++) m[c]/=a.length;
-      const gain=Math.min(1.5,Math.max(1,28/spread)), base=PL[cur[a[0]]];
+      const gain=Math.min(1.2,Math.max(1,28/spread)), base=PL[cur[a[0]]];
       for(const i of a){
         const l=base[0]+gain*(SM[0][i]-m[0]), aa=base[1]+(SM[1][i]-m[1]), bb=base[2]+(SM[2][i]-m[2]); let best=0,bd=Infinity;
         // hue counts double, so a shadow on an apple stays apple-coloured
         for(let p=0;p<P;p++){ const d0=l-PL[p][0],d1=aa-PL[p][1],d2=bb-PL[p][2],d=d0*d0+5*(d1*d1+d2*d2); if(d<bd){bd=d;best=p;} }
-        if(best!==cur[i]){ nx[i]=best; g[i]=best; prot[i]=0; }
+        const A=PL[best], Z=PL[n1[i]], e1=Math.hypot(L[i*3]-A[0],L[i*3+1]-A[1],L[i*3+2]-A[2]), e0=Math.hypot(L[i*3]-Z[0],L[i*3+1]-Z[1],L[i*3+2]-Z[2]);   // never far from the picture's own colour (pale petals turned brown)
+        if(best!==cur[i]&&e1<e0+4){ nx[i]=best; g[i]=best; prot[i]=0; }
       }
     });
     cur.set(nx);
@@ -49897,9 +49899,12 @@ function run(o){
     }
     g=out;
   }
-  // 7c) smooth transitions: in soft areas two close shades meet in a checker band, as the team does by hand, not in a hard step.
-  //     Only where the picture itself goes slowly from one to the other; detailed places stay solid.
+  // 7c) smooth transitions: in soft areas two close shades meet in a soft edge of little strokes, not in a hard step and not in a
+  //     chessboard (Cristian: "not ideal"). Only where the picture itself goes slowly from one to the other; detailed places stay solid.
   if(sets.some(q=>q.smooth)){
+    // little strokes of 3 to 8 stitches, mostly along the row: the edge becomes soft like brushwork, never a chessboard (Cristian 2 Jan)
+    const R4=rng(991), ns0=new Float32Array(N); for(let i=0;i<N;i++) ns0[i]=R4()-0.5; const br=new Float32Array(N);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){ let q=0,n=0; for(let dy=-1;dy<=1;dy++)for(let dx=-3;dx<=3;dx++){ const yy=y+dy,xx=x+dx; if(yy<0||yy>=H||xx<0||xx>=W) continue; const w=(dy?0.5:1)*(1-Math.abs(dx)/4); q+=w*ns0[yy*W+xx]; n+=w*w; } br[y*W+x]=q/Math.sqrt(n)*3.46; }
     const B=[0,1,2].map(c=>{ let v=channel(L,N,c); for(let k=0;k<3;k++) v=boxBlur1(v,W,H,1); return v; }), out=g.slice(), mark=new Uint8Array(N);
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){ const i=y*W+x; if(!at(i).smooth||busy[i]>0.35||S[i]>0.75) continue;
       const near=new Set(); for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){ const yy=y+dy,xx=x+dx; if(yy>=0&&yy<H&&xx>=0&&xx<W&&dx*dx+dy*dy<=18) near.add(g[yy*W+xx]); }
@@ -49907,10 +49912,11 @@ function run(o){
       for(let m=0;m<ns.length;m++)for(let n=m+1;n<ns.length;n++){ const p=Math.min(ns[m],ns[n]), q=Math.max(ns[m],ns[n]), dd=dist(p,q); if(dd>20) continue; const P0=PL[p],Q0=PL[q],v0=Q0[0]-P0[0],v1=Q0[1]-P0[1],v2=Q0[2]-P0[2];
         const t=Math.min(1,Math.max(0,((e0-P0[0])*v0+(e1-P0[1])*v1+(e2-P0[2])*v2)/(dd*dd))), d=Math.hypot(e0-P0[0]-t*v0,e1-P0[1]-t*v1,e2-P0[2]-t*v2); if(d<bd){ bd=d; a=p; b=q; bt=t; } }
       if(a<0||(g[i]!==a&&g[i]!==b)) continue;
-      if(bt>0.25&&bt<1-0.25){ out[i]=((x+y)&1)?a:b; mark[i]=1; }
+      if(bt>0.15&&bt<1-0.15){ out[i]=bt+0.35*0.5*br[i]>0.5?b:a; mark[i]=1; }
     }
     // bands of one or two stitches are noise, not a transition
     const c=components(mark,W,H); for(let i=0;i<N;i++) if(mark[i]&&c.sizes[c.lab[i]]>=10) g[i]=out[i];
+    for(let p=0;p<2;p++){ const k=components(g,W,H), o2=g.slice(); for(let i=0;i<N;i++){ if(!mark[i]||k.sizes[k.lab[i]]>2) continue; const x=i%W,y=(i-x)/W; const c4=[x?g[i-1]:-1,x<W-1?g[i+1]:-1,y?g[i-W]:-1,y<H-1?g[i+W]:-1].filter(v=>v>=0&&v!==g[i]); if(c4.length>=2){ c4.sort((u,v)=>c4.filter(z=>z===v).length-c4.filter(z=>z===u).length); o2[i]=c4[0]; } } g.set(o2); }
   }
   // 8) colours used fewer than 30 times join their nearest used colour
   const used=new Int32Array(P); for(let i=0;i<N;i++) used[g[i]]++;
@@ -49947,7 +49953,7 @@ self.onmessage=e=>{ try{ const r=run(e.data); self.postMessage({ok:true,id:e.dat
   function pg(k,d){ var v=window.plT?plT('pg.'+k):''; return v&&v!=='pg.'+k?v:d; }
 
   // ---- what is chosen ----
-  var on=false, whole=null, hand=false, areas=[], cur=-1, byArea=false, box=null, res=null, photo=false, KEY='ptly_pa';
+  var auto=false, on=false, whole=null, hand=false, areas=[], cur=-1, byArea=false, box=null, res=null, photo=false, KEY='ptly_pa';
   function clean(q){ q=q||{}; return {clean:[1,2,3].indexOf(+q.clean)<0?2:+q.clean,fresh:+q.fresh?1:0,dither:q.dither===undefined?2:[0,1,2].indexOf(+q.dither)<0?2:+q.dither}; }
   // v900: every area has its own filters as well. [key, text, from, to, neutral]
   var ROWS_=[['br','a_br',-100,100,0],['ct','a_ct',-100,100,0],['sa','a_sa',-100,100,0],['wa','a_wa',-100,100,0],['hue','a_hue',-180,180,0],['bw','a_bw',0,100,0],['sh','a_sh',0,100,0],['share','a_share',-100,100,0],['tidy','a_tidy',0,100,0],['soft','a_soft',0,10,2]], BOTH=['sh','tidy'];
@@ -50023,7 +50029,7 @@ self.onmessage=e=>{ try{ const r=run(e.data); self.postMessage({ok:true,id:e.dat
   function request(){ // starts the engine when the picture shown is not what is asked for
     var q=wish(), k=key(q); if(res&&res.key===k&&res.img===uploadedImg){ busy(false); return true; }
     if(wanted!==k){ wanted=k; busy(true); var im=uploadedImg; make(q,function(r,err){ wanted=''; busy(false); if(im!==uploadedImg) return;
-      if(!r){ toast('⚠ '+tx('err')); console.error('Pattern Assistant:',err); waiters.splice(0).forEach(function(f){ f(false); }); return; } r.key=k; r.img=im; r.brand=q.brand; r.q=q; res=r; draw(); waiters.splice(0).forEach(function(f){ f(true); }); }); }
+      if(!r){ toast('⚠ '+tx('err')); console.error('Pattern Assistant:',err); waiters.splice(0).forEach(function(f){ f(false); }); return; } r.key=k; r.img=im; r.brand=q.brand; r.q=q; res=r; if(auto&&r.need){ auto=false; var n=Math.min(120,MAX_COLOURS,r.need); if(Math.abs(n-cvColors)>=2){ cvColors=n; $('cv-col-range').value=n; $('cv-col-val').textContent=n; cvQueue(); return; } } draw(); waiters.splice(0).forEach(function(f){ f(true); }); }); }
     return false;
   }
   function busy(b){ $('pla-busy').classList.toggle('on',!!b); }
@@ -50090,14 +50096,15 @@ self.onmessage=e=>{ try{ const r=run(e.data); self.postMessage({ok:true,id:e.dat
   }
   function frame(){ // things around our controls that depend on the method
     var c=$('cv-tabs').querySelector('[data-t=confetti]'); c.style.display=on?'none':''; $('pla-photo').style.display=on?'':'none'; $('pla-photo').textContent=tx(photo?'chart':'photo');
+    $('cv-rec-hint').style.display=on?'none':'';
     if(!on){ $('pla-need').style.display='none'; busy(false); $('pla-ov').style.display='none'; }
   }
   function limits(){ var w=$('cv-w-range'), c=$('cv-col-range'); w.max=on?600:400; w.min=on?40:20; c.max=on?120:60; cvW=Math.min(+w.max,Math.max(+w.min,cvW)); cvColors=Math.min(+c.max,cvColors); w.value=cvW; c.value=cvColors; $('cv-w-val').textContent=cvW; $('cv-col-val').textContent=cvColors; }
-  function turn(v){ on=v; limits(); if(on&&cvActiveTab==='confetti') cvSetTab('size'); if(on&&cvCcOn){ var e=$('cv-cc-on'); e.checked=false; e.dispatchEvent(new Event('change')); } if(!paid()&&on&&window.pfnAsk) pfnAsk(); fill(); cvQueue(); }
+  function turn(v){ on=v; auto=v; if(v) cvColors=60; limits(); if(on&&cvActiveTab==='confetti') cvSetTab('size'); if(on&&cvCcOn){ var e=$('cv-cc-on'); e.checked=false; e.dispatchEvent(new Event('change')); } if(!paid()&&on&&window.pfnAsk) pfnAsk(); fill(); cvQueue(); }
   var waiting=0;
   window.plaOpen=function(){ // a new photo
     res=null; box=null; areas=[]; cur=-1; byArea=false; hand=false; photo=false; wanted=''; waiters=[]; var s=saved(); whole=full(s&&s.set); on=s?!!s.on:pjIsTeam(); if(!paid()&&!window.__PLA_KEEP__) on=false;
-    if(on){ var w=uploadedImg.naturalWidth||uploadedImg.width; cvW=Math.round(Math.min(250,Math.max(80,w/3))/5)*5; if(pjIsTeam()) cvColors=40; }
+    if(on){ var w=uploadedImg.naturalWidth||uploadedImg.width; cvW=Math.round(Math.min(250,Math.max(80,w/3))/5)*5; cvColors=60; auto=true; }   // the number of colours starts at what the design needs; people take it down from there
     limits(); fill(); frame();
     clearInterval(waiting); waiting=setInterval(function(){ if(!$('cv-modal').classList.contains('open')){ clearInterval(waiting); return; } if($('pla-lock')&&paid()){ fill(); cvQueue(); } },1200);   // Plus just started
   };
@@ -50151,7 +50158,7 @@ self.onmessage=e=>{ try{ const r=run(e.data); self.postMessage({ok:true,id:e.dat
   window.plaThree=three;
 
   function init(){
-    var st=$('cv-stage'); if(!st) return; st.addEventListener('pointerdown',press); st.addEventListener('pointermove',move); st.addEventListener('pointerup',lift); st.addEventListener('pointercancel',function(){ drag=null; marks(); });
+    var st=$('cv-stage'); if(!st) return; ['cv-col-range','cv-col-minus','cv-col-plus'].forEach(function(i){ ['input','click'].forEach(function(e){ $(i).addEventListener(e,function(){ auto=false; }); }); }); st.addEventListener('pointerdown',press); st.addEventListener('pointermove',move); st.addEventListener('pointerup',lift); st.addEventListener('pointercancel',function(){ drag=null; marks(); });
     $('pla-photo').onpointerdown=function(e){ e.stopPropagation(); }; $('pla-photo').onclick=function(){ photo=!photo; frame(); draw(); }; $('pla-busy').textContent=tx('busy'); window.addEventListener('resize',function(){ if(on&&$('cv-modal').classList.contains('open')) draw(); });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();

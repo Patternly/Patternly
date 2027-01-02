@@ -42,3 +42,4 @@ body.dark.app-mode #cv-card :is(#pla-set select,#pla-lock #pla-plans,#pla-zero,#
 body.dark.app-mode #cv-card :is(#pla-set label,#pla-rows label,#pla-lock p){color:var(--dk-ink)}
 body.dark.app-mode #cv-card #pla-chips button{color:var(--dk-ink)}
 body.dark.app-mode #cv-card #pla-chips span.on{border-color:var(--dk-acc)!important}
+@media(min-width:761px){#cv-body>div:first-child{position:sticky;top:0;align-self:flex-start}#cv-stage{height:min(66vh,620px)}#cv-card{max-width:min(1120px,100%)}#cv-controls{flex-basis:300px}}
