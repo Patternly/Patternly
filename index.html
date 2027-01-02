@@ -5641,8 +5641,9 @@ html.pws body:not(.ptly-appui):not(.plsx-on) #trk-newpat .trk-card>span:last-chi
 html.pws body:not(.ptly-appui):not(.plsx-on) .trk-card-icon{width:48px!important;height:48px!important;border-radius:14px!important;background:var(--pw-accent-soft)!important;color:var(--pw-accent-text)!important;display:grid!important;place-items:center!important;font-size:1.25rem!important;margin:0 0 .9rem!important;flex-shrink:0}
 html.pws body:not(.ptly-appui):not(.plsx-on) #trk-newpat .trk-card-icon{margin:0!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) .trk-card-icon svg{width:22px;height:22px}
-html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source:not([style*=none]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:1rem!important;margin-top:1.2rem!important}
-html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source .trk-card{text-align:left!important;align-items:flex-start!important;justify-content:flex-start!important;padding:1.5rem!important;min-height:0!important;grid-column:auto!important;width:auto!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source:not([style*=none]){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:1rem!important;margin-top:1.2rem!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source .trk-card{min-width:0!important;text-align:left!important;align-items:flex-start!important;justify-content:flex-start!important;padding:1.5rem!important;min-height:0!important;grid-column:auto!important;width:auto!important}
+html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source .pls-beta{margin-left:0!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source .trk-card h3{font-size:1.06rem!important;font-weight:700!important;margin:0!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) #trk-streak{margin-top:1.1rem!important;padding:.95rem 1.3rem!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) .trk-sec-head{margin-top:2.4rem!important;margin-bottom:1rem!important}
@@ -5725,7 +5726,8 @@ html.pws body:not(.ptly-appui):not(.plsx-on) .lp-footer-col-title{color:var(--pw
 html.pws body:not(.ptly-appui):not(.plsx-on) .lp-footer-links a{color:var(--pw-muted)!important}
 html.pws body:not(.ptly-appui):not(.plsx-on) .lp-footer-links a:hover{color:var(--pw-accent-text)!important}
 
-@media (max-width:1100px){ html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source:not([style*=none]){grid-template-columns:repeat(2,minmax(0,1fr))!important} }
+@media (max-width:1180px){ html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source:not([style*=none]){grid-template-columns:repeat(3,minmax(0,1fr))!important} }
+@media (max-width:860px){ html.pws body:not(.ptly-appui):not(.plsx-on) #trk-source:not([style*=none]){grid-template-columns:repeat(2,minmax(0,1fr))!important} }
 
 /* centred page headers where the page body is centred */
 html.pws body:not(.ptly-appui):not(.plsx-on) #account-page .calc-title,html.pws body:not(.ptly-appui):not(.plsx-on) #convert-page .calc-title,html.pws body:not(.ptly-appui):not(.plsx-on) #account-page .calc-sub,html.pws body:not(.ptly-appui):not(.plsx-on) #convert-page .calc-sub{text-align:center;margin-left:auto!important;margin-right:auto!important}
@@ -6339,7 +6341,7 @@ html.psp #psp-done [hidden]{display:none!important}
 /* Build stamp — lets us confirm which editor build is actually running, since a
    Capacitor bundle or a CDN cache can serve a stale file. Check in the console,
    or type PATTERNLY_BUILD, or read it from the Account page footer. */
-window.PATTERNLY_BUILD='v896';
+window.PATTERNLY_BUILD='v897';
 function openBrandsPage(){
   let p=location.pathname;
   if(/\/[^/]*\.[^/]*$/.test(p)) p=p.replace(/\/[^/]*$/,'');   // drop a file name
@@ -47021,7 +47023,7 @@ body.dark #knc .kn-card .im,body.dark #knc .kn-pill,body.dark #knc .kn-ctr butto
 body.dark #knc .kn-pill.open{background:#1d3326;color:#8fd4a8}
 body.dark #knc .kn-pill.lock{background:transparent}
 body.dark #knc .kn-intro,body.dark #knc .kn-meta,body.dark #knc .kn-empty,body.dark #knc .kn-sheet p,body.dark #knc .kn-ctr .n small,body.dark #knc .kn-load{color:#b1b1b1}
-#trk-src-knit .trk-card-icon svg{width:1.6rem;height:1.6rem;fill:none;stroke:var(--lp-red,#8B1A2B);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#trk-src-knit .trk-card-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script id="knc-src">
 (function(){
