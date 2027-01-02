@@ -1,0 +1,13 @@
+    <div id="shape-panel" style="display:none">
+      <div class="td-group-label" style="margin-top:.5rem"><span data-pse="shape">Shape</span> <span class="tdl-now" id="shape-name"></span></div>
+      <div class="pse-sh" id="shape-list"></div>
+      <label class="pse-row" id="sh-corner"><span data-pse="o_corner">Round corners</span><input type="range" min="5" max="50" step="5"><output></output></label>
+      <label class="pse-row" id="sh-pts"><span></span><input type="range" min="3" max="12" step="1"><output></output></label>
+      <label class="pse-row" id="sh-depth"><span data-pse="o_depth">Depth</span><input type="range" min="15" max="90" step="1"><output></output></label>
+      <label class="pse-row" id="sh-ring"><span data-pse="o_ring">Thickness</span><input type="range" min="1" max="20" step="1"><output></output></label>
+      <div style="display:flex;gap:.3rem;margin-top:10px"><button id="shape-mode-fill" class="shape-mode-btn active" data-mode="fill" data-pse="m_fill">Filled</button><button id="shape-mode-outline" class="shape-mode-btn" data-mode="outline" data-pse="m_line">Outline</button></div>
+      <label class="pse-row" id="sh-line"><span data-pse="o_line">Line width</span><input type="range" min="1" max="10" step="1"><output></output></label>
+      <div class="tdl-seg pse-seg" id="sh-pat" style="margin-top:8px!important"><button data-v="0" class="active" data-pse="solid">One colour</button><button data-v="1" data-pse="check">Checkerboard</button></div>
+      <div id="sh-second" style="display:none"><p data-pse="second" style="font-size:.66rem;color:var(--muted);margin:.5rem 0 .3rem">Second colour</p><div class="pse-chips" id="sh-chips"></div></div>
+      <p data-pse="h_shape" style="font-size:.66rem;color:var(--muted);line-height:1.45;margin:.5rem 0 .55rem">Drag on the chart to draw the shape.</p>
+

@@ -30,3 +30,24 @@ body.dark #pse-bar button.go{background:#a8344a;color:#fff}
 body:not(.app-mode) #pse-bar{display:none!important}
 body:is(#_#_#_#_,.app-mode) #tools-drawer #select-panel .tdl-seg#pse-how{margin-top:12px!important}
 body:is(#_#_#_#_,.app-mode) #tools-drawer #select-panel #sel-count{margin-top:12px!important}
+/* v877: shapes panel */
+#shape-panel .pse-row{display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--px-ink,var(--ts-ink,inherit));margin:10px 0 0}
+#shape-panel .pse-row>input{flex:1;min-width:60px}
+#shape-panel .pse-row output{width:24px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+#shape-list{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 6px}
+#shape-list button{display:grid;place-items:center;aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:10px;background:var(--px-tl,var(--ts-card,#f4f1f2));color:var(--px-ink,var(--ts-ink,#3a3540));cursor:pointer}
+body.pps-on #shape-list button{box-shadow:0 0 0 1px var(--ts-line);border-radius:13px}
+#shape-list button:hover{background:var(--px-hv,var(--ts-soft,#efe7e9))}
+#shape-list button.active{background:var(--px-sf,var(--ts-fill,#fbe3e7));color:var(--px-ac,var(--ts-on,#8B1A2B));box-shadow:inset 0 0 0 1.5px currentColor}
+#shape-list svg{width:21px;height:21px;fill:currentColor;fill-rule:evenodd;overflow:visible}
+#shape-name{font-weight:500;color:var(--px-mu,inherit)}
+#shape-panel .td-group-label:has(#shape-name){display:flex;justify-content:space-between;gap:8px}
+body:is(#_#_#_#_,.app-mode) #tools-drawer #shape-panel .tdl-seg:has(#shape-mode-fill){margin-top:14px!important}
+body.pps-on #shape-list svg{width:25px;height:25px}
+.pse-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:106px;overflow:auto;padding:3px}
+.pse-chips button{width:28px;height:28px;padding:0;border:0;border-radius:8px;cursor:pointer}
+.pse-chips i{display:block;width:100%;height:100%;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+.pse-chips button.active{outline:2.5px solid var(--px-ac,var(--ts-acc,#8B1A2B));outline-offset:1.5px}
+.pse-chips i.no{background:linear-gradient(135deg,#fff 46%,#d33 46%,#d33 54%,#fff 54%)}
+body.pps-on .pse-chips button{width:38px;height:38px}
+body.dark.app-mode:is(.pdd-on,.pps-on) .pse-chips i{filter:invert(1) hue-rotate(180deg)}
