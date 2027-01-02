@@ -3,10 +3,10 @@
 // the top left; nothing is loaded. One tile = _FAB_SPEC.B stitches, n = threads per stitch (evenweave and linen are worked
 // over two threads, tapestry canvas over one), holes always sit at the corners of a stitch.
 // wv, wh = half thickness of the upright and the lying threads; up = how much higher the lying ones sit; tv = tone of the
-// upright ones; ao = how dark the deep parts get; ply = groove between the two strands of a thread; join = glued crossings
-const _FAB_SPEC={ e:{B:6,n:2,px:96,wv:.36,wh:.30,lv:.24,lh:.05,up:.15,tv:.92,gap:.46,ao:.50,lx:.10,ly:.50,vary:.02,slub:.06,fib:.03,ply:0,join:.06,gain:1.27,soft:3},
-                  l:{B:12,n:2,px:60,wv:.35,wh:.36,lv:.17,lh:.17,up:.02,tv:.98,gap:.40,ao:.30,lx:.40,ly:.50,vary:.07,slub:.26,fib:.09,ply:0,join:.04,gain:1.19},
-                  m:{B:6,n:1,px:96,wv:.145,wh:.135,lv:.04,lh:.04,up:0,tv:1,gap:0,ao:.30,lx:.30,ly:.45,vary:.03,slub:.07,fib:.09,ply:.55,join:.10,gain:1.10} };
+// upright ones; ao = how dark the deep parts get; ply = groove between the two strands of a thread; join = glued crossings; cast = shadow strength
+const _FAB_SPEC={ e:{B:6,n:2,px:96,wv:.34,wh:.255,lv:.10,lh:.05,up:.12,tv:.80,gap:.40,ao:.06,lx:.08,ly:.34,vary:.03,slub:.09,fib:.06,ply:0,join:.05,gain:1.16,soft:3,cast:.22,wave:.03},
+                  l:{B:12,n:2,px:60,wv:.35,wh:.36,lv:.17,lh:.17,up:.02,tv:.98,gap:.40,ao:.30,lx:.40,ly:.50,vary:.07,slub:.26,fib:.09,ply:0,join:.04,gain:1.19,cast:1},
+                  m:{B:6,n:1,px:96,wv:.145,wh:.135,lv:.04,lh:.04,up:0,tv:1,gap:0,ao:.30,lx:.30,ly:.45,vary:.03,slub:.07,fib:.09,ply:.55,join:.10,gain:1.10,cast:1} };
 function fabricKind(){ const e=document.getElementById('aida-select'), k=e&&e.value?e.value[0]:'a'; return _FAB_SPEC[k]?k:'a'; }
 const _fabGrains={};
 function _fabGrain(kind){
@@ -22,7 +22,7 @@ function _fabGrain(kind){
     const i=Math.floor(x/p), j=Math.floor(y/p), q=y*W+x; let best=-1, id=0, fb=0;
     const u=(x+.5)/p-i-.5-V[i].sh[y], a=Math.abs(u)/V[i].wd[y];
     if(a<1){ best=.5+S.wv*.55*Math.sqrt(1-a*a)+S.lv*cosT[y]*(i&1?-1:1); id=i+1; fb=Math.sin(TAU*(u*1.1/S.wv+y/p*1.5))*(1-S.ply)-S.ply*4*Math.exp(-Math.pow(u/(S.wv*.2),2)); }
-    const v=(y+.5)/p-j-.5-H[j].sh[x], b=Math.abs(v)/H[j].wd[x];
+    const v=(y+.5)/p-j-.5-H[j].sh[x]+(S.wave||0)*cosT[x]*(j&1?-1:1), b=Math.abs(v)/H[j].wd[x];
     if(b<1){ const h=.5+S.up+S.wh*.55*Math.sqrt(1-b*b)-S.lh*cosT[x]*(j&1?-1:1); if(h>best){ best=h; id=-(j+1); fb=Math.sin(TAU*(v*1.1/S.wh+x/p*1.5))*(1-S.ply)-S.ply*4*Math.exp(-Math.pow(v/(S.wh*.2),2)); } }
     z[q]=best<0?0:best; who[q]=id; fl[q]=fb;
   }
@@ -35,7 +35,7 @@ function _fabGrain(kind){
       const nx=(at(x-1,y)-at(x+1,y))*k, ny=(at(x,y-1)-at(x,y+1))*k, l=1/Math.sqrt(nx*nx+ny*ny+1), lit=(-nx*S.lx-ny*S.ly+.95)*l*.84;
       // a thread lying higher just up and left of here throws a soft shadow
       const sd=Math.max(0,at(x-r,y-r)-z[q]-.04)+Math.max(0,at(x-2*r,y-2*r)-z[q]-.08)*.7;
-      m=(.60+.42*Math.max(0,lit))*(1-S.ao*Math.min(1,(top-z[q])/(top-.5)))*(1-Math.min(.45,sd*1.5))*(1+S.fib*fl[q])*(id>0?V[id-1].tone*S.tv:H[-id-1].tone);
+      m=(.60+.42*Math.max(0,lit))*(1-S.ao*Math.min(1,(top-z[q])/(top-.5)))*(1-Math.min(.45,sd*1.5)*S.cast)*(1+S.fib*fl[q])*(id>0?V[id-1].tone*(S.tv+(1-S.tv)*Math.pow(Math.max(0,cosT[y]*((id-1)&1?-1:1)),1.5)):H[-id-1].tone);
       m=Math.max(S.gap,m*S.gain);
     }
     const g=Math.max(0,Math.min(255,m*220)); d[q*4]=d[q*4+1]=d[q*4+2]=g; d[q*4+3]=255;
