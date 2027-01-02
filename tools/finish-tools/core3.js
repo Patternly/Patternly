@@ -25,11 +25,18 @@
     c*=rich<0?1+rich*0.19:1+rich*0.14; n*=Math.PI/180;
     return [l,c*Math.cos(n),c*Math.sin(n)];
   }
-  // g = chart, m = object, set = {hue:null|0..360, rich:-5..5, det:-5..5}, pic = light and dark of the picture (or null). Returns a new chart.
+  // v873: brightness, contrast (around the object's own middle tone) and warmth, all -5..5; white and black keep their place
+  function tone(p,mid,set){
+    var l=p[0], b=set.bri||0, c=set.con||0, w=set.warm||0, r;
+    if(c) l=Math.max(0,Math.min(100,mid+(l-mid)*(c>0?1+c*0.14:1+c*0.13)));
+    if(b) l=b>0?l+(100-l)*b*0.1:l*(1+b*0.1);
+    r=Math.min(1,l/25,(104-l)/25); return [l,p[1]+w*1.6*r,p[2]+w*4.4*r];
+  }
+  // g = chart, m = object, set = {hue:null|0..360, rich, bri, con, warm, det: -5..5}, pic = light and dark of the picture (or null). Returns a new chart.
   function adjust(g,m,W,H,L,inChart,set,pic){
     var n=W*H, o=g.slice(), h=counts(g,m), K=Object.keys(h).map(Number), mh=mainHue(h,L), i, k, x, y, T=L.length, ids=[]; if(!K.length) return o;
     for(i=0;i<n;i++) if(m[i]&&g[i]>=0) ids.push(i);
-    var want={}, turned=set.hue!=null||set.rich; K.forEach(function(k){ want[k]=turned?turn(L[k],mh.h,set.hue==null?mh.h:set.hue,set.rich,mh.c<11):L[k]; });
+    var want={}, turned=set.hue!=null||set.rich||set.bri||set.con||set.warm, mid=0; K.forEach(function(k){ mid+=L[k][0]*h[k]/ids.length; }); K.forEach(function(k){ want[k]=turned?tone(turn(L[k],mh.h,set.hue==null?mh.h:set.hue,set.rich||0,mh.c<11),mid,set):L[k]; });
     if(!turned&&!set.det) return o;
     if(turned){
       var to={}, hit={}; K.sort(function(a,b){ return h[b]-h[a]; }).forEach(function(k){ var b=k,bs=1e9; for(var t=0;t<T;t++){ var d=dist(want[k],L[t])+(inChart[t]?0:1.5)+(hit[t]?3:0); if(d<bs){ bs=d; b=t; } } to[k]=b; hit[b]=1; });

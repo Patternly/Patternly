@@ -83,14 +83,17 @@
   }
 
   // ---- colour and detail sliders: everything is worked out from the object as it was, so they can go back and forth; one undo ----
-  var adj=null, due=0;
+  var adj=null, due=0, ADJ=['bri','rich','con','warm','det'];
+  function adjVals(){ // the number (or the colour) at the end of every row
+    ADJ.forEach(function(k){ var v=+$('pfn-'+k).value; $('pfn-'+k+'-v').textContent=(v>0?'+':'')+v; }); $('pfn-hue-v').style.background=mask()?cusp()[Math.floor($('pfn-hue').value/3)%120][2]:'transparent';
+  }
   function adjEnd(){ adj=null; if($('pfn-hue')) adjSet(); }
   function adjSet(){ // sliders back to where the object is now
-    var m=mask(), h=m?mainHue(counts(flat(),m),labs()):{h:0}; $('pfn-hue').value=Math.round(h.h); $('pfn-rich').value=0; $('pfn-det').value=0; $('pfn-hue').dataset.at=$('pfn-hue').value; $('pfn-reset').disabled=true;
+    var m=mask(), h=m?mainHue(counts(flat(),m),labs()):{h:0}; $('pfn-hue').value=Math.round(h.h); ADJ.forEach(function(k){ $('pfn-'+k).value=0; }); adjVals(); $('pfn-hue').dataset.at=$('pfn-hue').value; $('pfn-reset').disabled=true;
   }
   function adjRun(done){
     var m=mask(); if(!m) return; if(!adj&&locked()){ adjSet(); return; }
-    var hv=+$('pfn-hue').value, set={hue:Math.abs(hv-$('pfn-hue').dataset.at)<4?null:hv,rich:+$('pfn-rich').value,det:+$('pfn-det').value};
+    var hv=+$('pfn-hue').value, set={hue:Math.abs(hv-$('pfn-hue').dataset.at)<4?null:hv,det:0}; ADJ.forEach(function(k){ set[k]=$('pfn-'+k).value/20; }); adjVals();
     if(!adj){ var g0=flat(); adj={g:g0,u:usedAll(),m:m.slice(),pic:picFor(g0,COLS,ROWS,labs())}; saveState('Adjust object'); }
     var inC={}; adj.u.forEach(function(k){ inC[k]=1; });
     var g=adjust(adj.g,adj.m,COLS,ROWS,labs(),inC,set,adj.pic), i=0; for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){ var v=g[i++]; if(v>=0) grid[r][c]=v; }
@@ -162,20 +165,22 @@
     $('pfn-info').textContent=m?tx('info',{n:selCount().toLocaleString(),k:k}):tx('hint_'+mode);
     $('pfn-shades').textContent=tx(m?'shades':'shadesall',{k:k}); $('pfn-tidyb').textContent=tx(m?'tidyin':'tidyall');
     $('pfn-size').disabled=!last||!m; $('pfn-clear').disabled=!m; $('pfn-move').disabled=!m;
-    ['pfn-to','pfn-light','pfn-dark','pfn-more','pfn-hue','pfn-rich','pfn-det'].forEach(function(i){ $(i).disabled=!m; });
+    ['pfn-to','pfn-hue'].concat(ADJ.map(function(k){ return 'pfn-'+k; })).forEach(function(i){ $(i).disabled=!m; }); $('pfn-adjn').textContent=tx(m?'a_note':'first');
     var c=activeColor!=null?activePalette()[activeColor]:null; $('pfn-swatch').style.background=c?colourHex(activeColor):'transparent'; $('pfn-code').textContent=c?colourLabel(activeColor):tx('pick');
     document.querySelectorAll('#pfn [data-m]').forEach(function(b){ b.classList.toggle('active',b.getAttribute('data-m')===mode); b.setAttribute('aria-pressed',b.getAttribute('data-m')===mode); });
   }
   function set(m){ mode=m; if(!live()) start(); status(); }
   function start(){ on=true; own=1; setActiveTool('select',{noDrawer:true}); own=0; ['tools-drawer','adjust-drawer','view-drawer'].forEach(function(i){ var e=$(i); if(e) e.classList.remove('open'); }); canvas.style.cursor='crosshair'; status(); render(); }
   function quit(){ if(!on) return; on=false; mode='pick'; down=null; last=null; adj=null; var r=$('pfn-ring'); if(r) r.style.display='none'; if(activeTool==='select'){ selClear(); setActiveTool('draw',{noDrawer:true}); render(); } }
+  var AIC={hue:'<path d="M12 3a9 9 0 1 0 0 18c1.400 0 2-.9 2-1.900 0-1.300-1-1.600-1-2.700 0-.8.700-1.400 1.600-1.400H17a4 4 0 0 0 4-4c0-4.500-4-8-9-8z"/><path d="M7.500 12h.01M9.500 7.800h.01M14.500 7.500h.01"/>',bri:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',
+    rich:'<path d="M12 3.500s6 6.200 6 10.500a6 6 0 0 1-12 0c0-4.300 6-10.500 6-10.500z"/>',con:'<circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v17a8.500 8.500 0 0 0 0-17z" fill="currentColor"/>',warm:'<path d="M14 14.500V5a2 2 0 1 0-4 0v9.500a4 4 0 1 0 4 0z"/><path d="M12 9v8"/>',det:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16"/>'};
   function html(){
     var b=function(i,k){ return '<button type="button" id="'+i+'">'+tx(k)+'</button>'; }, seg=function(k){ return '<button type="button" data-m="'+k+'">'+tx('m_'+k)+'</button>'; };
     return '<div class="pfn-s" id="pfn-plus"></div><div class="pfn-s"><h3>'+tx('t1')+'</h3><div class="pax-seg">'+seg('pick')+seg('add')+seg('less')+'</div><p id="pfn-info" aria-live="polite"></p>'+
       '<label class="pfn-r"><span>'+tx('smaller')+'</span><input type="range" id="pfn-size" min="-5" max="5" step="1" value="0" aria-label="'+tx('size')+'"><span>'+tx('larger')+'</span></label><div class="pfn-2">'+b('pfn-clear','clear')+b('pfn-move','movec')+'</div><label class="pfn-k pfn-l"><span>'+tx('solid')+'</span><span class="switch"><input type="checkbox" id="pfn-solid" checked><span class="slider"></span></span></label></div>'+
-      '<div class="pfn-s"><h3>'+tx('t4')+'</h3><label class="pfn-r pfn-a"><span>'+tx('a_hue')+'</span><input type="range" id="pfn-hue" min="0" max="359" step="1" value="0"></label>'+
-      ['rich','det'].map(function(k){ return '<label class="pfn-r pfn-a"><span>'+tx('a_'+k)+'</span><input type="range" id="pfn-'+k+'" min="-5" max="5" step="1" value="0"></label>'; }).join('')+'<p>'+tx('a_note')+'</p>'+b('pfn-reset','a_reset')+'</div>'+
-      '<div class="pfn-s"><h3>'+tx('t2')+'</h3><div class="pfn-c"><i id="pfn-swatch"></i><span id="pfn-code"></span>'+b('pfn-to','recolour')+'</div><p>'+tx('recn')+'</p><div class="pfn-3">'+b('pfn-light','light')+b('pfn-dark','dark')+b('pfn-more','more')+'</div>'+
+      '<div class="pfn-s"><h3>'+tx('t4')+'</h3><p id="pfn-adjn"></p>'+['hue'].concat(ADJ).map(function(k){
+        return '<div class="pfn-a"><label for="pfn-'+k+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+AIC[k]+'</svg>'+tx('a_'+k)+'</label>'+(k==='hue'?'<i id="pfn-hue-v"></i>':'<output id="pfn-'+k+'-v">0</output>')+'<input type="range" id="pfn-'+k+'" '+(k==='hue'?'min="0" max="359"':'min="-100" max="100"')+' step="1" value="0"></div>'; }).join('')+b('pfn-reset','a_reset')+'</div>'+
+      '<div class="pfn-s"><h3>'+tx('t2')+'</h3><div class="pfn-c"><i id="pfn-swatch"></i><span id="pfn-code"></span>'+b('pfn-to','recolour')+'</div><p>'+tx('recn')+'</p>'+
       '<div class="pfn-c pfn-g"><span id="pfn-shades"></span>'+b('pfn-merge','merge')+'</div></div>'+
       '<div class="pfn-s"><h3>'+tx('t3')+'</h3><label class="pfn-r"><span>'+tx('upto')+'</span><input type="range" id="pfn-max" min="1" max="8" value="2"><output id="pfn-maxv">2</output></label>'+
       '<label class="pfn-k"><span>'+tx('keep')+'</span><span class="switch"><input type="checkbox" id="pfn-keep" checked><span class="slider"></span></span></label><button type="button" id="pfn-tidyb" class="pfn-w"></button>'+
@@ -186,10 +191,10 @@
     p.querySelectorAll('[data-m]').forEach(function(b){ b.onclick=function(){ var k=b.getAttribute('data-m'); set(k==='brush'&&mode==='brush'?'pick':k); }; });
     $('pfn-size').oninput=run; $('pfn-solid').onchange=function(){ render(); }; $('pfn-clear').onclick=function(){ last=null; base=null; selMask=null; adjEnd(); render(); status(); };
     $('pfn-move').onclick=function(){ var m=selMask; on=false; if(window.pdrOpen) pdrOpen(''); setActiveTool('select'); selMask=m; selStatus(); render(); };
-    $('pfn-to').onclick=function(){ doMap('to'); }; $('pfn-light').onclick=function(){ doMap('light'); }; $('pfn-dark').onclick=function(){ doMap('dark'); }; $('pfn-more').onclick=function(){ doMap('more'); };
-    ['hue','rich','det'].forEach(function(k){ var e=$('pfn-'+k); e.oninput=function(){ adjust_(false); }; e.onchange=function(){ adjust_(true); };
+    $('pfn-to').onclick=function(){ doMap('to'); };
+    ['hue'].concat(ADJ).forEach(function(k){ var e=$('pfn-'+k); e.oninput=function(){ adjust_(false); }; e.onchange=function(){ adjust_(true); };
       e.onkeydown=function(v){ var z=(v.key||'').toLowerCase(); if((v.ctrlKey||v.metaKey)&&(z==='z'||z==='y')){ v.preventDefault(); v.stopPropagation(); (z==='y'||v.shiftKey?doRedo:doUndo)(); } }; });
-    $('pfn-reset').onclick=function(){ $('pfn-hue').value=$('pfn-hue').dataset.at; $('pfn-rich').value=0; $('pfn-det').value=0; if(adj) adjust_(true); this.disabled=true; };
+    $('pfn-reset').onclick=function(){ $('pfn-hue').value=$('pfn-hue').dataset.at; ADJ.forEach(function(k){ $('pfn-'+k).value=0; }); adjVals(); if(adj) adjust_(true); this.disabled=true; };
     $('pfn-hue').style.setProperty('--hues','linear-gradient(90deg,'+cusp().filter(function(_,i){ return i%5===0; }).concat([cusp()[0]]).map(function(c){ return c[2]; }).join(',')+')'); adjSet();
     $('pfn-merge').onclick=doMerge; $('pfn-tidyb').onclick=function(){ if(!locked()) doTidy(mask(),+$('pfn-max').value); };
     ['pfn-max','pfn-bs'].forEach(function(i){ $(i).oninput=function(){ $(i+'v').textContent=this.value; }; });
